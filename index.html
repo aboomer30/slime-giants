@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>سلايم العمالقة</title>
-<meta name="claude:search" content="لعبة عربية للتسلل وصنع السلايم، لكل لاعب حساب وصفحة فيها اسمه وتقدمه، وتنلعب بروحك أو مع أصحابك برمز غرفة: تتسلل وانت صغير لبيوت العمالقة (بيت الطين، بيت المجرة، قصر الملكة، الدباديب، الماتشا، الدفاية وغيرها)، تاخذ مادة بدون ما يشوفك العملاق، وتغطي الأثر بزولية. بعدها تشتري غراء ومنشطات ورغوة حلاقة وصلصال وجليتر من المتجر وتخلط السلايم على طاولة السلايم. تجمع عملات وجواهر وتبيع سلايماتك للزباين في محلك. مراحل تصعب ورتب من راسب لين ملك المجرات جميعاً، 200 مرحلة على 10 مستويات، كل مستوى 20 مرحلة أصعب من اللي قبله، برسوم كرتونية وعصا تحكم للجوال.">
+<meta name="claude:search" content="لعبة عربية للتسلل وصنع السلايم، لكل لاعب حساب وصفحة فيها اسمه وتقدمه، وتنلعب بروحك أو مع أصحابك برمز غرفة: تتسلل وانت صغير لبيوت العمالقة (بيت الطين، بيت المجرة، قصر الملكة، الدباديب، الماتشا، الدفاية وغيرها)، تاخذ مادة بدون ما يشوفك العملاق، وتغطي الأثر بزولية. بعدها تشتري غراء ومنشطات ورغوة حلاقة وصلصال وجليتر من المتجر وتخلط السلايم على طاولة السلايم. تجمع عملات وجواهر وتبيع سلايماتك للزباين في محلك. مراحل تصعب ورتب من لاعب جديد لين ملك المجرات جميعاً، 200 مرحلة على 10 مستويات، كل مستوى 20 مرحلة أصعب من اللي قبله، برسوم كرتونية وعصا تحكم للجوال.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;600;800&display=swap" rel="stylesheet">
@@ -228,7 +228,7 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
     <button class="tile t4" data-go="myshop"><svg viewBox="0 0 64 64"><rect x="8" y="24" width="48" height="34" rx="4" fill="#fff"/><path d="M4 24 10 8h44l6 16z" fill="#ff4fa3"/><path d="M4 24h56v3a7 7 0 0 1-14 0 7 7 0 0 1-14 0 7 7 0 0 1-14 0 7 7 0 0 1-14 0z" fill="#1f0a36"/><path d="M14 44h36" stroke="#1f0a36" stroke-width="3"/><ellipse cx="22" cy="40" rx="6" ry="4" fill="#5ef0bf"/><ellipse cx="38" cy="40" rx="6" ry="4" fill="#ffd23f"/><path d="M50 30l4 5-4 5-4-5z" fill="#2fb6d0"/></svg><span><b>متجري</b><br><small id="tShop">بيع سلايماتك للزباين</small></span></button>
   </div>
   <section class="ranks">
-    <h2>مستواك: <span id="rankName">راسب</span></h2>
+    <h2>مستواك: <span id="rankName">لاعب جديد</span></h2>
     <div class="prog"><i id="rankBar" style="width:0"></i></div>
     <p class="mut" id="rankNext"></p>
     <div class="ladder" id="ladder"></div>
@@ -431,7 +431,7 @@ const IT={};
  ['p_drill','perk','حفارة سريعة',0,'#ffd23f','drill',{},'تاخذ المادة أسرع بربع الوقت، دائم',20]
 ].forEach(([id,cat,n,p,c,k,fx,d,gp])=>IT[id]={id,cat,n,p,c,k,fx,gp:gp||0,d:d||(cat==='dye'?(fx.scent?'يعطي السلايم ريحة حلوة':'يلوّن السلايم'):cat==='glit'?'يزيّن السلايم':cat==='ready'?'تقدر تستخدمه بدال الغراء والمنشط':'')});
 const TYPES={clear:'شفاف',classic:'كلاسيك',fluffy:'فلفي',butter:'بتر',cloud:'كلاود',crunchy:'مقرمش',jelly:'جيلي',glitter:'جليتر',glow:'يضوي',pearl:'لؤلؤي',stretchy:'مطاطي',snow:'ثلجي'};
-const RANKS=['راسب','واطي جداً','واطي','مبتدئ','جيد','جيد جداً','محترف','أسطوري','ملك العالم','ملك المجرات جميعاً'].map((n,i)=>[i*TIER,n]);
+const RANKS=['لاعب جديد','يشد حيله','نجم صاعد','متسلل شاطر','خبير السلايم','بطل البيوت','محترف التسلل','أسطورة','ملك العالم','ملك المجرات جميعاً'].map((n,i)=>[i*TIER,n]);
 const rankOf=d=>{let i=0;RANKS.forEach((r,k)=>{if(d>=r[0])i=k});return i};
 
 const O='stroke="#1f0a36" stroke-width="2" stroke-linejoin="round"';
