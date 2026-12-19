@@ -1934,7 +1934,7 @@ $('#gov').addEventListener('click',e=>{const t=e.target;
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>AID?{S,aid:AID}:{});
 /* الأبطال. الحفظ المحلي لا يعتمد على الاتصال. */
-const webConfig={apiKey:'',projectId:'slime-giants',appId:'1:1056846930007:web:823b795027484f42de4312',databaseURL:'https://slime-giants-default-rtdb.europe-west1.firebasedatabase.app'};
+const webConfig={apiKey:'AIzaSyDXWHATpksTbBXiPQD3gRjQuY7HxAgr7gc',projectId:'slime-giants',appId:'1:1056846930007:web:823b795027484f42de4312',databaseURL:'https://slime-giants-default-rtdb.europe-west1.firebasedatabase.app'};
 const lookFields={b:Object.keys(BODY),sk:SKINS.map((_,i)=>i),ey:Object.keys(EYES),hd:Object.keys(HEADS),hc:HAIRC.map((_,i)=>i),mo:Object.keys(MOUTHS),hn:Object.keys(HANDS),out:Object.keys(OUTS),hat:['',...Object.keys(HATS)],acc:['',...Object.keys(ACCS)]};
 const patterns=['dot','star','spark','heart','moon','crown','hex','bfly','sprinkle','leaf','flake','bubble','gem','pearl'],styles=Object.keys(TYPES);
 const num=(n,m=999999)=>clamp(Math.floor(+n||0),0,m),one=n=>num(n,15).toString(16);
