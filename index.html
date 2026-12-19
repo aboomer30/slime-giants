@@ -1189,7 +1189,7 @@ function guestMsg(from,d){
 function mpStart(){
  if(!MP||MP.role!=='host')return;
  if(MP.mode==='vs'&&MP.players.length<2)return flash('التحدي يحتاج لاعبين اثنين على الأقل');
- const mxL=Math.min(TOTAL,S.done+1);MP.L=clamp(MP.L,1,mxL);MP.inGame=true;
+ const mxL=TOTAL;MP.L=clamp(MP.L,1,mxL);MP.inGame=true;
  MP.players.forEach(q=>{if(q.id==='H'){q.name=S.name;q.col=myCol();q.done=S.done;q.shoes=!!S.perk.p_shoes;q.drill=!!S.perk.p_drill}});
  MP.net.bcast({t:'start',L:MP.L,players:MP.players,mode:MP.mode});startLevel(MP.L,MP.players,MP.mode);
 }
@@ -1253,7 +1253,7 @@ function renderMp(){
  else{
   h+=`<section class="sec" style="text-align:center"><h3>رمز الغرفة</h3><div class="code">${esc(MP.code)}</div><p class="mut">عط الرمز أصحابك. يفتحون نفس رابط اللعبة، ويضغطون «العب مع أصحابك» ثم «ادخل».</p></section>`;
   h+=`<section class="sec"><h3>اللاعبين (${MP.players.length} من 4)</h3><div style="display:flex;flex-direction:column;gap:8px">${MP.players.map(q=>`<div class="pl"><i style="background:${safeCol(q.col)}"></i>${esc(q.name)}${q.id===MP.me?' (انت)':''}${q.id==='H'?' · صاحب الغرفة':''}<small class="mut" style="margin-inline-start:auto">${RANKS[rankOf(q.done|0)][1]} · ${q.done|0}/${TOTAL}</small></div>`).join('')}</div></section>`;
-  if(MP.role==='host'){const mxL=Math.min(TOTAL,S.done+1),v=Math.min(MP.L,mxL);h+=`<section class="sec"><h3>نوع اللعب</h3><div class="row"><button class="sm ${MP.mode==='coop'?'ok':'ghost'}" id="mpCoop">مع بعض (فريق)</button><button class="sm ${MP.mode==='vs'?'ok':'ghost'}" id="mpVs">ضد بعض (تحدي)</button></div><p class="mut" style="margin-top:6px">${MP.mode==='vs'?'تحدي: كل واحد يجمع نقاط لنفسه، واللي يجمع أكثر خلال 3 دقايق يفوز. ما ينحسب من مراحلك.':'فريق: تتعاونون تاخذون من كل الأماكن وتغطونها وتهربون مع بعض.'}</p></section>`;h+=`<section class="sec"><h3>المرحلة</h3><p class="mut">اختار أي مرحلة من 1 لين ${mxL}.</p><input class="inp" id="mpLevel" type="number" inputmode="numeric" min="1" max="${mxL}" value="${v}" style="direction:ltr;text-align:center;margin-top:6px"><p id="mpLvName" class="mut" style="margin-top:6px">${esc(lvInfo(v).name)}</p></section><button class="big" id="mpGo">${MP.mode==='vs'?'ابدأ التحدي':'ابدأ اللعب'}</button>`}
+  if(MP.role==='host'){const mxL=TOTAL,v=clamp(MP.L,1,mxL);h+=`<section class="sec"><h3>نوع اللعب</h3><div class="row"><button class="sm ${MP.mode==='coop'?'ok':'ghost'}" id="mpCoop">مع بعض (فريق)</button><button class="sm ${MP.mode==='vs'?'ok':'ghost'}" id="mpVs">ضد بعض (تحدي)</button></div><p class="mut" style="margin-top:6px">${MP.mode==='vs'?'تحدي: كل واحد يجمع نقاط لنفسه، واللي يجمع أكثر خلال 3 دقايق يفوز. ما ينحسب من مراحلك.':'فريق: تتعاونون تاخذون من كل الأماكن وتغطونها وتهربون مع بعض.'}</p></section>`;h+=`<section class="sec"><h3>المرحلة</h3><p class="mut">اختار أي مرحلة من 1 لين ${mxL}. كل ما زاد الرقم صار البيت أصعب. وفي «مع بعض» تنحسب المرحلة بس للي هي مرحلته الجاية.</p><input class="inp" id="mpLevel" type="number" inputmode="numeric" min="1" max="${mxL}" value="${v}" style="direction:ltr;text-align:center;margin-top:6px"><p id="mpLvName" class="mut" style="margin-top:6px">${esc(lvInfo(v).name)}</p></section><button class="big" id="mpGo">${MP.mode==='vs'?'ابدأ التحدي':'ابدأ اللعب'}</button>`}
   else h+=`<p class="note">${MP.mode==='vs'?'ضد بعض (تحدي)':'مع بعض (فريق)'} · بتلعبون المرحلة ${MP.L}: ${esc(lvInfo(MP.L).name)}. انتظر صاحب الغرفة يبدأ.</p>`;
   h+=`<button class="ghost" id="mpOut">اطلع من الغرفة</button>`;
  }
@@ -1266,8 +1266,8 @@ $('#mpBody').addEventListener('click',e=>{const t=e.target;
  if(t.closest('#mpGo'))return mpStart();
  if(t.closest('#mpCoop')||t.closest('#mpVs')){if(MP&&MP.role==='host'){MP.mode=t.closest('#mpVs')?'vs':'coop';lobbyCast(true)}return}
 });
-$('#mpBody').addEventListener('change',e=>{if(e.target.id==='mpName'){S.name=e.target.value.trim().slice(0,14);save()}});
-$('#mpBody').addEventListener('input',e=>{if(e.target.id==='mpLevel'&&MP){const v=clamp(Math.round(+e.target.value)||1,1,Math.min(TOTAL,S.done+1));MP.L=v;$('#mpLvName').textContent=lvInfo(v).name;lobbyCast(false)}});
+$('#mpBody').addEventListener('change',e=>{if(e.target.id==='mpLevel'&&MP)e.target.value=MP.L;if(e.target.id==='mpName'){S.name=e.target.value.trim().slice(0,14);save()}});
+$('#mpBody').addEventListener('input',e=>{if(e.target.id==='mpLevel'&&MP){const v=clamp(Math.round(+e.target.value)||1,1,TOTAL);MP.L=v;$('#mpLvName').textContent=lvInfo(v).name;lobbyCast(false)}});
 $('#mpBack').addEventListener('click',()=>{mpLeave();MPERR='';show('hub')});
 addEventListener('pagehide',()=>mpLeave());
 
