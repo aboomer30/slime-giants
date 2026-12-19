@@ -646,8 +646,8 @@ function makeSlime(o){
  const B=IT[o.base];let t=B.cat==='ready'?B.fx.type:B.fx.base;
  const tex=o.adds.map(i=>IT[i].fx.tex);
  for(const k of['crunchy','butter','cloud','snow','fluffy','jelly','stretchy'])if(tex.includes(k)){t=k;break}
- const col=[[B.c,1.2]];if(o.th)col.push([o.th.mc,2.8]);
- o.dyes.forEach(i=>{if(IT[i].fx.dye)col.push([IT[i].c,1.3])});
+ const dy=o.dyes.filter(i=>IT[i].fx.dye),col=[[B.c,dy.length?.6:1.2]];if(o.th)col.push([o.th.mc,dy.length?.8:2.8]);
+ dy.forEach(i=>col.push([IT[i].c,3]));
  if(['fluffy','cloud','snow'].includes(t))col.push(['#ffffff',.5]);
  const g=o.gl.map(i=>[IT[i].fx.shape,IT[i].c,IT[i].fx.rb?1:0]);
  if(o.th)g.unshift([o.th.shape,o.th.glc,o.th.rb?1:0]);
@@ -690,7 +690,7 @@ function renderCraft(){
    const lo=M.c-M.w/2,hi=M.c+M.w/2;
    if(!M.r)$('#mixMsg').textContent=M.v<lo?(M.v<lo-.15?'يلصق وايد… زيد منشط':'يلصق شوي'):M.v>hi?(M.v>hi+.1?'قاسي ويتقطع!':'قاسي شوي'):'مضبوط! كمل حرّك';
    $('#doneBtn').disabled=!(M.sp>=1&&M.pend<.004&&(M.r||M.v>0));
-   const s={...M.s,a:M.s.a*(.55+.45*clamp(M.v/M.c,0,1))};drawBowl(c,w,hh,s,M.tm,M.st?1:0,M.v,lo,hi);
+   drawBowl(c,w,hh,M.s,M.tm,M.st?1:0,M.v,lo,hi);
   };craftRaf=requestAnimationFrame(tick);
  }else{
   const R=CS.res;
