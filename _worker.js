@@ -11,6 +11,34 @@ async function cloudAPI(db,path,data){
   if(typeof data.auth!=='string'||!/^[a-f0-9]{64}$/.test(data.auth))return error(400);
   const account=await hash('sg-account-v1:'+data.auth);
   const {rev,body,op}=data;
+  // Only an opaque, short-lived envelope crosses devices. Redemption is atomic.
+  if(path==='pair-take'){
+    const ticket=await hash('sg-link-v1:'+data.auth);
+    const row=await db.prepare('DELETE FROM device_links WHERE ticket=? AND deadline>unixepoch() RETURNING envelope').bind(ticket).first();
+    return row?reply(row):error(410);
+  }
+  if(path.startsWith('pair-')){
+    if(typeof data.link!=='string'||!/^[a-f0-9]{64}$/.test(data.link))return error(400);
+    const ticket=await hash('sg-link-v1:'+data.link);
+    if(path==='pair-create'){
+      if(!valid(rev,2147483647)||!rev||typeof body!=='string'||body.length!==96||!/^[a-zA-Z0-9+/]+={0,2}$/.test(body))return error(400);
+      await db.prepare('DELETE FROM device_links WHERE deadline<=unixepoch()').run();
+      const row=await db.prepare(`INSERT INTO device_links(account,ticket,envelope,deadline)
+        SELECT account,?,?,unixepoch()+120 FROM game_saves WHERE account=? AND revision=?
+        ON CONFLICT(account) DO UPDATE SET ticket=excluded.ticket,envelope=excluded.envelope,deadline=excluded.deadline
+        RETURNING deadline`).bind(ticket,body,account,rev).first();
+      return row?reply({ttl:120}):error(409);
+    }
+    if(path==='pair-cancel'){
+      await db.prepare('DELETE FROM device_links WHERE account=? AND ticket=?').bind(account,ticket).run();
+      return reply({ok:true})
+    }
+    if(path==='pair-status'){
+      const row=await db.prepare('SELECT deadline-unixepoch() AS remaining FROM device_links WHERE account=? AND ticket=?').bind(account,ticket).first();
+      return reply({remaining:row?Math.max(0,row.remaining):0})
+    }
+    return error(400)
+  }
   if(path==='pull'||path==='previous'){
     const row=await db.prepare(path==='pull'?
       'SELECT revision,operation,CASE WHEN revision=? THEN NULL ELSE payload END AS body FROM game_saves WHERE account=?':

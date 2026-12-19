@@ -274,6 +274,9 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
 #gov summary{cursor:pointer;color:#92f7d6;margin:10px auto}
 #mpBody .pav{width:67px;height:76px}#lantern{position:absolute;right:16px;bottom:calc(213px + env(safe-area-inset-bottom));padding:9px 15px;border-radius:22px;background:#ffde7f;color:#261146;font-weight:800;touch-action:manipulation}
 @media(max-height:500px){#lantern{right:148px;bottom:84px}}
+#pairArt canvas{display:block;width:min(100%,272px);height:auto;margin:10px auto;border-radius:14px;image-rendering:pixelated}
+.pairBox{text-align:center;line-height:1.55}.pairBox b{color:#86ffe0}.pairBox p{margin:7px 0}.pairBox h2{margin-bottom:10px}
+#showPair{width:100%}#showPair:disabled{opacity:.5}
 </style>
 </head>
 <body>
@@ -2188,7 +2191,7 @@ function drawChart(){
  $('#podium').innerHTML=[1,0,2].filter(i=>players[i]).map(i=>`<button data-position="${i}"><canvas></canvas><b>${title(players[i])}</b><span>${players[i].done} مرحلة</span><strong style="height:${[78,57,40][i]}px;background:${['#ffdb61','#c1d9f4','#ffab82'][i]}">${i+1}</strong></button>`).join('');
  $('#chart').innerHTML=players.map((p,i)=>`<button class="runner" data-position="${i}"><strong>${i+1}</strong><canvas></canvas><span>${title(p)}<small>${RANKS[rankOf(p.done)][1]} · ${p.tot} سلايم</small></span><b>${p.done} مرحلة</b>‹</button>`).join('');
  document.querySelectorAll('[data-position]').forEach(b=>{const i=+b.dataset.position,p=players[i];avatar(b.querySelector('canvas'),p.col,p.look);b.onclick=()=>showPlayer(p,i+1)});
- $('#result').textContent=players.length?'اضغط على اللاعب عشان تشوف بطاقته.':'ما شارك أحد للحين. تقدر تكون أول بطل!'
+ $('#result').textContent=players.length?'اضغط على اللاعب عشان تشوف بطاقته.':'ما شارك أحد للحين. الترتيب اختياري، تقدر تكون أول بطل!'
 }
 async function renderChamp(more=false){
  const seq=++listToken,id=AID;
@@ -2346,10 +2349,13 @@ async function seal(key,record){
  let s='';for(let i=0;i<packed.length;i+=8192)s+=String.fromCharCode(...packed.subarray(i,i+8192));
  return btoa(s)
 }
-async function unseal(key,body){
+async function openEnvelope(key,body){
  const data=Uint8Array.from(atob(body),c=>c.charCodeAt(0));
  const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},key,data.slice(12));
- const rec=JSON.parse(new TextDecoder().decode(plain));
+ return JSON.parse(new TextDecoder().decode(plain))
+}
+async function unseal(key,body){
+ const rec=await openEnvelope(key,body);
  if(rec?.S?.v!==1||!Array.isArray(rec.S.sl)||typeof rec.name!=='string'||!ACOLS.includes(rec.col))throw Error('format');
  delete rec.S._sync;return rec
 }
@@ -2372,6 +2378,7 @@ const syncedText='محفوظ بالسحابة ✓';
 function syncLabel(id){return cloudStatus.get(id)||'نتأكد من آخر حفظ…'}
 function statusFor(id,msg){
  cloudStatus.set(id,msg);
+ if(id===AID&&$('#showPair'))$('#showPair').disabled=msg!==syncedText;
  if(id===AID)document.querySelectorAll('[data-sync-status]').forEach(n=>n.textContent=msg);
 }
 function cloudPanel(){
@@ -2490,25 +2497,111 @@ function startCloud(){
  localStorage.setItem(cloudSlot(AID),code);S=st;
  statusFor(AID,'جاري المزامنة…');renderMe();manageCloud();syncAccount(AID)
 }
+// The QR carries a short-lived random ticket, never the persistent recovery code.
+let activeLink=null;
+function closeLink(cancel=true){
+ const current=activeLink;
+ if(!current)return;
+ activeLink=null;clearInterval(current.timer);
+ current.canvas?.remove();
+ if(cancel&&current.sent)vaultCall('pair-cancel',current.auth,{link:current.link}).catch(()=>{})
+}
+async function showLink(){
+ const id=AID,code=secretOf(id);
+ if(!code||!S?._sync?.rev||S._sync.dirty||syncLabel(id)!==syncedText)return;
+ closeLink();
+ const current=activeLink={};
+ govShow(`<div class="pairBox"><h2>ربط جهاز ثاني</h2><b>${esc(S.name)} · ${num(S.done,200)} مرحلة</b>
+ <p>وجّه كاميرا الآيباد للباركود، واضغط الرابط اللي يطلع لك.</p>
+ <div id="pairArt"></div><b role="status" id="pairTime">نجهّز الباركود…</b>
+ <p class="mut">لجهازك فقط. أي شخص يمسح الباركود يقدر يدخل حسابك. لا تصوّره أو ترسله.</p></div>
+ <button class="big" id="pairAgain" hidden>باركود جديد</button><button class="ghost" data-close>سكّر</button>`);
+ const output=$('#pairTime'),refresh=$('#pairAgain');
+ const finish=msg=>{
+  if(current!==activeLink)return;
+  closeLink();output.textContent=msg;refresh.hidden=false
+ };
+ try{
+  const ticket=sessionCode(),[{toCanvas},source,transfer]=await Promise.all([import('/qr.js'),vaultKeys(code),vaultKeys('device-link/v1/'+ticket)]);
+  const canvas=document.createElement('canvas');canvas.setAttribute('aria-label','باركود ربط الحساب');
+  await toCanvas(canvas,homeURL+'#pair='+ticket,{errorCorrectionLevel:'Q',margin:4,scale:9,color:{dark:'#190e35',light:'#ffffff'}});
+  canvas.removeAttribute('style');
+  const body=await seal(transfer.key,{code});
+  if(current!==activeLink||AID!==id)return;
+  current.auth=source.auth;current.link=transfer.auth;
+  const payload={link:current.link,body,rev:S._sync.rev},at=Date.now();
+  const row=await vaultCall('pair-create',source.auth,payload);
+  current.sent=true;
+  if(current!==activeLink||AID!==id){vaultCall('pair-cancel',source.auth,{link:current.link}).catch(()=>{});return}
+  current.canvas=canvas;$('#pairArt').append(canvas);
+  let end=at+row.ttl*1000,next=Date.now()+3000,checking=false;
+  const tick=async()=>{
+   if(current!==activeLink)return;
+   const left=Math.ceil((end-Date.now())/1000);
+   if(left<=0)return finish('انتهت الدقيقتين. تقدر تطلع باركود جديد.');
+   output.textContent='لمرة واحدة · باقي '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+   if(document.hidden||checking||Date.now()<next)return;
+   checking=true;next=Date.now()+4500;
+   try{
+    const r=await vaultCall('pair-status',source.auth,{link:current.link});
+    if(!r.remaining)return finish('انستخدم الباركود أو انتهى. تأكّد من حسابك بالجهاز الثاني.');
+    end=Math.min(end,Date.now()+r.remaining*1000);
+   }catch{}finally{checking=false}
+  };
+  current.timer=setInterval(tick,500);tick()
+ }catch(e){finish(e.message==='409'?'رجع لصفحتك واضغط «زامن الآن» أول.':'تعذّر تجهيز الباركود. تأكد من الإنترنت وجرّب مرة ثانية.')}
+}
+function readPair(){
+ if(!cloudSite||!location.hash.startsWith('#pair='))return false;
+ const ticket=location.hash.slice(6);
+ history.replaceState(null,'',location.pathname);
+ closeLink();
+ if(cur==='play'||MP){flash('ارجع لصفحتك وامسح الباركود مرة ثانية');return true}
+ if(!AID){accMode=ACC.list.length?'pick':'new';show('acc')}
+ govShow('<h2>ربط الحساب</h2><p id="pairResult" role="status">جاري فتح حسابك…</p><button class="ghost" data-close>رجوع</button>');
+ const output=$('#pairResult');
+ (async()=>{
+  if(!/^[a-f0-9]{32}$/.test(ticket))throw Error('410');
+  const keys=await vaultKeys('device-link/v1/'+ticket);
+  const row=await vaultCall('pair-take',keys.auth);
+  const {code}=await openEnvelope(keys.key,row.envelope);
+  if(!output.isConnected||!$('#gov').classList.contains('on'))return;
+  await loginVault(code,output)
+ })().catch(e=>{output.textContent=e.message==='410'?'انتهى الباركود أو سبق استخدامه. اعرض باركود جديد من جهازك الأول.':'ما اكتمل الربط. تأكد من الاتصال وامسح باركود جديد من جهازك الأول.'});
+ return true
+}
+window.addEventListener('pagehide',()=>closeLink());
+window.addEventListener('hashchange',readPair);
+document.addEventListener('click',e=>{
+ if(e.target.closest('[data-close]'))closeLink();
+ if(e.target.closest('#showPair,#pairAgain'))showLink()
+});
+
 function manageCloud(){
  if(!secretOf(AID))return;
- govShow(`<h2>ربط جهاز ثاني</h2><b data-sync-status>${esc(syncLabel(AID))}</b><p>انتظر «محفوظ بالسحابة». افتح نفس اللعبة بالجهاز الثاني واختر «دخول بحساب سحابي موجود» والصق رمزك.</p><p class="mut">احتفظ بالرمز بمكان آمن. اللي عنده الرمز يقدر يدخل حسابك ويغيّره. لا ترسله بالدردشة أو لأصحابك.</p>
+ govShow(`<h2>ربط جهاز ثاني</h2><b data-sync-status>${esc(syncLabel(AID))}</b><p>بعد علامة الحفظ، اعرض الباركود وامسحه بكاميرا الجهاز الثاني. صالح لدقيقتين ولمرة وحدة.</p>
+ <button class="big" id="showPair" ${syncLabel(AID)===syncedText?'':'disabled'}>اعرض باركود الربط</button>
+ <b>أو استخدم رمز الحساب الدائم</b><p class="mut">احتفظ بالرمز بمكان آمن. اللي عنده الرمز يقدر يدخل حسابك ويغيّره. لا ترسله بالدردشة أو لأصحابك.</p>
  <button class="big" id="showKey">أظهر رمز الحساب</button><input id="recovery" class="inp" dir="ltr" aria-label="رمز الحساب السحابي" readonly hidden><button class="big" id="copyKey" hidden>انسخ الرمز</button>
  <details><summary>النسخ الاحتياطية وإدارة الحساب</summary><button class="link" id="previousCloud">استرجع الحفظ السابق كنسخة محلية</button><br><button class="link" id="unlinkCloud">افصل هذا الجهاز</button><br><button class="link" id="eraseCloud">احذف الحفظ السحابي</button></details>
  <p id="cloudError" role="status"></p><button class="ghost" data-close>تم</button>`)
 }
 function joinCloud(){
- govShow('<h2>دخول بحساب سحابي موجود</h2><p>من الجهاز الأول افتح «صفحتي» ثم «ربط جهاز ثاني». الصق رمز الحساب هنا. الحسابات الموجودة على هالجهاز بتبقى محفوظة.</p><input id="vaultCode" class="inp" dir="ltr" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="رمز الحساب السحابي"><p id="cloudError" role="status"></p><button class="big" id="fetchCloud">دخول</button><button class="ghost" data-close>رجوع</button>')
+ govShow('<h2>دخول بحساب سحابي موجود</h2><p>من الجهاز الأول افتح «صفحتي» ثم «ربط جهاز ثاني». امسح الباركود بكاميرا الجهاز الثاني أو الصق رمز الحساب هنا. الحسابات الموجودة على هالجهاز بتبقى محفوظة.</p><input id="vaultCode" class="inp" dir="ltr" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="رمز الحساب السحابي"><p id="cloudError" role="status"></p><button class="big" id="fetchCloud">دخول</button><button class="ghost" data-close>رجوع</button>')
 }
 async function fetchCloud(){
  const code=$('#vaultCode').value.replace(/[-\s]/g,'').toLowerCase();
  if(!/^[0-9a-f]{32}$/.test(code))throw Error('code');
+ return loginVault(code,$('#vaultCode'))
+}
+async function loginVault(code,field){
+ if(!/^[0-9a-f]{32}$/.test(code))throw Error('code');
  const same=ACC.list.find(a=>secretOf(a.id)===code);
  if(same){$('#gov').classList.remove('on');if(same.pin){AID=null;accMode='pin';accSel=same.id;show('acc')}else openAcc(same.id);return}
- const field=$('#vaultCode'),keys=await vaultKeys(code),r=await vaultCall('pull',keys.auth),rec=await unseal(keys.key,r.body);
+ const keys=await vaultKeys(code),r=await vaultCall('pull',keys.auth),rec=await unseal(keys.key,r.body);
  if(!field.isConnected||!$('#gov').classList.contains('on'))return;
  const id=newProfile(rec,code,r.revision);
- field.value='';$('#gov').classList.remove('on');openAcc(id);flash('ارتبط الحساب · حط رقم سري لهالجهاز من عدّل حسابي')
+ if(field.tagName==='INPUT')field.value='';$('#gov').classList.remove('on');openAcc(id);flash('ارتبط الحساب · حط رقم سري لهالجهاز من عدّل حسابي')
 }
 async function cloudAction(b){
  const id=AID;
@@ -2563,6 +2656,7 @@ setInterval(()=>{if(!document.hidden&&secretOf(AID)&&cloudSafe(AID))queueSync(AI
 
 function boot(d){
  loadAcc();
+ if(readPair())return;
  if(d&&d.aid&&d.S&&d.S.v===1&&accOf(d.aid)){AID=d.aid;S=JSON.parse(JSON.stringify(d.S));norm();show('me');cloud();return}
  entry();
 }

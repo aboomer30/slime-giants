@@ -9,3 +9,10 @@ CREATE TABLE IF NOT EXISTS game_saves(
   operation TEXT NOT NULL,
   updated INTEGER NOT NULL DEFAULT (unixepoch())
 );
+CREATE TABLE IF NOT EXISTS device_links (
+  account TEXT PRIMARY KEY REFERENCES game_saves(account) ON DELETE CASCADE,
+  ticket TEXT NOT NULL UNIQUE,
+  envelope TEXT NOT NULL,
+  deadline INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS device_link_expiry ON device_links(deadline);
