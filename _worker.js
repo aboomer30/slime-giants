@@ -6,13 +6,43 @@ const error=status=>reply({error:status},status);
 const voucher=s=>typeof s==='string'&&/^[a-f0-9]{32}$/.test(s);
 const valid=(x,m)=>Number.isInteger(x)&&x>=0&&x<=m;
 
+// A random capability authorizes one encrypted save. Only its digest is stored.
+async function cloudAPI(db,path,data){
+  if(typeof data.auth!=='string'||!/^[a-f0-9]{64}$/.test(data.auth))return error(400);
+  const account=await hash('sg-account-v1:'+data.auth);
+  const {rev,body,op}=data;
+  if(path==='pull'||path==='previous'){
+    const row=await db.prepare(path==='pull'?
+      'SELECT revision,operation,CASE WHEN revision=? THEN NULL ELSE payload END AS body FROM game_saves WHERE account=?':
+      'SELECT revision,operation,previous AS body FROM game_saves WHERE revision=? AND account=?')
+      .bind(valid(rev,2147483647)?rev:0,account).first();
+    return row?reply(row):error(404);
+  }
+  if(!valid(rev,2147483646))return error(400);
+  if(path==='remove'&&rev>0){
+    const gone=await db.prepare('DELETE FROM game_saves WHERE account=? AND revision=? RETURNING revision').bind(account,rev).first();
+    return gone?reply({ok:true}):error(409);
+  }
+  if(path!=='save'||!voucher(op)||typeof body!=='string'||body.length<64||body.length>600000||!/^[a-zA-Z0-9+/]+={0,2}$/.test(body))return error(400);
+  const row=rev===0?
+    await db.prepare('INSERT INTO game_saves(account,revision,payload,operation) VALUES(?,1,?,?) ON CONFLICT(account) DO NOTHING RETURNING revision').bind(account,body,op).first():
+    await db.prepare('UPDATE game_saves SET revision=revision+1, previous=payload, payload=?, operation=?, updated=unixepoch() WHERE account=? AND revision=? RETURNING revision').bind(body,op,account,rev).first();
+  if(row)return reply(row);
+  // A lost response can be retried using the same operation.
+  const known=await db.prepare('SELECT revision FROM game_saves WHERE account=? AND operation=? AND revision=?').bind(account,op,rev+1).first();
+  return known?reply(known):error(409);
+}
+
 async function api(req,db,url){
   if(url.origin!=='https://slime-giants.pages.dev'||req.headers.get('Origin')!==url.origin||
      req.method!=='POST'||req.headers.get('Content-Type')!=='application/json')return error(403);
-  if(Number(req.headers.get('Content-Length')||0)>1024)return error(413);
+  const vault=url.pathname.startsWith('/api/cloud/');
+  const limit=vault?601024:1024;
+  if(!req.headers.has('Content-Length')||Number(req.headers.get('Content-Length'))>limit)return error(413);
   const data=await req.json().catch(()=>null);
   if(!data)return error(400);
   const route=url.pathname;
+  if(vault)return cloudAPI(db,route.slice('/api/cloud/'.length),data);
   if(route==='/api/claim'){
     if(!voucher(data.code)||!voucher(data.recipient))return error(400);
     const owner=await hash('recipient:'+data.recipient);
