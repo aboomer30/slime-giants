@@ -1,0 +1,19 @@
+{
+  "rules": {
+    "players": {
+      ".read": "query.orderByChild == 'score' && query.limitToLast != null && query.limitToLast <= 51",
+      ".indexOn": ["score"],
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid && auth.token.firebase.sign_in_provider === 'anonymous'",
+        ".read": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['score','look','moves','sold','slimes'])",
+        "score": {".validate":"newData.isNumber() && newData.val() >= 0 && newData.val() <= 200999999 && newData.val() % 1 === 0"},
+        "look": {".validate":"newData.isString() && newData.val().matches(/^[0-9]{11}$/)"},
+        "moves": {".validate":"newData.isNumber() && newData.val() >= 1 && newData.val() <= 255 && newData.val() % 1 === 0"},
+        "sold": {".validate":"newData.isNumber() && newData.val() >= 0 && newData.val() <= 999999 && newData.val() % 1 === 0"},
+        "slimes": {".validate":"newData.isString() && newData.val().matches(/^([0-9a-f]{12}){0,6}$/)"},
+        "$other": {".validate":false}
+      }
+    }
+  }
+}

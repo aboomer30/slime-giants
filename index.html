@@ -226,6 +226,27 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
 #toss[hidden]{display:none}
 @media(min-width:901px){.tiles{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:620px){.htxt{padding:14px 16px;gap:7px}#heroCv{height:29vh}.hud{gap:4px}.hp{font-size:13px;padding:4px 7px}}
+#champ .cb{max-width:720px}
+.arena{margin:15px 0 0;padding:18px 8px 0;border-radius:28px;text-align:center;background:radial-gradient(ellipse at 50% 100%,#a451cb,transparent 74%),linear-gradient(160deg,#593192,#371957);overflow:hidden}
+.arena>p:first-child{color:var(--mint);font-weight:800;letter-spacing:1px}
+.arena h2{font-size:34px;color:var(--sun);line-height:1.35}
+#podium{display:flex;align-items:end;justify-content:center;gap:5px;padding-top:12px;direction:ltr}
+#podium button{width:32%;background:none;padding:0;color:white;direction:rtl;font-size:14px}
+#podium b,#podium span{display:block}
+#podium canvas{width:100%;height:91px}
+#podium strong{display:block;margin-top:6px;color:#301546;border-radius:14px 14px 0 0;font-size:22px;padding-top:6px}
+#champ .sec p{line-height:1.55;margin:5px 0 12px}
+#chart{display:grid;gap:8px}
+.runner{display:flex;align-items:center;gap:9px;padding:6px 12px;border-radius:18px;background:var(--card);color:white;text-align:start}
+.runner strong{color:var(--sun);min-width:24px}
+.runner canvas{width:56px;height:63px}
+.runner span{flex:1}.runner small{display:block;color:var(--mut)}
+.trophy{text-align:center}.trophy h2{color:var(--sun)}.trophy>canvas{width:180px;height:160px;align-self:center}
+.samples{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.samples div{background:#26163e;border-radius:15px;font-size:13px;padding-bottom:6px}
+.samples canvas{display:block;width:100%;height:60px}
+#joinbox button{min-height:44px}
+#result:empty{display:none}
 #atlasGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding-top:16px}
 @media(max-width:690px){#atlasGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #atlasGrid article{background:#48296c;text-align:center;border-radius:21px;overflow:hidden;padding-bottom:10px}
@@ -233,7 +254,7 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
 #atlasGrid small{color:#edcffd;font-size:14px}
 #atlasGrid h3{font-size:17px}
 #atlasGrid article:last-child{grid-column:1/-1;background:linear-gradient(120deg,#272058,#683980);border:2px solid #ffc840}
-
+#atlasBtn{color:var(--mint);min-height:38px}
 @media(max-height:500px){#toss{right:150px;bottom:26px}#mini{bottom:12px;opacity:.66}}
 </style>
 </head>
@@ -262,11 +283,11 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
       <div class="facts" id="hFacts"></div>
       <button id="goBtn" class="big">ادخل البيت</button>
       <button class="ghost" data-go="mp">العب مع أصحابك</button>
-      <div class="row"><button class="sm ghost" id="sound"></button><button class="sm ghost" id="fear"></button></div>
+      <button id="atlasBtn" class="link">تعرّف على العمالقة الـ١٧</button><div class="row"><button class="sm ghost" id="sound"></button><button class="sm ghost" id="fear"></button></div>
     </div>
   </div>
   <div class="tiles">
-    <button class="tile" style="background:#ffab75" id="atlasBtn"><svg viewBox="0 0 64 64"><rect x="6" y="14" width="52" height="44" rx="17" fill="#854c39"/><path d="M16 17L22 3 31 10 47 5 50 17" fill="#a8f88d"/><circle cx="21" cy="32" r="9" fill="white"/><circle cx="43" cy="32" r="9" fill="white"/><circle cx="23" cy="33" r="5" fill="#261735"/><circle cx="41" cy="33" r="5" fill="#261735"/><path d="M26 46Q32 53 38 46" stroke="#261735" stroke-width="3" fill="none"/></svg><span><b>دليل العمالقة</b><br><small>شوف كل عملاق وشنو تاخذ من بيته</small></span></button>
+    <button class="tile" style="background:#ffab75" data-go="champ"><svg viewBox="0 0 64 64"><path d="M16 12H5Q4 33 23 33M48 12H59Q60 33 41 33M32 37V52M19 54H45" fill="none" stroke="#321548" stroke-width="6" stroke-linecap="round"/><path fill="#fff5ce" d="M14 6H50V20A18 18 0 0 1 14 20Z"/><path fill="#ff579c" d="M32 10L35 17 43 18 37 24 38 31 32 27 25 31 27 24 21 18 29 17Z"/></svg><span><b>الأبطال</b><br><small>الترتيب وشخصيات اللاعبين وسلايماتهم</small></span></button>
     <button class="tile t1" data-go="shop"><svg viewBox="0 0 64 64"><path d="M6 22 12 8h40l6 14z" fill="#fff"/><path d="M6 22h52v4a6 6 0 0 1-13 0 6 6 0 0 1-13 0 6 6 0 0 1-13 0 6 6 0 0 1-13 0z" fill="#1f0a36"/><rect x="10" y="30" width="44" height="28" rx="3" fill="#fff"/><rect x="16" y="38" width="12" height="20" fill="#1f0a36"/><rect x="34" y="38" width="14" height="10" rx="2" fill="#5ef0bf"/></svg><span><b>المتجر</b><br><small>غراء، منشطات، رغوة، صلصال، جليتر</small></span></button>
     <button class="tile t2" data-go="craft"><svg viewBox="0 0 64 64"><rect x="4" y="44" width="56" height="8" rx="3" fill="#1f0a36"/><path d="M12 26h40q0 18-20 18T12 26z" fill="#fff"/><path d="M16 27q4-9 16-9t16 9z" fill="#ff4fa3"/><path d="M40 6l-6 22" stroke="#1f0a36" stroke-width="4" stroke-linecap="round"/></svg><span><b>طاولة السلايم</b><br><small id="tCraft">اخلط وسوّ سلايمك</small></span></button>
     <button class="tile t3" data-go="coll"><svg viewBox="0 0 64 64"><rect x="16" y="6" width="32" height="10" rx="3" fill="#1f0a36"/><rect x="12" y="16" width="40" height="42" rx="10" fill="#fff"/><path d="M16 40q8-10 16-4t16-2v12q0 8-8 8H24q-8 0-8-8z" fill="#ff4fa3"/><circle cx="26" cy="46" r="2.5" fill="#ffd23f"/><circle cx="36" cy="50" r="2" fill="#fff"/></svg><span><b>مجموعتي</b><br><small id="tColl">0 سلايم</small></span></button>
@@ -331,6 +352,16 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
 </section>
 
 <section class="scr" id="atlas"><header class="bar"><button class="back" data-go="hub">رجوع</button><h2>دليل العمالقة</h2></header><div class="cb" id="atlasGrid"></div></section>
+<section class="scr" id="champ">
+ <header class="bar"><button class="back" data-go="hub">رجوع</button><h2>الأبطال</h2><button class="sm ghost" id="refresh">تحديث</button></header>
+ <div class="cb">
+  <div class="arena"><p>كأس السلايم</p><h2>أبطال البيوت</h2><p>الأكثر مراحل، وبالتعادل الأكثر صنعًا للسلايم</p><div id="podium"></div></div>
+  <div id="joinbox" class="sec"></div>
+  <p role="status" class="mut" id="result"></p>
+  <div id="chart"></div>
+  <button id="moreChamp" class="ghost" hidden>شوف الباقي</button>
+ </div>
+</section>
 <section id="play" class="scr">
   <canvas id="cv"></canvas>
   <div class="hud">
@@ -527,7 +558,7 @@ const fresh=()=>({v:1,coins:120,done:0,pend:null,inv:{g_white:1,a_borax:1,f_shav
 const norm=()=>{S.inv=S.inv||{};S.sl=S.sl||[];S.gems=S.gems||0;S.perk=S.perk||{};S.shop=S.shop||{sh:[],n:3,sign:0,deco:0,q:[],next:0};S.friends=Array.isArray(S.friends)?S.friends:[];S.look=sanLook(S.look);S.own=S.own&&typeof S.own==='object'&&!Array.isArray(S.own)?S.own:{}};
 function loadLocal(){try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.v===1)return j}catch(e){}return null}
 let dref=null,writing=false,again=false;
-function save(){S.ts=Date.now();if(AID)try{localStorage.setItem(skey(AID),JSON.stringify(S))}catch(e){}push();}
+function save(){S.ts=Date.now();if(AID)try{localStorage.setItem(skey(AID),JSON.stringify(S))}catch(e){}push();queueScore()}
 async function push(){if(!dref)return;if(writing){again=true;return}writing=true;try{await dref.set(JSON.parse(JSON.stringify(S)))}catch(e){}writing=false;if(again){again=false;push()}}
 async function cloud(){
  try{
@@ -550,7 +581,7 @@ function show(n){
  if(cur==='play'&&n!=='play')stopLoop();
  cur=n;document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===n));
  coinsUI();
- if(n==='hub')renderHub();else if(n==='shop')renderShop();else if(n==='craft'){if(!CS||CS.ph==='res')newCS();renderCraft()}else if(n==='coll'){collN=60;renderColl()}else if(n==='myshop'){selSh=-1;renderMyShop()}else if(n==='mp')renderMp();else if(n==='guide')renderGuide();else if(n==='avatar')renderAvatar();else if(n==='closet'){clTry=null;clEmo='';renderCloset()}else if(n==='me')renderMe();else if(n==='acc')renderAcc();
+ if(n==='champ')renderChamp();else if(n==='hub')renderHub();else if(n==='shop')renderShop();else if(n==='craft'){if(!CS||CS.ph==='res')newCS();renderCraft()}else if(n==='coll'){collN=60;renderColl()}else if(n==='myshop'){selSh=-1;renderMyShop()}else if(n==='mp')renderMp();else if(n==='guide')renderGuide();else if(n==='avatar')renderAvatar();else if(n==='closet'){clTry=null;clEmo='';renderCloset()}else if(n==='me')renderMe();else if(n==='acc')renderAcc();
  if(n!=='play')scrollTo(0,0);
 }
 document.addEventListener('click',e=>{
@@ -1790,7 +1821,7 @@ function openAcc(id){
  const a=accOf(id);if(!a)return entry();
  mpLeave();AID=id;ACC.last=id;saveAcc();
  S=loadSave(id)||fresh();S.name=a.name;norm();
- dref=null;newCS();show('me');cloud();
+ dref=null;newCS();show('me');cloud();queueScore();
 }
 function entry(){
  AID=null;
@@ -1896,12 +1927,129 @@ $('#gov').addEventListener('click',e=>{const t=e.target;
   a.name=n;a.col=accCol;if(pin)a.pin=ph(a.id,pin);else if($('#edNoPin')&&$('#edNoPin').checked)a.pin='';
   S.name=n;saveAcc();save();$('#gov').classList.remove('on');flash('انحفظ');return renderMe()}
  if(t.closest('#mvCopy')){const ta=$('#mvCode');const done=()=>flash('انسخ الرمز!');const fb=()=>{ta.focus();ta.select();flash('ظلّل الرمز وانسخه')};try{navigator.clipboard.writeText(ta.value).then(done,fb)}catch(_){fb()}return}
- if(t.closest('#delYes')){const id=AID;ACC.list=ACC.list.filter(a=>a.id!==id);if(ACC.last===id)ACC.last=null;saveAcc();try{localStorage.removeItem(skey(id))}catch(_){}$('#gov').classList.remove('on');mpLeave();flash('انحذف الحساب');return entry()}
+ if(t.closest('#delYes')){if(enrolled()){flash('انسحب من الأبطال أول عشان تنحذف بطاقتك');return}const id=AID;ACC.list=ACC.list.filter(a=>a.id!==id);if(ACC.last===id)ACC.last=null;saveAcc();try{localStorage.removeItem(skey(id))}catch(_){}$('#gov').classList.remove('on');mpLeave();flash('انحذف الحساب');return entry()}
 });
 
 /* ---------- تشغيل ---------- */
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>AID?{S,aid:AID}:{});
+/* الأبطال. الحفظ المحلي لا يعتمد على الاتصال. */
+const webConfig={apiKey:'',projectId:'slime-giants',appId:'1:1056846930007:web:823b795027484f42de4312',databaseURL:'https://slime-giants-default-rtdb.europe-west1.firebasedatabase.app'};
+const lookFields={b:Object.keys(BODY),sk:SKINS.map((_,i)=>i),ey:Object.keys(EYES),hd:Object.keys(HEADS),hc:HAIRC.map((_,i)=>i),mo:Object.keys(MOUTHS),hn:Object.keys(HANDS),out:Object.keys(OUTS),hat:['',...Object.keys(HATS)],acc:['',...Object.keys(ACCS)]};
+const patterns=['dot','star','spark','heart','moon','crown','hex','bfly','sprinkle','leaf','flake','bubble','gem','pearl'],styles=Object.keys(TYPES);
+const num=(n,m=999999)=>clamp(Math.floor(+n||0),0,m),one=n=>num(n,15).toString(16);
+function scoreCard(){
+ const l=sanLook(S.look);
+ return {look:Object.entries(lookFields).map(([k,v])=>num(v.indexOf(l[k]),9)).join('')+num(COLS.indexOf(myCol()),5),
+ score:num(S.done,200)*1e6+num(S.tot),sold:num(S.sold),
+ moves:Object.keys(EMOS).reduce((a,k,i)=>a+(owns('e:'+k)?1<<i:0),0),
+ slimes:S.sl.slice(0,6).map(s=>{
+  const g=s.g?.[0],c=/^#[a-f0-9]{6}$/i.test(s.c)?s.c.slice(1).toLowerCase():'ff70ac';
+  return c+one(styles.indexOf(s.t))+one(g?patterns.indexOf(g[0]):15)+num(s.q,100).toString(16).padStart(2,'0')+one((s.w?1:0)+(s.gl?2:0)+(g?.[2]?4:0))+one(TH.findIndex(h=>h.sl&&s.n==='سلايم '+h.sl))
+ }).join('')}
+}
+function alias(uid){
+ let v=0;for(const ch of uid)v=(v*31+ch.charCodeAt(0))>>>0;
+ return ['نجمة','لؤلؤة','فراشة','قطرة','جوهرة','وردة','غيمة','شعلة'][v%8]+' '+(1000+Math.floor(v/8)%9000)
+}
+function unpackPlayer(id,p){
+ const vals=Object.entries(lookFields).map(([k,v],i)=>[k,v[+p.look[i]]]);
+ const sl=(p.slimes.match(/.{12}/g)||[]).map(v=>{
+  const t=styles[parseInt(v[6],16)]||'classic',g=patterns[parseInt(v[7],16)],flags=parseInt(v[10],16);
+  return {c:'#'+v.slice(0,6),t,g:g?[[g,TH[parseInt(v[11],16)].glc,flags&4]]:[],w:flags&1,gl:flags&2,q:num(parseInt(v.slice(8,10),16),100),a:t==='clear'?.62:1}
+ });
+ return {id,name:alias(id),done:Math.floor(p.score/1e6),tot:p.score%1e6,score:p.score,sold:p.sold,col:COLS[+p.look[10]]||COLS[0],look:sanLook(Object.fromEntries(vals)),moves:Object.keys(EMOS).filter((k,i)=>p.moves&(1<<i)),sl}
+}
+const slot=id=>'sg-podium-v1:'+id;
+function enrolled(id=AID){try{return id&&localStorage.getItem(slot(id))}catch{return null}}
+let sdk,chain=Promise.resolve(),listToken=0,players=[],lastCard=new Map(),pending=new Map(),busy=false;
+async function services(){
+ const root='https://www.gstatic.com/firebasejs/11.10.0/firebase-';
+ if(!sdk)sdk=Promise.all(['app','auth','database'].map(k=>import(root+k+'.js'))).catch(e=>{sdk=null;throw e});
+ return sdk
+}
+function appFor(a,id){const name='slime-'+id;return a.getApps().find(x=>x.name===name)||a.initializeApp(webConfig,name)}
+async function identity(id,join=false){
+ const [a,h]=await services(),auth=h.getAuth(appFor(a,id));await auth.authStateReady();
+ const user=auth.currentUser||(join?(await h.signInAnonymously(auth)).user:null);
+ if(!user||(!join&&user.uid!==enrolled(id)))throw Error('identity');
+ return user
+}
+function serial(f){chain=chain.catch(()=>{}).then(f);return chain}
+async function sendCard(id,card,join=false){
+ const u=await identity(id,join);
+ if(join)localStorage.setItem(slot(id),u.uid);
+ if(enrolled(id)!==u.uid)return;
+ const token=await u.getIdToken(),res=await fetch(webConfig.databaseURL+'/players/'+u.uid+'.json?auth='+encodeURIComponent(token),{method:card?'PUT':'DELETE',body:card?JSON.stringify(card):undefined,referrerPolicy:'no-referrer',signal:AbortSignal.timeout(12000)});
+ if(!res.ok)throw Error('write');
+ if(card)lastCard.set(id,JSON.stringify(card));
+ else{localStorage.removeItem(slot(id));lastCard.delete(id);const [,h]=await services();await h.deleteUser(u).catch(()=>h.signOut(u.auth).catch(()=>{}))}
+}
+function queueScore(){
+ const id=AID;if(!enrolled(id))return;
+ clearTimeout(pending.get(id));const card=scoreCard();
+ if(lastCard.get(id)===JSON.stringify(card))return;
+ pending.set(id,setTimeout(()=>serial(async()=>{if(enrolled(id))await sendCard(id,card)}).catch(()=>{if(cur==='champ')$('#result').textContent='تعذّر تحديث بطاقتك. اضغط تحديث.'}),1500))
+}
+function joinBox(){
+ const uid=enrolled();
+ $('#joinbox').innerHTML=uid?`<h3>لقبك · ${alias(uid)}</h3><p>تتحدّث بطاقتك تلقائيًا من هالجهاز. انسحب قبل مسح بيانات المتصفح أو تغيير الجهاز.</p><button class="ghost sm" id="leavePod">انسحب واحذف بطاقتي</button>`:
+ '<h3>تبي تدخل الترتيب؟</h3><p>استأذن ولي أمرك أول. الكل يقدر يشوف لقب عشوائي وشخصيتك ولبسك وحركاتك وإنجازاتك وآخر ٦ سلايمات. اسم حسابك يظل عندك. تقدر تنسحب من هالجهاز.</p><button class="big" id="enterPod">شارك بلقب عشوائي</button>';
+ const btn=$('#joinbox button');btn.disabled=busy;
+ btn.onclick=()=>{if(uid)govShow('<h2>نحذف بطاقتك من الأبطال؟</h2><p>حسابك ومراحلك وسلايماتك تبقى على الجهاز.</p><div class="row"><button class="big" id="removePod">إي، انسحب</button><button class="ghost" data-close>إلغاء</button></div>');
+ else membership(true)}
+}
+$('#gov').addEventListener('click',e=>{if(e.target.id==='removePod'){$('#gov').classList.remove('on');membership(false)}});
+async function membership(join){
+ if(busy)return;
+ const id=AID,card=join?scoreCard():null;clearTimeout(pending.get(id));busy=true;joinBox();listToken++;$('#result').textContent=join?'نحفظ بطاقتك…':'نحذف بطاقتك…';
+ try{await serial(()=>sendCard(id,card,join));if(AID===id&&cur==='champ'){flash(join?'دخلت الترتيب!':'انحذفت بطاقتك');renderChamp()}}
+ catch{if(cur==='champ')$('#result').textContent='ما تأكدنا من الحفظ. راجع الاتصال واضغط تحديث أو أعد الانسحاب.'}
+ finally{busy=false;if(cur==='champ')joinBox()}
+}
+function showPlayer(p,n){
+ const l=p.look,ward=[OUTS[l.out],HATS[l.hat],ACCS[l.acc]].filter(Boolean).map(x=>x.n).join(' · ');
+ govShow(`<div class="trophy"><h2>${n} · ${p.name}</h2><p>${RANKS[rankOf(p.done)][1]}</p><canvas id="starCv"></canvas><p>${ward}</p>
+ <p>${p.done} مرحلة · صنع ${p.tot} · باع ${p.sold}</p>
+ <div class="row" style="justify-content:center;flex-wrap:wrap;margin:10px 0">${p.moves.map(k=>`<button class="sm ghost" data-dance="${k}">${EMOS[k].n}</button>`).join('')}</div>
+ <div class="samples">${p.sl.map(s=>`<div><canvas></canvas>${TYPES[s.t]} · ${s.q}%</div>`).join('')}</div>
+ ${p.sl.length?'':'<p class="mut">بعده ما عنده سلايم بالمجموعة</p>'}</div><button class="big" data-close>رجوع للترتيب</button>`);
+ document.querySelectorAll('.samples canvas').forEach((cv,i)=>{const [c,w,h]=fitCanvas(cv);drawSlime(c,w,h,p.sl[i])});
+ const cv=$('#starCv'),[c,w,h]=fitCanvas(cv);let em='',at=0;
+ document.querySelectorAll('[data-dance]').forEach(btn=>btn.onclick=()=>{em=btn.dataset.dance;at=performance.now()});
+ function frame(ms){if(!cv.isConnected||!$('#gov').classList.contains('on'))return;const t=(ms-at)/1000;
+ c.clearRect(0,0,w,h);drawChar(c,w/2,h-13,h*.68,PI/2,ms/1000,false,l,p.col,t<2.4?em:'',t);requestAnimationFrame(frame)}
+ requestAnimationFrame(frame)
+}
+function drawChart(){
+ const title=p=>p.name+(enrolled()===p.id?' · أنت':'');
+ $('#podium').innerHTML=[1,0,2].filter(i=>players[i]).map(i=>`<button data-position="${i}"><canvas></canvas><b>${title(players[i])}</b><span>${players[i].done} مرحلة</span><strong style="height:${[78,57,40][i]}px;background:${['#ffdb61','#c1d9f4','#ffab82'][i]}">${i+1}</strong></button>`).join('');
+ $('#chart').innerHTML=players.map((p,i)=>`<button class="runner" data-position="${i}"><strong>${i+1}</strong><canvas></canvas><span>${title(p)}<small>${RANKS[rankOf(p.done)][1]} · ${p.tot} سلايم</small></span><b>${p.done} مرحلة</b>‹</button>`).join('');
+ document.querySelectorAll('[data-position]').forEach(b=>{const i=+b.dataset.position,p=players[i];avatar(b.querySelector('canvas'),p.col,p.look);b.onclick=()=>showPlayer(p,i+1)});
+ $('#result').textContent=players.length?'اضغط على اللاعب عشان تشوف بطاقته.':'ما شارك أحد للحين. تقدر تكون أول بطل!'
+}
+async function renderChamp(more=false){
+ const seq=++listToken,id=AID;
+ if(!more){players=[];$('#chart').innerHTML=$('#podium').innerHTML=''}
+ $('#moreChamp').hidden=true;$('#result').textContent='نجيب ترتيب الأبطال…';joinBox();
+ if(!webConfig.apiKey){$('#joinbox').innerHTML='';$('#result').textContent='لوحة الأبطال ما تفعلت للحين';return}
+ if(window.claude){$('#joinbox').innerHTML='';$('#result').innerHTML='<a class="link" href="https://aboomer30.github.io/slime-giants/" target="_blank" rel="noopener">افتح اللعبة عشان تشوف الأبطال</a>';return}
+ try{
+  let failed=false;
+  if(!more&&enrolled(id)&&!busy){
+   clearTimeout(pending.get(id));const card=scoreCard();
+   if(JSON.stringify(card)!==lastCard.get(id))await serial(async()=>{if(enrolled(id))await sendCard(id,card)}).catch(()=>failed=true)
+  }
+  const [a,,d]=await services(),db=d.getDatabase(appFor(a,'read')),tail=players.at(-1);
+  const q=d.query(d.ref(db,'players'),d.orderByChild('score'),...(tail?[d.endBefore(tail.score,tail.id)]:[]),d.limitToLast(51));
+  const page=[];const snap=await d.get(q);snap.forEach(s=>{page.push(unpackPlayer(s.key,s.val()))});
+  if(seq!==listToken||cur!=='champ'||id!==AID)return;
+  const seen=new Set(players.map(p=>p.id));players.push(...page.reverse().slice(0,50).filter(p=>!seen.has(p.id)));drawChart();$('#moreChamp').hidden=page.length!==51;
+  if(failed)$('#result').textContent='ما تحدّثت بطاقتك. تأكد من الاتصال واضغط تحديث.'
+ }catch{if(seq===listToken){$('#result').textContent='تعذّر تحميل الترتيب. تقدر تلعب وتجرّب التحديث بعدين.';$('#moreChamp').hidden=!more}}
+}
+$('#refresh').onclick=()=>renderChamp();$('#moreChamp').onclick=()=>renderChamp(true);
+
 function boot(d){
  loadAcc();
  if(d&&d.aid&&d.S&&d.S.v===1&&accOf(d.aid)){AID=d.aid;S=JSON.parse(JSON.stringify(d.S));norm();show('me');cloud();return}
