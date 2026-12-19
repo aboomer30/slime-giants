@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>سلايم العمالقة</title>
-<meta name="claude:search" content="لعبة عربية للتسلل وصنع السلايم، تنلعب بروحك أو مع أصحابك برمز غرفة: تتسلل وانت صغير لبيوت العمالقة (بيت الطين، بيت المجرة، قصر الملكة، الدباديب، الماتشا، الدفاية وغيرها)، تاخذ مادة بدون ما يشوفك العملاق، وتغطي الأثر بزولية. بعدها تشتري غراء ومنشطات ورغوة حلاقة وصلصال وجليتر من المتجر وتخلط السلايم على طاولة السلايم. تجمع عملات وجواهر وتبيع سلايماتك للزباين في محلك. مراحل تصعب ورتب من راسب لين ملك المجرات جميعاً، 200 مرحلة على 10 مستويات، كل مستوى 20 مرحلة أصعب من اللي قبله، برسوم كرتونية وعصا تحكم للجوال.">
+<meta name="claude:search" content="لعبة عربية للتسلل وصنع السلايم، لكل لاعب حساب وصفحة فيها اسمه وتقدمه، وتنلعب بروحك أو مع أصحابك برمز غرفة: تتسلل وانت صغير لبيوت العمالقة (بيت الطين، بيت المجرة، قصر الملكة، الدباديب، الماتشا، الدفاية وغيرها)، تاخذ مادة بدون ما يشوفك العملاق، وتغطي الأثر بزولية. بعدها تشتري غراء ومنشطات ورغوة حلاقة وصلصال وجليتر من المتجر وتخلط السلايم على طاولة السلايم. تجمع عملات وجواهر وتبيع سلايماتك للزباين في محلك. مراحل تصعب ورتب من راسب لين ملك المجرات جميعاً، 200 مرحلة على 10 مستويات، كل مستوى 20 مرحلة أصعب من اللي قبله، برسوم كرتونية وعصا تحكم للجوال.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;600;800&display=swap" rel="stylesheet">
@@ -163,13 +163,53 @@ h1,h2,h3{line-height:1.1}
 .code{font-size:60px;font-weight:800;letter-spacing:10px;color:var(--sun);direction:ltr;line-height:1.1;margin:6px 0}
 .pl{display:flex;align-items:center;gap:10px;background:var(--dark);border-radius:14px;padding:8px 12px;font-weight:600}
 .pl i{width:18px;height:18px;border-radius:50%;flex:none}
+.acchero{background:var(--pink);color:var(--dark);padding:calc(30px + env(safe-area-inset-top)) 20px 26px;text-align:center}
+.acchero h1{font-size:clamp(38px,9vw,54px)}
+.acchero p{font-weight:600}
+.accs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(140px,100%),1fr));gap:12px;margin-top:10px}
+.accc{background:var(--card);border-radius:20px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:160px;justify-content:center}
+.accc canvas{width:80px;height:92px}
+.accc b{font-size:18px;line-height:1.2}
+.accc small{color:var(--mut);font-size:13px}
+.accc.add{border:3px dashed var(--card);background:none;font-weight:800;font-size:18px}
+.sw{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0}
+.sw button{width:46px;height:46px;border-radius:50%;border:4px solid transparent}
+.sw button.on{border-color:var(--ink)}
+.mehero{display:flex;align-items:center;gap:14px;padding:18px 16px;color:var(--dark)}
+.mehero>div{max-width:900px}
+.mehero canvas{width:110px;height:126px;flex:none;background:#fff;border-radius:26px}
+.sec .ghost,.card .ghost{background:var(--dark)}
+.mehero h1{font-size:clamp(32px,7vw,48px)}
+.mehero p{font-weight:600}
+.since{opacity:.75;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:16px;max-width:900px;margin:0 auto}
+.st{background:var(--card);border-radius:18px;padding:10px 12px}
+.st b{display:block;font-size:26px;line-height:1.1;color:var(--sun)}
+.st span{font-size:14px;color:var(--mut)}
+.mechip{display:inline-flex;align-items:center;gap:6px;background:var(--dark);border-radius:99px;min-height:36px;padding:2px 12px 2px 6px;font-weight:600;max-width:130px}
+.mechip i{width:24px;height:24px;border-radius:50%;flex:none}
+.mechip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:vertical;word-break:break-all}
+@media(max-width:520px){.brand{font-size:18px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 
+<section id="acc" class="scr">
+  <div class="acchero"><h1>سلايم العمالقة</h1><p>تسلل لبيوت العمالقة، وسوّ أحلى سلايم.</p></div>
+  <div class="cb" id="accBody" style="padding-top:16px"></div>
+</section>
+
+<section id="me" class="scr">
+  <header class="bar"><div class="brand">صفحتي</div><div class="gems" data-gems>0</div><div class="coins" data-coins>0</div></header>
+  <div class="mehero" id="meHero"><canvas id="meAv"></canvas><div><h1 id="meN"></h1><p id="meR"></p><p class="since" id="meSince"></p></div></div>
+  <div class="stats" id="meStats"></div>
+  <div class="cb" id="meBody"></div>
+</section>
+
 <section id="hub" class="scr">
-  <header class="bar"><div class="brand">سلايم العمالقة</div><claude-people></claude-people><claude-share></claude-share><div class="gems" data-gems>0</div><div class="coins" data-coins>0</div></header>
+  <header class="bar"><div class="brand">سلايم العمالقة</div><button class="mechip" data-go="me" aria-label="صفحتي"><i id="meDot"></i><span id="meName"></span></button><claude-people></claude-people><claude-share></claude-share><div class="gems" data-gems>0</div><div class="coins" data-coins>0</div></header>
   <div class="hero">
     <canvas id="heroCv" aria-label="رسمة البيت والعملاق"></canvas>
     <div class="htxt">
@@ -418,16 +458,17 @@ const fresh=()=>({v:1,coins:120,done:0,pend:null,inv:{g_white:1,a_borax:1,f_shav
 const norm=()=>{S.inv=S.inv||{};S.sl=S.sl||[];S.gems=S.gems||0;S.perk=S.perk||{};S.shop=S.shop||{sh:[],n:3,sign:0,deco:0,q:[],next:0}};
 function loadLocal(){try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.v===1)return j}catch(e){}return null}
 let dref=null,writing=false,again=false;
-function save(){S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}push()}
+function save(){S.ts=Date.now();if(AID)try{localStorage.setItem(skey(AID),JSON.stringify(S))}catch(e){}push()}
 async function push(){if(!dref)return;if(writing){again=true;return}writing=true;try{await dref.set(JSON.parse(JSON.stringify(S)))}catch(e){}writing=false;if(again){again=false;push()}}
 async function cloud(){
  try{
-  const c=window.claude;if(!c||!c.use)return;
+  const c=window.claude,aid=AID;if(!c||!c.use||!aid)return;
   const db=await c.use('db'),us=await c.use('user');if(!db||!us)return;
-  const id=await us.id();if(!id)return;
-  dref=db.doc('data/users/'+id+'/game');
+  const id=await us.id();if(!id||AID!==aid)return;
+  dref=db.doc('data/users/'+id+'/'+(aid==='main'?'game':'g_'+aid));
   const sn=await dref.get();const r=sn.exists?sn.data():null;
-  if(r&&r.v===1&&(r.ts||0)>(S.ts||0)){S=JSON.parse(JSON.stringify(r));norm();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(cur!=='play')show(cur);flash('رجّعنا تقدمك المحفوظ')}
+  if(AID!==aid)return;
+  if(r&&r.v===1&&(r.ts||0)>(S.ts||0)){S=JSON.parse(JSON.stringify(r));S.name=(accOf(aid)||{}).name||S.name;norm();try{localStorage.setItem(skey(aid),JSON.stringify(S))}catch(e){}if(cur!=='play')show(cur);flash('رجّعنا تقدمك المحفوظ')}
   else if(S.ts&&(!r||(r.ts||0)<S.ts))push();
  }catch(e){}
 }
@@ -435,12 +476,12 @@ async function cloud(){
 /* ---------- عام ---------- */
 let gtT=0;
 function flash(m){const t=$('#gtoast');t.textContent=m;t.classList.add('show');clearTimeout(gtT);gtT=setTimeout(()=>t.classList.remove('show'),2600)}
-function coinsUI(){document.querySelectorAll('[data-coins]').forEach(e=>e.textContent=S.coins);document.querySelectorAll('[data-gems]').forEach(e=>e.textContent=S.gems)}
+function coinsUI(){if(!S)return;document.querySelectorAll('[data-coins]').forEach(e=>e.textContent=S.coins);document.querySelectorAll('[data-gems]').forEach(e=>e.textContent=S.gems)}
 function show(n){
  if(cur==='play'&&n!=='play')stopLoop();
  cur=n;document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===n));
  coinsUI();
- if(n==='hub')renderHub();else if(n==='shop')renderShop();else if(n==='craft'){if(!CS||CS.ph==='res')newCS();renderCraft()}else if(n==='coll'){collN=60;renderColl()}else if(n==='myshop'){selSh=-1;renderMyShop()}else if(n==='mp')renderMp();
+ if(n==='hub')renderHub();else if(n==='shop')renderShop();else if(n==='craft'){if(!CS||CS.ph==='res')newCS();renderCraft()}else if(n==='coll'){collN=60;renderColl()}else if(n==='myshop'){selSh=-1;renderMyShop()}else if(n==='mp')renderMp();else if(n==='me')renderMe();else if(n==='acc')renderAcc();
  if(n!=='play')scrollTo(0,0);
 }
 document.addEventListener('click',e=>{
@@ -547,6 +588,7 @@ function renderHub(){
  $('#hFacts').innerHTML=[`العمالقة: ${info.giants}`,`الأماكن: ${info.spots}`,`الصعوبة: ${'●'.repeat(stars)}${'○'.repeat(5-stars)}`].map(t=>`<span>${t}</span>`).join('');
  $('#tCraft').textContent=S.pend?`عندك ${lvInfo(S.pend.L).th.mat} تنتظرك`:'اخلط وسوّ سلايمك';
  $('#tColl').textContent=`${S.tot} سلايم`;
+ $('#meDot').style.background=myCol();$('#meName').textContent=S.name||'';
  shopTick();$('#tShop').textContent=S.shop.q.length?`${S.shop.q.length} زباين ينتظرونك`:'بيع سلايماتك للزباين';
  const ri=rankOf(S.done);
  $('#rankName').textContent=RANKS[ri][1];
@@ -876,7 +918,7 @@ const alive=q=>!q.caught&&!q.esc&&!q.left;
 const allP=()=>[LV.p,...LV.others.values()];
 function startLevel(L,mp){
  const info=lvInfo(L),m=genLevel(info),sx=m.st[0]+.5,sy=m.st[1]+.5,mine=mp&&MP?mp.find(o=>o.id===MP.me):null;
- LV={info,m,th:info.th,p:mkP(mine?MP.me:'me',S.name||'انت',mine?mine.col:'#5ef0bf',sx,sy),others:new Map(),
+ LV={info,m,th:info.th,p:mkP(mine?MP.me:'me',S.name||'انت',mine?mine.col:myCol(),sx,sy),others:new Map(),
   gs:m.giants.map((q,i)=>({x:q.route[0][0]+.5,y:q.route[0][1]+.5,a:i*2.1,route:q.route,ri:0,path:[],st:'look',t:1.2+i*.7,base:i*2.1,sw:0,al:0,boost:0,rp:0,tm:0})),
   sp:m.spots.map(s=>({x:s[0],y:s[1],dig:0,cov:0,s:0,seen:false})),gm:m.gems.map(q=>({x:q[0],y:q[1],got:null})),rings:[],ev:[],ns:[],t:0,over:0,warn:0,ct:0,sT:0,paused:true,
   fl2:shade(info.th.floor,-.06),wf:shade(info.th.wall,.18)};
@@ -1084,7 +1126,7 @@ if(!coarse)$('#jhint').textContent='امش بالأسهم، Shift للركض، �
 
 /* ---------- اللعب الجماعي ---------- */
 let MP=null,MPERR='';
-const COLS=['#5ef0bf','#ff4fa3','#ffd23f','#7ef3ff'];
+const COLS=['#5ef0bf','#ff4fa3','#ffd23f','#7ef3ff','#b48bff','#ff8a3c'];
 const inClaude=!!(window.claude&&window.claude.use);
 const LOCAL=location.hash==='#local';
 const safeCol=c=>COLS.includes(c)?c:'#ffffff';
@@ -1103,21 +1145,21 @@ function mkNet(code,host,onMsg,onOpen,onErr,onClose){
  return net;
 }
 const genCode=()=>Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join('');
-function mpName(){const i=$('#mpName');if(i)S.name=i.value.trim().slice(0,14);if(!S.name)S.name='لاعب';save()}
+function mpName(){S.name=(accOf(AID)||{}).name||S.name||'لاعب'}
 function mpErr(m){mpLeave();MPERR=m;if(cur==='mp')renderMp();else show('mp')}
 function mpLeave(){if(MP){try{MP.net&&MP.net.close()}catch(e){}MP=null}}
 async function mpHost(){
  MPERR='';mpName();
  if(!LOCAL)try{await loadPeer()}catch(e){return mpErr('ما قدرنا نحمّل اللعب الجماعي. تأكد من الإنترنت.')}
  const code=genCode();
- MP={role:'host',code,me:'H',players:[{id:'H',name:S.name,col:COLS[0],shoes:!!S.perk.p_shoes,drill:!!S.perk.p_drill}],L:Math.min(TOTAL,S.done+1),inGame:false};
+ MP={role:'host',code,me:'H',players:[{id:'H',name:S.name,col:myCol(),shoes:!!S.perk.p_shoes,drill:!!S.perk.p_drill}],L:Math.min(TOTAL,S.done+1),inGame:false};
  MP.net=mkNet(code,true,hostMsg,()=>{if(MP&&MP.code===code)renderMp()},e=>{if(!MP||MP.code!==code)return;if(e==='unavailable-id'){mpLeave();mpHost()}else mpErr('ما قدرنا نسوي الغرفة. تأكد من الإنترنت وجرّب مرة ثانية.')},hostClose);
  renderMp();
 }
 function hostMsg(from,d){
  if(!MP||!d)return;
  if(d.t==='hi'){if(MP.inGame||MP.players.length>=4){MP.net.send(from,{t:'full',busy:MP.inGame});return}
-  if(!MP.players.some(q=>q.id===from)){const used=MP.players.map(q=>q.col);MP.players.push({id:from,name:String(d.name||'لاعب').slice(0,14),col:COLS.find(c=>!used.includes(c))||COLS[1],shoes:!!d.shoes,drill:!!d.drill})}
+  if(!MP.players.some(q=>q.id===from)){const used=MP.players.map(q=>q.col),want=COLS.includes(d.col)&&!used.includes(d.col)?d.col:COLS.find(c=>!used.includes(c))||COLS[1];MP.players.push({id:from,name:String(d.name||'لاعب').slice(0,14),col:want,shoes:!!d.shoes,drill:!!d.drill})}
   lobbyCast(true);return}
  if(d.t==='p'&&LV&&MP.inGame){const q=LV.others.get(from);if(q&&alive(q)){q.x=clamp(+d.x||0,0,LV.m.W);q.y=clamp(+d.y||0,0,LV.m.H);q.a=+d.a||0;q.mv=!!d.mv;q.run=!!d.run;q.hid=!!d.hid;q.hold=!!d.hold}}
 }
@@ -1130,7 +1172,7 @@ async function mpJoin(raw){
  if(!LOCAL)try{await loadPeer()}catch(e){return mpErr('ما قدرنا نحمّل اللعب الجماعي. تأكد من الإنترنت.')}
  MP={role:'guest',code,me:null,players:[],L:1,inGame:false,joining:true};
  const mine=MP,to=setTimeout(()=>{if(MP===mine&&mine.joining)mpErr('ما لقينا الغرفة. تأكد من الرمز وإن صاحبك فاتحها.')},15000);
- MP.net=mkNet(code,false,guestMsg,id=>{if(MP!==mine)return;mine.me=id;mine.net.send('H',{t:'hi',name:S.name,shoes:!!S.perk.p_shoes,drill:!!S.perk.p_drill})},e=>{if(MP!==mine)return;clearTimeout(to);mpErr(e==='peer-unavailable'?'ما لقينا الغرفة. تأكد من الرمز وإن صاحبك فاتحها.':'ما قدرنا نوصل. جرّب مرة ثانية.')},()=>{if(MP!==mine)return;mpLeave();MPERR='صاحب الغرفة طلع أو انقطع الاتصال.';show('mp')});
+ MP.net=mkNet(code,false,guestMsg,id=>{if(MP!==mine)return;mine.me=id;mine.net.send('H',{t:'hi',name:S.name,col:myCol(),shoes:!!S.perk.p_shoes,drill:!!S.perk.p_drill})},e=>{if(MP!==mine)return;clearTimeout(to);mpErr(e==='peer-unavailable'?'ما لقينا الغرفة. تأكد من الرمز وإن صاحبك فاتحها.':'ما قدرنا نوصل. جرّب مرة ثانية.')},()=>{if(MP!==mine)return;mpLeave();MPERR='صاحب الغرفة طلع أو انقطع الاتصال.';show('mp')});
  renderMp();
 }
 function guestMsg(from,d){
@@ -1145,7 +1187,7 @@ function guestMsg(from,d){
 function mpStart(){
  if(!MP||MP.role!=='host')return;
  const mxL=Math.min(TOTAL,S.done+1);MP.L=clamp(MP.L,1,mxL);MP.inGame=true;
- MP.players.forEach(q=>{if(q.id==='H'){q.name=S.name;q.shoes=!!S.perk.p_shoes;q.drill=!!S.perk.p_drill}});
+ MP.players.forEach(q=>{if(q.id==='H'){q.name=S.name;q.col=myCol();q.shoes=!!S.perk.p_shoes;q.drill=!!S.perk.p_drill}});
  MP.net.bcast({t:'start',L:MP.L,players:MP.players});startLevel(MP.L,MP.players);
 }
 function mpLobby(){if(!MP)return;MP.inGame=false;MP.net.bcast({t:'lobbyback'});show('mp');lobbyCast(false)}
@@ -1188,7 +1230,7 @@ function renderMp(){
  if(inClaude&&!LOCAL){b.innerHTML='<p class="note">اللعب الجماعي ما يشتغل داخل Claude. افتح اللعبة من رابطها على GitHub وسوّ الغرفة من هناك: <a class="link" href="https://aboomer30.github.io/slime-giants/" style="direction:ltr;display:inline-block">aboomer30.github.io/slime-giants</a></p>';return}
  if(!MP){
   if(MPERR)h+=`<p class="note" style="color:#ffc2d6">${esc(MPERR)}</p>`;
-  h+=`<section class="sec"><h3>اسمك</h3><input class="inp" id="mpName" maxlength="14" value="${esc(S.name||'')}" placeholder="اكتب اسمك"></section>`;
+  h+=`<p class="note">بتلعب باسم <b>${esc(S.name||'')}</b>. تقدر تغيّره من «صفحتي».</p>`;
   h+=`<section class="sec"><h3>سوّ غرفة</h3><p class="mut">يطلع لك رمز من 4 حروف، عطه أصحابك عشان يدخلون معاك (لين 4 لاعبين).</p><button class="big" id="mpHost" style="width:100%;margin-top:8px">سوّ غرفة</button></section>`;
   h+=`<section class="sec"><h3>ادخل غرفة صاحبك</h3><input class="inp" id="mpCode" maxlength="4" placeholder="الرمز" autocomplete="off" style="direction:ltr;text-align:center;letter-spacing:6px;text-transform:uppercase"><button class="big pink" id="mpJoin" style="width:100%;margin-top:10px">ادخل</button></section>`;
  }else if(MP.joining||(MP.role==='host'&&!MP.players)){h=`<section class="sec" style="text-align:center"><h3>قاعد ندخل الغرفة ${esc(MP.code)}…</h3><p class="mut">لحظات بس.</p><button class="ghost" id="mpOut" style="margin-top:10px">إلغاء</button></section>`}
@@ -1212,14 +1254,135 @@ $('#mpBody').addEventListener('input',e=>{if(e.target.id==='mpLevel'&&MP){const 
 $('#mpBack').addEventListener('click',()=>{mpLeave();MPERR='';show('hub')});
 addEventListener('pagehide',()=>mpLeave());
 
+/* ---------- الحسابات ---------- */
+const AKEY='slime-giants-accounts',ACOLS=COLS;
+let ACC={list:[],last:null},AID=null,accMode='new',accSel=null,accCol=ACOLS[0];
+const accOf=id=>ACC.list.find(a=>a.id===id);
+const myCol=()=>{const a=accOf(AID);return a&&ACOLS.includes(a.col)?a.col:ACOLS[0]};
+const skey=id=>KEY+':'+id;
+const ph=(id,pin)=>{let h=2166136261;for(const ch of 'sg|'+id+'|'+pin){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return(h>>>0).toString(36)};
+const newId=()=>'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function loadAcc(){try{const j=JSON.parse(localStorage.getItem(AKEY)||'null');if(j&&Array.isArray(j.list))ACC=j}catch(e){}}
+function saveAcc(){try{localStorage.setItem(AKEY,JSON.stringify(ACC))}catch(e){}}
+function loadSave(id){try{const j=JSON.parse(localStorage.getItem(skey(id))||'null');if(j&&j.v===1)return j}catch(e){}return null}
+function openAcc(id){
+ const a=accOf(id);if(!a)return entry();
+ mpLeave();AID=id;ACC.last=id;saveAcc();
+ S=loadSave(id)||fresh();S.name=a.name;norm();
+ dref=null;newCS();show('me');cloud();
+}
+function entry(){
+ AID=null;
+ if(!ACC.list.length){accMode='new';return show('acc')}
+ if(ACC.list.length===1&&!ACC.list[0].pin)return openAcc(ACC.list[0].id);
+ accMode='pick';show('acc');
+}
+const fmtD=t=>{try{return new Date(t).toLocaleDateString('ar-u-nu-latn',{year:'numeric',month:'long',day:'numeric'})}catch(e){return''}};
+function avatar(cv,col){const[c,w,h]=fitCanvas(cv);drawKid(c,w/2,h-4,h*.92,PI/2,0,false,col)}
+const pinIn=id=>`<input class="inp" id="${id}" type="password" inputmode="numeric" maxlength="4" autocomplete="off" style="direction:ltr;text-align:center;letter-spacing:8px">`;
+const swatches=(attr,cur)=>`<div class="sw">${ACOLS.map(c=>`<button data-${attr}="${c}" class="${c===cur?'on':''}" style="background:${c}" aria-label="لون"></button>`).join('')}</div>`;
+function renderAcc(){
+ const b=$('#accBody');let h='';
+ if(accMode==='pick'){
+  h+=`<h2 style="font-size:26px">مين يلعب؟</h2><div class="accs">${ACC.list.map(a=>{const sv=loadSave(a.id);return`<button class="accc" data-acc="${esc(a.id)}"><canvas data-col="${ACOLS.includes(a.col)?a.col:ACOLS[0]}"></canvas><b>${esc(a.name)}</b><small>${RANKS[rankOf(sv?sv.done:0)][1]}${a.pin?' · فيه رقم سري':''}</small></button>`}).join('')}<button class="accc add" data-am="new">+ حساب جديد</button></div><button class="link" data-am="import" style="margin-top:4px">عندي رمز نقل من جهاز ثاني</button>`;
+ }else if(accMode==='new'){
+  const legacy=!ACC.list.length&&loadLocal();
+  h+=`<section class="sec"><h3>سوّ حسابك</h3><p class="mut">حسابك فيه اسمك وعملاتك وجواهرك وسلايماتك ومراحلك، وينحفظ على هالجهاز.</p>${legacy?`<p class="note" style="margin-top:8px">تقدمك الحالي (${+legacy.done||0} مرحلة و${+legacy.coins||0} عملة) بينتقل لحسابك.</p>`:''}
+  <label class="mut" for="accName" style="display:block;margin-top:10px">اسمك</label><input class="inp" id="accName" maxlength="14" placeholder="اكتب اسمك" autocomplete="off">
+  <p class="mut" style="margin-top:10px">لون الهودي</p>${swatches('sw',accCol)}
+  <label class="mut" for="accPin" style="display:block;margin-top:6px">رقم سري من 4 أرقام (اختياري، عشان محد غيرك يدخل حسابك على هالجهاز)</label>${pinIn('accPin')}
+  <button class="big" id="accMake" style="width:100%;margin-top:14px">سوّ حسابي</button></section>
+  <p><button class="link" data-am="import">عندي رمز نقل من جهاز ثاني</button>${ACC.list.length?' · <button class="link" data-am="pick">رجوع</button>':''}</p>`;
+ }else if(accMode==='pin'){const a=accOf(accSel);
+  h+=`<section class="sec" style="text-align:center"><h3>أهلين ${esc(a?a.name:'')}!</h3><p class="mut" style="margin-bottom:8px">اكتب رقمك السري</p>${pinIn('accPinIn')}<button class="big" id="accPinGo" style="width:100%;margin-top:12px">ادخل</button><p id="accPinErr" style="margin-top:6px;color:#ffc2d6"></p><button class="link" data-am="pick">رجوع</button></section>`;
+ }else{
+  h+=`<section class="sec"><h3>انقل حسابك من جهاز ثاني</h3><p class="mut">في الجهاز الثاني افتح «صفحتي» واضغط «انقل حسابي لجهاز ثاني»، وانسخ الرمز والصقه هني.</p><textarea class="inp" id="accCode" placeholder="الصق الرمز هني" style="margin-top:8px"></textarea><button class="big" id="accImp" style="width:100%;margin-top:12px">ادخل الحساب</button><p id="accImpErr" style="margin-top:6px;color:#ffc2d6"></p></section><p><button class="link" data-am="${ACC.list.length?'pick':'new'}">رجوع</button></p>`;
+ }
+ b.innerHTML=h;
+ b.querySelectorAll('canvas[data-col]').forEach(cv=>avatar(cv,cv.dataset.col));
+}
+function makeAcc(){
+ const name=($('#accName').value||'').trim().slice(0,14),pin=($('#accPin').value||'').trim();
+ if(!name)return flash('اكتب اسمك');
+ if(pin&&!/^\d{4}$/.test(pin))return flash('الرقم السري لازم يكون 4 أرقام');
+ const first=!ACC.list.length,id=first?'main':newId(),st=(first&&loadLocal())||fresh();
+ ACC.list.push({id,name,col:accCol,pin:pin?ph(id,pin):'',created:Date.now()});saveAcc();
+ try{localStorage.setItem(skey(id),JSON.stringify(st))}catch(e){}
+ openAcc(id);flash(`أهلين ${name}! هذي صفحتك`);
+}
+function pinGo(){const a=accOf(accSel),v=($('#accPinIn').value||'').trim();if(a&&ph(a.id,v)===a.pin)return openAcc(a.id);$('#accPinErr').textContent='الرقم السري غلط'}
+async function packAcc(){
+ const a=accOf(AID),json=JSON.stringify({v:1,name:a.name,col:a.col,created:a.created,S});
+ try{if(window.CompressionStream){const st=new Blob([json]).stream().pipeThrough(new CompressionStream('gzip')),u=new Uint8Array(await new Response(st).arrayBuffer());let bin='';for(let i=0;i<u.length;i+=8192)bin+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return'SG1.'+btoa(bin)}}catch(e){}
+ return'SG0.'+btoa(unescape(encodeURIComponent(json)));
+}
+async function unpackAcc(code){
+ code=String(code||'').replace(/\s+/g,'');const hd=code.slice(0,4),b=code.slice(4);let json;
+ if(hd==='SG1.'){const bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);json=await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}
+ else if(hd==='SG0.')json=decodeURIComponent(escape(atob(b)));else throw new Error('code');
+ const o=JSON.parse(json);if(!o||o.v!==1||!o.S||o.S.v!==1)throw new Error('code');return o;
+}
+async function importAcc(){
+ const err=$('#accImpErr');err.textContent='';
+ try{
+  const o=await unpackAcc($('#accCode').value),st=o.S,id=ACC.list.length?newId():'main';
+  st.coins=Math.max(0,+st.coins||0);st.gems=Math.max(0,+st.gems||0);st.done=clamp(Math.floor(+st.done||0),0,TOTAL);st.tot=Math.max(0,+st.tot||0);st.sold=Math.max(0,+st.sold||0);
+  st.sl=Array.isArray(st.sl)?st.sl.filter(x=>x&&typeof x==='object').slice(0,300):[];st.inv=st.inv&&typeof st.inv==='object'&&!Array.isArray(st.inv)?st.inv:{};
+  st.pend=st.pend&&typeof st.pend==='object'?{L:clamp(Math.floor(+st.pend.L||1),1,TOTAL),ready:!!st.pend.ready}:null;
+  if(!st.shop||!Array.isArray(st.shop.sh)||!Array.isArray(st.shop.q))st.shop=null;
+  st.perk=st.perk&&typeof st.perk==='object'?st.perk:{};
+  const name=String(o.name||'لاعب').trim().slice(0,14)||'لاعب';
+  ACC.list.push({id,name,col:ACOLS.includes(o.col)?o.col:ACOLS[0],pin:'',created:+o.created||Date.now()});saveAcc();
+  try{localStorage.setItem(skey(id),JSON.stringify(st))}catch(e){}
+  openAcc(id);flash(`انتقل حساب ${name}! تقدر تحط له رقم سري من «عدّل حسابي»`);
+ }catch(e){err.textContent='الرمز مو صحيح. تأكد إنك نسخته كامل.'}
+}
+$('#accBody').addEventListener('click',e=>{const t=e.target;
+ const am=t.closest('[data-am]');if(am){accMode=am.dataset.am;return renderAcc()}
+ const sw=t.closest('[data-sw]');if(sw){accCol=sw.dataset.sw;document.querySelectorAll('#accBody [data-sw]').forEach(x=>x.classList.toggle('on',x===sw));return}
+ const ac=t.closest('[data-acc]');if(ac){const a=accOf(ac.dataset.acc);if(!a)return;if(a.pin){accSel=a.id;accMode='pin';return renderAcc()}return openAcc(a.id)}
+ if(t.closest('#accMake'))return makeAcc();
+ if(t.closest('#accPinGo'))return pinGo();
+ if(t.closest('#accImp'))return importAcc();
+});
+$('#accBody').addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='accPinIn')pinGo();else if(e.target.id==='accName'||e.target.id==='accPin')makeAcc()});
+function renderMe(){
+ const a=accOf(AID);if(!a)return entry();
+ coinsUI();const col=myCol(),ri=rankOf(S.done),nxt=Math.min(S.done+1,TOTAL);
+ $('#meHero').style.background=col;$('#meN').textContent=a.name;$('#meR').textContent=`مستواك: ${RANKS[ri][1]}`;
+ $('#meSince').textContent=a.created?`معانا من ${fmtD(a.created)}`:'';avatar($('#meAv'),col);
+ $('#meStats').innerHTML=[[`${S.done}/${TOTAL}`,'المراحل'],[S.coins,'العملات'],[S.gems,'الجواهر'],[S.tot,'سلايم سويته'],[S.sold||0,'سلايم بعته'],[S.shop.sh.length,'على رفوف محلك']].map(([v,l])=>`<div class="st"><b>${v}</b><span>${l}</span></div>`).join('');
+ const sl=S.sl.slice(0,6),where=inClaude&&AID==='main'?'حسابك ينحفظ في حسابك في Claude بعد.':'حسابك محفوظ على هالجهاز. عشان تلعب فيه من جهاز ثاني، استخدم «انقل حسابي».';
+ $('#meBody').innerHTML=`<p class="note">${S.done>=TOTAL?'خلّصت كل المراحل! انت ملك المجرات جميعاً.':S.pend?`عندك ${esc(lvInfo(S.pend.L).th.mat)} تنتظرك على طاولة السلايم.`:`المرحلة الجاية: ${nxt} · ${esc(lvInfo(nxt).name)}`}</p>
+ <button class="big" data-go="hub">ادخل اللعبة</button>
+ <section class="sec"><h3>آخر سلايماتي</h3>${sl.length?`<div class="grid" style="padding:0">${sl.map((x,i)=>`<div class="card2" style="background:var(--dark)"><canvas data-i="${i}"></canvas><b>${esc(x.n)}</b><small>${esc(TYPES[x.t]||'')} · ${+x.q||0}%</small></div>`).join('')}</div>`:'<p class="mut">ما سويت سلايم للحين.</p>'}</section>
+ <section class="sec"><h3>حسابي</h3><div class="row"><button class="ghost" id="meEdit">عدّل حسابي</button><button class="ghost" id="meMove">انقل حسابي لجهاز ثاني</button><button class="ghost" id="meSwitch">بدّل الحساب</button><button class="ghost" id="meDel" style="color:#ffc2d6">احذف الحساب</button></div><p class="mut" style="margin-top:8px">${where}</p></section>`;
+ $('#meBody').querySelectorAll('canvas[data-i]').forEach(cv=>{const[c,w,h]=fitCanvas(cv);drawSlime(c,w,h,sl[+cv.dataset.i],0)});
+}
+function govShow(h){const g=$('#gov');g.innerHTML=`<div class="card">${h}</div>`;g.classList.add('on')}
+$('#meBody').addEventListener('click',async e=>{const t=e.target;
+ if(t.closest('#meEdit')){const a=accOf(AID);accCol=myCol();return govShow(`<h2>عدّل حسابي</h2><label class="mut" for="edName">اسمك</label><input class="inp" id="edName" maxlength="14" value="${esc(a.name)}"><p class="mut">لون الهودي</p>${swatches('esw',accCol)}<label class="mut" for="edPin">رقم سري جديد من 4 أرقام (${a.pin?'اتركه فاضي عشان يظل نفسه':'اختياري'})</label>${pinIn('edPin')}${a.pin?'<label style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="edNoPin" style="width:22px;height:22px"> شيل الرقم السري</label>':''}<div class="row"><button class="big" id="edSave">احفظ</button><button class="ghost" data-close>إلغاء</button></div>`)}
+ if(t.closest('#meMove')){govShow('<h2>انقل حسابي</h2><p class="mut">قاعد أجهّز الرمز…</p>');const code=await packAcc();return govShow(`<h2>انقل حسابي</h2><p>انسخ هالرمز. في الجهاز الثاني افتح اللعبة واضغط «عندي رمز نقل من جهاز ثاني» والصقه هناك.</p><textarea class="inp" id="mvCode" readonly>${esc(code)}</textarea><p class="mut">الرمز ياخذ نسخة من تقدمك الحين، وبعدها كل جهاز يكمل بروحه. والرقم السري ما ينتقل معاه.</p><div class="row"><button class="big" id="mvCopy">انسخ الرمز</button><button class="ghost" data-close>سكّر</button></div>`)}
+ if(t.closest('#meSwitch')){mpLeave();accMode='pick';AID=null;return show('acc')}
+ if(t.closest('#meDel')){const a=accOf(AID);return govShow(`<h2>تحذف حساب ${esc(a.name)}؟</h2><p>بينمسح كل تقدم ${esc(a.name)} من هالجهاز: المراحل والعملات والجواهر والسلايمات، وما يرجع.</p><div class="row"><button class="big pink" id="delYes">إي، احذفه</button><button class="ghost" data-close>لا</button></div>`)}
+});
+$('#gov').addEventListener('click',e=>{const t=e.target;
+ const sw=t.closest('[data-esw]');if(sw){accCol=sw.dataset.esw;document.querySelectorAll('#gov [data-esw]').forEach(x=>x.classList.toggle('on',x===sw));return}
+ if(t.closest('#edSave')){const a=accOf(AID),n=($('#edName').value||'').trim().slice(0,14),pin=($('#edPin').value||'').trim();
+  if(!n)return flash('اكتب اسمك');if(pin&&!/^\d{4}$/.test(pin))return flash('الرقم السري لازم يكون 4 أرقام');
+  a.name=n;a.col=accCol;if(pin)a.pin=ph(a.id,pin);else if($('#edNoPin')&&$('#edNoPin').checked)a.pin='';
+  S.name=n;saveAcc();save();$('#gov').classList.remove('on');flash('انحفظ');return renderMe()}
+ if(t.closest('#mvCopy')){const ta=$('#mvCode');const done=()=>flash('انسخ الرمز!');const fb=()=>{ta.focus();ta.select();flash('ظلّل الرمز وانسخه')};try{navigator.clipboard.writeText(ta.value).then(done,fb)}catch(_){fb()}return}
+ if(t.closest('#delYes')){const id=AID;ACC.list=ACC.list.filter(a=>a.id!==id);if(ACC.last===id)ACC.last=null;saveAcc();try{localStorage.removeItem(skey(id))}catch(_){}$('#gov').classList.remove('on');mpLeave();flash('انحذف الحساب');return entry()}
+});
+
 /* ---------- تشغيل ---------- */
 const hot=window.claude&&window.claude.hot;
-if(hot&&hot.snapshot)hot.snapshot(()=>S);
+if(hot&&hot.snapshot)hot.snapshot(()=>AID?{S,aid:AID}:{});
 function boot(d){
- const loc=loadLocal();
- S=(d&&d.v===1&&(!loc||(d.ts||0)>=(loc.ts||0)))?JSON.parse(JSON.stringify(d)):(loc||fresh());
- norm();
- show('hub');cloud();
+ loadAcc();
+ if(d&&d.aid&&d.S&&d.S.v===1&&accOf(d.aid)){AID=d.aid;S=JSON.parse(JSON.stringify(d.S));norm();show('me');cloud();return}
+ entry();
 }
 if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data||{});
 window.__sg={get S(){return S},set S(v){S=v},show,startLevel,get LV(){return LV}};
