@@ -1,27 +1,85 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>هدايا سلايم العمالقة</title>
+<meta name="robots" content="noindex,nofollow"><title>إدارة سلايم العمالقة</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;padding:24px 16px 60px;max-width:640px;background:#160c33;color:white;font:17px/1.7 system-ui}h1,h2{margin:0 0 10px}h1{font-size:30px}h2{font-size:21px;color:#ffe093}small{color:#77fbd6}section,form{background:#2b1a52;border:1px solid #483271;padding:18px;border-radius:22px;margin:18px 0}input,button{border:0;font:bold 16px system-ui;padding:12px;border-radius:14px;max-width:100%}input:not([type=checkbox]){width:100%;background:#160c33;color:white;margin:5px 0 10px}button{cursor:pointer;background:#67f5c9;color:#170e32;margin:6px 0 6px 6px}button.alt{background:#493572;color:white}label{display:block;padding:5px 0}input[type=checkbox]{width:20px;height:20px;vertical-align:middle;accent-color:#67f5c9}#history div{border-top:1px solid #584479;padding:12px 0}#msg{color:#ffdb9e}code{overflow-wrap:anywhere;color:#bdadff}p{margin:8px 0}
+#figures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#figures div{background:#302059;border:1px solid #4a3973;text-align:center;border-radius:18px;padding:10px 4px}
+#figures strong{display:block;font-size:28px;line-height:1.25;color:#ffe085}#figures small{font-size:12px}
+.line{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.line b{direction:ltr;color:#76ffd6;font:bold 16px monospace}article{border-top:1px solid #514074;padding:14px 0;overflow-wrap:anywhere}
+.money,#recipient{color:#ffe285;font-weight:bold}summary{cursor:pointer;color:#abdbff}nav{display:flex;gap:14px;flex-wrap:wrap;margin:18px 0}nav a{color:#a5f9e8}#players button{font-size:14px}#search{direction:ltr;flex:1;min-width:135px;margin:0}
+@media(max-width:360px){#figures{grid-template-columns:1fr 1fr}}
 </style>
-<small>سلايم العمالقة · للإدارة</small><h1>هدايا اللاعبين</h1>
+<small>سلايم العمالقة · للإدارة</small><h1>لوحة اللاعبين</h1>
 <p role="status" id="msg">نتأكد من صلاحية الجهاز…</p>
 <section id="pair" hidden><h2>اعتماد هذا المتصفّح</h2>
 <p>انسخ معرّف الجهاز واطلب من مالك المشروع اعتماده. ارجع لنفس المتصفّح واضغط تحديث بعد الاعتماد.</p>
 <code dir="ltr" id="device"></code><p><button id="copy">انسخ معرّف الجهاز</button><button onclick="location.reload()" class="alt">تحديث</button></p>
 <small>استخدم جهازك الخاص وتجنّب التصفّح الخاص. المعرّف وحده ما يعطي صلاحية.</small></section>
 <main hidden>
-<form><h2>جهّز هدية</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<nav><a href="#rank">الترتيب</a><a href="#giftForm">هدية</a><a href="#feedback">التقييمات</a><a href="#history">روابط الهدايا</a></nav>
+<div id="figures"></div><button class="alt" id="reload">تحديث الكل</button>
+<section id="rank"><h2>ترتيب الحسابات السحابية</h2><small>المراحل أولًا ثم عدد السلايمات. النشاط حسب المزامنة خلال آخر ٢٤ ساعة. الأرصدة من حفظ اللاعب، وقد تختلف عن الترتيب العام الاختياري.</small>
+<div class="line"><input type="search" id="search" placeholder="رقم اللاعب" aria-label="رقم اللاعب" maxlength="10"><button id="find">بحث</button></div>
+<div id="players"></div><button class="alt" hidden id="prev">السابق</button><button hidden id="next">التالي</button></section>
+<form id="giftForm"><h2>جهّز هدية</h2><p id="recipient">رابط خاص لأول حساب يستلمه</p><button type="button" id="clearRecipient" class="alt" hidden>ارجع لوضع الرابط</button><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
 <label>ذهبيات<input type="number" min="0" max="50000" value="0" id="coins" required></label>
 <label>جواهر<input type="number" min="0" max="5000" value="0" id="gems" required></label></div>
 <div id="choices"></div><button id="issue">أنشئ رابط هدية</button>
-<p>الرابط لأول حساب يستلمه. أرسله بالخاص للشخص المقصود فقط.</p>
-<div hidden id="ready"><input id="url" dir="ltr" readonly aria-label="رابط الهدية"><button type="button" id="share">انسخ رابط الهدية</button></div></form>
+<p>للهدية المباشرة اختر لاعبًا من الترتيب. أرسل الروابط على الخاص فقط.</p><p id="issued" role="status"></p>
+<div hidden id="ready"><input id="url" dir="ltr" readonly aria-label="رابط الهدية"><button type="button" id="share">انسخ رابط الهدية</button></div></form><section><h2>آخر ٣٠ هدية مباشرة</h2><div id="direct"></div></section>
+<section id="feedback"><h2>آخر ٣٠ تقييم وملاحظة</h2><div id="reviews"></div></section>
 <section><h2>آخر ٣٠ هدية</h2><button class="alt" id="refresh">تحديث</button><div id="history"></div></section>
 <details><summary>معرّف هذا الجهاز</summary><code dir="ltr" id="current"></code></details></main>
 <script>
 const el=k=>document.getElementById(k),info=t=>el('msg').textContent=t;
 const names={shoes:'حذاء القطوة الهادي',drill:'حفارة سريعة',royal:'فستان الأميرة وتاج الذهب',galaxy:'بدلة المجرة وأجنحة الجنية',moves:'كل الحركات'};
+const items={"g_white":"غراء أبيض","g_clear":"غراء شفاف","g_glit":"غراء جليتر","g_pastel":"غراء باستيل","g_thick":"غراء ثقيل","g_jelly":"غراء جيلي","g_pearl":"غراء لؤلؤي","g_glow":"غراء يضوي بالظلام","a_laundry":"منظف غسيل سائل","a_borax":"محلول بوراكس","a_starch":"نشا سائل","a_lens":"محلول عدسات وبيكنج صودا","a_gel":"منشط جل","a_foam":"منشط رغوي","a_pro":"منشط المحترفين","a_magic":"منشط سحري","f_shave":"رغوة حلاقة","f_shavegel":"جل حلاقة","f_snow":"رغوة ثلج","f_home":"رغوة منزلية (صابون وماي)","f_water":"ماي","f_hand":"صابون يدين","f_dish":"سائل غسيل الصحون","c_clay":"صلصال","c_soft":"صلصال ناعم","c_air":"صلصال هوائي","c_foam":"صلصال الفوم","c_beads":"خرز فوم","k_powder":"بودرة أطفال","k_oil":"زيت أطفال","k_cream":"كريم مرطب","k_lotion":"لوشن","k_glyc":"جلسرين","d_pink":"لون وردي","d_blue":"لون أزرق","d_purple":"لون بنفسجي","d_green":"لون أخضر","d_yellow":"لون أصفر","d_orange":"لون برتقالي","d_black":"لون أسود","s_straw":"ريحة فراولة","s_van":"ريحة فانيلا","s_gum":"ريحة علك","s_lemon":"ريحة ليمون","gl_gold":"بريق ناعم ذهبي","gl_silver":"بريق ناعم فضي","gl_rb":"بريق قوس قزح","gl_star":"جليتر نجوم","gl_heart":"جليتر قلوب","gl_moon":"جليتر أقمار","gl_bfly":"جليتر فراشات","gl_flake":"جليتر ندف ثلج","gl_pearl":"خرز لؤلؤ","gl_holo":"شرائح هولو","gl_chunky":"جليتر كبير ملون","r_clear":"سلايم شفاف جاهز","r_fluffy":"سلايم فلفي جاهز","r_butter":"سلايم بتر جاهز","r_cloud":"سلايم كلاود جاهز","r_glit":"سلايم جليتر جاهز","r_crunch":"سلايم مقرمش جاهز","r_jelly":"سلايم جيلي جاهز","r_glow":"سلايم يضوي جاهز","gl_diamond":"جليتر ألماس","gl_magic":"نجوم المجرة السحرية","g_galaxy":"غراء المجرة","a_gold":"منشط ذهبي","r_rainbow":"سلايم قوس قزح جاهز","p_shoes":"حذاء القطوة الهادي","p_drill":"حفارة سريعة","o:hoodie":"هودي","o:pajama":"بيجامة النجوم","o:chef":"لبس الطباخ","o:bee":"بدلة النحلة","o:ninja":"بدلة النينجا","o:dino":"بدلة الديناصور","o:princess":"فستان الأميرة","o:astro":"بدلة رائد الفضاء","o:hero":"بدلة البطل الخارق","o:galaxy":"بدلة المجرة","h:cap":"كاب","h:beanie":"طاقية","h:party":"قبعة حفلة","h:flower":"تاج ورد","h:cowboy":"قبعة كاوبوي","h:wizard":"قبعة ساحر","h:phones":"سماعات","h:crown":"تاج ذهب","a:bow":"فيونكة","a:glasses":"نظارة","a:sun":"نظارة شمسية","a:backpack":"شنطة","a:cape":"عباءة","a:wings":"أجنحة جنية","a:orbit":"نجوم المدار","a:aurora":"أجنحة الشفق","a:comet":"مذنّب الفجر","e:wave":"تلويحة","e:laugh":"ضحكة","e:cheer":"هتاف","e:sleep":"نعسان","e:jump":"نطة","e:hearts":"قلوب","e:dance":"رقصة","e:spin":"لفّة"};
+const notes={'':'بدون ملاحظة',fun:'اللعبة ممتعة',more:'أبي مراحل أكثر',hard:'المراحل صعبة',easy:'المراحل سهلة',bug:'واجهت مشكلة',shop:'أبي أغراض أكثر بالمتجر',friends:'أبي ألعاب أكثر مع ربعي'};
+let offset=0,target='',operation='',generation=0;
+const when=t=>new Date(t*1000).toLocaleString('ar-KW',{dateStyle:'short',timeStyle:'short'});
+const node=(tag,txt,cl)=>{const x=document.createElement(tag);x.textContent=txt;if(cl)x.className=cl;return x};
+function selectRecipient(player){
+ target=player;operation='';el('ready').hidden=true;el('recipient').textContent=target?'هدية خاصة للاعب '+player:'رابط خاص لأول حساب يستلمه';
+ el('clearRecipient').hidden=!player;el('issue').textContent=player?'أرسل للاعب':'أنشئ رابط هدية';
+ el('giftForm').scrollIntoView({behavior:'smooth'})
+}
+function fillGift(r){
+ selectRecipient('');el('coins').value=r.coins;el('gems').value=r.gems;
+ for(const box of document.querySelectorAll('#choices input'))box.checked=r.extras.split(',').includes(box.value)
+}
+async function dashboard(){
+ const seq=++generation,q=el('search').value.trim().toUpperCase();
+ if(q&&!/^[0-9A-F]{1,10}$/.test(q)){info('تأكد من رقم اللاعب');return}
+ const x=await api('dashboard',{offset,search:q});if(seq!==generation)return;
+ const c=x.counts;
+ el('figures').replaceChildren();
+ for(const [t,n] of [['لاعب سحابي',c.total],['نشط خلال ٢٤ ساعة',c.active],['مرتبط بالإيميل',c.registered],['حساب ولي أمر',c.parents],['تقييم',c.rated],['متوسط من ٥',c.average??'—']]){
+  const cell=node('div','');cell.append(node('strong',n),node('small',t));el('figures').append(cell)
+ }
+ const box=el('players');box.replaceChildren();
+ if(!x.players.length)box.append(node('p',q?'ما لقينا لاعب بهذا الرقم.':'بتظهر بيانات اللاعبين هني بعد تفعيل الحفظ السحابي.'));
+ for(const p of x.players){
+  const line=node('article',''),title=node('div','','line'),b=node('button','أرسل هدية');
+  b.onclick=()=>selectRecipient(p.player);title.append(node('b','#'+p.rank+' · '+p.player),b);line.append(title);
+  line.append(node('p',p.done+' مرحلة · '+p.made+' سلايم · '+p.sold+' مبيعات'),node('p',p.coins+' ذهب · '+p.gems+' جواهر','money'),node('small',(p.linked?'مرتبط بإيميل':'بدون إيميل')+' · آخر مزامنة '+when(p.last_seen)));
+  const details=node('details',''),inv=JSON.parse(p.inventory);details.append(node('summary','المقتنيات · '+inv.length),node('p',inv.map(([k,v])=>(Object.hasOwn(items,k)?items[k]:k)+(v>1?' × '+v:'')).join('، ')));
+  details.append(node('small','تاريخ الانضمام '+when(p.joined)));if(p.stars)details.append(node('p','★ '+p.stars+' · '+notes[p.note]));line.append(details);box.append(line)
+ }
+ el('prev').hidden=offset===0;el('next').hidden=!x.more;
+ el('reviews').replaceChildren(...x.notes.map(r=>node('article',r.player+' · '+r.stars+' / ٥ · '+notes[r.note]+' · '+when(r.updated))));
+ if(!x.notes.length)el('reviews').textContent='ما وصل تقييم للحين.';
+ el('direct').replaceChildren(...x.sent.map(r=>node('article',[r.player,r.coins+' ذهب',r.gems+' جواهر',...r.extras.split(',').filter(Boolean).map(k=>names[k]),r.claimed?'مستلمة ✓':'بانتظار الاستلام',when(r.created)].join(' · '))));
+ if(!x.sent.length)el('direct').textContent='ما فيه هدايا مباشرة للحين.';
+}
+el('clearRecipient').onclick=()=>selectRecipient('');
+el('find').onclick=()=>{offset=0;dashboard()};
+el('search').onkeydown=e=>{if(e.key==='Enter')el('find').click()};
+el('prev').onclick=()=>{offset=Math.max(0,offset-50);dashboard()};
+el('next').onclick=()=>{offset+=50;dashboard()};
+el('reload').onclick=async()=>{await Promise.all([dashboard(),list()]);info('تحدّثت البيانات ✓')};
+el('giftForm').oninput=()=>{operation='';el('ready').hidden=true};
+
 const link=c=>location.origin+'/#gift='+c;
 async function api(path,data={}){
  const r=await fetch('/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
@@ -35,6 +93,7 @@ async function list(){
  for(const r of rows){
  const row=document.createElement('div'),p=document.createElement('p');
  p.textContent=[new Date(r.created*1000).toLocaleString('ar-KW'),r.coins+' ذهب',r.gems+' جواهر',...r.extras.split(',').filter(Boolean).map(x=>names[x]),r.used?'مستلمة':r.canceled?'ملغاة':'بانتظار الاستلام'].join(' · ');row.append(p);
+ if(r.used){const again=node('button','جهّز هدية مماثلة','alt');again.onclick=()=>fillGift(r);row.append(again)}
  if(!r.used&&!r.canceled){
  const b=document.createElement('button'),c=document.createElement('button');
  b.textContent='نسخ الرابط';b.onclick=()=>copy(link(r.code),b);
@@ -50,9 +109,20 @@ async function list(){
  el('share').onclick=e=>copy(el('url').value,e.target);el('refresh').onclick=list;
  document.querySelector('form').onsubmit=async e=>{
  e.preventDefault();el('issue').disabled=true;el('ready').hidden=true;
- try{const r=await api('issue',{coins:+el('coins').value,gems:+el('gems').value,extras:Array.from(document.querySelectorAll(':checked'),x=>x.value)});
+ try{
+ const gift={coins:+el('coins').value,gems:+el('gems').value,extras:Array.from(document.querySelectorAll('#choices :checked'),x=>x.value)};
+ el('issued').textContent='';
+ if(target){
+  const player=target;
+  if(!confirm('ترسل للاعب '+player+'؟ '+[gift.coins+' ذهب',gift.gems+' جواهر',...gift.extras.map(k=>names[k])].join(' · ')))return;
+  if(!operation)operation=crypto.randomUUID().replaceAll('-','');
+  await api('deliver',{...gift,player,op:operation});
+  el('issued').textContent='وصلت لصندوق اللاعب '+player+' ✓';info('تم إرسال الهدية');
+  await dashboard();return
+ }
+ const r=await api('issue',gift);
  el('url').value=link(r.code);el('ready').hidden=false;info('جهزت الهدية');await list()}
  finally{el('issue').disabled=false}
- };await list()
+ };await Promise.all([list(),dashboard()])
 })()
 </script></html>

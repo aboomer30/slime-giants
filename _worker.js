@@ -7,11 +7,101 @@ const voucher=s=>typeof s==='string'&&/^[a-f0-9]{32}$/.test(s);
 const valid=(x,m)=>Number.isInteger(x)&&x>=0&&x<=m;
 
 // A random capability authorizes one encrypted save. Only its digest is stored.
+const uidOK=s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s);
+const playerOK=s=>typeof s==='string'&&/^[0-9A-F]{10}$/.test(s);
+const catalogGift=({coins,gems,extras})=>valid(coins,50000)&&valid(gems,5000)&&Array.isArray(extras)&&extras.length<=5&&extras.every(k=>['shoes','drill','royal','galaxy','moves'].includes(k))&&!!(coins||gems||extras.length);
+async function playerAPI(db,path,account,d){
+ const {rev,stats}=d;
+ if(path==='panel'){
+  if(!valid(rev,2147483647)||!stats||!valid(stats.done,200)||![stats.made,stats.sold,stats.coins,stats.gems].every(v=>valid(v,1000000000)))return error(400);
+  const inventory=stats.items;
+  if(!Array.isArray(inventory)||inventory.length>240||inventory.some(v=>!Array.isArray(v)||v.length!==2||typeof v[0]!=='string'||!/^[a-z0-9_:]{1,32}$/i.test(v[0])||!valid(v[1],1000000000)))return error(400);
+  const row=await db.prepare(`SELECT p.player,g.revision FROM game_saves g LEFT JOIN player_profiles p ON p.account=g.account WHERE g.account=?`).bind(account).first();
+  if(!row||row.revision!==rev)return error(409);
+  const player=row.player||random(5).toUpperCase();
+  await db.prepare(`INSERT INTO player_profiles(account,player,done,made,sold,coins,gems,inventory)
+   SELECT account,?,?,?,?,?,?,? FROM game_saves WHERE account=? AND revision=?
+   ON CONFLICT(account) DO UPDATE SET done=excluded.done,made=excluded.made,sold=excluded.sold,coins=excluded.coins,gems=excluded.gems,inventory=excluded.inventory,last_seen=unixepoch()
+   WHERE player_profiles.last_seen<=unixepoch()-300 OR player_profiles.done!=excluded.done OR player_profiles.made!=excluded.made OR player_profiles.sold!=excluded.sold OR player_profiles.coins!=excluded.coins OR player_profiles.gems!=excluded.gems OR player_profiles.inventory!=excluded.inventory`)
+   .bind(player,stats.done,stats.made,stats.sold,stats.coins,stats.gems,JSON.stringify(inventory),account,rev).run();
+  const ids=Array.isArray(d.received)?d.received.filter(voucher).slice(-50):[];
+  if(ids.length)await db.prepare(`UPDATE inbox SET claimed=unixepoch() WHERE account=? AND claimed IS NULL AND id IN (SELECT value FROM json_each(?)) AND EXISTS (SELECT 1 FROM game_saves WHERE account=? AND revision=?)`).bind(account,JSON.stringify(ids),account,rev).run();
+  const who=await db.prepare(`SELECT p.player, l.guardian IS NOT NULL AS linked, r.stars,r.note FROM player_profiles p LEFT JOIN parent_links l USING(account) LEFT JOIN reviews r USING(account) WHERE p.account=?`).bind(account).first();
+  if(!who)return error(409);
+  const gifts=await db.prepare('SELECT id,coins,gems,extras,created FROM inbox WHERE account=? AND claimed IS NULL AND canceled=0 ORDER BY created LIMIT 20').bind(account).all();
+  return reply({...who,gifts:gifts.results})
+ }
+ if(path==='rate'){
+  if(!valid(d.stars,5)||d.stars===0||!['fun','more','hard','easy','bug','shop','friends',''].includes(d.note))return error(400);
+  const r=await db.prepare(`INSERT INTO reviews(account,stars,note) SELECT account,?,? FROM player_profiles WHERE account=?
+   ON CONFLICT(account) DO UPDATE SET stars=excluded.stars,note=excluded.note,updated=unixepoch() RETURNING stars,note`).bind(d.stars,d.note,account).first();
+  return r?reply(r):error(403)
+ }
+ return error(400)
+}
+async function dashboard(db,d){
+ const counts=await db.prepare(`SELECT count(*) AS total,count(l.account) AS registered,count(DISTINCT l.guardian) AS parents,
+  count(CASE WHEN last_seen>=unixepoch()-86400 THEN 1 END) AS active,count(r.stars) AS rated,round(avg(r.stars),1) AS average
+  FROM player_profiles p LEFT JOIN parent_links l USING(account) LEFT JOIN reviews r USING(account)`).first();
+ const term=String(d.search||'').trim().toUpperCase();
+ if(term&&!/^[0-9A-F]{1,10}$/.test(term))return error(400);
+ const rows=await db.prepare(`WITH ranked AS (SELECT row_number() OVER (ORDER BY done DESC,made DESC,player) AS rank,* FROM player_profiles)
+ SELECT p.rank,p.player,p.done,p.made,p.sold,p.last_seen,p.joined,p.coins,p.gems,p.inventory,l.guardian IS NOT NULL AS linked,r.stars,r.note FROM ranked p
+ LEFT JOIN parent_links l USING(account) LEFT JOIN reviews r USING(account)
+ WHERE p.player LIKE ? ORDER BY p.rank LIMIT 51 OFFSET ?`).bind('%'+term+'%',valid(d.offset,1000000)?d.offset:0).all();
+ const sent=await db.prepare('SELECT i.coins,i.gems,i.extras,i.created,i.claimed,p.player FROM inbox i JOIN player_profiles p USING(account) ORDER BY i.created DESC,i.rowid DESC LIMIT 30').all();
+ const notes=await db.prepare('SELECT p.player,r.stars,r.note,r.updated FROM reviews r JOIN player_profiles p USING(account) ORDER BY r.updated DESC LIMIT 30').all();
+ return reply({counts,players:rows.results.slice(0,50),more:rows.results.length>50,sent:sent.results,notes:notes.results})
+}
+async function deliver(db,d){
+ if(!playerOK(d.player)||!catalogGift(d)||!voucher(d.op))return error(400);
+ const r=await db.prepare(`INSERT INTO inbox(id,account,coins,gems,extras) SELECT ?,account,?,?,? FROM player_profiles WHERE player=? ON CONFLICT(id) DO NOTHING RETURNING id`)
+  .bind(d.op,d.coins,d.gems,d.extras.join(','),d.player).first();
+ if(!r){
+  const prev=await db.prepare('SELECT i.id FROM inbox i JOIN player_profiles p USING(account) WHERE i.id=? AND p.player=? AND i.coins=? AND i.gems=? AND i.extras=?').bind(d.op,d.player,d.coins,d.gems,d.extras.join(',')).first();
+  if(!prev)return error(409)
+ }
+ return reply({ok:true})
+}
+// Firebase checks the ID token. A verified password identity is required for backup and recovery.
+async function parentAPI(env,path,d){
+ if(typeof d.token!=='string'||d.token.length>8192||!env.SG_PARENT_WRAP)return error(401);
+ const response=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=AIzaSyDXWHATpksTbBXiPQD3gRjQuY7HxAgr7gc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:d.token})});
+ if(!response.ok)return error(401);
+ const user=(await response.json()).users?.[0];
+ if(!user||user.disabled||!user.emailVerified||!user.providerUserInfo?.some(x=>x.providerId==='password'))return error(403);
+ let payload;
+ try{payload=JSON.parse(atob(d.token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))}catch{return error(401)}
+ const now=Date.now()/1000;
+ if(payload.aud!=='slime-giants'||payload.iss!=='https://securetoken.google.com/slime-giants'||payload.sub!==user.localId||!payload.email_verified||payload.firebase?.sign_in_provider!=='password'||!(payload.exp>now)||!(payload.auth_time>=now-900)||payload.auth_time>now+60||Number(user.validSince)>payload.auth_time)return error(401);
+ const db=env.GIFTS,guardian=await hash('sg-parent-v1:'+user.localId);
+ if(path==='session'){
+  const enc=new TextEncoder();
+  const k=await crypto.subtle.importKey('raw',enc.encode(env.SG_PARENT_WRAP),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+  const wrap=hex(await crypto.subtle.sign('HMAC',k,enc.encode('sg-wrap-v1:'+user.localId)));
+  const list=await db.prepare('SELECT p.player,p.done,l.envelope FROM parent_links l JOIN player_profiles p USING(account) WHERE l.guardian=? ORDER BY l.created DESC').bind(guardian).all();
+  return reply({wrap,profiles:list.results})
+ }
+ if(!uidOK(d.auth))return error(400);
+ const account=await hash('sg-account-v1:'+d.auth);
+ if(path==='link'&&typeof d.envelope==='string'&&/^[a-zA-Z0-9+/]{94,96}={0,2}$/.test(d.envelope)){
+  const row=await db.prepare(`INSERT INTO parent_links(account,guardian,envelope) SELECT account,?,? FROM player_profiles WHERE account=? ON CONFLICT(account) DO NOTHING RETURNING created`).bind(guardian,d.envelope,account).first();
+  if(!row&&!await db.prepare('SELECT 1 FROM parent_links WHERE account=? AND guardian=?').bind(account,guardian).first())return error(409);
+  return reply({ok:true})
+ }
+ if(path==='unlink'){
+  const row=await db.prepare('DELETE FROM parent_links WHERE account=? AND guardian=? RETURNING created').bind(account,guardian).first();
+  return row?reply({ok:true}):error(403)
+ }
+ return error(400)
+}
+
 async function cloudAPI(db,path,data){
   if(typeof data.auth!=='string'||!/^[a-f0-9]{64}$/.test(data.auth))return error(400);
   const account=await hash('sg-account-v1:'+data.auth);
   const {rev,body,op}=data;
   // Only an opaque, short-lived envelope crosses devices. Redemption is atomic.
+  if(path==='panel'||path==='rate')return playerAPI(db,path,account,data);
   if(path==='pair-take'){
     const ticket=await hash('sg-link-v1:'+data.auth);
     const row=await db.prepare('DELETE FROM device_links WHERE ticket=? AND deadline>unixepoch() RETURNING envelope').bind(ticket).first();
@@ -61,15 +151,16 @@ async function cloudAPI(db,path,data){
   return known?reply(known):error(409);
 }
 
-async function api(req,db,url){
+async function api(req,db,url,env){
   if(url.origin!=='https://slime-giants.pages.dev'||req.headers.get('Origin')!==url.origin||
      req.method!=='POST'||req.headers.get('Content-Type')!=='application/json')return error(403);
   const vault=url.pathname.startsWith('/api/cloud/');
-  const limit=vault?601024:1024;
+  const limit=vault?601024:url.pathname.startsWith('/api/parent/')?12288:1024;
   if(!req.headers.has('Content-Length')||Number(req.headers.get('Content-Length'))>limit)return error(413);
   const data=await req.json().catch(()=>null);
   if(!data)return error(400);
   const route=url.pathname;
+  if(route.startsWith('/api/parent/'))return parentAPI(env,route.slice('/api/parent/'.length),data);
   if(vault)return cloudAPI(db,route.slice('/api/cloud/'.length),data);
   if(route==='/api/claim'){
     if(!voucher(data.code)||!voucher(data.recipient))return error(400);
@@ -82,6 +173,8 @@ async function api(req,db,url){
   const active=!!(cookie&&await db.prepare('SELECT 1 FROM admins WHERE device=?').bind(device).first());
   if(route==='/api/device')return reply({device,active},200,{'Set-Cookie':'__Host-sgOwner='+secret+'; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=15552000'});
   if(!active)return error(403);
+  if(route==='/api/dashboard')return dashboard(db,data);
+  if(route==='/api/deliver')return deliver(db,data);
   if(route==='/api/issue'){
     const {coins,gems,extras}=data;
     if(!valid(coins,50000)||!valid(gems,5000)||!Array.isArray(extras)||
@@ -104,5 +197,5 @@ async function api(req,db,url){
 export default {async fetch(req,env){
   const url=new URL(req.url);
   if(!url.pathname.startsWith('/api/'))return env.ASSETS.fetch(req);
-  try{return await api(req,env.GIFTS,url)}catch{return error(503)}
+  try{return await api(req,env.GIFTS,url,env)}catch{return error(503)}
 }};

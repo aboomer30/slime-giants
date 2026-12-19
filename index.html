@@ -277,6 +277,10 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
 #pairArt canvas{display:block;width:min(100%,272px);height:auto;margin:10px auto;border-radius:14px;image-rendering:pixelated}
 .pairBox{text-align:center;line-height:1.55}.pairBox b{color:#86ffe0}.pairBox p{margin:7px 0}.pairBox h2{margin-bottom:10px}
 #showPair{width:100%}#showPair:disabled{opacity:.5}
+#parentForm,#parentProfiles,#giftList,#giftHits{display:grid;gap:10px}
+#parentForm[hidden]{display:none}#stars{display:flex;justify-content:center}#stars button{font-size:34px;width:18%;height:48px}
+#mailMsg{color:#95ffda}#portalPanel:empty{display:none}.sky .row{justify-content:center}
+#easyList{max-height:38dvh;overflow:auto}#easyList .accc{min-height:100px}
 </style>
 </head>
 <body>
@@ -1996,13 +2000,13 @@ function avatar(cv,col,look){const[c,w,h]=fitCanvas(cv);drawKid(c,w/2,h-4,h*.8,P
 const pinIn=id=>`<input class="inp" id="${id}" type="password" inputmode="numeric" maxlength="4" autocomplete="off" style="direction:ltr;text-align:center;letter-spacing:8px">`;
 const swatches=(attr,cur)=>`<div class="sw">${ACOLS.map(c=>`<button data-${attr}="${c}" class="${c===cur?'on':''}" style="background:${c}" aria-label="لون"></button>`).join('')}</div>`;
 function renderAcc(){
- const b=$('#accBody');let h=cloudSite&&['new','pick'].includes(accMode)?'<button class="big" data-join-cloud>دخول بحساب سحابي موجود</button>':'';
+ const b=$('#accBody');let h=cloudSite&&['new','pick'].includes(accMode)?lookupLogin()+'<button class="link" data-join-cloud>دخول بحساب سحابي موجود</button>':'';
  if(accMode==='pick'){
   h+=`<h2 style="font-size:26px">مين يلعب؟</h2><div class="accs">${ACC.list.map(a=>{const sv=loadSave(a.id);return`<button class="accc" data-acc="${esc(a.id)}"><canvas data-ai="${esc(a.id)}"></canvas><b>${esc(a.name)}</b><small>${RANKS[rankOf(sv?sv.done:0)][1]}${a.pin?' · فيه رقم سري':''}</small></button>`}).join('')}<button class="accc add" data-am="new">+ حساب جديد</button></div><button class="link" data-am="import" style="margin-top:4px">عندي رمز نقل من الرابط القديم أو جهاز ثاني</button>`;
  }else if(accMode==='new'){
   const legacy=!ACC.list.length&&loadLocal();
-  h+=`<section class="sec"><h3>سوّ حسابك</h3><p class="mut">حسابك فيه اسمك وعملاتك وجواهرك وسلايماتك ومراحلك، وينحفظ على هالجهاز.</p>${legacy?`<p class="note" style="margin-top:8px">تقدمك الحالي (${+legacy.done||0} مرحلة و${+legacy.coins||0} عملة) بينتقل لحسابك.</p>`:''}
-  <label class="mut" for="accName" style="display:block;margin-top:10px">اسمك</label><input class="inp" id="accName" maxlength="14" placeholder="اكتب اسمك" autocomplete="off">
+  h+=`<section class="sec"><h3>سوّ حسابك</h3><p class="mut">اختار اسم مستعار ورقم سري من ٤ أرقام لجهازك. تقدر تلعب فورًا وتفعّل السحابة بعدين.</p>${legacy?`<p class="note" style="margin-top:8px">تقدمك الحالي (${+legacy.done||0} مرحلة و${+legacy.coins||0} عملة) بينتقل لحسابك.</p>`:''}
+  <label class="mut" for="accName" style="display:block;margin-top:10px">اسم المستخدم</label><input class="inp" id="accName" maxlength="14" placeholder="اسم مستعار" autocomplete="off">
   <p class="mut" style="margin-top:10px">لون الهودي</p>${swatches('sw',accCol)}
   <label class="mut" for="accPin" style="display:block;margin-top:6px">رقم سري من 4 أرقام (اختياري، عشان محد غيرك يدخل حسابك على هالجهاز)</label>${pinIn('accPin')}
   <button class="big" id="accMake" style="width:100%;margin-top:14px">سوّ حسابي</button></section>
@@ -2012,11 +2016,12 @@ function renderAcc(){
  }else{
   h+=`<section class="sec"><h3>انقل حسابك من الرابط القديم أو جهاز ثاني</h3><p class="mut">في الجهاز الثاني افتح «صفحتي» واضغط «انقل حسابي لجهاز ثاني»، وانسخ الرمز والصقه هني.</p><textarea class="inp" id="accCode" placeholder="الصق الرمز هني" style="margin-top:8px"></textarea><button class="big" id="accImp" style="width:100%;margin-top:12px">ادخل الحساب</button><p id="accImpErr" style="margin-top:6px;color:#ffc2d6"></p></section><p><button class="link" data-am="${ACC.list.length?'pick':'new'}">رجوع</button></p>`;
  }
+ if(cloudSite&&accMode==='pin')h+='<button class="link" data-parent-login>نسيت الرقم؟ ادخل بإيميل الاسترجاع</button>';
  b.innerHTML=h;
  b.querySelectorAll('canvas[data-ai]').forEach(cv=>{const a=accOf(cv.dataset.ai),sv=a&&loadSave(a.id);avatar(cv,a&&ACOLS.includes(a.col)?a.col:ACOLS[0],sv&&sv.look?sanLook(sv.look):null)});
 }
 function makeAcc(){
- const name=($('#accName').value||'').trim().slice(0,14),pin=($('#accPin').value||'').trim();
+ const name=($('#accName').value||'').trim().slice(0,14),pin=latinDigits($('#accPin').value).trim();
  if(!name)return flash('اكتب اسمك');
  if(pin&&!/^\d{4}$/.test(pin))return flash('الرقم السري لازم يكون 4 أرقام');
  const first=!ACC.list.length,id=first?'main':newId(),st=(first&&loadLocal())||fresh();
@@ -2024,7 +2029,18 @@ function makeAcc(){
  try{localStorage.setItem(skey(id),JSON.stringify(st))}catch(e){}
  openAcc(id);openAvatar('me');flash(`أهلين ${name}! صمّم شخصيتك`);
 }
-function pinGo(){const a=accOf(accSel),v=($('#accPinIn').value||'').trim();if(a&&ph(a.id,v)===a.pin)return openAcc(a.id);$('#accPinErr').textContent='الرقم السري غلط'}
+function pinGo(){
+ const a=accOf(accSel),v=latinDigits($('#accPinIn').value).trim(),err=$('#accPinErr');
+ if(!a)return;
+ const k='sg-pinlock-'+a.id;
+ let failures=0,until=0;
+ try{({failures=0,until=0}=JSON.parse(localStorage.getItem(k)||'{}'))}catch{}
+ if(until>Date.now()){err.textContent='انتظر '+Math.ceil((until-Date.now())/1000)+' ثانية وحاول مرة ثانية';return}
+ if(ph(a.id,v)===a.pin){try{localStorage.removeItem(k)}catch{}return openAcc(a.id)}
+ failures++;if(failures>=5){until=Date.now()+60000;failures=0}
+ try{localStorage.setItem(k,JSON.stringify({failures,until}))}catch{}
+ err.textContent=until>Date.now()?'جرّب بعد دقيقة':'الرقم السري غلط'
+}
 async function packAcc(){
  const a=accOf(AID),json=JSON.stringify({v:1,name:a.name,col:a.col,created:a.created,S:portable(S)});
  try{if(window.CompressionStream){const st=new Blob([json]).stream().pipeThrough(new CompressionStream('gzip')),u=new Uint8Array(await new Response(st).arrayBuffer());let bin='';for(let i=0;i<u.length;i+=8192)bin+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return'SG1.'+btoa(bin)}}catch(e){}
@@ -2072,6 +2088,7 @@ function renderMe(){
  <button class="big" data-go="hub">ادخل اللعبة</button>
  ${cloudPanel()}
  ${profileActions()}
+ <div id="portalPanel">${panelHTML()}</div>
  <section class="sec"><h3>آخر سلايماتي</h3>${sl.length?`<div class="grid" style="padding:0">${sl.map((x,i)=>`<div class="card2" style="background:var(--dark)"><canvas data-i="${i}"></canvas><b>${esc(x.n)}</b><small>${esc(TYPES[x.t]||'')} · ${+x.q||0}%</small></div>`).join('')}</div>`:'<p class="mut">ما سويت سلايم للحين.</p>'}</section>
  <section class="sec"><h3>أصحابي</h3>${(S.friends||[]).length?`<div style="display:flex;flex-direction:column;gap:8px">${S.friends.slice(0,12).map(f=>`<div class="pl"><canvas class="pav" data-fi="${S.friends.indexOf(f)}"></canvas><span>${esc(f.n)}<br><small class="mut">${RANKS[rankOf(f.done|0)][1]} · ${f.done|0}/${TOTAL}${f.tot?` · ${f.tot|0} سلايم`:''}</small></span><small class="mut" style="margin-inline-start:auto;text-align:end">${f.w||f.l?`فزت ${f.w|0} · خسرت ${f.l|0}`:''}${f.co?`${f.w||f.l?'<br>':''}فريق ${f.co|0} مرة`:''}</small></div>`).join('')}</div>`:'<p class="mut">العب مع أصحابك من «العب مع أصحابك»، ويطلعون هني بمستوياتهم ونتايج التحديات.</p>'}</section>
  <section class="sec"><h3>حسابي</h3><div class="row"><button class="ghost" id="meEdit">عدّل حسابي</button><button class="ghost" id="meMove">انقل حسابي لجهاز ثاني</button><button class="ghost" id="meSwitch">بدّل الحساب</button><button class="ghost" id="meDel" style="color:#ffc2d6">احذف الحساب</button></div><p class="mut" style="margin-top:8px">${where}</p></section>`;
@@ -2087,7 +2104,7 @@ $('#meBody').addEventListener('click',async e=>{const t=e.target;
 });
 $('#gov').addEventListener('click',e=>{const t=e.target;
  const sw=t.closest('[data-esw]');if(sw){accCol=sw.dataset.esw;document.querySelectorAll('#gov [data-esw]').forEach(x=>x.classList.toggle('on',x===sw));return}
- if(t.closest('#edSave')){const a=accOf(AID),n=($('#edName').value||'').trim().slice(0,14),pin=($('#edPin').value||'').trim();
+ if(t.closest('#edSave')){const a=accOf(AID),n=($('#edName').value||'').trim().slice(0,14),pin=latinDigits($('#edPin').value).trim();
   if(!n)return flash('اكتب اسمك');if(pin&&!/^\d{4}$/.test(pin))return flash('الرقم السري لازم يكون 4 أرقام');
   a.name=n;a.col=accCol;if(pin)a.pin=ph(a.id,pin);else if($('#edNoPin')&&$('#edNoPin').checked)a.pin='';
   S.name=n;saveAcc();save();$('#gov').classList.remove('on');flash('انحفظ');return renderMe()}
@@ -2282,6 +2299,18 @@ function giftDialog(){
  govShow(`<h2>هدية خاصة</h2><p>بتنضاف الهدية مرة وحدة لحساب <b>${esc(S.name)}</b>. إذا بتنقل حسابك، كمّل النقل قبل الاستلام.</p><input class="inp" dir="ltr" aria-label="رابط أو رمز الهدية" autocomplete="off" id="giftCode" placeholder="الصق رابط الهدية أو رمزها"><p id="giftMsg" role="status"></p><button class="big" id="claimGift">استلم هديتي</button><button class="ghost" id="shareGift">انسخ الرابط لشخص ثاني</button><button class="ghost" data-close>رجوع</button>`);
  $('#giftCode').value=pendingGift;
 }
+function addGiftContents(st,g){
+ const parts=[];
+  if(g.coins){st.coins+=g.coins;parts.push(g.coins+' ذهب')}
+  if(g.gems){st.gems+=g.gems;parts.push(g.gems+' جواهر')}
+  for(const k of g.extras.split(',')){
+   if(k==='shoes'||k==='drill'){st.perk['p_'+k]=1;parts.push(IT['p_'+k].n)}
+   if(k==='royal'){st.own['o:princess']=st.own['h:crown']=1;parts.push('فستان الأميرة وتاج الذهب')}
+   if(k==='galaxy'){st.own['o:galaxy']=st.own['a:wings']=1;parts.push('بدلة المجرة وأجنحة الجنية')}
+   if(k==='moves'){for(const m of Object.keys(EMOS))st.own['e:'+m]=1;parts.push('كل الحركات')}
+  }
+ return parts
+}
 async function claimGift(){
  const code=$('#giftCode').value.trim().split('#gift=').pop().toLowerCase(),id=AID,btn=$('#claimGift'),msg=$('#giftMsg');
  if(!validGift(code))return msg.textContent='تأكد من رمز الهدية.';
@@ -2302,14 +2331,7 @@ async function claimGift(){
   const g=await r.json();if(AID!==id||received())return;
   const st=JSON.parse(JSON.stringify(S)),parts=[];
   st.received=[...(Array.isArray(st.received)?st.received:[]),digest];
-  if(g.coins){st.coins+=g.coins;parts.push(g.coins+' ذهب')}
-  if(g.gems){st.gems+=g.gems;parts.push(g.gems+' جواهر')}
-  for(const k of g.extras.split(',')){
-   if(k==='shoes'||k==='drill'){st.perk['p_'+k]=1;parts.push(IT['p_'+k].n)}
-   if(k==='royal'){st.own['o:princess']=st.own['h:crown']=1;parts.push('فستان الأميرة وتاج الذهب')}
-   if(k==='galaxy'){st.own['o:galaxy']=st.own['a:wings']=1;parts.push('بدلة المجرة وأجنحة الجنية')}
-   if(k==='moves'){for(const m of Object.keys(EMOS))st.own['e:'+m]=1;parts.push('كل الحركات')}
-  }
+  parts.push(...addGiftContents(st,g));
   pendingGift='';persistReward(st);
   try{sessionStorage.removeItem('sg-pending');localStorage.removeItem(key)}catch{}
   sound('win');govShow('<h2>مبروك! استلمت هديتك</h2><p>'+esc(parts.join(' · '))+'</p><button class="big" data-close>حلو!</button>');
@@ -2378,6 +2400,7 @@ const syncedText='محفوظ بالسحابة ✓';
 function syncLabel(id){return cloudStatus.get(id)||'نتأكد من آخر حفظ…'}
 function statusFor(id,msg){
  cloudStatus.set(id,msg);
+ if(msg===syncedText)loadPanel(id).catch(()=>{});
  if(id===AID&&$('#showPair'))$('#showPair').disabled=msg!==syncedText;
  if(id===AID)document.querySelectorAll('[data-sync-status]').forEach(n=>n.textContent=msg);
 }
@@ -2606,7 +2629,7 @@ async function loginVault(code,field){
 async function cloudAction(b){
  const id=AID;
  switch(b.id){
- case 'linkCloud':return govShow('<h2>فعّل الحفظ السحابي</h2><p>بنحفظ تقدّم هذا الحساب ومقتنياته وشخصيته وأصحابه بنسخة مشفّرة على الإنترنت. ما نحتاج إيميل أو تلفون. الرقم السري ومشاركة الأبطال يظلون على كل جهاز بروحهم.</p><p>تأكّد إن هذي مراحل حسابك الصحيح، واستأذن ولي أمرك. خلّ رمز الاسترجاع عنده.</p><button id="createCloud" class="big">فعّل لهذا الحساب</button><button class="ghost" data-close>رجوع</button>');
+ case 'linkCloud':return govShow('<h2>فعّل الحفظ السحابي</h2><p>بنحفظ تقدّم هذا الحساب ومقتنياته وشخصيته وأصحابه بنسخة مشفّرة على الإنترنت. الإيميل للاسترجاع اختياري. يظهر للإدارة رقم لاعب ونشاطك ومراحلك ورصيدك ومقتنياتك وتقييمك. اسمك وأصحابك ما يظهرون لها. الرقم السري ومشاركة الأبطال يظلون على كل جهاز بروحهم.</p><p>تأكّد إن هذي مراحل حسابك الصحيح، واستأذن ولي أمرك. خلّ رمز الاسترجاع عنده.</p><button id="createCloud" class="big">فعّل لهذا الحساب</button><button class="ghost" data-close>رجوع</button>');
  case 'createCloud':return startCloud();
  case 'manageCloud':return manageCloud();
  case 'showKey':$('#recovery').value=secretOf(id).match(/.{4}/g).join('-').toUpperCase();$('#recovery').hidden=$('#copyKey').hidden=false;b.hidden=true;return;
@@ -2625,7 +2648,7 @@ async function cloudAction(b){
   if(syncJobs.has(id)||(S._sync.dirty&&(erase||!syncLabel(id).includes('غير موجود'))))throw Error('busy');
   if(!confirm(erase?'تحذف الحفظ السحابي ونسخته السابقة نهائيًا؟ تبقى نسخة الجهاز.':'حفظت رمزك بمكان آمن؟ بعد الفصل بتبقى نسخة محلية فقط.'))return;
   if(erase){const {auth}=await vaultKeys(secretOf(id));await vaultCall('remove',auth,{rev:S._sync.rev})}
-  localStorage.removeItem(cloudSlot(id));syncConflicts.delete(id);cloudStatus.delete(id);
+  localStorage.removeItem(cloudSlot(id));syncConflicts.delete(id);cloudStatus.delete(id);panels.delete(id);profileChecks.delete(id);clearLogin(id);
   if(id===AID){delete S._sync;save();$('#gov').classList.remove('on');renderMe()}return
  }}
 }
@@ -2654,11 +2677,238 @@ document.addEventListener('visibilitychange',()=>{
 window.addEventListener('pagehide',()=>{if(AID&&S?._sync?.dirty)syncAccount(AID)});
 setInterval(()=>{if(!document.hidden&&secretOf(AID)&&cloudSafe(AID))queueSync(AID,0)},30000);
 
+// Parent sign-in and player services are separate from anonymous leaderboard access.
+const panels=new Map(),profileChecks=new Map();
+const commentChoices={'':'بدون ملاحظة',fun:'اللعبة ممتعة',more:'أبي مراحل أكثر',hard:'المراحل صعبة',easy:'المراحل سهلة',bug:'واجهت مشكلة',shop:'أبي أغراض أكثر بالمتجر',friends:'أبي ألعاب أكثر مع ربعي'};
+const latinDigits=v=>String(v).replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)&15));
+const cleanName=v=>String(v).normalize('NFKC').trim().toLowerCase();
+const lookupLogin=()=>`<div class="row"><button class="ghost" data-easy>دخول سريع · ٤ أرقام</button><button class="ghost" data-parent-login>دخول بالإيميل</button></div>`;
+function saveStats(s){
+ const items=[];
+ for(const [key,n] of Object.entries(s.inv||{}))if(hasK(IT,key)&&num(n))items.push([key,num(n)]);
+ for(const [k,n] of Object.entries(s.perk||{}))if(hasK(IT,k)&&n)items.push([k,1]);
+ for(const [group,catalog] of Object.entries(CAT))for(const key of Object.keys(catalog)){
+  const item=group+':'+key;if(s.own?.[item]||item==='o:hoodie'||item==='e:wave')items.push([item,1])
+ }
+ return {done:num(s.done,200),made:num(s.tot),sold:num(s.sold),coins:num(s.coins,1e9),gems:num(s.gems,1e9),items}
+}
+function panelHTML(){
+ if(!cloudSite||!AID)return '';
+ const m=panels.get(AID),count=m?.gifts?.filter(g=>!S.delivered?.includes(g.id)).length||0;
+ return `<div class="sky">${m?`<b>رقم اللاعب <bdi dir="ltr">${esc(m.player)}</bdi></b>`:''}
+ <div class="row">${secretOf(AID)?`<button class="sm ${count?'ok':'ghost'}" data-inbox>هدايا الإدارة ${count?'('+count+')':''}</button><button class="sm ghost" data-rate>قيّم اللعبة ★</button>`:''}
+ <button class="sm ghost" data-easy>دخول سريع</button><button class="sm ghost" data-receipts>وين هديتي؟</button></div>
+ ${secretOf(AID)?`<button class="ghost" data-parent-bind>${m?.linked?'إيميل الاسترجاع مربوط ✓':'اربط إيميل للاسترجاع'}</button>`:''}
+ <button class="link" data-parent-login>دخول بالإيميل</button></div>`
+}
+function refreshPanel(id){
+ const area=$('#portalPanel');if(area&&id===AID)area.innerHTML=panelHTML()
+}
+async function loadPanel(id,force=false){
+ const code=secretOf(id),st=loadSave(id);
+ if(!code||!st?._sync?.rev||st._sync.dirty||syncConflicts.has(id))return;
+ const last=profileChecks.get(id);
+ if(!force&&last&&last.rev===st._sync.rev&&Date.now()-last.at<12000)return;
+ const stamp={at:Date.now(),rev:st._sync.rev};profileChecks.set(id,stamp);
+ try{
+  const {auth}=await vaultKeys(code),panel=await vaultCall('panel',auth,{rev:stamp.rev,stats:saveStats(st),received:Array.isArray(st.delivered)?st.delivered.slice(-50):[]});
+  if(secretOf(id)!==code||profileChecks.get(id)!==stamp||loadSave(id)?._sync?.rev!==stamp.rev)return;
+  if(!panel.linked)clearLogin(id);panels.set(id,panel);refreshPanel(id)
+ }catch{if(profileChecks.get(id)===stamp)profileChecks.delete(id)}
+}
+function loginByID(id){
+ const a=accOf(id);if(!a)return;
+ $('#gov').classList.remove('on');
+ if(a.id===AID&&cur==='me')return;
+ if(a.pin){mpLeave();AID=null;accSel=a.id;accMode='pin';show('acc')}else openAcc(a.id)
+}
+// Match a verified email locally. No address or PIN in the cloud save.
+async function emailTag(code,address){
+ const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('sg-local-login|'+code+'|'+cleanName(address)));
+ return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('')
+}
+async function rememberLogin(id,code,address){
+ const tag=await emailTag(code,address);
+ if(accOf(id)&&secretOf(id)===code){accOf(id).mailTag=tag;saveAcc()}
+}
+function clearLogin(id){if(accOf(id)?.mailTag){delete accOf(id).mailTag;saveAcc()}}
+function easyDialog(){
+ govShow(`<h2>دخول سريع</h2><p>اختار صورتك أو اكتب اسمك أو الإيميل اللي أكّدته على هالجهاز. على جهاز جديد امسح الباركود أو ادخل بكلمة مرور الإيميل الخاصة باللعبة.</p>
+ <input class="inp" id="easyName" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="اسم المستخدم أو الإيميل" maxlength="254">
+ <div id="easyList" class="accs"></div><button class="ghost" data-parent-login>دخول بالإيميل</button><button class="link" data-close>رجوع</button>`);
+ const field=$('#easyName'),box=$('#easyList');
+ let render=0;
+ async function display(){
+  const term=cleanName(field.value),seq=++render;
+  let matches=ACC.list.filter(a=>cleanName(a.name).includes(term));
+  if(term.includes('@')){
+   box.replaceChildren();
+   const results=await Promise.all(ACC.list.map(async a=>a.mailTag&&secretOf(a.id)&&a.mailTag===await emailTag(secretOf(a.id),term)));
+   if(seq!==render||!field.isConnected)return;
+   matches=ACC.list.filter((a,i)=>results[i]||matches.includes(a))
+  }
+  box.innerHTML=matches.map(a=>`<button class="accc" data-easy-id="${esc(a.id)}"><canvas></canvas><b>${esc(a.name)}</b><small>${a.pin?'رقم سري':'دخول'}</small></button>`).join('')||'<p>ما لقينا الحساب على هالجهاز.</p>';
+  box.querySelectorAll('button').forEach((b,i)=>{const a=matches[i];avatar(b.querySelector('canvas'),a.col,loadSave(a.id)?.look);b.onclick=()=>loginByID(a.id)})
+ }
+ field.oninput=display;field.onkeydown=async e=>{if(e.key!=='Enter')return;e.preventDefault();const seq=render+1;await display();if(render===seq&&field.isConnected&&box.querySelectorAll('button').length===1)box.querySelector('button').click()};display()
+}
+function findGifts(){
+ const specific=location.hash.slice(6);
+ history.replaceState(null,'',location.pathname);
+ const target=/^[0-9a-f]{64}$/.test(specific)?specific:null;
+ const hits=ACC.list.filter(a=>{const st=loadSave(a.id);return target?Array.isArray(st?.received)&&st.received.includes(target):st?.received?.length||st?.delivered?.length});
+ govShow(`<h2>وين هديتي؟</h2><p>${hits.length?'لقينا إيصال الاستلام في هالحسابات. اختر الحساب وشوف الرصيد والخزانة.':'ما لقينا الإيصال في هالمتصفّح. افتح نفس الرابط من الجهاز والمتصفّح اللي استلمت فيه، حتى لو كان داخل تطبيق.'}</p><div id="giftHits"></div><p class="mut">الفحص يصير على جهازك. استرجاع الحساب ما يضيف الهدية مرتين.</p><button class="ghost" data-close>رجوع</button>`);
+ for(const a of hits){const b=document.createElement('button');b.className='big';b.textContent=a.name+' · افتح الحساب';b.onclick=()=>loginByID(a.id);$('#giftHits').append(b)}
+}
+function receiptRoute(){
+ if(!cloudSite)return;
+ if(location.hash==='#gifts'||location.hash.startsWith('#find='))findGifts();
+ else if(location.hash==='#login'){history.replaceState(null,'',location.pathname);easyDialog()}
+ else if(location.hash==='#email'){history.replaceState(null,'',location.pathname);parentDialog(false)}
+}
+async function gameInbox(){
+ const id=AID;await loadPanel(id,true);if(AID!==id||cur!=='me')return;
+ const inbox=panels.get(id)?.gifts;
+ const list=inbox?.filter(g=>!S.delivered?.includes(g.id))||[];
+ govShow(`<h2>هدايا الإدارة</h2><p>${list.length?'هداياك الخاصة · '+esc(S.name):inbox?'ما عندك هدايا جديدة.':'تأكد من المزامنة والاتصال وجرب مرة ثانية.'}</p><div id="giftList"></div><button class="ghost" data-close>تم</button>`);
+ const titles={shoes:'حذاء القطوة',drill:'الحفارة',royal:'طقم الأميرة',galaxy:'طقم المجرة',moves:'كل الحركات'};
+ for(const g of list){
+  const b=document.createElement('button');b.className='big';b.textContent='استلم · '+[g.coins&&g.coins+' ذهب',g.gems&&g.gems+' جواهر',...g.extras.split(',').map(k=>titles[k])].filter(Boolean).join(' · ');
+  b.onclick=()=>{
+   if(AID!==id||S.delivered?.includes(g.id)||!secretOf(id)||syncLabel(id)!==syncedText)return flash('زامن الحساب أول');
+   const st=JSON.parse(JSON.stringify(S));
+   st.delivered=[...(Array.isArray(st.delivered)?st.delivered:[]),g.id];
+   const parts=addGiftContents(st,g);
+   try{persistReward(st)}catch{return flash('تعذّر الحفظ، حدّث الصفحة وجرّب مرة ثانية')}
+   sound('win');govShow('<h2>وصلت هديتك!</h2><p>'+esc(parts.join(' · '))+'</p><button class="big" data-close>حلو!</button>')
+  };
+  $('#giftList').append(b)
+ }
+}
+function ratingDialog(){
+ const id=AID,m=panels.get(id);let stars=m?.stars||0;
+ govShow(`<h2>شلون اللعبة؟</h2><p>تقييمك ورأيك يوصلون للإدارة فقط. تقدر تعدّلهم بأي وقت.</p><div dir="ltr" id="stars">${[1,2,3,4,5].map(i=>`<button data-st="${i}" aria-label="${i} من 5">★</button>`).join('')}</div>
+ <select id="ratingNote" aria-label="ملاحظتك" class="inp">${Object.entries(commentChoices).map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select>
+ <button class="big" id="rateSave">احفظ التقييم</button><button class="ghost" data-close>رجوع</button>`);
+ $('#ratingNote').value=m?.note||'';
+ const update=()=>{$('#rateSave').disabled=!stars;document.querySelectorAll('[data-st]').forEach(b=>{b.style.color=+b.dataset.st<=stars?'#ffdc49':'#b49abb';b.onclick=()=>{stars=+b.dataset.st;update()}})};
+ update();$('#rateSave').onclick=async e=>{
+  const b=e.target;b.disabled=true;
+  try{
+   const res=await vaultCall('rate',(await vaultKeys(secretOf(id))).auth,{stars,note:$('#ratingNote').value});
+   if(m)Object.assign(m,res);if(b.isConnected){$('#gov').classList.remove('on');flash('وصل تقييمك، شكرًا!')}
+  }catch{flash('تأكد من الاتصال والمزامنة');b.disabled=false}
+ }
+}
+async function parentCall(path,token,data={}){
+ const r=await fetch('/api/parent/'+path,{method:'POST',credentials:'omit',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,...data})});
+ if(!r.ok)throw Error(String(r.status));return r.json()
+}
+async function firebasePassword(action,params){
+ const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:'+action+'?key='+webConfig.apiKey,{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json','X-Firebase-Locale':'ar'},body:JSON.stringify(params)});
+ const x=await r.json();if(!r.ok)throw Error(x.error?.message?.split(' ')[0]||'firebase');
+ return x
+}
+function parentDialog(bind){
+ const id=AID,code=bind&&secretOf(id);
+ if(bind&&!code)return flash('فعّل الحفظ السحابي أول');
+ const linked=bind&&panels.get(id)?.linked;
+ govShow(`<h2>${bind?(linked?'إدارة إيميل الاسترجاع':'اربط حسابك بالإيميل'):'دخول بالإيميل'}</h2>
+ <p>${bind?'لوليّ الأمر · '+esc(S.name)+' · بعد تأكيد الإيميل تقدر تسترجع الحساب من أي جهاز. يكفي تربطه مرة وحدة.':'استخدم إيميل ولي الأمر المرتبط بحساب اللعبة. الحسابات الموجودة على هالجهاز تظل محفوظة.'}</p>
+ <form id="parentForm"><input class="inp" dir="ltr" id="parentEmail" type="email" placeholder="الإيميل" aria-label="الإيميل" required autocomplete="username">
+ <input class="inp" dir="ltr" id="parentPass" type="password" placeholder="كلمة المرور · ٦ خانات على الأقل" aria-label="كلمة المرور" required minlength="6" maxlength="256" autocomplete="current-password">
+ <div class="row"><button type="button" class="link" id="peek">إظهار</button><button type="button" class="link" id="resetMail">نسيت كلمة المرور؟</button></div>
+ <button class="big" type="submit" id="signParent">${bind?'دخول ولي الأمر':'دخول'}</button>
+ ${bind&&!linked?'<button type="button" class="ghost" id="createParent">تسجيل إيميل جديد</button>':''}</form>
+ <p role="status" id="mailMsg"></p><div id="parentProfiles"></div><button class="ghost" data-close>رجوع</button>`);
+ const f=$('#parentForm'),pass=$('#parentPass'),email=$('#parentEmail'),msg=$('#mailMsg'),choices=$('#parentProfiles');
+ const valid=()=>f.isConnected&&$('#gov').classList.contains('on')&&AID===id;
+ const notice=err=>{msg.textContent=({EMAIL_EXISTS:'الإيميل مسجل. اختر دخول ولي الأمر.',INVALID_EMAIL:'تأكد من الإيميل.',INVALID_LOGIN_CREDENTIALS:'تأكد من الإيميل وكلمة المرور.',INVALID_PASSWORD:'تأكد من الإيميل وكلمة المرور.',EMAIL_NOT_FOUND:'تأكد من الإيميل وكلمة المرور.',WEAK_PASSWORD:'اختار كلمة مرور أقوى من ٦ خانات أو أكثر.',TOO_MANY_ATTEMPTS_TRY_LATER:'انتظر شوي وجرّب مرة ثانية.',403:'أكد الإيميل من الرسالة، وارجع اضغط دخول.',409:'الحساب مربوط بإيميل ثاني.'})[err.message]||'ما اكتملت العملية، تأكد من الاتصال وحاول مرة ثانية.'};
+ $('#peek').onclick=e=>{pass.type=pass.type==='password'?'text':'password';e.target.textContent=pass.type==='text'?'إخفاء':'إظهار'};
+ async function submit(mode){
+  if(!email.reportValidity()||(mode!=='reset'&&!pass.reportValidity()))return;
+  if(!valid())return;
+  const address=email.value.trim(),password=pass.value,buttons=f.querySelectorAll('button');
+  buttons.forEach(b=>b.disabled=true);msg.textContent='لحظة…';choices.replaceChildren();
+  try{
+   if(mode==='reset'){
+    try{await firebasePassword('sendOobCode',{requestType:'PASSWORD_RESET',email:address})}catch(e){if(e.message!=='EMAIL_NOT_FOUND')throw e}
+    msg.textContent='إذا الإيميل مسجّل، راجع بريدك لإعادة تعيين كلمة المرور.';return
+   }
+   const u=await firebasePassword(mode==='create'?'signUp':'signInWithPassword',{email:address,password,returnSecureToken:true});
+   if(!valid())return;
+   pass.value='';pass.type='password';$('#peek').textContent='إظهار';
+   let token=u.idToken;
+   async function verify(){
+    await firebasePassword('sendOobCode',{requestType:'VERIFY_EMAIL',idToken:token});
+    msg.textContent='أرسلنا رسالة تأكيد. افتح الرابط ثم ارجع لهالصفحة واضغط «تم التأكيد».'
+   }
+   async function complete(){
+    if(!valid())return;
+    const session=await parentCall('session',token);
+    if(!valid())return;
+    const keys=await vaultKeys('family/v1/'+session.wrap+'|'+u.localId);
+    const profiles=await Promise.all(session.profiles.map(async row=>({...row,code:(await openEnvelope(keys.key,row.envelope)).code})));
+    f.hidden=true;choices.replaceChildren();
+    if(bind){
+     const matched=profiles.some(v=>v.code===code);
+     if(!matched&&linked){msg.textContent='هذا الحساب مربوط بإيميل ثاني.';f.hidden=false;return}
+     const auth=(await vaultKeys(code)).auth;
+     if(!matched){
+      await loadPanel(id,true);
+      if(!valid()||secretOf(id)!==code)return;
+      await parentCall('link',token,{auth,envelope:await seal(keys.key,{code})});
+      await rememberLogin(id,code,address);msg.textContent='تم ربط الحساب بالإيميل ✓ تقدر تدخل من أي جهاز.';
+      await loadPanel(id,true);return
+     }
+     await rememberLogin(id,code,address);msg.textContent='الإيميل مرتبط بهذا الحساب ✓';
+     const remove=document.createElement('button');remove.className='link';remove.textContent='فصل الإيميل';
+     remove.onclick=async()=>{if(!confirm('تبي تفصل الإيميل عن هالحساب؟ تأكد إنك حافظ رمز الاسترجاع.'))return;try{await parentCall('unlink',token,{auth});clearLogin(id);choices.replaceChildren();msg.textContent='تم فصل الإيميل';await loadPanel(id,true)}catch(e){notice(e)}};choices.append(remove);return
+    }
+    if(!profiles.length){msg.textContent='ما فيه حسابات مرتبطة. اربط حساب اللعبة من «صفحتي» على الجهاز الأول.';f.hidden=false;return}
+    msg.textContent='اختر حسابك';
+    for(const item of profiles){
+     const b=document.createElement('button');b.className='big';b.textContent='اللاعب '+item.player+' · '+item.done+' مرحلة';
+     b.onclick=async()=>{if(!valid())return;try{
+      const same=ACC.list.find(x=>secretOf(x.id)===item.code);
+      if(same){await rememberLogin(same.id,item.code,address);if(!valid())return;$('#gov').classList.remove('on');$('#gov').replaceChildren();openAcc(same.id);flash('تقدر تغيّر الرقم السري من عدّل حسابي');return}
+      await loginVault(item.code,b);if(AID&&secretOf(AID)===item.code)await rememberLogin(AID,item.code,address);if(!$('#gov').classList.contains('on'))$('#gov').replaceChildren()
+     }catch(e){notice(e)}};choices.append(b)
+    }
+    if(profiles.length===1)choices.querySelector('button').click()
+   }
+   const showVerify=()=>{
+    msg.textContent='افتح رسالة التأكيد ثم اضغط «تم التأكيد».';
+    const check=document.createElement('button'),resend=document.createElement('button');check.textContent='تم التأكيد';check.className='big';resend.textContent='أعد إرسال رابط التأكيد';resend.className='link';
+    check.onclick=async()=>{if(!valid())return;check.disabled=true;try{const x=await fetch('https://securetoken.googleapis.com/v1/token?key='+webConfig.apiKey,{method:'POST',credentials:'omit',body:new URLSearchParams({grant_type:'refresh_token',refresh_token:u.refreshToken})});const v=await x.json();if(!v.id_token)throw Error('refresh');token=v.id_token;await complete()}catch(e){notice(e)}finally{check.disabled=false}};
+    resend.onclick=async()=>{resend.disabled=true;try{await verify()}catch(e){notice(e)}finally{resend.disabled=false}};
+    choices.append(check,resend)
+   };
+   if(mode==='create'){showVerify();await verify();return}
+   try{await complete()}catch(e){if(e.message==='403')showVerify();else throw e}
+  }catch(e){f.hidden=false;notice(e)}
+  finally{buttons.forEach(b=>b.disabled=false)}
+ }
+ f.onsubmit=e=>{e.preventDefault();submit('login')};$('#resetMail').onclick=()=>submit('reset');if($('#createParent'))$('#createParent').onclick=()=>submit('create')
+}
+document.addEventListener('click',e=>{
+ if(!cloudSite)return;
+ const b=e.target.closest('button');if(!b)return;
+ if(b.hasAttribute('data-easy'))easyDialog();
+ if(b.hasAttribute('data-receipts'))findGifts();
+ if(b.hasAttribute('data-parent-login'))parentDialog(false);
+ if(b.hasAttribute('data-parent-bind'))parentDialog(true);
+ if(b.hasAttribute('data-inbox'))gameInbox();
+ if(b.hasAttribute('data-rate'))ratingDialog();
+ if(b.hasAttribute('data-close')&&$('#parentForm')){$('#parentForm').reset();$('#gov').replaceChildren()}
+});
+window.addEventListener('hashchange',()=>{if(cur==='me'||cur==='acc'||cur==='hub')receiptRoute()});
+
 function boot(d){
  loadAcc();
  if(readPair())return;
  if(d&&d.aid&&d.S&&d.S.v===1&&accOf(d.aid)){AID=d.aid;S=JSON.parse(JSON.stringify(d.S));norm();show('me');cloud();return}
- entry();
+ entry();receiptRoute();
 }
 if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data||{});
 window.__sg={get S(){return S},set S(v){S=v},show,startLevel,get LV(){return LV}};
