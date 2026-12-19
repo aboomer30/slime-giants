@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>هدايا سلايم العمالقة</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:24px 16px 60px;max-width:640px;background:#160c33;color:white;font:17px/1.7 system-ui}h1,h2{margin:0 0 10px}h1{font-size:30px}h2{font-size:21px;color:#ffe093}small{color:#77fbd6}section,form{background:#2b1a52;border:1px solid #483271;padding:18px;border-radius:22px;margin:18px 0}input,button{border:0;font:bold 16px system-ui;padding:12px;border-radius:14px;max-width:100%}input:not([type=checkbox]){width:100%;background:#160c33;color:white;margin:5px 0 10px}button{cursor:pointer;background:#67f5c9;color:#170e32;margin:6px 0 6px 6px}button.alt{background:#493572;color:white}label{display:block;padding:5px 0}input[type=checkbox]{width:20px;height:20px;vertical-align:middle;accent-color:#67f5c9}#history div{border-top:1px solid #584479;padding:12px 0}#msg{color:#ffdb9e}code{overflow-wrap:anywhere;color:#bdadff}p{margin:8px 0}
+</style>
+<small>سلايم العمالقة · للإدارة</small><h1>هدايا اللاعبين</h1>
+<p role="status" id="msg">نتأكد من صلاحية الجهاز…</p>
+<section id="pair" hidden><h2>اعتماد هذا المتصفّح</h2>
+<p>انسخ معرّف الجهاز واطلب من مالك المشروع اعتماده. ارجع لنفس المتصفّح واضغط تحديث بعد الاعتماد.</p>
+<code dir="ltr" id="device"></code><p><button id="copy">انسخ معرّف الجهاز</button><button onclick="location.reload()" class="alt">تحديث</button></p>
+<small>استخدم جهازك الخاص وتجنّب التصفّح الخاص. المعرّف وحده ما يعطي صلاحية.</small></section>
+<main hidden>
+<form><h2>جهّز هدية</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<label>ذهبيات<input type="number" min="0" max="50000" value="0" id="coins" required></label>
+<label>جواهر<input type="number" min="0" max="5000" value="0" id="gems" required></label></div>
+<div id="choices"></div><button id="issue">أنشئ رابط هدية</button>
+<p>الرابط لأول حساب يستلمه. أرسله بالخاص للشخص المقصود فقط.</p>
+<div hidden id="ready"><input id="url" dir="ltr" readonly aria-label="رابط الهدية"><button type="button" id="share">انسخ رابط الهدية</button></div></form>
+<section><h2>آخر ٣٠ هدية</h2><button class="alt" id="refresh">تحديث</button><div id="history"></div></section>
+<details><summary>معرّف هذا الجهاز</summary><code dir="ltr" id="current"></code></details></main>
+<script>
+const el=k=>document.getElementById(k),info=t=>el('msg').textContent=t;
+const names={shoes:'حذاء القطوة الهادي',drill:'حفارة سريعة',royal:'فستان الأميرة وتاج الذهب',galaxy:'بدلة المجرة وأجنحة الجنية',moves:'كل الحركات'};
+const link=c=>location.origin+'/#gift='+c;
+async function api(path,data={}){
+ const r=await fetch('/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+ if(!r.ok)throw new Error(r.status===403?'ما عندك صلاحية على هالجهاز.':r.status===409?'تغيّرت حالة الهدية. حدّث القائمة.':r.status===400?'اختر محتوى الهدية.':'تعذّر الاتصال، راجع السجل قبل المحاولة مرة ثانية.');
+ return r.json()
+}
+async function copy(s,b){try{await navigator.clipboard.writeText(s);const t=b.textContent;b.textContent='تم النسخ ✓';setTimeout(()=>b.textContent=t,1600)}catch{prompt('انسخ النص',s)}}
+window.onunhandledrejection=e=>{info(e.reason.message);window.scrollTo(0,0)};
+async function list(){
+ const rows=await api('list');el('history').replaceChildren();
+ for(const r of rows){
+ const row=document.createElement('div'),p=document.createElement('p');
+ p.textContent=[new Date(r.created*1000).toLocaleString('ar-KW'),r.coins+' ذهب',r.gems+' جواهر',...r.extras.split(',').filter(Boolean).map(x=>names[x]),r.used?'مستلمة':r.canceled?'ملغاة':'بانتظار الاستلام'].join(' · ');row.append(p);
+ if(!r.used&&!r.canceled){
+ const b=document.createElement('button'),c=document.createElement('button');
+ b.textContent='نسخ الرابط';b.onclick=()=>copy(link(r.code),b);
+ c.textContent='إلغاء';c.className='alt';c.onclick=async()=>{if(confirm('تلغي الهدية؟')){await api('cancel',{code:r.code});el('ready').hidden=true;await list()}};row.append(b,c)}
+ el('history').append(row)}
+}
+(async()=>{
+ const user=await api('device');
+ el('device').textContent=el('current').textContent=user.device;el('copy').onclick=e=>copy(user.device,e.target);
+ if(!user.active){info('الجهاز بانتظار الاعتماد');el('pair').hidden=false;return}
+ info('جهاز معتمد ✓');document.querySelector('main').hidden=false;
+ for(const [k,v] of Object.entries(names)){const l=document.createElement('label'),x=document.createElement('input');x.type='checkbox';x.value=k;l.append(x,' '+v);el('choices').append(l)}
+ el('share').onclick=e=>copy(el('url').value,e.target);el('refresh').onclick=list;
+ document.querySelector('form').onsubmit=async e=>{
+ e.preventDefault();el('issue').disabled=true;el('ready').hidden=true;
+ try{const r=await api('issue',{coins:+el('coins').value,gems:+el('gems').value,extras:Array.from(document.querySelectorAll(':checked'),x=>x.value)});
+ el('url').value=link(r.code);el('ready').hidden=false;info('جهزت الهدية');await list()}
+ finally{el('issue').disabled=false}
+ };await list()
+})()
+</script></html>

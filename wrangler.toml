@@ -1,0 +1,7 @@
+name = "slime-giants"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-10-01"
+[[d1_databases]]
+binding = "GIFTS"
+database_name = "slime-giants-gifts"
+database_id = "751beab6-9824-412c-883f-c29170be3556"
