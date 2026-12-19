@@ -4,13 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>سلايم العمالقة</title>
-<meta name="claude:search" content="لعبة عربية للتسلل وصنع السلايم، لكل لاعب حساب وصفحة فيها اسمه وتقدمه، وتنلعب بروحك أو مع أصحابك برمز غرفة كفريق أو تحدي بالنقاط: تتسلل وانت صغير لبيوت العمالقة (بيت الطين، بيت المجرة، قصر الملكة، الدباديب، الماتشا، الدفاية وغيرها)، تاخذ مادة بدون ما يشوفك العملاق، وتغطي الأثر بزولية. بعدها تشتري غراء ومنشطات ورغوة حلاقة وصلصال وجليتر من المتجر وتخلط السلايم على طاولة السلايم. تجمع عملات وجواهر وتبيع سلايماتك للزباين في محلك. مراحل تصعب ورتب من لاعب جديد لين ملك المجرات جميعاً، 200 مرحلة على 10 مستويات، كل مستوى 20 مرحلة أصعب من اللي قبله، برسوم كرتونية وعصا تحكم للجوال.">
+<meta name="claude:search" content="لعبة عربية للتسلل وصنع السلايم، لكل لاعب حساب وصفحة فيها اسمه وتقدمه، وتنلعب بروحك أو مع أصحابك برمز غرفة كفريق أو تحدي بالنقاط: تتسلل وانت صغير لبيوت العمالقة (بيت الطين، بيت المجرة، قصر الملكة، الدباديب، الماتشا، الدفاية وغيرها)، تاخذ مادة بدون ما يشوفك العملاق، وتغطي الأثر بزولية. بعدها تشتري غراء ومنشطات ورغوة حلاقة وصلصال وجليتر من المتجر وتخلط السلايم على طاولة السلايم بوصفات سهلة. تجمع عملات وجواهر وتبيع سلايماتك للزباين في محلك. مراحل تصعب ورتب من لاعب جديد لين ملك المجرات جميعاً، 200 مرحلة على 10 مستويات، كل مستوى 20 مرحلة أصعب من اللي قبله، برسوم كرتونية وعصا تحكم للجوال.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#2b1247;--bg2:#3b1d60;--card:#47266f;--ink:#fff6fb;--mut:#dcc8f2;--mint:#5ef0bf;--pink:#ff4fa3;--sun:#ffd23f;--dark:#1f0a36}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 'Baloo Bhaijaan 2',Tahoma,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
 button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
@@ -191,6 +192,23 @@ h1,h2,h3{line-height:1.1}
 .mechip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:vertical;word-break:break-all}
 @media(max-width:520px){.brand{font-size:18px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.info{display:flex;gap:10px;align-items:center;background:var(--bg2);border:2px solid var(--mint);border-radius:16px;padding:10px 12px;font-size:15px;line-height:1.35;position:sticky;top:calc(64px + env(safe-area-inset-top));z-index:4}
+.info svg{width:38px;height:38px;flex:none}
+.steps{display:flex;gap:6px}
+.steps span{flex:1;text-align:center;background:var(--dark);border-radius:12px;padding:6px 4px;font-size:14px;color:var(--mut)}
+.steps span.on{background:var(--sun);color:var(--dark);font-weight:800}
+.steps span.ok{background:#5ef0bf33;color:var(--ink)}
+.howto{margin:0;padding-inline-start:24px;display:flex;flex-direction:column;gap:8px}
+.rc{background:var(--card);border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.rc canvas{width:100%;height:90px}
+.rc b{font-size:18px}
+.ing{display:flex;align-items:center;gap:8px;font-size:14px;line-height:1.25}
+.ing svg{width:28px;height:28px;flex:none}
+.ing.miss{opacity:.7}
+.ing small{color:var(--mut)}
+.pulse{animation:pls 1s ease-in-out infinite}
+@keyframes pls{50%{transform:scale(1.04)}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -233,7 +251,7 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
     <p class="mut" id="rankNext"></p>
     <div class="ladder" id="ladder"></div>
   </section>
-  <p class="how"><b>طريقة اللعب:</b> ادخل بيت العملاق وانت صغير، تسلل واختبي تحت الطاولات والسرير. روح للمكان اللي يلمع واضغط مطوّل على الزر عشان تاخذ المادة، بعدها اضغط مطوّل مرة ثانية عشان تغطي الأثر بالزولية، وارجع لفتحة الباب. الركض والحفر يسوون صوت والعملاق يسمعه. إذا شافك يلحقك وهو أسرع منك وتخسر الجولة. بعدها اشتر المكونات وسوّ السلايم من المادة اللي أخذتها عشان تفتح المرحلة الجاية. <b>الجواهر:</b> تلقاها مخباية في البيوت وتنحسب لك إذا هربت، وتاخذ 5 جواهر كل ما تطلع مستوى، وجوهرة إذا طلع سلايمك 95% أو أكثر. تصرفها في «خاص بالجواهر» بالمتجر وعلى تطوير محلك. <b>متجري:</b> حط سلايماتك على الرف وبيعها للزباين اللي يطلبونها.</p>
+  <p class="how"><b>طريقة اللعب:</b> ادخل بيت العملاق وانت صغير، تسلل واختبي تحت الطاولات والسرير. روح للمكان اللي يلمع واضغط مطوّل على الزر عشان تاخذ المادة، بعدها اضغط مطوّل مرة ثانية عشان تغطي الأثر بالزولية، وارجع لفتحة الباب. الركض والحفر يسوون صوت والعملاق يسمعه. إذا شافك يلحقك وهو أسرع منك وتخسر الجولة. بعدها اشتر المكونات وسوّ السلايم من المادة اللي أخذتها عشان تفتح المرحلة الجاية. <b>الجواهر:</b> تلقاها مخباية في البيوت وتنحسب لك إذا هربت، وتاخذ 5 جواهر كل ما تطلع مستوى، وجوهرة إذا طلع سلايمك 95% أو أكثر. تصرفها في «خاص بالجواهر» بالمتجر وعلى تطوير محلك. <b>متجري:</b> حط سلايماتك على الرف وبيعها للزباين اللي يطلبونها. <button class="link" data-go="guide">شلون أسوي سلايم؟</button></p>
 </section>
 
 <section id="shop" class="scr">
@@ -262,6 +280,11 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
 <section id="mp" class="scr">
   <header class="bar"><button class="back" id="mpBack">رجوع</button><h2>العب مع أصحابك</h2></header>
   <div class="cb" id="mpBody" style="padding-top:8px"></div>
+</section>
+
+<section id="guide" class="scr">
+  <header class="bar"><button class="back" data-go="craft">رجوع</button><h2>شلون أسوي سلايم؟</h2><div class="coins" data-coins>0</div></header>
+  <div class="cb" id="guideBody"></div>
 </section>
 
 <section id="play" class="scr">
@@ -481,7 +504,7 @@ function show(n){
  if(cur==='play'&&n!=='play')stopLoop();
  cur=n;document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===n));
  coinsUI();
- if(n==='hub')renderHub();else if(n==='shop')renderShop();else if(n==='craft'){if(!CS||CS.ph==='res')newCS();renderCraft()}else if(n==='coll'){collN=60;renderColl()}else if(n==='myshop'){selSh=-1;renderMyShop()}else if(n==='mp')renderMp();else if(n==='me')renderMe();else if(n==='acc')renderAcc();
+ if(n==='hub')renderHub();else if(n==='shop')renderShop();else if(n==='craft'){if(!CS||CS.ph==='res')newCS();renderCraft()}else if(n==='coll'){collN=60;renderColl()}else if(n==='myshop'){selSh=-1;renderMyShop()}else if(n==='mp')renderMp();else if(n==='guide')renderGuide();else if(n==='me')renderMe();else if(n==='acc')renderAcc();
  if(n!=='play')scrollTo(0,0);
 }
 document.addEventListener('click',e=>{
@@ -633,7 +656,7 @@ $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');i
 $('#items').addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(!b)return;const it=IT[b.dataset.buy];if(it.gp){if(S.gems<it.gp)return flash('ما عندك جواهر كفاية');if(S.perk[it.id])return;S.gems-=it.gp}else{if(S.coins<it.p)return flash('ما عندك عملات كفاية');S.coins-=it.p}if(it.cat==='perk')S.perk[it.id]=1;else S.inv[it.id]=(S.inv[it.id]||0)+1;save();coinsUI();renderShop();flash(`اشتريت ${it.n}`)});
 
 /* ---------- طاولة السلايم ---------- */
-let CS=null,craftRaf=0;const PREP=8;
+let CS=null,craftRaf=0;const PREP=5;
 function newCS(){CS={ph:'pick',base:null,act:null,adds:[],dyes:[],gl:[],tap:0}}
 const owned=(...cats)=>Object.keys(S.inv).filter(k=>S.inv[k]>0&&IT[k]&&cats.includes(IT[k].cat));
 function sec(title,sub,ids,key,max){
@@ -642,6 +665,16 @@ function sec(title,sub,ids,key,max){
  return`<section class="sec"><h3>${title} <small>${sub}</small></h3><div class="chips">${chips}</div></section>`;
 }
 function curMat(){return S.pend&&S.pend.ready?lvInfo(S.pend.L).th:null}
+const TEXD={fluffy:'يخلي السلايم فلفي ونفّاش',butter:'يخلي السلايم بتر ناعم مثل الزبدة',cloud:'يخلي السلايم كلاود خفيف مثل الغيم',snow:'يعطيه ملمس ثلجي',crunchy:'يخلي السلايم يقرمش',jelly:'يخلي السلايم جيلي يرجرج',stretchy:'يخلي السلايم مطاطي ويمط وايد',gloss:'يعطي السلايم لمعة',soft:'يخفف السلايم ويخليه أنعم'};
+function infoTxt(it){const f=it.fx;
+ if(it.cat==='glue')return`${it.d}. يطلع سلايم ${TYPES[f.base]}.`;
+ if(it.cat==='act')return`${it.d}. المنشط يخلي الغراء يتماسك ويصير سلايم.`;
+ if(it.cat==='ready')return`سلايم جاهز تستخدمه بدال الغراء والمنشط. نوعه ${TYPES[f.type]}.`;
+ if(f.tex)return TEXD[f.tex]||it.d;
+ if(f.dye)return'يلوّن السلايم بـ'+it.n;
+ if(f.scent)return'يعطي السلايم '+it.n;
+ if(f.shape)return'يحط في السلايم '+(GNAME[f.shape]||'بريق');
+ return it.d}
 function makeSlime(o){
  const B=IT[o.base];let t=B.cat==='ready'?B.fx.type:B.fx.base;
  const tex=o.adds.map(i=>IT[i].fx.tex);
@@ -660,15 +693,18 @@ function renderCraft(){
  cancelAnimationFrame(craftRaf);
  const b=$('#craftBody');
  if(CS.ph==='pick'){
-  const pend=S.pend,pi=pend?lvInfo(pend.L):null;let h='';
+  const pend=S.pend,pi=pend?lvInfo(pend.L):null,inf=CS.info&&IT[CS.info];let h='';
+  h+=`<button class="big pink" data-go="guide">الوصفات: شلون أسوي سلايم؟</button>`;
+  if(!S.tot)h+=`<p class="note">أول مرة؟ اضغط «الوصفات» واختار أي وصفة، ونجهز لك المكونات بضغطة.</p>`;
   if(pend){h+=`<div class="matc">${matSvg(pi.th)}<div><b>${esc(pend.ready?pi.th.prepd:pi.th.mat)}</b><span>${pend.ready?'جاهزة تنحط بالسلايم':'أخذتها من '+esc(pi.name)+'. جهّزها أول.'}</span>${pend.ready?'':`<button class="btn2" id="prep">${esc(pi.th.prep)} (${CS.tap}/${PREP})</button><div class="prog"><i style="width:${CS.tap/PREP*100}%"></i></div>`}</div></div>`}
   else h+=`<p class="note">ما عندك مادة مسروقة. تقدر تسوي سلايم للمتعة، بس عشان تفتح المرحلة الجاية لازم تدخل البيت وتاخذ منه أول.</p>`;
   const isR=CS.base&&IT[CS.base].cat==='ready';
-  h+=sec('1. الأساس','غراء أو سلايم جاهز',owned('glue','ready'),'base',1);
-  if(!isR)h+=sec('2. المنشط','يخلي الغراء يصير سلايم',owned('act'),'act',1);
-  h+=sec(isR?'2. إضافات':'3. إضافات','لين 3: رغوة، صلصال، بودرة، زيت، كريم',owned('foam','clay','care'),'adds',3);
-  h+=sec(isR?'3. ألوان وريحة':'4. ألوان وريحة','لين 2',owned('dye'),'dyes',2);
-  h+=sec(isR?'4. جليتر':'5. جليتر','لين 2',owned('glit'),'gl',2);
+  h+=`<div class="info">${inf?icon(inf)+`<span><b>${esc(inf.n)}</b><br>${esc(infoTxt(inf))}</span>`:'<span>اضغط على أي مكون عشان تعرف شنو يسوي في السلايم.</span>'}</div>`;
+  h+=sec('1. الأساس','لازم: غراء أو سلايم جاهز',owned('glue','ready'),'base',1);
+  if(!isR)h+=sec('2. المنشط','لازم: يخلي الغراء يصير سلايم',owned('act'),'act',1);
+  h+=sec(isR?'2. إضافات':'3. إضافات','اختياري، لين 3: تغيّر نوع السلايم',owned('foam','clay','care'),'adds',3);
+  h+=sec(isR?'3. ألوان وريحة':'4. ألوان وريحة','اختياري، لين 2',owned('dye'),'dyes',2);
+  h+=sec(isR?'4. جليتر':'5. جليتر','اختياري، لين 2',owned('glit'),'gl',2);
   const ready=CS.base&&(isR||CS.act)&&(!pend||pend.ready);
   const why=!CS.base?'اختار الأساس':!(isR||CS.act)?'اختار المنشط':pend&&!pend.ready?'جهّز المادة أول':'';
   h+=`<div class="pre"><canvas id="prevCv"></canvas><div><b id="prevN">${CS.base?'':'اختار الأساس عشان تشوف شكل السلايم'}</b><small id="prevS"></small></div></div>`;
@@ -677,19 +713,24 @@ function renderCraft(){
   if(CS.base){const s=makeSlime({base:CS.base,adds:CS.adds,dyes:CS.dyes,gl:CS.gl,th:pend?pi.th:null});s.seed=42;$('#prevN').textContent=s.n;$('#prevS').textContent=s.sub;const[c,w,hh]=fitCanvas($('#prevCv'));drawSlime(c,w,hh,s,0)}
  }else if(CS.ph==='mix'){
   const M=CS.mix;
-  b.innerHTML=`<div class="mix"><canvas id="bowl"></canvas><div class="meter"><div class="zone" style="inset-inline-start:${(M.c-M.w/2)*100}%;width:${M.w*100}%"></div><div class="needle" id="needle"></div></div><div class="ml"><span>يلصق</span><span>مضبوط بالأخضر</span><span>قاسي</span></div><p id="mixMsg">${M.r?'حرّك السلايم الجاهز مع الإضافات.':'قطّر المنشط شوي شوي وحرّك. المنشط ياخذ وقت لين يبين أثره، فلا تستعجل!'}</p><div class="row">${M.r?'':'<button class="big pink" id="dropBtn">قطرة منشط</button>'}<button class="big" id="stirBtn">حرّك (اضغط مطوّل)</button></div><div class="prog"><i id="stirFill" style="width:0"></i></div><button class="big" id="doneBtn" disabled>خلّص السلايم</button></div>`;
+  b.innerHTML=`<div class="mix"><div class="steps">${M.r?'':'<span id="st1">1. قطّر المنشط</span>'}<span id="st2">${M.r?1:2}. حرّك</span><span id="st3">${M.r?2:3}. خلّص</span></div><canvas id="bowl"></canvas>${M.r?'':`<div class="meter"><div class="zone" style="inset-inline-start:${(M.c-M.w/2)*100}%;width:${M.w*100}%"></div><div class="needle" id="needle"></div></div><div class="ml"><span>يلصق</span><span>الأخضر = مضبوط</span><span>قاسي</span></div>`}<p id="mixMsg"></p><div class="row">${M.r?'':'<button class="big pink" id="dropBtn">قطرة منشط</button><button class="big" id="waterBtn" hidden style="background:#7ef3ff;box-shadow:0 5px 0 #2fb6d0">خفّفه بالماي</button>'}<button class="big" id="stirBtn">حرّك</button></div><div class="prog"><i id="stirFill" style="width:0"></i></div><button class="big" id="doneBtn" disabled>خلّص السلايم</button></div>`;
   const sb=$('#stirBtn');
-  sb.addEventListener('pointerdown',e=>{M.st=true;try{sb.setPointerCapture(e.pointerId)}catch(_){}});
+  sb.addEventListener('pointerdown',e=>{M.st=true;M.sp=Math.min(1,M.sp+.12);try{sb.setPointerCapture(e.pointerId)}catch(_){}});
   ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>sb.addEventListener(ev,()=>M.st=false));
   sb.addEventListener('contextmenu',e=>e.preventDefault());
-  const[c,w,hh]=fitCanvas($('#bowl'));M.ctx=c;M.cw=w;M.ch=hh;M.last=0;
+  const[c,w,hh]=fitCanvas($('#bowl'));M.last=0;let lastMsg='';
   const tick=ts=>{craftRaf=requestAnimationFrame(tick);const dt=Math.min(.05,(ts-(M.last||ts))/1000);M.last=ts;M.tm+=dt;
-   const ab=Math.min(M.pend,dt*(M.st?.55:.25));M.v+=ab;M.pend-=ab;
-   if(M.st)M.sp=Math.min(1,M.sp+dt/2.6);
-   $('#needle').style.insetInlineStart=clamp(M.v,0,1)*100+'%';$('#stirFill').style.width=M.sp*100+'%';
-   const lo=M.c-M.w/2,hi=M.c+M.w/2;
-   if(!M.r)$('#mixMsg').textContent=M.v<lo?(M.v<lo-.15?'يلصق وايد… زيد منشط':'يلصق شوي'):M.v>hi?(M.v>hi+.1?'قاسي ويتقطع!':'قاسي شوي'):'مضبوط! كمل حرّك';
-   $('#doneBtn').disabled=!(M.sp>=1&&M.pend<.004&&(M.r||M.v>0));
+   M.v+=clamp(M.vt-M.v,-dt*1.5,dt*1.5);if(M.st)M.sp=Math.min(1,M.sp+dt*.75);
+   const lo=M.c-M.w/2,hi=M.c+M.w/2,ok=M.r||(M.vt>=lo&&M.vt<=hi);
+   if(!M.r){$('#needle').style.insetInlineStart=clamp(M.v,0,1)*100+'%';$('#waterBtn').hidden=!(M.vt>hi)}
+   $('#stirFill').style.width=M.sp*100+'%';
+   let msg;
+   if(!ok&&M.vt<lo){const n=Math.max(1,Math.ceil((lo-M.vt)/M.s0-1e-6));msg=`يلصق! قطّر ${n===1?'قطرة وحدة':n===2?'قطرتين':n+' قطرات'} بعد`}
+   else if(!ok)msg='قاسي شوي! اضغط «خفّفه بالماي»';
+   else msg=M.sp<1?'ممتاز! الحين اضغط «حرّك» لين يتعبى الشريط':'جاهز! اضغط «خلّص السلايم»';
+   if(msg!==lastMsg){lastMsg=msg;$('#mixMsg').textContent=msg}
+   const s1=$('#st1');if(s1)s1.className=ok?'ok':'on';$('#st2').className=M.sp>=1?'ok':ok?'on':'';$('#st3').className=M.sp>=1?'on':'';
+   const d=$('#doneBtn');d.disabled=M.sp<1;d.classList.toggle('pulse',ok&&M.sp>=1);
    drawBowl(c,w,hh,M.s,M.tm,M.st?1:0,M.v,lo,hi);
   };craftRaf=requestAnimationFrame(tick);
  }else{
@@ -716,11 +757,13 @@ $('#craftBody').addEventListener('click',e=>{
  if(e.target.closest('#prep')){CS.tap++;if(CS.tap>=PREP){S.pend.ready=true;save();flash('المادة جاهزة!')}renderCraft();return}
  const ch=e.target.closest('.chip');
  if(ch){const k=ch.dataset.k,id=ch.dataset.id,mx=+ch.dataset.max;
+  CS.info=id;
   if(k==='base'||k==='act'){CS[k]=CS[k]===id?null:id;if(k==='base'&&CS.base&&IT[CS.base].cat==='ready')CS.act=null}
   else{const a=CS[k],i=a.indexOf(id);if(i>=0)a.splice(i,1);else if(a.length<mx)a.push(id);else return flash(`لين ${mx} بس`)}
   const y=scrollY;renderCraft();scrollTo(0,y);return}
  if(e.target.closest('#startMix'))return startMix();
- if(e.target.closest('#dropBtn')){const M=CS.mix;M.pend+=M.s0*(.85+Math.random()*.3);return}
+ if(e.target.closest('#dropBtn')){const M=CS.mix;M.vt=Math.min(1,M.vt+M.s0*(.9+Math.random()*.2));return}
+ if(e.target.closest('#waterBtn')){const M=CS.mix;M.vt=Math.max(0,M.vt-M.s0);return}
  if(e.target.closest('#doneBtn'))return finishMix();
 });
 function startMix(){
@@ -728,17 +771,18 @@ function startMix(){
  if(use.some(i=>!(S.inv[i]>0)))return flash('ناقصك مكون');
  use.forEach(i=>S.inv[i]--);save();
  const th=curMat(),s=makeSlime({base:CS.base,adds:CS.adds,dyes:CS.dyes,gl:CS.gl,th});
- const A=isR?null:IT[CS.act].fx,hard=1-Math.min(9,Math.floor(S.done/TIER))*.05;
- const w=isR?.3:A.w*hard,cc=.5+Math.random()*.25;
- CS.mix={s,r:isR,c:cc,w,s0:isR?0:A.s,v:isR?cc:0,pend:0,sp:0,st:false,tm:0};
+ const A=isR?null:IT[CS.act].fx,tier=Math.min(9,Math.floor(S.done/TIER));
+ const w=isR?.34:Math.min(.5,Math.max(.28,A.w*1.7))*(1-tier*.03),cc=.45+Math.random()*.25;
+ CS.mix={s,r:isR,c:cc,w,s0:w/2.4,v:isR?cc:0,vt:isR?cc:0,sp:0,st:false,tm:0};
  CS.ph='mix';renderCraft();scrollTo(0,0);
 }
 function finishMix(){
  cancelAnimationFrame(craftRaf);
  const M=CS.mix,lo=M.c-M.w/2,hi=M.c+M.w/2;let q,lab;
- if(M.v>=lo&&M.v<=hi){q=Math.round(100-Math.abs(M.v-M.c)/(M.w/2)*20);lab='مضبوط'}
- else{const o=M.v<lo?lo-M.v:M.v-hi;q=Math.max(10,Math.round(78-o*260));lab=M.v<lo?'يلصق شوي':'قاسي شوي'}
- if(M.r)q=Math.max(q,85);
+ const v=M.vt;
+ if(v>=lo&&v<=hi){q=Math.round(100-Math.abs(v-M.c)/(M.w/2)*15);lab='مضبوط'}
+ else{const o=v<lo?lo-v:v-hi;q=Math.max(40,Math.round(80-o*200));lab=v<lo?'يلصق شوي':'قاسي شوي'}
+ if(M.r)q=Math.max(q,90);
  const s={...M.s,q};let coins=3,lv=0;const before=rankOf(S.done);
  if(S.pend&&S.pend.ready){lv=S.pend.L;s.l=lv;coins=Math.round((15+lv*.25)*q/100)+5;S.done=Math.max(S.done,lv);S.pend=null}
  let gems=q>=95?1:0;if(rankOf(S.done)>before)gems+=5;if(lv===TOTAL)gems+=20;S.sl.unshift(s);if(S.sl.length>300)S.sl.length=300;S.tot++;S.coins+=coins;S.gems+=gems;save();coinsUI();
@@ -748,6 +792,44 @@ function finishMix(){
  if(lv===TOTAL)pop(`<h2>خلّصت اللعبة!</h2><p>سرقت قلب المجرة وسويت سلايم ملك المجرات. خلّصت 200 مرحلة.</p><p class="gain" style="color:#7ef3ff">+20 جوهرة</p><p class="rankbig">ملك المجرات جميعاً</p>`);
  else if(after>before)pop(`<h2>ترقيت!</h2><p>صار مستواك</p><p class="rankbig">${RANKS[after][1]}</p><p class="gain" style="color:#7ef3ff">+5 جواهر</p><p class="mut">المراحل الجاية أصعب: العمالقة أسرع ويشوفون أبعد.</p>`);
 }
+
+/* ---------- الوصفات ---------- */
+const CLS=['g_white','g_pastel'],GLUES=['g_white','g_pastel','g_thick','g_jelly','g_clear','g_glit','g_pearl','g_glow','g_galaxy'];
+const ACTS=Object.values(IT).filter(i=>i.cat==='act').sort((a,b)=>b.fx.w-a.fx.w).map(i=>i.id);
+const RCP=[
+ {t:'classic',d:'أسهل سلايم: غراء ومنشط بس.',r:[CLS,ACTS]},
+ {t:'fluffy',d:'نفّاش وخفيف.',r:[GLUES,ACTS,['f_shave','f_shavegel','f_home']]},
+ {t:'butter',d:'ناعم مثل الزبدة.',r:[GLUES,ACTS,['c_clay','c_soft']]},
+ {t:'cloud',d:'خفيف مثل الغيم.',r:[GLUES,ACTS,['c_air']]},
+ {t:'snow',d:'ملمسه مثل الثلج.',r:[GLUES,ACTS,['f_snow','k_powder']]},
+ {t:'crunchy',d:'يقرمش لما تعصره.',r:[GLUES,ACTS,['c_foam','c_beads']]},
+ {t:'jelly',d:'يرجرج مثل الجيلي.',r:[GLUES,ACTS,['f_dish']]},
+ {t:'stretchy',d:'يمط وايد بدون ما يتقطع.',r:[GLUES,ACTS,['f_hand','k_lotion','k_cream']]},
+ {t:'clear',d:'شفاف مثل الزجاج.',r:[['g_clear'],ACTS]},
+ {t:'glitter',d:'فيه بريق من الأساس.',r:[['g_glit','g_galaxy'],ACTS]},
+ {t:'pearl',d:'لامع مثل اللؤلؤ.',r:[['g_pearl'],ACTS]},
+ {t:'glow',d:'يضوي بالظلام.',r:[['g_glow'],ACTS]}];
+const PVD=['d_pink','d_purple','d_yellow','d_blue','d_green','d_orange'];
+const rcPick=o=>{const own=o.find(i=>S.inv[i]>0);if(own)return{id:own,own:1};return{id:o.filter(i=>!IT[i].gp).sort((a,b)=>IT[a].p-IT[b].p)[0],own:0}};
+const STEPS=[['جهّز المادة','إذا جبت مادة من بيت (مثل الطين)، اضغط الزر الأصفر لين تجهز.'],['اختار الغراء','الغراء هو أساس السلايم. أو اختار سلايم جاهز وما تحتاج منشط.'],['اختار المنشط','المنشط يخلي الغراء يتماسك ويصير سلايم.'],['زيّنه إذا تبي','رغوة أو صلصال يغيّرون نوعه، وتقدر تحط لون وريحة وجليتر.'],['قطّر المنشط','اضغط «قطرة منشط» لين المؤشر الأصفر يدخل الأخضر. اللعبة تقولك كم قطرة باقي.'],['حرّك وخلّص','اضغط «حرّك» لين يتعبى الشريط، وبعدين «خلّص السلايم».']];
+function renderGuide(){
+ if(!S)return entry();coinsUI();const pend=S.pend,pi=pend?lvInfo(pend.L):null;let h='';
+ h+=`<section class="sec"><h3>الخطوات</h3><ol class="howto">${STEPS.map(([a,b])=>`<li><b>${a}</b><br><span class="mut">${b}</span></li>`).join('')}</ol></section>`;
+ h+=`<section class="sec"><h3>سلايم البيوت (مثل سلايم الطين)</h3><p>أي وصفة تحت + المادة اللي أخذتها من البيت. المادة تنحط بروحها وتعطي السلايم لونه ونقاطه واسمه، مثلاً الطين يطلع «سلايم الطين». وإذا حطيت لون، اللون يغلب.</p>${pend?`<p class="note" style="margin-top:8px">عندك الحين: <b>${esc(pi.th.mat)}</b> من ${esc(pi.name)}${pend.ready?'، وجاهزة.':'. جهّزها أول بالزر الأصفر في الطاولة.'}</p>`:''}</section>`;
+ h+=`<h3 style="font-size:22px">الوصفات</h3><p class="mut">اضغط «جهّزها» ونختار لك المكونات. وإذا ناقصك شي، نشتريه لك بنفس الضغطة. والصور مثال ملوّن، واللون تختاره انت من «ألوان وريحة».</p><div class="grid" style="padding:0;margin:0">${RCP.map((rc,i)=>{const ing=rc.r.map(rcPick),miss=ing.filter(x=>!x.own),cost=miss.reduce((a,x)=>a+IT[x.id].p,0);
+  return`<div class="rc"><canvas data-rc="${i}"></canvas><b>سلايم ${TYPES[rc.t]}</b><small class="mut">${rc.d}</small>${ing.map(x=>`<div class="ing${x.own?'':' miss'}">${icon(IT[x.id])}<span>${esc(IT[x.id].n)}<br><small>${x.own?'عندك':'ناقص · '+IT[x.id].p+' عملة'}</small></span></div>`).join('')}<button class="sm ok" data-mk="${i}" ${miss.length&&S.coins<cost?'disabled':''}>${miss.length?`اشتر الناقص وجهّزها · ${cost}`:'جهّزها'}</button></div>`}).join('')}</div>`;
+ $('#guideBody').innerHTML=h;
+ $('#guideBody').querySelectorAll('canvas[data-rc]').forEach(cv=>{const rc=RCP[+cv.dataset.rc],ing=rc.r.map(rcPick),sl=makeSlime({base:ing[0].id,adds:ing[2]?[ing[2].id]:[],dyes:[PVD[+cv.dataset.rc%PVD.length]],gl:[],th:null});sl.seed=7;const[c,w,hh]=fitCanvas(cv);drawSlime(c,w,hh,sl,0)});
+}
+$('#guideBody').addEventListener('click',e=>{
+ const b=e.target.closest('[data-mk]');if(!b)return;
+ const rc=RCP[+b.dataset.mk],ing=rc.r.map(rcPick),miss=ing.filter(x=>!x.own),cost=miss.reduce((a,x)=>a+IT[x.id].p,0);
+ if(S.coins<cost)return flash('ما عندك عملات كفاية');
+ miss.forEach(x=>{S.coins-=IT[x.id].p;S.inv[x.id]=(S.inv[x.id]||0)+1});if(miss.length)save();
+ if(!CS||CS.ph!=='pick')newCS();
+ CS.base=ing[0].id;CS.act=ing[1].id;CS.adds=ing[2]?[ing[2].id]:[];CS.info=null;
+ show('craft');flash(S.pend&&!S.pend.ready?'جهزت لك المكونات! جهّز المادة أول بالزر الأصفر':'جهزت لك المكونات! اضغط «ابدأ الخلط» تحت');
+});
 
 /* ---------- مجموعتي ---------- */
 let collN=60;
