@@ -1,7 +1,8 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
-mkdir -p dist/guide
+mkdir -p dist/guide dist/plaza
+cp plaza/tables.mjs dist/plaza/
 cp guide/*.mp3 dist/guide/
 cp docs/stars.png dist/
 cp index.html manifest.webmanifest island-192.png island-512.png qr.js admin.html _worker.js _headers dist/

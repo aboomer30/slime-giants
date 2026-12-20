@@ -492,12 +492,31 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
 #pgPanel .pgChase button{font-size:22px;min-height:0;padding:0;aspect-ratio:1;background:#fff2af;color:#402052;overflow:hidden}
 #pgPanel .pgChase .mine{box-shadow:inset 0 0 0 3px #ff7893}
 #pgPanel .pgChase button:disabled{opacity:1;background:#85d995}
+/* Quick access, independent of public room listings */
+.gameShelf,#sqWrap .gameShelf{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:6px 10px;border-radius:16px;background:linear-gradient(105deg,#ffb472,#ffe368);box-shadow:0 4px #b75549;color:#321443;font-size:19px;font-weight:800}
+.gameShelf small,#sqWrap .gameShelf small{font-size:14px;color:#50215d;line-height:1.2;font-weight:700}
+#trailZone .gameShelf{margin:3px auto 10px;width:calc(100% - 20px)}
+#sqEntry .gameShelf{margin-bottom:4px}
+#sqWrap #sqNew button{min-height:48px;font-size:18px}
+#sqWrap .sqCodeBox{border-top:1px solid #aa8bcb;margin-top:5px;padding-top:11px;display:grid;gap:6px}
+#plaza.solo #sqLive>:not(#pgPanel),#plaza.solo #sqIdentity{display:none!important}
+#plaza.solo #sqWrap{max-width:520px}
+#plaza.solo #pgPanel{gap:10px;padding-top:9px}
+#plaza.solo #pgPanel .pgList button{min-height:110px}
+#plaza.solo #pgPanel .pgList small{font-weight:600}
+#plaza.solo #pgPanel .pgList button:nth-child(5){background:linear-gradient(135deg,#fff8c5,#ffc88b)}
+#plaza.solo #pgPanel .pgList button:nth-child(6){background:linear-gradient(135deg,#a8eeff,#a4b4ff)}
+#plaza.solo #pgPanel .pgList button:active{transform:translateY(3px)}
+#plaza.solo #pgPanel .pgList button:last-child{min-height:86px}
+#plaza.solo #pgPanel .pgList button:last-child .pgArt{font-size:27px}
+@media(min-width:680px){#plaza.solo #sqWrap{max-width:810px}#plaza.solo #pgPanel .pgList{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
 
 <section id="acc" class="scr">
   <div class="acchero"><h1>سلايم العمالقة</h1><p>تسلل لبيوت العمالقة، وسوّ أحلى سلايم.</p></div>
+  <div class="cb" style="padding-bottom:4px"><button class="gameShelf" data-go="games">🎮 الألعاب السبع <small>العب فورًا</small></button></div>
   <div class="cb" id="accBody" style="padding-top:16px"></div>
 </section>
 
@@ -514,6 +533,7 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
   <button id="syncHub" hidden data-sync-now data-sync-status></button>
   <div class="hero">
     <section id="trailZone" aria-label="خريطة المراحل">
+     <button class="gameShelf" data-go="games">🎮 الألعاب السبع <small>العب فورًا</small></button>
      <div class="stageLine"><h1 id="hName"></h1><p class="kick" id="hLevel"></p></div>
      <div id="trailHead"><button id="areaPrev" aria-label="المنطقة السابقة">→</button><select id="trailWorld" aria-label="اختر منطقة المراحل"></select><button id="areaNext" aria-label="المنطقة التالية">←</button></div>
      <div id="trailBoard"></div><p id="trailHint" role="status"></p>
@@ -865,6 +885,7 @@ let gtT=0;
 function flash(m){const t=$('#gtoast');t.textContent=m;t.classList.add('show');clearTimeout(gtT);gtT=setTimeout(()=>t.classList.remove('show'),2600)}
 function coinsUI(){if(!S)return;document.querySelectorAll('[data-coins]').forEach(e=>e.textContent=S.coins);document.querySelectorAll('[data-gems]').forEach(e=>e.textContent=S.gems)}
 function show(n){
+ const direct=n==='games';if(direct)n='plaza';
  if((n==='me'||n==='hub')&&S&&AID&&square.invited())n='plaza';
  if(cur==='plaza'&&n!=='plaza')square.stop();
  if(n!==cur){stopGuide();if(cur==='hub')stopTrail()}
@@ -872,7 +893,7 @@ function show(n){
  if(cur==='play'&&n!=='play'){endStats(LV,false);stopLoop();}
  cur=n;document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===n));
  coinsUI();
- if(n==='plaza')square.start();else if(n==='world')worldRender();else if(n==='champ')renderChamp();else if(n==='hub')renderHub();else if(n==='shop')renderShop();else if(n==='craft'){if(!CS||CS.ph==='res')newCS();renderCraft()}else if(n==='coll'){collN=60;renderColl()}else if(n==='myshop'){selSh=-1;renderMyShop()}else if(n==='mp')renderMp();else if(n==='guide')renderGuide();else if(n==='avatar')renderAvatar();else if(n==='closet'){clTry=null;clEmo='';renderCloset()}else if(n==='me')renderMe();else if(n==='acc')renderAcc();
+ if(n==='plaza'){if(direct)square.soloMenu();else square.start()}else if(n==='world')worldRender();else if(n==='champ')renderChamp();else if(n==='hub')renderHub();else if(n==='shop')renderShop();else if(n==='craft'){if(!CS||CS.ph==='res')newCS();renderCraft()}else if(n==='coll'){collN=60;renderColl()}else if(n==='myshop'){selSh=-1;renderMyShop()}else if(n==='mp')renderMp();else if(n==='guide')renderGuide();else if(n==='avatar')renderAvatar();else if(n==='closet'){clTry=null;clEmo='';renderCloset()}else if(n==='me')renderMe();else if(n==='acc')renderAcc();
  if(n==='me'||n==='hub')refreshCloud();
  if(n!=='play')scrollTo(0,0);
 }
@@ -2571,6 +2592,7 @@ function renderMe(){
  const sl=S.sl.slice(0,6),where=secretOf(AID)?'حساب سحابي · انتظر علامة الحفظ قبل تبديل الجهاز. الرقم السري خاص بهذا الجهاز.':inClaude&&AID==='main'?'حسابك ينحفظ في حسابك في Claude بعد.':'حسابك محفوظ على هالجهاز. عشان تلعب فيه من جهاز ثاني، استخدم «انقل حسابي».';
  $('#meBody').innerHTML=`<p class="note">${S.done>=TOTAL?'خلّصت كل المراحل! انت ملك المجرات جميعاً.':`المرحلة الجاية ${nxt} · ${esc(lvInfo(nxt).name)}${S.pend?' · موادك محفوظة بالمختبر':''}`}</p>
  <button class="big" data-go="hub">العب الآن · الخريطة</button>
+ <button class="gameShelf" data-go="games">🎮 الألعاب السبع <small>العب فورًا</small></button>
  ${cloudPanel()}
  ${profileActions()}
  <div id="portalPanel">${panelHTML()}</div>
@@ -3721,7 +3743,7 @@ const square=(()=>{
  const errors={tables:'طلعوا من مجموعات اللعب أول',finishRound:'خلّصوا تحدّي الساحة أول',locked:'الساحة مقفلة حاليًا',missing:'الساحة مو موجودة. تأكّد من الرمز.',full:'الساحة اكتملت',denied:'تم رفض الدخول أو إخراجك من الساحة',busy:'جرّب مرة ثانية بعد شوي',closed:'انتهت الساحة',slow:'شوي شوي، جرّب بعد لحظة',filter:'بدّل الرسالة، بدون أرقام أو روابط أو معلومات شخصية.'};
  let room=null,sock=null,raf=0,prev=0,camX=0,camY=0,tab='',invite='',waiting=false,connecting=0;
  const muted=new Set(),blocks=new Set(),speaking=new Map();
- const live=$('#sqLive'),entry=$('#sqEntry'),back=$('#sqBack'),people=$('#sqPeople'),manage=$('#sqManage');
+ const live=$('#sqLive'),entryBox=$('#sqEntry'),back=$('#sqBack'),people=$('#sqPeople'),manage=$('#sqManage');
  const button=(key,title,style='',arg='')=>`<button data-sq="${key}" data-arg="${arg}" class="${style}">${title}</button>`;
  const row=html=>'<div class="sqRow">'+html+'</div>';
  const find=id=>room?.players.find(p=>p.id===id),mine=()=>find(room?.me),owner=()=>room?.host===room?.me;
@@ -3774,19 +3796,20 @@ function nickname(raw){
   sessionStorage.setItem(k,n);return n
  }
  function stop(){
+  solo=null;$('#plaza').classList.remove('solo');$('#plaza .bar h2').textContent='ساحات السلايم';
   pgReset();clearTimeout(connecting);stopAudio();aliasBox.hidden=true;editNick(false);cancelAnimationFrame(raf);
   const old=sock;sock=null;if(old)old.close();
   room=null;tab='';waiting=false;clearTimeout(micBtn.reset);$('#sqSpeaker').textContent='';muted.clear();blocks.clear();speaking.clear();
   live.hidden=people.hidden=manage.hidden=true;back.textContent='رجوع';
   for(const k of ['sqLog','sqManage','sqRound','sqRequests','sqTray','sqInvite'])$('#'+k).replaceChildren();
-  $('#sqText').value='';entry.innerHTML=''
+  $('#sqText').value='';entryBox.innerHTML=''
  }
  function fail(msg){
-  stop();entry.innerHTML=`<section class="sec"><h3>${msg}</h3>${button('retry','قائمة الساحات','primary')}</section>`
+  stop();entryBox.innerHTML=`<section class="sec"><h3>${msg}</h3>${button('retry','قائمة الساحات','primary')}</section>`
  }
  function start(){
   stop();invited();
-  entry.innerHTML=`<section class="sec"><p>نفتح الساحات…</p></section>`;
+  entryBox.innerHTML=`<section class="sec"><p>نفتح الساحات…</p></section>`;
   const ws=sock=new WebSocket('wss://slime-giants.pages.dev/api/plaza');ws.binaryType='arraybuffer';
   connecting=setTimeout(()=>{if(sock===ws)fail('تأخر الاتصال بالساحة')},14000);
   ws.onmessage=e=>{
@@ -3798,7 +3821,7 @@ function nickname(raw){
    if(d.t==='end')return fail(errors[d.reason]||errors.closed);
    if(d.t==='error'){waiting=false;return flash(d.reason==='badNick'?nickMsg:d.reason==='taken'?'اللقب مستخدم بهالساحة، اختار غيره':errors[d.reason]||errors.busy)}
    if(d.t==='nickSaved')return storedNick(nickname(d.value));
-   if(d.t==='wait'){aliasBox.hidden=true;entry.innerHTML=`<section class="sec"><h3>ننتظر موافقة صاحب الساحة</h3><p>علامتك <bdi>${d.tag}</bdi> · عطها لصاحب الساحة عشان يعرفك</p>${button('retry','إلغاء')}</section>`;return}
+   if(d.t==='wait'){aliasBox.hidden=true;entryBox.innerHTML=`<section class="sec"><h3>ننتظر موافقة صاحب الساحة</h3><p>علامتك <bdi>${d.tag}</bdi> · عطها لصاحب الساحة عشان يعرفك</p>${button('retry','إلغاء')}</section>`;return}
    if(d.t==='state')return setRoom(d);
    if(d.t==='tables')return updatePG(d);
    if(d.t==='micReady')return openMic(d.seq);
@@ -3813,14 +3836,15 @@ function nickname(raw){
  function directory(rooms){
   if(!$('#sqList')){
    identity();
-   entry.innerHTML=`<canvas width="720" height="314" aria-label="شاطئ السلايم"></canvas>
+   entryBox.innerHTML=`<canvas width="720" height="314" aria-label="شاطئ السلايم"></canvas>
+    <button class="gameShelf" data-go="games">🎮 الألعاب السبع <small>العب فورًا</small></button>
     <section class="sec"><h3>وين نلتقي؟</h3>
     <small>تقدر تختار لقبك من فوق. بالساحات العامة ممكن تقابل غرباء. لا تشارك معلوماتك أو رموز حسابك.</small>
     ${button('createForm','＋ افتح ساحة جديدة','big')}
     <div id="sqNew" hidden></div>
-    <div class="sqRow"><input class="inp" id="sqCode" placeholder="رمز الساحة" maxlength="10" autocomplete="off" dir="ltr" value="${invite}">${button('code','دخول','primary')}</div></section>
+    <div class="sqCodeBox"><small>عندك رمز من صاحبك؟ دخّله هني</small><div class="sqRow"><input class="inp" id="sqCode" placeholder="رمز الساحة" maxlength="10" autocomplete="off" dir="ltr" value="${invite}">${button('code','دخول','primary')}</div></div></section>
     <section class="sec"><h3>الساحات العامة</h3><div id="sqList"></div>${button('refresh','تحديث القائمة','link')}</section>`;
-   const c=entry.querySelector('canvas').getContext('2d');c.scale(2,2);c.translate(-270,0);park(c,0);
+   const c=entryBox.querySelector('canvas').getContext('2d');c.scale(2,2);c.translate(-270,0);park(c,0);
    for(let i=0;i<3;i++)drawKid(c,393+i*57,148,60,PI/2,1,false,COLS[i],i===1?S.look:{...DEF_LOOK,hat:i?'party':'phones'},i===1?'':'dance',1);
    if(invite)flash('رمز الدعوة جاهز، اضغط دخول')
   }
@@ -3831,7 +3855,7 @@ function nickname(raw){
   el.innerHTML=`<label>اسم الساحة<select id="sqTitle">${titles.map((t,i)=>`<option value="${i}">${t}</option>`).join('')}</select></label>
    <label>الدخول<select id="sqMode"><option value="open">عامة · دخول مباشر</option><option value="ask">عامة · بموافقتك</option><option value="private">خاصة · دعوة وموافقتك</option></select></label>
    <label>العدد معاك<select id="sqMax">${Array.from({length:23},(_,i)=>`<option value="${24-i}">${24-i}</option>`).join('')}</select></label>
-   ${button('create','افتح الساحة','gold')}`;
+   ${button('create','افتح الساحة وادع أصحابك','gold')}<small>ما تحتاج رمز عشان تفتح ساحتك</small>`;
   el.scrollIntoView({block:'nearest'})
  }
  function join(t,data){
@@ -3851,7 +3875,7 @@ function nickname(raw){
   for(const p of old?.players||[])if(!find(p.id))hush(p.id);
   if(!first&&held&&next.players.some(p=>!old.players.some(q=>q.id===p.id))){release();flash('دخل لاعب جديد، وقفنا المايك للخصوصية')}
   if(first){
-   entry.innerHTML='';invite='';waiting=false;
+   entryBox.innerHTML='';invite='';waiting=false;
    live.hidden=people.hidden=false;back.textContent='خروج';
    $('#sqQuick').innerHTML=quick.map((s,i)=>button('quick',s,'',i)).join('');
    $('#sqMenu').innerHTML=['👋 حركات','👗 لبسي','🏆 تحديات','🏠 بيوت'].map((s,i)=>button('tab','<span>'+s.split(' ')[0]+'</span>'+s.split(' ')[1],'',i)).join('');
@@ -4025,8 +4049,38 @@ function walk(x,y){
  const fruits=['🍓','🍌','🍇','🍊'],animals=['🐸','🐥','🐱','🐻'],spots=['🌴','⛺','🛶','⛲','🏰','🌳'];
  const secrets=['🍉','🍌','🍕','🍦','🍎','🥕','🍫','🧀'],clues=['🔴','🟡','🟢','🟤','🍬','🧂','❄️','🔥','⭕','🔺'];
  let groups=[],table=null,memo=0,repeating=false;
+ // The same game rules run in this tab for solo play. No room, microphone or account required.
+ let solo=null;
+ function soloMenu(){
+  stop();solo={player:{v:{id:'local'}}};
+  $('#plaza').classList.add('solo');$('#plaza .bar h2').textContent='🎮 الألعاب السبع';
+  live.hidden=false;pgShow(true);scrollTo(0,0)
+ }
+ function soloBack(){
+  if(table||solo.loading)return soloMenu();
+  if(!AID)return entry();
+  show('hub')
+ }
+ async function playLocal(op,n){
+  const run=solo;if(!run||run.loading)return;
+  if(op==='leave')return soloMenu();
+  if(!run.rules){
+   if(op!=='make')return;
+   run.loading=true;pg.innerHTML='<b>نجهّز '+gamesPG[n][1]+'…</b>';
+   try{run.rules=await import('./plaza/tables.mjs')}
+   catch{if(solo===run){run.loading=false;renderPG();flash('ما تحمّلت اللعبة، تأكد من الاتصال وجرّب مرة ثانية')}return}
+   if(solo!==run)return;
+   run.loading=false
+  }
+  const apply=action=>run.rules.action([run.player],run.player,action,(_,d)=>updatePG(d),()=>{});
+  apply({op,n,turn:turnPG()});
+  if(op==='make')apply({op:'start',n:0});
+  back.textContent=table?'الألعاب':'رجوع';
+  if(op==='make'||op==='start')scrollTo(0,0)
+ }
  const pgBtn=(op,title,arg='',cls='',disabled=false)=>`<button data-pg="${op}" data-val="${arg}" class="${cls}" ${disabled?'disabled':''}>${title}</button>`;
- const actPG=(op,n,id)=>send('pg',{op,n,id,turn:table?.kind===0?table.players[table.i].score:table?.kind===1?table.level:table?.steps});
+ const turnPG=()=>table?.kind===0?table.players[table.i].score:table?.kind===1?table.level:table?.steps;
+ const actPG=(op,n,id)=>solo?playLocal(op,n):send('pg',{op,n,id,turn:turnPG()});
  function pgShow(on){
   live.classList.toggle('atTable',on);pg.hidden=!on;
   if(!on){memo++;repeating=false;pg.replaceChildren()}
@@ -4122,14 +4176,14 @@ function walk(x,y){
   if(pg.hidden)return;
   if(!g){
    const pick=groups.map(x=>`<div class="sqRoom"><div>${gamesPG[x.kind][0]} ${gamesPG[x.kind][1]}<small>${playerName(find(x.id))} · ${x.size} من ٤</small></div>${x.open&&x.size<4?pgBtn('join','انضم',x.id,'primary'):x.open?'مكتملة':'يلعبون'}</div>`).join('');
-   pg.innerHTML=(pick?'<h3>المجموعات</h3>'+pick:'')+'<h3>اختار لعبة</h3><small>افتح مجموعة وانتظر أصحابك أو ابدأ مع بوتات 🤖</small><div class="pgList">'+gamesPG.map(([art,title,desc,min],i)=>pgBtn('make',`<span class="pgArt">${art}</span><b>${title}</b><small>${desc}</small><small>${min===1?'بروحك أو ':''}${Math.max(2,min)} إلى 4 لاعبين</small>`,i)).join('')+'</div>';
+   pg.innerHTML=(pick?'<h3>المجموعات</h3>'+pick:'')+(solo?'<b>اضغط على اللعبة وابدأ على طول</b>':'<h3>اختار لعبة</h3><small>افتح مجموعة وانتظر أصحابك أو ابدأ مع بوتات 🤖</small>')+'<div class="pgList">'+gamesPG.map(([art,title,desc,min],i)=>pgBtn('make',`<span class="pgArt">${art}</span><b>${title}</b><small>${desc}</small><small>${solo?(min===1?'العب بروحك':'مع بوتات 🤖'):(min===1?'بروحك أو ':'')+Math.max(2,min)+' إلى 4 لاعبين'}</small>`,i)).join('')+'</div>'+(solo?pgBtn('social',AID?'🎉 العب مع أصحابك بالساحات':'الرجوع للعبة الرئيسية','','primary'):'');
    return
   }
-  const [art,title,desc,min]=gamesPG[g.kind],who=i=>g.players[i].bot?'🤖 '+['بوبو','نونو','ريكو'][+g.players[i].id.slice(-1)]:playerName(find(g.players[i].id)),me=g.players[g.i];
+  const [art,title,desc,min]=gamesPG[g.kind],who=i=>g.players[i].bot?'🤖 '+['بوبو','نونو','ريكو'][+g.players[i].id.slice(-1)]:(solo?'أنت':playerName(find(g.players[i].id))),me=g.players[g.i];
   const humans=g.players.filter(p=>!p.bot).length,lacking=Math.max(0,min-humans);
   const start=g.i===0?row(pgBtn('start',lacking?'ابدأ مع '+(lacking===1?'بوت 🤖':'بوتين 🤖'):(g.phase==='done'?'جولة ثانية':'يلا نبدأ!'),'','primary')+
    (g.kind>=2&&Math.max(min,humans)<4?pgBtn('start','كمّل لـ٤ بالبوتات',4):'')):'<small>ننتظر '+who(0)+' يبدأ</small>';
-  const list=g.players.map((p,i)=>`<span class="${i===g.i?'mySeat':''}">${who(i)}${i===g.i?' · أنا':''}${p.count!=null?' 🃏'+p.count:g.kind<2?' ⭐'+p.score:g.phase==='hide'&&p.hidden||g.phase==='night'&&p.acted||p.moved||g.phase==='clue'&&p.ready||g.phase==='vote'&&p.voted?' ✓':''}</span>`).join('');
+  const list=g.players.map((p,i)=>`<span class="${i===g.i?'mySeat':''}">${who(i)}${i===g.i&&!solo?' · أنا':''}${p.count!=null?' 🃏'+p.count:g.kind<2?' ⭐'+p.score:g.phase==='hide'&&p.hidden||g.phase==='night'&&p.acted||p.moved||g.phase==='clue'&&p.ready||g.phase==='vote'&&p.voted?' ✓':''}</span>`).join('');
   let body='';
   if(g.phase==='wait')body=`<span class="pgArt">${art}</span><b>${desc}</b><small>${min===1?'تقدر تبدأ بروحك أو تنتظر غيرك':min+' إلى 4 لاعبين'} · خلّ أصحابك يضغطون «انضم» قبل ما تبدأ</small>${start}`;
   else if(g.phase==='done'){
@@ -4142,11 +4196,13 @@ function walk(x,y){
    seatsEl.innerHTML=list;return
   }
   pg.phaseKey=g.phase==='play'?g.kind+'-'+g.level+'-'+me.score:'';
-  pg.innerHTML=`<h3>${title}</h3><div class="pgSeats">${list}</div>${body}<small>المحادثة يسمعها اللي مشغّل الصوت بالساحة كلها</small>${pgBtn('leave','اطلع من المجموعة','','link')}`
+  pg.innerHTML=`<h3>${title}</h3><div class="pgSeats">${list}</div>${body}${solo?'':'<small>المحادثة يسمعها اللي مشغّل الصوت بالساحة كلها</small>'}${pgBtn('leave',solo?'🎮 اختار لعبة ثانية':'اطلع من المجموعة','','link')}`
  }
  pg.onclick=e=>{
   const b=e.target.closest('[data-pg]');if(!b)return;
   const op=b.dataset.pg,id=b.dataset.val,n=+id;
+  if(op==='social')return AID?show('plaza'):entry();
+  if(op==='leave'&&solo)return soloMenu();
   if(op==='again')return demo();
   if(op==='leave'&&table.players.length>1&&!['wait','done'].includes(table.phase)&&!confirm('إذا طلعت تتوقف الجولة. تطلع؟'))return;
   if(op==='play'){
@@ -4277,7 +4333,7 @@ function walk(x,y){
  window.addEventListener('blur',()=>{if(held?.live)release()});
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&room){release();listen=false;hush();choices()}});
  addEventListener('pagehide',stop);
- addEventListener('pageshow',e=>{if(e.persisted&&cur==='plaza')start()});
+ addEventListener('pageshow',e=>{if(e.persisted&&cur==='plaza'&&!solo)start()});
  $('#sqForm').onsubmit=e=>{e.preventDefault();const el=$('#sqText'),m=el.value.trim();if(chat&&m){send('say',{m});el.value=''}};
  $('#sqChat').onclick=()=>{
   if(!chat&&!confirm('الرسائل متاحة لكل من يفتح الكتابة في هالساحة، وممكن يكونون غرباء. لا ترسل معلوماتك. إذا كنت طفل خذ إذن ولي أمرك. تفتح الكتابة؟'))return;
@@ -4302,6 +4358,7 @@ function walk(x,y){
  function togglePeople(){manage.hidden=!manage.hidden;if(!manage.hidden){roster();scrollTo(0,0)}}
  people.onclick=togglePeople;
  back.onclick=()=>{
+  if(solo)return soloBack();
   if(!room){invite='';return show('hub')}
   if(!owner()||room.players.length===1||confirm('إذا طلعت، الإدارة تنتقل للاعب ثاني. تطلع؟'))start()
  };
@@ -4357,11 +4414,12 @@ function walk(x,y){
    case 'hit':send(key,{turn:n});break
   }
  };
- return {start,stop,invited}
+ return {start,stop,invited,soloMenu}
 })();
 
 function boot(d){
  loadAcc();if(visitRoute())return;
+ if(location.hash==='#games'){history.replaceState(null,'',location.pathname+location.search);return show('games')}
  if(readPair())return;
  if(d&&d.aid&&d.S&&d.S.v===1&&accOf(d.aid)){AID=d.aid;S=JSON.parse(JSON.stringify(d.S));norm();show('me');cloud();return}
  entry();receiptRoute();
