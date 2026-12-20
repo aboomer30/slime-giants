@@ -72,7 +72,7 @@ const live=process.argv.includes('--live-test'),safari=process.env.ENGINE==='web
   await a.click(at('cancel'));console.log('Race to five OK');
   const choose=(op,n)=>'[data-pg="'+op+'"]'+(n===undefined?'':'[data-val="'+n+'"]');
   await a.click('#pgToggle');await d.click('#pgToggle');
-  await a.waitForSelector(choose('make'));assert.equal(await a.locator(choose('make')).count(),8);
+  await a.waitForSelector(choose('make'));assert.equal(await a.locator(choose('make')).count(),9);
   const panel=async name=>{if(process.env.SHOTS)await a.locator('#pgPanel').screenshot({path:process.env.SHOTS+'/'+name+'.png'})};
   await panel('menu');
   await a.click(choose('make',7));await d.click(choose('join'));
@@ -120,7 +120,7 @@ const live=process.argv.includes('--live-test'),safari=process.env.ENGINE==='web
   assert.equal(await a.locator('.pgSeats span').filter({hasText:'🤖'}).count(),3);
   await a.click(choose('leave'));
   console.log('Mafia night and discussion with two humans, six bots and four-seat card fill OK');
-  console.log('Eight games listed, co-op fruit train, animal sequence and synchronized chase OK');
+  console.log('Nine games listed, co-op fruit train, animal sequence and synchronized chase OK');
   await a.click('#sqPeople');await a.click(at('mute'));await d.click(at('quick',6));await a.waitForTimeout(280);
   assert(!(await a.innerText('#sqLog')).includes('😂'));await a.click(at('endRoom'));await d.waitForSelector(at('retry'));
   assert.deepEqual(errors,[]);console.log('Mute and closing room OK')

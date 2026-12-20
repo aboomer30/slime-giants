@@ -246,7 +246,7 @@ async function crewAPI(db,account,d){
  }
  if(action==='accept')return await one('UPDATE bonds SET accepted=1,updated=unixepoch() WHERE a=? AND b=? AND sender=? AND accepted=0 RETURNING a',a,b,to)?reply({ok:true}):error(403);
  if(!await one('SELECT 1 FROM bonds WHERE a=? AND b=? AND accepted=1',a,b))return error(403);
- if(action==='invite'&&typeof d.room==='string'&&/^[A-Z2-9]{10}$/.test(d.room)&&valid(d.game,8)){
+ if(action==='invite'&&typeof d.room==='string'&&/^[A-Z2-9]{10}$/.test(d.room)&&valid(d.game,9)){
   await db.prepare(`INSERT INTO invites(sender,target,room,game,deadline) VALUES(?,?,?,?,unixepoch()+600)
    ON CONFLICT(target,sender) DO UPDATE SET room=excluded.room,game=excluded.game,deadline=excluded.deadline`).bind(id,to,d.room,d.game).run();return reply({ok:true})
  }

@@ -1,9 +1,10 @@
+import {startSplash,splashPlay,splashBot,splashView} from './splash.mjs';
 import {startLudo,ludoAction,ludoDepart,ludoView} from './ludo.mjs';
 import {startCity,cityAction,cityView,cityDepart} from './mafia.mjs';
 // Small games share the square's connection. Project a separate view for each
 // seat so hidden roles, hiding places and other players' cards stay private.
 const random=n=>Math.floor(Math.random()*n);
-const minimum=[1,1,2,3,2,2,5,2];
+const minimum=[1,1,2,3,2,2,5,2,2];
 const between=(v,n)=>Number.isInteger(v)&&v>=0&&v<n;
 const inGroup=(players,id)=>players.filter(p=>p.v.seat?.id===id).sort((a,b)=>a.v.seat.i-b.v.seat.i);
 const seats=group=>group.map(p=>p.v.seat);
@@ -34,10 +35,11 @@ function start(group,sizeHint){
  const b=host(group);
  if(kind===7)return startLudo(b,group.length,sizeHint);
  if(kind===6)return startCity(b,group.length,sizeHint);
- const size=sizeHint===4&&kind>=2?4:minimum[kind];
+ const size=kind===8&&sizeHint===3?3:sizeHint===4&&kind>=2?4:minimum[kind];
  b.bots=Array.from({length:Math.max(0,size-group.length)},(_,j)=>({i:group.length+j,score:0}));
  const ps=seats(withBots(group));
  b.phase='play';
+ if(kind===8)return startSplash(b,ps);
  if(kind===0)for(const p of ps)p.fruit=random(4);
  if(kind===1){b.level=1;b.tune=[random(4),random(4)]}
  if(kind===2){b.phase='hide';b.seeker=prev===undefined?(b.bots.length?0:random(ps.length)):(prev+1)%ps.length;b.open=[]}
@@ -55,6 +57,7 @@ function finish(b,ps){
 const distance=(a,b)=>Math.abs(a%5-b%5)+Math.abs(Math.floor(a/5)-Math.floor(b/5));
 function play(group,p,n,turn){
  const b=host(group),ps=seats(group),k=b.kind;
+ if(k===8)return splashPlay(b,ps,p,n,turn);
  if(['wait','done'].includes(b.phase)||!between(n,k===5?25:16))return false;
  if(k===0){
   if(p.score===6||n!==p.fruit||turn!==p.score)return false;
@@ -141,6 +144,7 @@ function computer(group,p){
   }
   return playAs(pick(suspects.length?suspects:others).i)
  }
+ if(b.kind===8&&p.i===b.turn)return playAs(splashBot(b,p));
  if(b.kind===4&&p.i===b.turn){
   const exact=p.hand.indexOf(b.top),options=p.hand.map((_,i)=>i).filter(i=>matches(p.hand[i],b.top));
   return playAs(exact>=0?exact:options.length?pick(options):15)
@@ -158,7 +162,7 @@ function runBots(group){
  if(!host(group)?.bots?.length)return;
  const full=withBots(group);
  // Stop as soon as a human decision is required or the game is over.
- for(let step=0;step<64&&!['wait','done'].includes(host(group).phase);step++){
+ for(let step=0;step<(host(group).kind===8?120:64)&&!['wait','done'].includes(host(group).phase);step++){
   const acted=full.some(x=>x.v.bot&&computer(full,x.v.seat));
   if(!acted)break
  }
@@ -172,11 +176,11 @@ function view(group,me){
  const {kind,phase,level,tune,open,seeker,turn,steps,top,win}=b;
  const players=group.map(({v})=>{
   const s=v.seat;
-  return {id:v.id,bot:!!v.bot,pos:s.pos,caught:s.caught,moved:s.to!==undefined,acted:s.target!==undefined,score:s.score,count:s.hand?.length,hidden:s.spot!==undefined,
+  return {id:v.id,bot:!!v.bot,pos:s.pos,caught:s.caught,moved:s.to!==undefined,acted:s.target!==undefined,score:s.score,shield:s.shield,count:s.hand?.length,hidden:s.spot!==undefined,
    spot:done||s===p||open?.includes(s.spot)?s.spot:undefined,ready:s.clue!==undefined,
    clue:phase!=='clue'||s===p?s.clue:undefined,voted:s.pick!==undefined}
  });
- return {kind,phase,level,tune,open,seeker,turn,steps,top,win,players,i:p.i,hand:p.hand,fruit:p.fruit,
+ return {...(kind===8&&phase!=='wait'?splashView(b,p):{}),kind,phase,level,tune,open,seeker,turn,steps,top,win,players,i:p.i,hand:p.hand,fruit:p.fruit,
   spy:done?b.spy:undefined,impostor:b.spy===p.i,secret:done||p.i!==b.spy?b.secret:undefined}
 }
 export function tables(players,emit,only){
