@@ -1,0 +1,67 @@
+// Offline SQLite exercise only. Broadcasts never touch production.
+const {DatabaseSync}=require('node:sqlite'),assert=require('node:assert/strict'),fs=require('fs'),crypto=require('crypto');
+(async()=>{
+ const db=new DatabaseSync(':memory:');db.exec(fs.readFileSync('schema.sql','utf8'));
+ const worker=(await import('data:text/javascript;base64,'+fs.readFileSync('_worker.js').toString('base64'))).default;
+ function prepare(q,args=[]){const st=db.prepare(q);return {bind:(...a)=>prepare(q,a),run:()=>st.run(...args),first:()=>st.get(...args),all:()=>({results:st.all(...args)})}}
+ const key=n=>crypto.randomBytes(n).toString('hex'),hash=s=>crypto.createHash('sha256').update(s).digest('hex'),owner=key(32),a=key(32),b=key(32);
+ db.prepare('INSERT INTO admins(device) VALUES(?)').run(hash('device:'+owner));
+ async function post(path,data,admin=false,status=200){
+  const origin='https://slime-giants.pages.dev',body=JSON.stringify(data);
+  const r=await worker.fetch(new Request(origin+'/api/'+path,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json','Content-Length':String(Buffer.byteLength(body)),cookie:admin?'__Host-sgOwner='+owner:''},body}),{GIFTS:{prepare,batch:jobs=>jobs.map(x=>x.run())}});
+  assert.equal(r.status,status,path+' '+(data.action||'')+' HTTP '+r.status);return r.json()
+ }
+ const act=(auth,action,opts={},s=200)=>post('cloud/island',{auth,action,...opts},false,s);
+ const panel=(auth,received=[])=>post('cloud/panel',{auth,rev:1,stats:{done:1,made:1,sold:0,coins:1,gems:0,items:[]},received});
+ const event={theme:'stars',code:'',hours:1,delay:0,coins:50,gems:2,extras:['royal'],op:key(16)};
+ await post('events',event,false,403);
+ for(const auth of [a,b]){await post('cloud/save',{auth,rev:0,body:key(64),op:key(16)});await panel(auth)}
+ const {Square}=await import('../plaza/worker.js');
+ const crew=(auth,action,params={},status=200)=>post('cloud/crew',{auth,action,...params},false,status);
+ const xa=await crew(a,'on',{home:{pet:1,layout:[5],paints:['#4488ff','bad'],private:'omit'}}),xb=await crew(b,'on');
+ const A=xa.id,B=xb.id;
+ assert(!xa.friends.length);
+ await crew(a,'request',{to:B});await crew(a,'accept',{to:B},403);
+ await crew(a,'parcel',{to:B,item:1},403);
+ assert.equal((await crew(b,'list')).friends[0].home,undefined);
+ await crew(b,'accept',{to:A});
+ const p=(await crew(b,'list')).friends[0];assert.equal(p.home.layout[0],5);assert.deepEqual(p.home.paints,['#4488ff']);assert(!p.home.private);
+ await crew(a,'invite',{to:B,room:'ABCDEFGHJK',game:7});
+ assert.equal((await crew(b,'list')).friends[0].game,7);
+ await crew(a,'parcel',{to:B,item:2});await crew(a,'parcel',{to:B,item:0},429);
+ assert.equal((await panel(b)).gifts[0].extras,'jelly');
+ await crew(b,'dismiss',{to:A});assert(!(await crew(b,'list')).friends[0].room);
+ const work=[];
+ const server=new Square({getWebSockets:()=>[],waitUntil:p=>work.push(p)},{GIFTS:{prepare,batch:jobs=>jobs.map(x=>x.run())}});
+ let idx=0;
+ function peer(){
+  const packets={},ws={send(m){if(typeof m==='string'){let d=JSON.parse(m);packets[d.t]=d}},close(){},serializeAttachment(v){assert(Buffer.byteLength(JSON.stringify(v))<2048)}};
+  const s={v:{id:'TESTAAAAA'+(++idx)},ws,packets,send:(t,d={})=>server.webSocketMessage(ws,JSON.stringify({t,...d}))};
+  server.all.set(ws,s);return s
+ }
+ const u=peer(),v=peer(),pass=(await crew(a,'pass')).pass;
+ await u.send('create',{pass,mode:'open',max:4,resume:true});
+ const code=u.v.room;assert(code);
+ const dup=peer();await dup.send('enter',{code,pass});assert(!dup.v.room);
+ await v.send('enter',{code,resume:true,pass:(await crew(b,'pass')).pass});
+ assert.equal(v.v.room,code);
+ await server.fetch(new Request('https://internal/policy',{method:'POST',body:JSON.stringify({player:A,policy:0})}));
+ await u.send('prefs',{chat:true,listen:true});assert(!u.v.chat&&!u.v.listen);
+ const pg=(s,op,n)=>s.send('pg',{op,n,id:u.v.id,turn:s.packets.tables?.game?.players?.[s.v.seat?.i]?.score});
+ await pg(u,'make',0);await pg(v,'join');await pg(u,'start');
+ for(const x of [u,v])for(let j=0;j<6;j++)await pg(x,'play',x.packets.tables.game.fruit);
+ await Promise.all(work);assert.equal((await crew(a,'list')).wins.length,2);
+ await pg(v,'leave');await pg(u,'leave');await pg(u,'make',7);await pg(v,'join');await pg(u,'start',6);
+ const sid=v.v.sid;
+ server.webSocketClose(v.ws);const w=peer();await w.send('resume',{sid});assert.equal(w.packets.tables.game.i,1);assert(!w.v.listen&&!w.v.chat);
+ const other=peer();await other.send('resume',{sid});assert(!other.v.room);
+ await w.send('report',{id:u.v.id,reason:2});await post('safety',{},false,403);
+ const flag=(await post('safety',{},true)).flags[0];assert.equal(flag.player,A);
+ await post('safety',{action:'review',id:flag.id,op:'ban'},true);
+ const denied=peer();await denied.send('create',{pass:(await crew(a,'pass')).pass});assert(!denied.v.room);
+ await post('safety',{action:'review',id:flag.id,op:'allow'},true);
+ await crew(b,'block',{to:A});assert.equal((await crew(a,'list')).friends.length,0);
+ await crew(a,'request',{to:B},404);await crew(b,'unblock',{to:A});
+ await crew(a,'request',{to:B});await crew(b,'off');assert.equal((await crew(a,'list')).friends.length,0);
+ console.log('Mutual acceptance, invites, sanitized home, gift limits, cloud pass, league scores, resume, policy, moderation and blocking OK');
+})().catch(e=>{console.error(e.message,e.stack?.split('\n').filter(s=>s.length<300).slice(1,5));process.exitCode=1})

@@ -1,0 +1,67 @@
+// Local in-memory D1 and isolated room. No external accounts or messages.
+const {chromium}=require('playwright'),{DatabaseSync}=require('node:sqlite'),fs=require('fs'),assert=require('node:assert/strict'),crypto=require('node:crypto');
+(async()=>{
+ const db=new DatabaseSync(':memory:');db.exec(fs.readFileSync('schema.sql','utf8'));
+ function prepare(q,args=[]){const st=db.prepare(q);return {bind:(...a)=>prepare(q,a),run:()=>st.run(...args),first:()=>st.get(...args),all:()=>({results:st.all(...args)})}}
+ const env={GIFTS:{prepare,batch:jobs=>jobs.map(x=>x.run())}};
+ const worker=(await import('data:text/javascript;base64,'+fs.readFileSync('_worker.js').toString('base64'))).default;
+ const {Square}=await import('../plaza/worker.js');
+ const server=new Square({getWebSockets:()=>[],waitUntil(){}},env),sessions=[];
+ const url='https://slime-giants.pages.dev/',errors=[],owner=crypto.randomBytes(32).toString('hex');
+ db.prepare('INSERT INTO admins(device) VALUES(?)').run(crypto.createHash('sha256').update('device:'+owner).digest('hex'));
+ const browser=await chromium.launch({args:['--disable-gpu','--renderer-process-limit=3']});
+ const shot=async(p,n)=>{if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/'+n+'.png'});assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),n)};
+ async function page(admin=false,width=390){
+  const p=await browser.newPage({viewport:{width,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
+  p.setDefaultTimeout(45000);p.on('pageerror',e=>{errors.push(e.message);console.log(e.message)});p.on('dialog',d=>d.accept());
+  await p.routeWebSocket('**/api/plaza',socket=>{
+   const s={ws:{send:m=>socket.send(m),close:()=>socket.close(),serializeAttachment(){}},v:{id:'AAAAAAAAA'+(sessions.length+2)}};
+   sessions.push({s,socket});server.all.set(s.ws,s);socket.onMessage(m=>server.webSocketMessage(s.ws,m));
+   socket.onClose(()=>server.webSocketClose(s.ws));server.list(s)
+  });
+  await p.route('**/*',async route=>{
+   const req=route.request(),u=req.url().split('#')[0];
+   if(u===url||u===url+'admin')return route.fulfill({path:u===url?'index.html':'admin.html',contentType:'text/html'});
+   if(!u.startsWith(url+'api/'))return route.abort();
+   const post=req.postData();const r=await worker.fetch(new Request(u,{method:'POST',headers:{Origin:url.slice(0,-1),'Content-Type':'application/json','Content-Length':String(Buffer.byteLength(post)),cookie:admin?'__Host-sgOwner='+owner:''},body:post}),env);
+   return route.fulfill({status:r.status,contentType:'application/json',body:await r.text()})
+  });
+  await p.goto(url+(admin?'admin':''),{waitUntil:'domcontentloaded'});return p
+ }
+ let a,b;
+ const open=async p=>{
+  await p.click('[data-isle=quick]');await p.click('#hub .mechip');
+  await p.waitForSelector('#me .profileLane button');assert.equal(await p.locator('#me .profileLane button').count(),4);if(p.viewportSize().width<600)await shot(p,'profile');
+  await p.click('#linkCloud');await p.click('#createCloud');await p.waitForSelector('#portalPanel bdi');await p.click('#gov [data-close]');
+  const id=await p.innerText('#portalPanel bdi');
+  await p.click('#me [data-club=open]');await p.click('[data-club=on]');await p.waitForSelector('#friendID');return id
+ };
+ try{
+  a=await page();await shot(a,'welcome');const aid=await open(a);b=await page(false,820);const bid=await open(b);
+  await a.fill('#friendID',bid);await a.click('[data-club=request]');await a.waitForSelector('[data-club=drop]');
+  await b.click('[data-club=list]');await b.click('[data-club=accept]');await b.waitForSelector('[data-club=visit]');
+  await a.click('[data-club=list]');await a.click('[data-club=visit]');await a.waitForSelector('#friendHouse');await a.click('#gov [data-close]');
+  await a.click('[data-club=gift]');await a.click('[data-club=send2]');await a.waitForSelector('#gov',{state:'hidden'});await shot(a,'friends');
+  await b.click('#worldBack');await b.click('#hub .mechip');await b.click('[data-inbox]');await b.click('#giftList button');
+  await b.waitForFunction(()=>__sg.S.sl.some(s=>s.n==='سلايم غيمة الفجر'));await b.click('#gov [data-close]');await b.click('#me [data-go=hub]');
+  console.log('Cloud enrollment, mutual friends, home and receiving gift OK');
+  await a.click('[data-club=party]');await a.click('[data-club=pick7]');await a.waitForSelector('.ludoModes');await a.waitForSelector('#gtoast:has-text("دعوة داخل")');
+  await b.click('#hub [data-club=open]');await b.click('[data-club=join]');await a.click('[data-sq=accept]');await a.click('[data-pg=start][data-val="6"]');await b.waitForSelector('.ludoPlay');
+  const old=sessions[1];server.webSocketClose(old.s.ws);await old.socket.close();
+  await b.waitForSelector('#gtoast:has-text("رجعت لمكانك")');await b.waitForSelector('.ludoPlay');
+  console.log('Invitation to private Ludo game and browser reconnect OK');
+  await b.click('#sqPeople');await b.click('[data-sq=report]');await b.click('[data-reason="0"]');await b.waitForSelector('#gtoast:has-text("وصل بلاغك")');
+  const admin=await page(true);await admin.waitForSelector('#flags article');await shot(admin,'admin');await admin.click('a[href="#safety"]');await admin.click('#flags article button.alt');
+  await admin.waitForSelector('#flags:has-text("ما فيه بلاغات")');await admin.close();
+  await a.click('#sqBack');await a.click('#sqBack');await a.waitForSelector('#hub.on');if(process.env.SHOTS)await a.waitForSelector('#gtoast.show',{state:'detached'});await shot(a,'hub');
+  await a.click('.fastLane [data-isle=town]');await shot(a,'town');await a.click('[data-isle=expand]');await a.click('[data-gate=home]');await a.click('[data-isle=furn-0]');await a.click('[data-isle=place-0]');
+  await a.locator('#scene').tap({position:{x:95,y:140}});await a.waitForFunction(()=>__sg.S.isle.layout?.[0]>0);
+  await a.click('#worldBack');await a.click('#seasonBadge');
+  for(let i=0;i<5;i++)await a.click('[data-isle=find-'+i+']');
+  const before=await a.evaluate(()=>__sg.S.gems);await a.click('[data-isle=seasonGift]');assert.equal(await a.evaluate(()=>__sg.S.gems),before+1);
+  assert(await a.isDisabled('[data-isle=seasonGift]'));await a.click('#worldBack');
+  await a.click('#medal');await a.waitForSelector('#vipList');await a.click('#worldBack');await a.click('#dock [data-isle=pets]');await a.click('[data-isle=care]');assert(await a.isDisabled('[data-isle=care]'));
+  assert.deepEqual(errors,[]);console.log('Report inbox, admin review, island upgrades, movement, furniture, pets, VIP and seasonal reward OK')
+ }catch(e){console.log(e.message);for(const p of [a,b])if(p&&!p.isClosed())console.log((await p.locator('body').innerText()).slice(0,300));throw e}
+ finally{await browser.close()}
+})().catch(()=>{process.exitCode=1})

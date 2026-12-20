@@ -59,3 +59,31 @@ CREATE TABLE IF NOT EXISTS island_rounds(
  PRIMARY KEY(account,run)
 );
 CREATE INDEX IF NOT EXISTS rounds_day ON island_rounds(day,stage);
+-- SG-15. Public aliases and consent are separate from encrypted game saves.
+CREATE TABLE IF NOT EXISTS crew(
+ player TEXT PRIMARY KEY REFERENCES player_profiles(player) ON DELETE CASCADE,
+ enabled INTEGER DEFAULT 0, seen INTEGER DEFAULT 0, home TEXT DEFAULT '{}',
+ policy INTEGER DEFAULT 3, pass TEXT UNIQUE, expires INTEGER DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS bonds(
+ a TEXT REFERENCES crew(player) ON DELETE CASCADE, b TEXT REFERENCES crew(player) ON DELETE CASCADE,
+ sender TEXT NOT NULL, accepted INTEGER DEFAULT 0, updated INTEGER DEFAULT (unixepoch()),
+ PRIMARY KEY(a,b)
+);
+CREATE INDEX IF NOT EXISTS bonds_b ON bonds(b);
+CREATE TABLE IF NOT EXISTS invites(
+ sender TEXT REFERENCES crew(player) ON DELETE CASCADE, target TEXT REFERENCES crew(player) ON DELETE CASCADE,
+ room TEXT, game INTEGER, deadline INTEGER, PRIMARY KEY(target,sender)
+);
+CREATE TABLE IF NOT EXISTS weekly_wins(
+ player TEXT REFERENCES crew(player) ON DELETE CASCADE, week INTEGER, game INTEGER,
+ wins INTEGER DEFAULT 0, PRIMARY KEY(player,week,game)
+);
+CREATE TABLE IF NOT EXISTS plaza_blocks(actor TEXT,peer TEXT,PRIMARY KEY(actor,peer));
+CREATE INDEX IF NOT EXISTS blocked_peer ON plaza_blocks(peer);
+CREATE TABLE IF NOT EXISTS plaza_flags(
+ id INTEGER PRIMARY KEY, actor TEXT, peer TEXT, reason INTEGER, created INTEGER DEFAULT (unixepoch()), resolved INTEGER DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS flags_review ON plaza_flags(resolved,id);
+CREATE INDEX IF NOT EXISTS flags_sender ON plaza_flags(actor,created);
+CREATE TABLE IF NOT EXISTS plaza_bans(peer TEXT PRIMARY KEY, since INTEGER DEFAULT (unixepoch()));

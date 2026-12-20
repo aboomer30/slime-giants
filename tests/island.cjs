@@ -34,7 +34,7 @@ const live=process.argv.includes('--live-test'),url='https://slime-giants.pages.
  await p.click('[data-isle^="task-0-"]');assert.equal((await get()).coins,count+20);assert.equal(await p.locator('[data-isle^="task-0-"]').count(),0);
  await click('back');await click('album');await click('display-0');await click('home');await click('invite');
  const link=await p.evaluate(()=>window.copied);
- const obj=JSON.parse(Buffer.from(link.split('=')[1],'base64').toString());assert.deepEqual(Object.keys(obj).sort(),['album','decor','display','paints','pet','stage']);assert.equal(obj.display,1);
+ const obj=JSON.parse(Buffer.from(link.split('=')[1],'base64').toString());assert.deepEqual(Object.keys(obj).sort(),['album','decor','display','layout','paints','pet','stage','vip','zone']);assert.equal(obj.display,1);
  const d=await open(820,'#'+link.split('#')[1]);await d.waitForSelector('#scene');await d.click('[data-isle=sample-0]');await d.click('#gov [data-close]');await d.click('#worldBack');await d.waitForSelector('[data-isle=quick]');
  assert.equal(await d.evaluate(()=>localStorage.getItem('slime-giants-accounts')),null);
  await p.reload({waitUntil:'domcontentloaded'});await p.click('#me [data-go=hub]');assert.equal((await get()).isle.pet,1);assert.equal((await get()).isle.decor,1);

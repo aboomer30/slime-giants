@@ -77,7 +77,13 @@ const url='https://slime-giants.pages.dev/',live=process.argv.includes('--live-t
   assert.equal(db.prepare('SELECT count(*) AS n FROM island_rounds').get().n,0);
   console.log('offline admin campaign, code delivery, race and opt-in metrics OK');
   const fill=async p=>{await p.fill('#parentEmail','qa@example.invalid');await p.fill('#parentPass','test-only-123')};
-  await a.click('[data-parent-bind]');await fill(a);await a.click('#createParent');await a.waitForSelector('#mailMsg:has-text("أرسلنا")');await a.click('#parentProfiles .big');await a.waitForSelector('#mailMsg:has-text("تم ربط")');await a.click('#gov [data-close]');
+  await a.click('[data-parent-bind]');await fill(a);await a.click('#createParent');await a.waitForSelector('#mailMsg:has-text("أرسلنا")');await a.click('#parentProfiles .big');await a.waitForSelector('#mailMsg:has-text("تم ربط")');
+  await a.uncheck('#parentVoice');await a.click('#savePolicy');await a.waitForSelector('#parentProfiles small:has-text("حفظنا")');
+  assert.equal(db.prepare('SELECT policy FROM crew WHERE player=?').get(player).policy,1);
+  await a.click('#gov [data-close]');await a.click('[data-parent-bind]');await fill(a);await a.click('#signParent');await a.waitForSelector('#savePolicy');
+  assert(!(await a.isChecked('#parentVoice'))&&await a.isChecked('#parentChat'));
+  console.log('Parental voice off and text allowed, persisted on verified re-entry OK');
+  await a.click('#gov [data-close]');
   await a.click('#meSwitch');await a.click('[data-easy]');await a.fill('#easyName','QA@example.invalid');await a.press('#easyName','Enter');await a.fill('#accPinIn','١٢٣٤');await a.click('#accPinGo');await a.waitForSelector('#meMove');
   assert.equal(await a.evaluate(()=>JSON.stringify(localStorage).includes('@example.invalid')),false);
   console.log('verified local email and 4 digits OK');

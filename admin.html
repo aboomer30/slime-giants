@@ -9,16 +9,42 @@
 .line b{direction:ltr;color:#76ffd6;font:bold 16px monospace}article{border-top:1px solid #514074;padding:14px 0;overflow-wrap:anywhere}
 .money,#recipient{color:#ffe285;font-weight:bold}summary{cursor:pointer;color:#abdbff}nav{display:flex;gap:14px;flex-wrap:wrap;margin:18px 0}nav a{color:#a5f9e8}#players button{font-size:14px}#search{direction:ltr;flex:1;min-width:135px;margin:0}
 @media(max-width:360px){#figures{grid-template-columns:1fr 1fr}}
-select{display:block;width:100%;color:white;background:#251441;border:1px solid #8262a9;font:inherit;border-radius:12px;padding:10px}#campaign .line label{flex:1;min-width:100px}#campaign input[type=checkbox]{width:20px}#festExtras label{display:block}#eventRows article button{display:block;margin-top:8px}#campaign{padding:6px}#campaign [hidden]{display:none!important}</style>
-<small>سلايم العمالقة · للإدارة</small><h1>لوحة اللاعبين</h1>
+select{display:block;width:100%;color:white;background:#251441;border:1px solid #8262a9;font:inherit;border-radius:12px;padding:10px}#campaign .line label{flex:1;min-width:100px}#campaign input[type=checkbox]{width:20px}#festExtras label{display:block}#eventRows article button{display:block;margin-top:8px}#campaign{padding:6px}#campaign [hidden]{display:none!important}body{max-width:1060px;background:radial-gradient(circle at 85% 0,#392665,transparent 480px),#15102d;padding:22px clamp(12px,3vw,28px) 90px;line-height:1.58}
+h1{font-size:clamp(26px,4.6vw,38px);letter-spacing:-.6px}
+#pair{max-width:560px;margin:32px auto;background:linear-gradient(125deg,#31205a,#28204f)}
+section,form{border-color:#483c6a;background:#241c43;box-shadow:0 6px 19px #0c082239;scroll-margin-top:110px}
+nav{position:sticky;top:0;background:#191332f2;z-index:3;padding:8px;border-radius:15px;gap:6px;backdrop-filter:blur(12px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+nav a{font-weight:700;text-decoration:none;background:#382b5c;color:#efe7ff;border-radius:10px;text-align:center;font-size:14px;padding:10px 1px}
+nav a:hover,nav a:focus,nav a.chosen{background:#69f1ce;color:#1b1234}
+#figures div{background:linear-gradient(145deg,#402965,#2b2252);padding:14px 2px;border-color:#5d4788}
+#figures strong{color:#fff5db;font-size:29px;font-variant-numeric:tabular-nums}
+#figures small{color:#bbafe3;font-size:13px}
+#figures div:nth-child(2) strong,#figures div:last-child strong{color:#68f4cd}
+#msg{color:#b8aeda;font-size:15px}
+#reload{margin-top:14px}
+#players article,#flags article{background:#302652;border:1px solid #4d426e;border-radius:15px;margin:9px 0;padding:12px;font-size:15px}
+#players article div b{font-size:15px}
+#flags article button{min-height:44px;padding:10px 14px}
+#flags article button.danger{background:#ffb2bb;color:#450f29}
+#flags article p{color:#cec5e4;font-size:14px}
+#safety{border-color:#785476}
+#players article details{margin-top:10px}
+#campaign{background:transparent;border:none;box-shadow:none}
+body button:disabled{opacity:.55}
+#rank .line input{margin:0}
+#updated{color:#ccc2ec;font-size:13px}
+@media(min-width:780px){nav{grid-template-columns:repeat(8,1fr)}#figures{grid-template-columns:repeat(6,1fr)}#players,#flags,#reviews{display:grid;grid-template-columns:1fr 1fr;gap:10px}#players article{margin:8px 0}#choices,#festExtras{display:grid;grid-template-columns:1fr 1fr}#players:empty{display:none}}
+@media(max-width:365px){nav a{font-size:12px}section,form{padding:12px}#figures strong{font-size:23px}}
+</style>
+<small>سلايم العمالقة · للإدارة</small><h1>لوحة اللعبة</h1>
 <p role="status" id="msg">نتأكد من صلاحية الجهاز…</p>
 <section id="pair" hidden><h2>اعتماد هذا المتصفّح</h2>
 <p>انسخ معرّف الجهاز واطلب من مالك المشروع اعتماده. ارجع لنفس المتصفّح واضغط تحديث بعد الاعتماد.</p>
 <code dir="ltr" id="device"></code><p><button id="copy">انسخ معرّف الجهاز</button><button onclick="location.reload()" class="alt">تحديث</button></p>
 <small>استخدم جهازك الخاص وتجنّب التصفّح الخاص. المعرّف وحده ما يعطي صلاحية.</small></section>
 <main hidden>
-<nav><a href="#festivals">المناسبات</a><a href="#insights">النشاط</a><a href="#rank">الترتيب</a><a href="#giftForm">هدية</a><a href="#feedback">التقييمات</a><a href="#history">روابط الهدايا</a></nav>
-<div id="figures"></div><button class="alt" id="reload">تحديث الكل</button>
+<nav aria-label="أقسام الإدارة"><a href="#figures">الملخص</a><a href="#rank">اللاعبون</a><a href="#giftForm">الهدايا</a><a href="#safety">البلاغات <span id="flagCount">—</span></a><a href="#festivals">المناسبات</a><a href="#insights">النشاط</a><a href="#feedback">التقييمات</a><a href="#links">السجل</a></nav>
+<div id="figures"></div><button class="alt" id="reload">تحديث الكل</button><span id="updated"></span>
 <section id="rank"><h2>ترتيب الحسابات السحابية</h2><small>المراحل أولًا ثم عدد السلايمات. النشاط حسب المزامنة خلال آخر ٢٤ ساعة. الأرصدة من حفظ اللاعب، وقد تختلف عن الترتيب العام الاختياري.</small>
 <div class="line"><input type="search" id="search" placeholder="رقم اللاعب" aria-label="رقم اللاعب" maxlength="10"><button id="find">بحث</button></div>
 <div id="players"></div><button class="alt" hidden id="prev">السابق</button><button hidden id="next">التالي</button></section>
@@ -27,8 +53,8 @@ select{display:block;width:100%;color:white;background:#251441;border:1px solid 
 <label>جواهر<input type="number" min="0" max="5000" value="0" id="gems" required></label></div>
 <div id="choices"></div><button id="issue">أنشئ رابط هدية</button>
 <p>للهدية المباشرة اختر لاعبًا من الترتيب. أرسل الروابط على الخاص فقط.</p><p id="issued" role="status"></p>
-<div hidden id="ready"><input id="url" dir="ltr" readonly aria-label="رابط الهدية"><button type="button" id="share">انسخ رابط الهدية</button></div></form><section><h2>آخر ٣٠ هدية مباشرة</h2><div id="direct"></div></section>
-<section id="insights"><h2>وقت اللعب وصعوبة المراحل</h2><small>آخر ٣٠ يوم · الجولات العادية عند المشاركين اختياريًا. العائد لعب في يومين مختلفين أو أكثر. الأوقات تقريبية ولا تشمل الانتظار خارج الجولة.</small><p id="timeReport"></p><div id="losses"></div></section>
+<div hidden id="ready"><input id="url" dir="ltr" readonly aria-label="رابط الهدية"><button type="button" id="share">انسخ رابط الهدية</button></div></form><section id="links"><h2>آخر ٣٠ هدية مباشرة</h2><div id="direct"></div></section>
+<section id="safety"><div class="line"><h2>بلاغات الساحات</h2><button class="alt" id="checkFlags">تحديث</button></div><small>البلاغ سبب يختاره اللاعب، بدون تسجيل صوت أو محادثة. الحظر يمنع دخول الساحات بالحساب أو معرّف جهاز الضيف. راجع البلاغ قبل اتخاذ الإجراء.</small><div id="flags"></div></section><section id="insights"><h2>وقت اللعب وصعوبة المراحل</h2><small>آخر ٣٠ يوم · الجولات العادية عند المشاركين اختياريًا. العائد لعب في يومين مختلفين أو أكثر. الأوقات تقريبية ولا تشمل الانتظار خارج الجولة.</small><p id="timeReport"></p><div id="losses"></div></section>
 <section id="festivals"><h2>المناسبات وهدايا الجميع</h2>
 <form id="campaign">
 <label>المناسبة<select id="occasion"><option value="stars">مهرجان النجوم</option><option value="spring">ربيع الجزيرة</option><option value="friends">يوم الأصدقاء</option><option value="feast">هدية العيد</option><option value="rainbow">كرنفال الألوان</option></select></label>
@@ -41,7 +67,7 @@ select{display:block;width:100%;color:white;background:#251441;border:1px solid 
 <button id="publishGift">راجع وانشر</button><p role="status" id="eventStatus"></p>
 </form><div id="eventRows"></div></section>
 <section id="feedback"><h2>آخر ٣٠ تقييم وملاحظة</h2><div id="reviews"></div></section>
-<section><h2>آخر ٣٠ هدية</h2><button class="alt" id="refresh">تحديث</button><div id="history"></div></section>
+<section id="links"><h2>آخر ٣٠ هدية</h2><button class="alt" id="refresh">تحديث</button><div id="history"></div></section>
 <details><summary>معرّف هذا الجهاز</summary><code dir="ltr" id="current"></code></details></main>
 <script>
 const el=k=>document.getElementById(k),info=t=>el('msg').textContent=t;
@@ -60,10 +86,37 @@ function fillGift(r){
  selectRecipient('');el('coins').value=r.coins;el('gems').value=r.gems;
  for(const box of document.querySelectorAll('#choices input'))box.checked=r.extras.split(',').includes(box.value)
 }
+async function safety(data={}){
+ const host=el('flags');
+ try{
+  const result=await api('safety',data);
+  host.replaceChildren();el('flagCount').textContent=result.flags.filter(v=>!v.resolved).length;
+  if(!result.flags.length)host.textContent='ما فيه بلاغات مفتوحة أو حظر نشط.';
+  for(const v of result.flags){
+   const line=node('article','');
+   line.append(node('strong',['إزعاج أو تنمّر','طلب معلومات شخصية','كلام غير مناسب','سبب آخر'][v.reason]),
+    node('p','بلاغ رقم '+v.id+' · '+(v.player==='guest'?'جهاز ضيف':'لاعب '+v.player)+' · '+when(v.created)),node('small',v.banned?'محظور من الساحات':'بانتظار المراجعة'));
+   const add=(op,text,cls)=>{
+    const btn=node('button',text,cls);
+    btn.onclick=async()=>{
+     if(!confirm(text+' للبلاغ رقم '+v.id+'؟'))return;
+     btn.disabled=true;await safety({action:'review',id:v.id,op})
+    };line.append(btn)
+   };
+   line.append(node('div',''));
+   if(!v.resolved)add('resolve','إغلاق البلاغ','alt');
+   if(v.banned)add('allow','رفع الحظر','');else add('ban','حظر من الساحات','danger');
+   host.append(line)
+  }
+ }catch{el('flagCount').textContent='—';host.textContent='تعذّر تحميل البلاغات. حدّث القائمة للمحاولة مرة ثانية.'}
+}
+el('checkFlags').onclick=()=>safety();
+for(const a of document.querySelectorAll('nav a'))a.onclick=()=>{for(const link of document.querySelectorAll('nav a'))link.classList.toggle('chosen',link===a)};
 async function dashboard(){
  const seq=++generation,q=el('search').value.trim().toUpperCase();
  if(q&&!/^[0-9A-F]{1,10}$/.test(q)){info('تأكد من رقم اللاعب');return}
  const x=await api('dashboard',{offset,search:q});if(seq!==generation)return;
+ el("updated").textContent="آخر تحديث "+new Date().toLocaleTimeString("ar-KW");safety();
  if(x.island)renderReport(x.island);
  const c=x.counts;
  el('figures').replaceChildren();
@@ -82,7 +135,7 @@ async function dashboard(){
  el('prev').hidden=offset===0;el('next').hidden=!x.more;
  el('reviews').replaceChildren(...x.notes.map(r=>node('article',r.player+' · '+r.stars+' / ٥ · '+notes[r.note]+' · '+when(r.updated))));
  if(!x.notes.length)el('reviews').textContent='ما وصل تقييم للحين.';
- el('direct').replaceChildren(...x.sent.map(r=>node('article',[r.player,r.coins+' ذهب',r.gems+' جواهر',...r.extras.split(',').filter(Boolean).map(k=>names[k]),r.claimed?'مستلمة ✓':'بانتظار الاستلام',when(r.created)].join(' · '))));
+ el('direct').replaceChildren(...x.sent.map(r=>node('article',[r.player,r.coins+' ذهب',r.gems+' جواهر',...r.extras.split(',').filter(Boolean).map(k=>names[k]||({wavelet:'بحار اللؤلؤ',flower:'تاج الورد',jelly:'سلايم غيمة الفجر'})[k]),r.claimed?'مستلمة ✓':'بانتظار الاستلام',when(r.created)].join(' · '))));
  if(!x.sent.length)el('direct').textContent='ما فيه هدايا مباشرة للحين.';
 }
 el('clearRecipient').onclick=()=>selectRecipient('');

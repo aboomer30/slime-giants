@@ -168,6 +168,14 @@ async function parentAPI(env,path,d){
  }
  if(!uidOK(d.auth))return error(400);
  const account=await hash('sg-account-v1:'+d.auth);
+ if(path==='policy'){
+  const p=await db.prepare('SELECT p.player,c.policy FROM parent_links l JOIN player_profiles p USING(account) LEFT JOIN crew c USING(player) WHERE l.guardian=? AND l.account=?').bind(guardian,account).first();
+  if(!p)return error(403);
+  if(!valid(d.policy,3))return reply({policy:p.policy??3});
+  await db.prepare('INSERT INTO crew(player,policy) VALUES(?,?) ON CONFLICT(player) DO UPDATE SET policy=excluded.policy').bind(p.player,d.policy).run();
+  if(env.PLAZA)await env.PLAZA.get(env.PLAZA.idFromName('squares-v1')).fetch('https://internal/policy',{method:'POST',body:JSON.stringify({player:p.player,policy:d.policy})});
+  return reply({policy:d.policy})
+ }
  if(path==='link'&&typeof d.envelope==='string'&&/^[a-zA-Z0-9+/]{94,96}={0,2}$/.test(d.envelope)){
   const row=await db.prepare(`INSERT INTO parent_links(account,guardian,envelope) SELECT account,?,? FROM player_profiles WHERE account=? ON CONFLICT(account) DO NOTHING RETURNING created`).bind(guardian,d.envelope,account).first();
   if(!row&&!await db.prepare('SELECT 1 FROM parent_links WHERE account=? AND guardian=?').bind(account,guardian).first())return error(409);
@@ -180,11 +188,95 @@ async function parentAPI(env,path,d){
  return error(400)
 }
 
+// SG-15. Friend codes are public player numbers. A one-use pass links a
+// socket to a profile without sending a save key to a room or another player.
+async function crewAPI(db,account,d){
+ const one=(q,...a)=>db.prepare(q).bind(...a).first(),all=async(q,...a)=>(await db.prepare(q).bind(...a).all()).results;
+ const id=(await one('SELECT player FROM player_profiles WHERE account=?',account))?.player;
+ if(!id)return error(409);
+ const action=d.action,to=d.to;
+ const me=await one('SELECT enabled,policy FROM crew WHERE player=?',id);
+ if(action==='pass'){
+  const pass=random(16);
+  await db.prepare('INSERT INTO crew(player,pass,expires) VALUES(?,?,unixepoch()+60) ON CONFLICT(player) DO UPDATE SET pass=excluded.pass,expires=excluded.expires').bind(id,pass).run();
+  return reply({pass})
+ }
+ if(action==='off'){
+  await db.batch([db.prepare("UPDATE crew SET enabled=0,seen=0,home='{}' WHERE player=?").bind(id),
+   db.prepare('DELETE FROM bonds WHERE a=? OR b=?').bind(id,id),db.prepare('DELETE FROM invites WHERE sender=? OR target=?').bind(id,id)]);
+  return reply({id,enabled:false})
+ }
+ if(action==='on'||me?.enabled&&(action==='pulse'||action==='list')){
+  const h=d.home||{},int=(x,n)=>valid(x,n)?x:0;
+  const home=JSON.stringify({pet:int(h.pet,4),stage:int(h.stage,4),decor:int(h.decor,63),album:int(h.album,255),display:int(h.display,255),
+   paints:Array.isArray(h.paints)?h.paints.filter(v=>typeof v==='string'&&/^#[a-f0-9]{6}$/i.test(v)).slice(0,4):[],
+   layout:Array.from({length:6},(_,i)=>int(h.layout?.[i],9)),zone:int(h.zone,3),vip:int(h.vip,3)});
+  if(action==='on')await db.prepare('INSERT INTO crew(player,enabled,seen,home) VALUES(?,1,unixepoch(),?) ON CONFLICT(player) DO UPDATE SET enabled=1,seen=unixepoch(),home=excluded.home').bind(id,home).run();
+  else await db.prepare('UPDATE crew SET seen=unixepoch(),home=? WHERE player=? AND enabled=1 AND (seen<unixepoch()-45 OR home<>?)').bind(home,id,home).run();
+ }else if(!me?.enabled)return reply({id,enabled:false});
+ if(action==='pulse'){
+  const counts=await one('SELECT (SELECT count(*) FROM invites WHERE target=? AND deadline>unixepoch())+(SELECT count(*) FROM bonds WHERE (a=? OR b=?) AND sender<>? AND accepted=0) AS n',id,id,id,id);
+  return reply(counts)
+ }
+ if(action==='list'||action==='on'){
+  const rows=await all(`SELECT c.player,c.seen>unixepoch()-105 AS online,c.home,b.accepted,b.sender,i.room,i.game
+    FROM bonds b JOIN crew c ON c.player=CASE WHEN b.a=? THEN b.b ELSE b.a END
+    LEFT JOIN invites i ON i.sender=c.player AND i.target=? AND i.deadline>unixepoch()
+    WHERE (b.a=? OR b.b=?) AND c.enabled=1 ORDER BY b.accepted,online DESC,b.updated DESC LIMIT 60`,id,id,id,id);
+  const friends=rows.map(x=>x.accepted?{...x,home:JSON.parse(x.home)}:{player:x.player,sender:x.sender,accepted:0});
+  const ids=[id,...friends.filter(f=>f.accepted).map(f=>f.player)];
+  const wins=await all('SELECT player,game,wins FROM weekly_wins WHERE week=? AND player IN (SELECT value FROM json_each(?))',weekSG(),JSON.stringify(ids));
+  const blocks=await all('SELECT peer FROM plaza_blocks WHERE actor=? LIMIT 100',id);
+  return reply({id,enabled:true,friends,wins,blocks:blocks.map(x=>x.peer)})
+ }
+ if(typeof to!=='string'||to===id||!(/^[0-9A-F]{10}$/.test(to)||/^g[a-f0-9]{24}$/.test(to)))return error(400);
+ const [a,b]=[id,to].sort();
+ if(action==='unblock'){await db.prepare('DELETE FROM plaza_blocks WHERE actor=? AND peer=?').bind(id,to).run();return reply({ok:true})}
+ if(action==='dismiss'){await db.prepare('DELETE FROM invites WHERE target=? AND sender=?').bind(id,to).run();return reply({ok:true})}
+ if(action==='drop'||action==='block'){
+  const jobs=[db.prepare('DELETE FROM bonds WHERE a=? AND b=?').bind(a,b),db.prepare('DELETE FROM invites WHERE (sender=? AND target=?) OR (sender=? AND target=?)').bind(a,b,b,a)];
+  if(action==='block')jobs.push(db.prepare('INSERT OR IGNORE INTO plaza_blocks(actor,peer) VALUES(?,?)').bind(id,to));
+  await db.batch(jobs);return reply({ok:true})
+ }
+ if(!await one('SELECT player FROM crew WHERE player=? AND enabled=1 AND NOT EXISTS(SELECT 1 FROM plaza_blocks WHERE (actor=? AND peer=?) OR (actor=? AND peer=?))',to,a,b,b,a))return error(404);
+ if(action==='request'){
+  const add=await one(`INSERT OR IGNORE INTO bonds(a,b,sender) SELECT ?,?,?
+   WHERE (SELECT count(*) FROM bonds WHERE a=? OR b=?)<50 AND (SELECT count(*) FROM bonds WHERE a=? OR b=?)<50 RETURNING a`,a,b,id,id,id,to,to);
+  return add?reply({ok:true}):error(409)
+ }
+ if(action==='accept')return await one('UPDATE bonds SET accepted=1,updated=unixepoch() WHERE a=? AND b=? AND sender=? AND accepted=0 RETURNING a',a,b,to)?reply({ok:true}):error(403);
+ if(!await one('SELECT 1 FROM bonds WHERE a=? AND b=? AND accepted=1',a,b))return error(403);
+ if(action==='invite'&&typeof d.room==='string'&&/^[A-Z2-9]{10}$/.test(d.room)&&valid(d.game,8)){
+  await db.prepare(`INSERT INTO invites(sender,target,room,game,deadline) VALUES(?,?,?,?,unixepoch()+600)
+   ON CONFLICT(target,sender) DO UPDATE SET room=excluded.room,game=excluded.game,deadline=excluded.deadline`).bind(id,to,d.room,d.game).run();return reply({ok:true})
+ }
+ if(action==='parcel'&&valid(d.item,2)){
+  const dest=await one('SELECT account FROM player_profiles WHERE player=?',to);
+  const key=(await hash('parcel:'+id+':'+to+':'+todaySG())).slice(0,32);
+  const gift=await one('INSERT OR IGNORE INTO inbox(id,account,coins,gems,extras) VALUES(?,?,0,0,?) RETURNING id',key,dest.account,['wavelet','flower','jelly'][d.item]);
+  return gift?reply({ok:true}):error(429)
+ }
+ return error(400)
+}
+async function safetyAdmin(db,d,env){
+ if(d.action==='review'&&valid(d.id,Number.MAX_SAFE_INTEGER)&&['resolve','ban','allow'].includes(d.op)){
+  const row=await db.prepare('SELECT peer FROM plaza_flags WHERE id=?').bind(d.id).first();
+  if(!row)return error(404);
+  if(d.op==='ban')await db.prepare('INSERT OR IGNORE INTO plaza_bans(peer) VALUES(?)').bind(row.peer).run();
+  if(d.op==='ban'&&env.PLAZA)await env.PLAZA.get(env.PLAZA.idFromName('squares-v1')).fetch('https://internal/suspend',{method:'POST',body:JSON.stringify({player:row.peer})});
+  if(d.op==='allow')await db.prepare('DELETE FROM plaza_bans WHERE peer=?').bind(row.peer).run();
+  await db.prepare('UPDATE plaza_flags SET resolved=1 WHERE id=?').bind(d.id).run()
+ }
+ const rows=await db.prepare(`SELECT f.id,f.reason,f.created,f.resolved,CASE WHEN length(f.peer)=10 THEN f.peer ELSE 'guest' END AS player,
+ b.since AS banned FROM plaza_flags f LEFT JOIN plaza_bans b ON b.peer=f.peer WHERE f.resolved=0 OR b.since IS NOT NULL ORDER BY f.resolved,f.id DESC LIMIT 100`).all();
+ return reply({flags:rows.results})
+}
 async function cloudAPI(db,path,data){
   if(typeof data.auth!=='string'||!/^[a-f0-9]{64}$/.test(data.auth))return error(400);
   const account=await hash('sg-account-v1:'+data.auth);
   const {rev,body,op}=data;
   // Only an opaque, short-lived envelope crosses devices. Redemption is atomic.
+  if(path==='crew')return crewAPI(db,account,data);
   if(path==='island')return islandAPI(db,account,data);
   if(path==='panel'||path==='rate')return playerAPI(db,path,account,data);
   if(path==='pair-take'){
@@ -258,6 +350,7 @@ async function api(req,db,url,env){
   const active=!!(cookie&&await db.prepare('SELECT 1 FROM admins WHERE device=?').bind(device).first());
   if(route==='/api/device')return reply({device,active},200,{'Set-Cookie':'__Host-sgOwner='+secret+'; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=15552000'});
   if(!active)return error(403);
+  if(route==='/api/safety')return safetyAdmin(db,data,env);
   if(route==='/api/events')return eventAdmin(db,data);
   if(route==='/api/dashboard')return dashboard(db,data);
   if(route==='/api/deliver')return deliver(db,data);

@@ -74,7 +74,7 @@ function resolve(b){
   const cop=alive.find(j=>b.roles[j]===POLICE);
   if(cop!=null)b.checks[a[cop]]=gang(b,a[cop]);
   const saved=alive.some(j=>b.roles[j]===DOCTOR&&a[j]===target);
-  b.phase='discuss';b.votedOut=null;b.victim=saved?-1:target;
+  b.phase='discuss';b.until=Date.now()+60000;b.votedOut=null;b.victim=saved?-1:target;
   remove(b,b.victim);
   const speaker=pick(live(b).filter(j=>!human(b,j)));
   b.rumor=speaker==null?null:[speaker,suspect(b,speaker)]
@@ -112,7 +112,7 @@ export function cityView(b,group,i){
   id:group.find(p=>p.v.seat.i===j)?.v.id??'bot-'+j,bot:!human(b,j),out:b.out.includes(j),
   role:done?b.roles[j]:undefined
  }));
- return {kind:6,i,host:group[0].v.seat.i===i,players,role:b.roles[i],phase:b.phase,steps:b.steps,day:b.day,
+ return {kind:6,i,host:group[0].v.seat.i===i,players,role:b.roles[i],phase:b.phase,steps:b.steps,day:b.day,until:b.phase==='discuss'?b.until:undefined,
   team:gang(b,i)?seats(b).filter(j=>gang(b,j)):undefined,
   checks:b.roles[i]===POLICE?b.checks:undefined,
   action:b.actions[i],choices:done?[]:watch?[WATCH]:out||b.actions[i]!=null?[]:options(b,i),
