@@ -47,7 +47,7 @@ const {chromium}=require('playwright'),{DatabaseSync}=require('node:sqlite'),fs=
   console.log('Cloud enrollment, mutual friends, home and receiving gift OK');
   const splash=process.argv.includes('--splash'),screen=splash?'.paintHand':'.ludoPlay';
   await a.click('[data-club=party]');await a.click(splash?'[data-club=pick8]':'[data-club=pick7]');await a.waitForSelector(splash?'.paintFan':'.ludoModes');await a.waitForSelector('#gtoast:has-text("دعوة داخل")');
-  await b.click('#hub [data-club=open]');await b.click('[data-club=join]');await a.click('[data-sq=accept]');await a.waitForSelector(splash?'.paintSeats span:nth-child(2)':'.ludoModes');await a.click(splash?'[data-pg=start][data-val="4"]':'[data-pg=start][data-val="6"]');await b.waitForSelector(screen);
+  await b.click('#hub [data-club=open]');await b.click('[data-club=join]');await a.click('[data-sq=accept]');await a.waitForSelector(splash?'.paintSeats .rail.top .guestSeat':'.ludoModes');await a.click(splash?'[data-pg=start][data-val="4"]':'[data-pg=start][data-val="6"]');await b.waitForSelector(screen);
   const old=sessions[1];server.webSocketClose(old.s.ws);await old.socket.close();
   await b.waitForSelector('#gtoast:has-text("رجعت لمكانك")');await b.waitForSelector(screen);
   console.log('Private invitation and browser reconnect OK',screen);

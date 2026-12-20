@@ -51,9 +51,18 @@ const live=process.argv.includes('--live-test'),base='https://slime-giants.pages
    await a.click('[data-sq=accept]');await b.waitForSelector('#sqScene');
    for(const x of [a,b])await x.click('#pgToggle');
    await a.click('[data-pg=make][data-val="8"]');await b.click('[data-pg=join]');
-   await a.waitForSelector('.paintSeats span:nth-child(2)');await a.click(start(4));
+   await a.waitForSelector('.paintSeats .rail.top .guestSeat');await a.click(start(4));
    await b.waitForSelector('.paintHand');await shot(b,'tablet');
    assert.equal(await b.locator('.paintSeats span').count(),4);
+   for(const [viewer,x] of [a,b].entries()){
+    assert.equal(await x.locator('.rail.bottom .mySeat').getAttribute('data-seat'),String(viewer));
+    for(const edge of ['top','right','left','bottom'])assert.equal(await x.locator('.rail.'+edge+' .guestSeat').count(),1);
+    assert.equal(await x.locator('.paintSeats .backs').count(),3);
+    assert.equal(await x.locator('.paintSeats .lit').getAttribute('data-seat'),'0')
+   }
+   assert.equal(await a.locator('.rail.left .guestSeat').getAttribute('data-seat'),'1');
+   assert.equal(await b.locator('.rail.right .guestSeat').getAttribute('data-seat'),'0');
+   console.log('Two local viewpoints, four seats, private hands and turn indicator OK');
    await a.locator('[data-pg=play]:enabled,[data-pg=blend]:enabled').first().click();
    if(await a.isVisible('.paintChoice'))await a.locator('.paintChoice button').first().click();
    await b.waitForFunction(()=>!document.querySelector('.paintDesk')?.innerText.includes('طابق اللون أو الرقم'));

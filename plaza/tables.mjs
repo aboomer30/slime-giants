@@ -35,7 +35,7 @@ function start(group,sizeHint){
  const b=host(group);
  if(kind===7)return startLudo(b,group.length,sizeHint);
  if(kind===6)return startCity(b,group.length,sizeHint);
- const size=kind===8&&sizeHint===3?3:sizeHint===4&&kind>=2?4:minimum[kind];
+ const size=kind===8&&sizeHint===3?3:sizeHint===4?4:minimum[kind];
  b.bots=Array.from({length:Math.max(0,size-group.length)},(_,j)=>({i:group.length+j,score:0}));
  const ps=seats(withBots(group));
  b.phase='play';
@@ -128,6 +128,12 @@ function withBots(group){
 function computer(group,p){
  const b=host(group),ps=seats(group),others=ps.filter(x=>x!==p);
  const playAs=n=>play(group,p,n,b.steps);
+ // Cooperative helpers only act when a human has made progress.
+ // Reuse the same scoring and level transitions as the human players.
+ if(b.kind<2){
+  if(!group.some(x=>!x.v.bot&&x.v.seat.score>p.score))return false;
+  return b.kind===0?play(group,p,p.fruit,p.score):play(group,p,b.tune[p.score],b.level)
+ }
  if(b.kind===2){
   if(b.phase==='hide'&&p.i!==b.seeker&&p.spot===undefined)return playAs(random(6));
   if(b.phase==='seek'&&p.i===b.seeker)return playAs(pick([0,1,2,3,4,5].filter(i=>!b.open.includes(i))))

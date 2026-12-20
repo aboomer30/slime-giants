@@ -51,7 +51,7 @@ const live=process.argv.includes('--live-test'),url='https://slime-giants.pages.
     await p.tap('#sqBack');await menu();continue
    }
    await p.waitForSelector('#pgPanel .pgSeats');
-   assert.equal(await p.locator('#pgPanel .pgSeats span').count(),[1,1,2,3,2,2,3][i]);
+   assert.equal(await p.locator('#pgPanel .pgSeats span').count(),4);
    assert(!(await p.isVisible('#sqTalk')));assert(!(await p.isVisible('#sqInvite')));
    if(i===0){
     for(let j=0;j<6;j++){const choice=await p.innerText('.cart');await p.locator('.pgGrid button').filter({hasText:choice}).tap()}

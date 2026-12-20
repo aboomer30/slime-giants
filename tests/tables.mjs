@@ -88,3 +88,27 @@ for(const k of [2,3,4,5])for(const n of [1,2,3])for(const extra of [0,4]){
  end(n)
 }
 console.log('96 rounds with one to three humans and default or four-seat fill OK');
+
+// In the cooperative games an optional full table follows human progress.
+// No bot can finish a level on its own or trap slower players.
+for(const k of [0,1])for(const n of [1,2,3]){
+ act(0,'make',k);
+ for(let i=1;i<n;i++)act(i,'join',0,'0');
+ act(0,'start',4);
+ assert.equal(all[0].state.players.length,4);
+ assert(all[0].state.players.every(p=>p.score===0));
+ for(let level=1;level<=(k?3:1);level++){
+  for(let i=0;i<n;i++){
+   const g=all[i].state;
+   if(k)for(const key of g.tune)act(i,'play',key);
+   else for(let j=0;j<6;j++)act(i,'play',all[i].state.fruit);
+   if(i<n-1){
+    assert.equal(all[0].state.phase,'play');
+    assert(all[0].state.players.filter(p=>p.bot).every(p=>p.score===(k?g.tune.length:6)));
+    assert.equal(all[i+1].state.players[i+1].score,0)
+   }
+  }
+ }
+ end(n)
+}
+console.log('Cooperative full tables, 1–3 humans and helpers OK')
