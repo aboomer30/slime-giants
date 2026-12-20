@@ -29,7 +29,7 @@ export function leftTable(players,leaver){
  delete leaver.v.board;delete leaver.v.seat;
  if(group.length)reset(group,kind)
 }
-function start(group,sizeHint){
+function start(group,sizeHint,botLevel){
  const kind=host(group).kind,prev=host(group).seeker;
  reset(group,kind);
  const b=host(group);
@@ -39,7 +39,7 @@ function start(group,sizeHint){
  b.bots=Array.from({length:Math.max(0,size-group.length)},(_,j)=>({i:group.length+j,score:0}));
  const ps=seats(withBots(group));
  b.phase='play';
- if(kind===8)return startSplash(b,ps);
+ if(kind===8)return startSplash(b,ps,botLevel);
  if(kind===0)for(const p of ps)p.fruit=random(4);
  if(kind===1){b.level=1;b.tune=[random(4),random(4)]}
  if(kind===2){b.phase='hide';b.seeker=prev===undefined?(b.bots.length?0:random(ps.length)):(prev+1)%ps.length;b.open=[]}
@@ -150,7 +150,10 @@ function computer(group,p){
   }
   return playAs(pick(suspects.length?suspects:others).i)
  }
- if(b.kind===8&&p.i===b.turn)return playAs(splashBot(b,p));
+ if(b.kind===8&&p.i===b.turn){
+  const visible=ps.map(x=>({count:x.hand.length,shield:x.shield}));
+  return playAs(splashBot(splashView(b,p),p,visible))
+ }
  if(b.kind===4&&p.i===b.turn){
   const exact=p.hand.indexOf(b.top),options=p.hand.map((_,i)=>i).filter(i=>matches(p.hand[i],b.top));
   return playAs(exact>=0?exact:options.length?pick(options):15)
@@ -208,7 +211,7 @@ export function action(players,s,d,emit,save){
  }else if(t){
   group=inGroup(players,t.id);
   if(d.op==='leave')leftTable(players,s);
-  else if(d.op==='start'&&group[0]===s&&['done','wait'].includes(host(group).phase))start(group,d.n);
+  else if(d.op==='start'&&group[0]===s&&['done','wait'].includes(host(group).phase))start(group,d.n,d.botLevel);
   else if(d.op==='play'){
    const b=host(group),special=b.kind===7?ludoAction:b.kind===6?cityAction:null;
    if(!(special?special(b,t.i,d.n,d.turn):play(withBots(group),t,d.n,d.turn)))return;

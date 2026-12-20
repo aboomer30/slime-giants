@@ -731,6 +731,21 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
  #pgPanel .paintCard i{font-size:10px;top:1px}
  .backs{transform:scale(.85) rotate(-11deg);transform-origin:bottom left}
 }
+.cardTitle{display:flex;align-items:center;gap:12px;justify-content:center}
+.botBadge{padding:3px 12px;font-size:14px;border-radius:20px;background:#281444;color:#92ffea}
+#pgPanel .botMenu{display:grid;gap:8px;background:#281448;padding:10px;border-radius:18px;box-shadow:inset 0 1px 1px #ffffff28}
+.botMenu>div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#pgPanel .botMenu button{--tone:#6df5c2;background:#412763;border:2px solid #664780;color:white;padding:7px 0;display:grid;gap:4px;font-size:17px;position:relative}
+#pgPanel .botMenu button:nth-child(2){--tone:#ffdb71}
+#pgPanel .botMenu button:nth-child(3){--tone:#ff95b5}
+#pgPanel .botMenu button i{font:700 15px/1 Arial;color:var(--tone);letter-spacing:2px}
+#pgPanel .botMenu button[aria-pressed=true]{background:var(--tone);border-color:#fff0cf;color:#2e173f;box-shadow:0 3px 0 #100827}
+#pgPanel .botMenu button[aria-pressed=true] i{color:inherit}
+#pgPanel .botMenu button[aria-pressed=true]:before{content:'✓';position:absolute;top:-6px;right:-5px;background:#21123d;color:white;border:2px solid var(--tone);border-radius:50%;width:18px;line-height:18px;font-size:13px}
+#pgPanel .botMenu small{color:#f7e7ff}
+#pgPanel .type8.setup:not(.trio){grid-template-rows:0 minmax(90px,auto) auto;padding-top:6px}
+#pgPanel .type8.setup:not(.trio):has(.rail.top){grid-template-rows:auto minmax(90px,auto) auto}
+#pgPanel .type8.setup .paintFan{margin:4px 0 16px}
 </style>
 </head>
 <body>
@@ -4118,7 +4133,7 @@ function arrangeHome(){
 // private save material or parental credentials in the friend directory.
 // Published invites use 8 for an island party and 9 for Splash. Keep existing invitations valid.
 const inviteIndex=n=>n===8?9:n===9?8:n;
-const clubGames=['قطار الفواكه','دقّات الرفاق','الغميضة','مين المخرب؟','بدّلها','أكفش','مافيا المدينة','لودو السلايم','طشّة ألوان','حفلة الجزيرة'];
+const clubGames=['قطار الفواكه','دقّات الرفاق','الغميضة','مين المخرب؟','بدّلها','أكفش','مافيا المدينة','لودو السلايم','أونو','حفلة الجزيرة'];
 const friendTitle=id=>'نجم '+id.slice(-4);
 const clubBtn=(a,t,id='',cl='ghost')=>`<button class="${cl}" data-club="${a}" data-peer="${id}">${t}</button>`;
 async function socialCall(action,data={}){
@@ -4655,7 +4670,7 @@ function walk(x,y){
   ['🐯🐰','أكفش','طاردهم أو اهرب من النمر',2],
   ['🌙🕵️','مافيا المدينة','شرطي، دكتور، مواطنين ومافيا',5],
   ['🎲 ⭐','لودو السلايم','انحش يا ذيب! فريقين أو سباق فردي',2],
-  ['🃏🌈','طشّة ألوان','طابق اللون أو الرقم وخلّص أوراقك',2]
+  ['🃏🌈','أونو','طابق اللون أو الرقم وخلّص أوراقك',2]
  ];
  const fruits=['🍓','🍌','🍇','🍊'],animals=['🐸','🐥','🐱','🐻'],spots=['🌴','⛺','🛶','⛲','🏰','🌳'];
  const secrets=['🍉','🍌','🍕','🍦','🍎','🥕','🍫','🧀'],clues=['🔴','🟡','🟢','🟤','🍬','🧂','❄️','🔥','⭕','🔺'];
@@ -4672,7 +4687,27 @@ function walk(x,y){
   if(!AID)return entry();
   show('hub')
  }
- async function playLocal(op,n){
+ // Local choice, separate from the cloud save. Only the host supplies it at round start.
+ const botLabels=['سهل','متوسط','صعب'];
+ const botHints=['البوت يلعب ببساطة ويستعمل الخلّاط بدري','البوت يختار اللون اللي عنده منه أكثر','البوت يبدأ ويخطط عشان يعطّل اللي قرب يفوز'];
+ const botKey=()=>'sg-card-level-'+(AID||'guest');
+ const botChoices=new Map();
+ function chosenLevel(){
+  const key=botKey();
+  if(!botChoices.has(key)){
+   let raw;
+   try{raw=localStorage.getItem(key)}catch{}
+   botChoices.set(key,['0','1','2'].includes(raw)?+raw:1)
+  }
+  return botChoices.get(key)
+ }
+ function levelMenu(){
+  const current=chosenLevel();
+  return `<div class="botMenu" role="group" aria-label="مستوى البوتات"><b>مستوى البوتات</b><div>
+   ${botLabels.map((name,i)=>`<button data-pg="botLevel" data-val="${i}" aria-pressed="${i===current}"><i aria-hidden="true">${'★'.repeat(i+1)}</i>${name}</button>`).join('')}
+   </div><small aria-live="polite">${botHints[current]}</small></div>`
+ }
+ async function playLocal(op,n,botLevel){
   const run=solo;if(!run||run.loading)return;
   if(op==='leave')return soloMenu();
   if(!run.rules){
@@ -4684,14 +4719,17 @@ function walk(x,y){
    run.loading=false
   }
   const apply=action=>run.rules.action([run.player],run.player,action,(_,d)=>updatePG(d),()=>{});
-  apply({op,n,turn:turnPG()});
+  apply({op,n,turn:turnPG(),botLevel});
   if(op==='make'&&n!==7&&n!==8)apply({op:'start',n:n===6?citySize:4});
   back.textContent=table?'الألعاب':'رجوع';
   if(op==='make'||op==='start')scrollTo(0,0)
  }
  const pgBtn=(op,title,arg='',cls='',disabled=false)=>`<button data-pg="${op}" data-val="${arg}" class="${cls}" ${disabled?'disabled':''}>${title}</button>`;
  const turnPG=()=>table?.kind===0?table.players[table.i].score:table?.kind===1?table.level:table?.steps;
- const actPG=(op,n,id)=>solo?playLocal(op,n):send('pg',{op,n,id,turn:turnPG()});
+ const actPG=(op,n,id)=>{
+  const botLevel=op==='start'&&table?.kind===8?chosenLevel():undefined;
+  return solo?playLocal(op,n,botLevel):send('pg',{op,n,id,turn:turnPG(),botLevel})
+ };
  function pgShow(on){
   live.classList.toggle('atTable',on);pg.hidden=!on;
   if(!on){memo++;repeating=false;pg.replaceChildren()}
@@ -4899,11 +4937,12 @@ function walk(x,y){
  <p>⬟ الدرع يحميك من تخطّي أو سحب مرة وحدة، وتلعب دورك عادي. ✦ الخلّاط يخلّيك تختار أي لون. إذا بقت ورقة وحدة اللعبة تنادي «سلايم!» عنك.</p></details>`;
  function splashPanel(g,who,humans){
   const done=g.phase==='done',turn=g.turn===g.i,ready=turn&&g.phase==='play';
-  const header='<h3>طشّة ألوان</h3>';
+  const tier=g.phase==='play'&&g.players.some(p=>p.bot)?'<b class="botBadge">بوتات · '+botLabels[g.botLevel??1]+'</b>':'';
+  const header='<div class="cardTitle"><h3>أونو</h3>'+tier+'</div>'+(g.phase==='wait'?'<small>نسخة سلايم غير رسمية</small>':'');
   const back=pgBtn('leave',solo?'🎮 الألعاب التسع':'اطلع من المجموعة','','link');
-  const setup=g.i!==0?'<b>ننطر '+who(0)+' يبدأ</b>':`<b>${done?'جولة ثانية؟':'كم لاعب؟'}</b>
+  const setup=g.i!==0?'<b>ننطر '+who(0)+' يبدأ</b>':`${humans<4?levelMenu():'<small>الطاولة كاملة، بدون بوتات</small>'}<b>${done?'جولة ثانية؟':'كم لاعب؟'}</b>
    <div class="sqRow">${[2,3,4].filter(n=>n>=humans).map(n=>pgBtn('start',n===2?'لاعبين':n===4?'٤ لاعبين':'٣ لاعبين',n,n===4?'primary':'gold')).join('')}</div>
-   <small>${solo?'البوتات يكملون العدد معاك':'خلّ ربعك ينضمّون قبل البداية، والباقي بوتات'}</small>`;
+   <small>${humans===4?'':solo?'العدد يشملك والباقي بوتات':'خلّ ربعك ينضمّون قبل البداية، والباقي بوتات'}</small>`;
   const end=done?`<div class="pgEnd">🏆 ${g.win.includes(g.i)?'فزت! '+(g.win.length>1?'بالتعادل':''):'الفوز لـ '+g.win.map(who).join(' و ')}</div>`:'';
   if(done||g.phase==='wait')return header+end+around(g,who,'<div class="paintFan" aria-hidden="true">'+[16,33,40,28,4].map(c=>splashCard(c)).join('')+'</div>')+setup+splashRules+back;
   const picker=ready&&pg.mixStep===g.steps&&g.hand[pg.mixIndex]===40;
@@ -5141,6 +5180,13 @@ function walk(x,y){
  pg.onclick=e=>{
   const b=e.target.closest('[data-pg]');if(!b)return;
   const op=b.dataset.pg,id=b.dataset.val,n=+id;
+  if(op==='botLevel'){
+   if(table?.kind!==8||table.i!==0||table.phase==='play'||![0,1,2].includes(n))return;
+   botChoices.set(botKey(),n);
+   try{localStorage.setItem(botKey(),String(n))}catch{}
+   pg.querySelectorAll('[data-pg="botLevel"]').forEach(el=>el.setAttribute('aria-pressed',String(el===b)));
+   pg.querySelector('.botMenu small').textContent=botHints[n];return
+  }
   if(op==='blend'||op==='unmix'){
    pg.mixStep=op==='blend'?table.steps:null;pg.mixIndex=n;renderPG();return
   }
@@ -5375,7 +5421,7 @@ function walk(x,y){
 
 function boot(d){
  loadAcc();if(visitRoute())return;
- if(location.hash==='#colors'){history.replaceState(null,'',location.pathname+location.search);show('games');return square.splash()}
+ if(location.hash==='#colors'||location.hash==='#uno'){history.replaceState(null,'',location.pathname+location.search);show('games');return square.splash()}
  if(location.hash==='#ludo'){history.replaceState(null,'',location.pathname+location.search);show('games');return square.ludo()}
  if(location.hash==='#games'){history.replaceState(null,'',location.pathname+location.search);return show('games')}
  if(readPair())return;

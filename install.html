@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>حط سلايم العمالقة على شاشتك الرئيسية</title>
+<meta name="theme-color" content="#211239">
+<meta property="og:title" content="سلايم العمالقة · طريقة إضافة اللعبة للتلفون">
+<meta property="og:description" content="افتح اللعبة أو شوف الخطوات المصوّرة للآيفون والأندرويد.">
+<meta property="og:image" content="https://slime-giants.pages.dev/island-512.png">
+<link rel="icon" href="/island-192.png">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#150b2a;color:#fff4d9;font-family:-apple-system,system-ui,sans-serif;text-align:center}
+main{max-width:535px;margin:auto;padding:12px 9px calc(22px + env(safe-area-inset-bottom))}
+nav,footer{display:flex;gap:8px;margin:9px 0}
+button,a{flex:1;background:#412665;color:#fff;padding:11px 6px;border:0;border-radius:15px;font:bold 16px/1.45 -apple-system,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+button[aria-pressed="true"]{background:#ffdf84;color:#311944}
+a.play,#share{display:block;color:#201137;background:#65efc4;font-size:18px}
+img{display:block;width:100%;border-radius:18px} #share[hidden]{display:none}
+p{font-size:15px;color:#e5d9ff;margin:9px 0;line-height:1.6}
+#note{overflow-wrap:anywhere}small{color:#ae99c7}
+</style>
+</head>
+<body>
+<main>
+<a class="play" href="/">افتح لعبة سلايم العمالقة ◀</a>
+<nav aria-label="نوع التلفون"><button id="iphone" aria-pressed="true">آيفون</button><button id="android" aria-pressed="false">أندرويد</button></nav>
+<img id="poster" alt="الآيفون. افتح رابط اللعبة في سفاري، اضغط مشاركة ثم إضافة إلى الشاشة الرئيسية. فعّل فتح كتطبيق ويب واضغط إضافة." src="/install-iphone.png">
+<p>الصورة توضيحية. إذا اختلف شكل القائمة، اتبع اسم الخيار.</p>
+<button id="share" hidden>شارك الصورة مع رابط اللعبة</button>
+<footer><a id="save" download href="/install-iphone.png">حفظ الصورة</a><button id="copy">انسخ رسالة الدعوة</button></footer>
+<p id="note" role="status"></p>
+<small>إذا عندك أيقونة اللعبة، ما تحتاج تضيفها مرة ثانية.</small>
+</main>
+<script>
+const el=id=>document.getElementById(id),share=el('share'),note=el('note');
+const text='🎮 العبوا سلايم العمالقة معانا! افتحوا الرابط بالمتصفح واتبعوا الخطوات بالصورة عشان تصير اللعبة أيقونة على التلفون 👇\nhttps://slime-giants.pages.dev/';
+let selected='',file;
+async function select(device){
+ selected=device;file=null;share.hidden=true;note.textContent='';
+ const path='/install-'+device+'.png';
+ for(const key of ['iphone','android'])el(key).setAttribute('aria-pressed',String(key===device));
+ el('poster').src=path;el('save').href=path;
+ el('poster').alt=device==='iphone'?'افتح اللعبة في سفاري، اضغط مشاركة، إضافة إلى الشاشة الرئيسية، فتح كتطبيق ويب ثم إضافة.':'افتح اللعبة في كروم، اضغط الثلاث نقاط، التثبيت وإنشاء اختصار ثم تثبيت أو إضافة إلى الشاشة الرئيسية.';
+ if(!navigator.canShare||!navigator.share)return;
+ try{
+  const r=await fetch(path);if(!r.ok)return;
+  const blob=await r.blob();if(selected!==device||blob.type!=='image/png')return;
+  file=new File([blob],path.slice(1),{type:blob.type});
+  share.hidden=!navigator.canShare({files:[file],text})
+ }catch{}
+}
+share.onclick=async()=>{
+ if(!file)return;
+ try{await navigator.share({files:[file],text})}
+ catch(e){if(e.name!=='AbortError')note.textContent='احفظ الصورة وانسخ رسالة الدعوة من الزرين تحت.'}
+};
+el('copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText(text);note.textContent='نسخنا الرسالة مع رابط اللعبة ✓'}
+ catch{note.textContent=text}
+};
+for(const key of ['iphone','android'])el(key).onclick=()=>select(key);
+select(/Android/i.test(navigator.userAgent)?'android':'iphone');
+</script>
+</body></html>

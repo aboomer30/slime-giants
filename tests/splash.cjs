@@ -5,7 +5,7 @@ const live=process.argv.includes('--live-test'),base='https://slime-giants.pages
  const browser=await(process.env.ENGINE==='webkit'?webkit:chromium).launch(),errors=[];
  async function open(width,hash){
   const p=await browser.newPage({viewport:{width,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
-  p.on('dialog',d=>d.accept());p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(25000);
+  p.on('dialog',d=>d.accept());p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(48000);
   if(!live)await p.route('**/*',r=>{
    const path=r.request().url().split('#')[0].slice(base.length);
    if(!path||/^plaza\/[a-z]+\.mjs$/.test(path))return r.fulfill({path:'dist/'+(path||'index.html'),contentType:path?'text/javascript':'text/html'});
@@ -20,8 +20,14 @@ const live=process.argv.includes('--live-test'),base='https://slime-giants.pages
  };
  const start=n=>'[data-pg=start][data-val="'+n+'"]';
  try{
-  const p=await open(390,'#colors');await p.waitForSelector('.paintFan');await shot(p,'lobby');
-  await p.tap(start(3));await p.waitForSelector('.paintHand');await shot(p,'play');
+  const p=await open(390,'#uno');await p.waitForSelector('.paintFan');
+  const level=i=>'[data-pg=botLevel][data-val="'+i+'"]';
+  assert.equal(await p.innerText('.cardTitle h3'),'أونو');
+  assert.equal(await p.getAttribute(level(1),'aria-pressed'),'true');
+  await p.tap(level(2));await shot(p,'lobby');
+  await p.goto(base+'#uno');await p.reload();await p.waitForSelector('.botMenu');
+  assert.equal(await p.getAttribute(level(2),'aria-pressed'),'true');
+  await p.tap(start(3));await p.waitForSelector('.paintHand');await shot(p,'play');assert.match(await p.innerText('.botBadge'),/صعب/);
   await p.setViewportSize({width:320,height:714});await shot(p,'small');
   const steps=await p.evaluate(async()=>{
    let moves=0;
@@ -38,10 +44,12 @@ const live=process.argv.includes('--live-test'),base='https://slime-giants.pages
    }
    return moves
   });
-  await p.waitForSelector('.pgEnd');await p.tap(start(2));await p.waitForSelector('.paintHand');
+  await p.waitForSelector('.pgEnd');await p.tap(level(0));await p.tap(start(2));await p.waitForSelector('.paintHand');
+  assert.match(await p.innerText('.botBadge'),/سهل/);
   await p.tap('#sqBack');await p.waitForSelector('.pgList');await shot(p,'menu');
   assert.equal(await p.locator('.pgList button').count(),9);
   console.log('Solo link, game, replay, game menu, small phone OK, turns',steps);
+  await p.goto(base+'#colors');await p.reload();await p.waitForSelector('.botMenu');assert.equal(await p.getAttribute(level(0),'aria-pressed'),'true');
   await p.close();
   if(live){
    const a=await open(390,'');await a.click('[data-isle=quick]');await a.click('#hub .sqLaunch');
@@ -51,10 +59,12 @@ const live=process.argv.includes('--live-test'),base='https://slime-giants.pages
    await a.click('[data-sq=accept]');await b.waitForSelector('#sqScene');
    for(const x of [a,b])await x.click('#pgToggle');
    await a.click('[data-pg=make][data-val="8"]');await b.click('[data-pg=join]');
-   await a.waitForSelector('.paintSeats .rail.top .guestSeat');await a.click(start(4));
+   await a.waitForSelector('.paintSeats .rail.top .guestSeat');
+   assert.equal(await b.locator('.botMenu').count(),0);await a.click(level(0));await a.click(start(4));
    await b.waitForSelector('.paintHand');await shot(b,'tablet');
    assert.equal(await b.locator('.paintSeats span').count(),4);
    for(const [viewer,x] of [a,b].entries()){
+    assert.match(await x.innerText('.botBadge'),/سهل/);
     assert.equal(await x.locator('.rail.bottom .mySeat').getAttribute('data-seat'),String(viewer));
     for(const edge of ['top','right','left','bottom'])assert.equal(await x.locator('.rail.'+edge+' .guestSeat').count(),1);
     assert.equal(await x.locator('.paintSeats .backs').count(),3);
