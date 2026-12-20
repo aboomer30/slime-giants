@@ -10,6 +10,89 @@ const valid=(x,m)=>Number.isInteger(x)&&x>=0&&x<=m;
 const uidOK=s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s);
 const playerOK=s=>typeof s==='string'&&/^[0-9A-F]{10}$/.test(s);
 const catalogGift=({coins,gems,extras})=>valid(coins,50000)&&valid(gems,5000)&&Array.isArray(extras)&&extras.length<=5&&extras.every(k=>['shoes','drill','royal','galaxy','moves'].includes(k))&&!!(coins||gems||extras.length);
+// Times and week rollover use Kuwait time. No display names, email addresses or free text.
+const eventThemes=['stars','spring','friends','feast','rainbow'];
+const todaySG=()=>Math.floor((Date.now()+10800000)/86400000);
+const weekSG=()=>Math.floor((todaySG()+4)/7);
+const rankSG=`WITH podium AS (SELECT account,ms,label,row_number() OVER(ORDER BY ms,finished,account) AS place FROM island_race WHERE week=? AND ms IS NOT NULL)`;
+async function enqueueSG(db,account,id,gift){
+ const key=(await hash('sg-event-v1:'+id+':'+account)).slice(0,32);
+ const row=await db.prepare(`INSERT INTO inbox(id,account,coins,gems,extras) VALUES(?,?,?,?,?) ON CONFLICT(id) DO NOTHING RETURNING id`).bind(key,account,gift.coins,gift.gems,gift.extras).first();
+ if(row)return {claimed:false};
+ const old=await db.prepare('SELECT claimed FROM inbox WHERE account=? AND id=?').bind(account,key).first();
+ return {claimed:!!old?.claimed}
+}
+async function activeSG(db,account){
+ const active=await db.prepare('SELECT id,theme,coins,gems,extras,ends FROM island_events WHERE stopped=0 AND begins<=unixepoch() AND ends>unixepoch() AND code IS NULL ORDER BY created DESC LIMIT 8').all();
+ const events=[];
+ for(const g of active.results){
+  const state=await enqueueSG(db,account,g.id,g);
+  if(!state.claimed)events.push({theme:g.theme,ends:g.ends})
+ }
+ return events
+}
+async function islandAPI(db,account,d){
+ if(!await db.prepare('SELECT 1 FROM player_profiles WHERE account=?').bind(account).first())return error(403);
+ const week=weekSG(),day=todaySG();
+ const now=Date.now();
+ switch(d.action){
+ case 'redeem':{
+  if(typeof d.code!=='string'||!/^[A-Z0-9]{4,16}$/.test(d.code))return error(400);
+  const g=await db.prepare('SELECT * FROM island_events WHERE stopped=0 AND begins<=unixepoch() AND ends>unixepoch() AND code=?').bind(d.code).first();
+  return g?reply({...await enqueueSG(db,account,g.id,g),theme:g.theme}):error(404)
+ }
+ case 'board':{
+  const rows=await db.prepare(rankSG+'SELECT ms,label,account=? AS mine FROM podium ORDER BY place LIMIT 20').bind(week,account).all();
+  const mine=await db.prepare(rankSG+'SELECT place,ms FROM podium WHERE account=?').bind(week,account).first();
+  const previous=await db.prepare(rankSG+'SELECT place FROM podium WHERE account=? AND place<=3').bind(week-1,account).first();
+  let reward=false;
+  if(previous)reward=!(await enqueueSG(db,account,'podium-'+(week-1),{coins:0,gems:[0,10,6,3][previous.place],extras:''})).claimed;
+  return reply({rows:rows.results,mine,reward})
+ }
+ case 'start':{
+  const ticket=random(16),label='نجم '+random(3).toUpperCase();
+  await db.prepare('DELETE FROM island_race WHERE week<?').bind(week-1).run();
+  await db.prepare(`INSERT INTO island_race(week,account,label,ticket,start_ms) VALUES(?,?,?,?,?) ON CONFLICT(week,account) DO UPDATE SET ticket=excluded.ticket,start_ms=excluded.start_ms`).bind(week,account,label,ticket,now).run();
+  return reply({week,ticket})
+ }
+ case 'finish':{
+  if(!voucher(d.ticket))return error(400);
+  const result=await db.prepare(`UPDATE island_race SET ticket=NULL, finished=CASE WHEN ms IS NULL OR ?-start_ms<ms THEN ? ELSE finished END,ms=min(coalesce(ms,3600000),?-start_ms)
+    WHERE week=? AND account=? AND ticket=? AND ?-start_ms BETWEEN 4000 AND 3600000 RETURNING ms`).bind(now,now,now,week,account,d.ticket,now).first();
+  return result?reply(result):error(409)
+ }
+ case 'leave':await db.prepare('DELETE FROM island_race WHERE week=? AND account=?').bind(week,account).run();return reply({ok:true});
+ case 'stats':{
+  if(!valid(d.stage,200)||!d.stage||!valid(d.seconds,3600)||!d.seconds||typeof d.lost!=='boolean'||!voucher(d.run))return error(400);
+  await db.prepare('INSERT OR IGNORE INTO island_rounds(account,run,day,stage,seconds,lost) VALUES(?,?,?,?,?,?)').bind(account,d.run,day,d.stage,d.seconds,+d.lost).run();
+  await db.prepare('DELETE FROM island_rounds WHERE day<?').bind(day-29).run();
+  return reply({ok:true})
+ }
+ case 'clear':await db.prepare('DELETE FROM island_rounds WHERE account=?').bind(account).run();return reply({ok:true});
+ default:return error(400)
+ }
+}
+async function eventAdmin(db,d){
+ if(!voucher(d.op))return error(400);
+ if(d.stop===true){
+  const x=await db.prepare('UPDATE island_events SET stopped=1 WHERE id=? RETURNING id').bind(d.op).first();
+  return x?reply({ok:true}):error(404)
+ }
+ if(!catalogGift(d)||!eventThemes.includes(d.theme)||!valid(d.delay,720)||!valid(d.hours,720)||!d.hours||typeof d.code!=='string'||(d.code&&!/^[A-Z0-9]{4,16}$/.test(d.code)))return error(400);
+ const row=await db.prepare(`INSERT INTO island_events(id,theme,code,begins,ends,coins,gems,extras)
+ SELECT ?,?,?,unixepoch()+?,unixepoch()+?,?,?,? WHERE ? IS NOT NULL OR (SELECT count(*) FROM island_events WHERE code IS NULL AND stopped=0 AND ends>unixepoch())<8 ON CONFLICT DO NOTHING RETURNING id`)
+ .bind(d.op,d.theme,d.code||null,d.delay*3600,(d.delay+d.hours)*3600,d.coins,d.gems,d.extras.join(','),d.code||null).first();
+ if(!row&&!await db.prepare('SELECT 1 FROM island_events WHERE id=?').bind(d.op).first())return error(409);
+ return reply({ok:true})
+}
+async function islandReport(db){
+ const cutoff=todaySG()-29;
+ const events=await db.prepare('SELECT * FROM island_events ORDER BY (stopped=0 AND ends>unixepoch()) DESC,created DESC,rowid DESC LIMIT 40').all();
+ const totals=await db.prepare(`SELECT count(*) AS players,sum(seconds) AS duration,sum(rounds) AS rounds,sum(days>1) AS repeat_players FROM (SELECT account,sum(seconds) AS seconds,count(*) AS rounds,count(distinct day) AS days FROM island_rounds WHERE day>=? GROUP BY account)`).bind(cutoff).first();
+ const stages=await db.prepare('SELECT stage,sum(lost) AS losses,count(*) AS rounds FROM island_rounds WHERE day>=? GROUP BY stage HAVING sum(lost)>0 ORDER BY losses DESC,stage LIMIT 10').bind(cutoff).all();
+ return {events:events.results,totals,stages:stages.results}
+}
+
 async function playerAPI(db,path,account,d){
  const {rev,stats}=d;
  if(path==='panel'){
@@ -28,8 +111,9 @@ async function playerAPI(db,path,account,d){
   if(ids.length)await db.prepare(`UPDATE inbox SET claimed=unixepoch() WHERE account=? AND claimed IS NULL AND id IN (SELECT value FROM json_each(?)) AND EXISTS (SELECT 1 FROM game_saves WHERE account=? AND revision=?)`).bind(account,JSON.stringify(ids),account,rev).run();
   const who=await db.prepare(`SELECT p.player, l.guardian IS NOT NULL AS linked, r.stars,r.note FROM player_profiles p LEFT JOIN parent_links l USING(account) LEFT JOIN reviews r USING(account) WHERE p.account=?`).bind(account).first();
   if(!who)return error(409);
+  const events=await activeSG(db,account);
   const gifts=await db.prepare('SELECT id,coins,gems,extras,created FROM inbox WHERE account=? AND claimed IS NULL AND canceled=0 ORDER BY created LIMIT 20').bind(account).all();
-  return reply({...who,gifts:gifts.results})
+  return reply({...who,events,gifts:gifts.results})
  }
  if(path==='rate'){
   if(!valid(d.stars,5)||d.stars===0||!['fun','more','hard','easy','bug','shop','friends',''].includes(d.note))return error(400);
@@ -51,7 +135,7 @@ async function dashboard(db,d){
  WHERE p.player LIKE ? ORDER BY p.rank LIMIT 51 OFFSET ?`).bind('%'+term+'%',valid(d.offset,1000000)?d.offset:0).all();
  const sent=await db.prepare('SELECT i.coins,i.gems,i.extras,i.created,i.claimed,p.player FROM inbox i JOIN player_profiles p USING(account) ORDER BY i.created DESC,i.rowid DESC LIMIT 30').all();
  const notes=await db.prepare('SELECT p.player,r.stars,r.note,r.updated FROM reviews r JOIN player_profiles p USING(account) ORDER BY r.updated DESC LIMIT 30').all();
- return reply({counts,players:rows.results.slice(0,50),more:rows.results.length>50,sent:sent.results,notes:notes.results})
+ return reply({island:await islandReport(db),counts,players:rows.results.slice(0,50),more:rows.results.length>50,sent:sent.results,notes:notes.results})
 }
 async function deliver(db,d){
  if(!playerOK(d.player)||!catalogGift(d)||!voucher(d.op))return error(400);
@@ -101,6 +185,7 @@ async function cloudAPI(db,path,data){
   const account=await hash('sg-account-v1:'+data.auth);
   const {rev,body,op}=data;
   // Only an opaque, short-lived envelope crosses devices. Redemption is atomic.
+  if(path==='island')return islandAPI(db,account,data);
   if(path==='panel'||path==='rate')return playerAPI(db,path,account,data);
   if(path==='pair-take'){
     const ticket=await hash('sg-link-v1:'+data.auth);
@@ -173,6 +258,7 @@ async function api(req,db,url,env){
   const active=!!(cookie&&await db.prepare('SELECT 1 FROM admins WHERE device=?').bind(device).first());
   if(route==='/api/device')return reply({device,active},200,{'Set-Cookie':'__Host-sgOwner='+secret+'; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=15552000'});
   if(!active)return error(403);
+  if(route==='/api/events')return eventAdmin(db,data);
   if(route==='/api/dashboard')return dashboard(db,data);
   if(route==='/api/deliver')return deliver(db,data);
   if(route==='/api/issue'){

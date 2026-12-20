@@ -5,7 +5,7 @@ const live=process.argv[2]==='--live-test',url='https://slime-giants.pages.dev/'
 (async()=>{
  const db=new DatabaseSync(':memory:');db.exec(fs.readFileSync('schema.sql','utf8'));
  const worker=(await import('data:text/javascript;base64,'+fs.readFileSync('_worker.js').toString('base64'))).default;
- const env={GIFTS:{prepare:q=>({run:()=>db.prepare(q).run(),bind:(...args)=>({first:()=>db.prepare(q).get(...args),run:()=>db.prepare(q).run(...args)})})}};
+ const prepare=(q,args=[])=>({bind:(...v)=>prepare(q,v),first:()=>db.prepare(q).get(...args),run:()=>db.prepare(q).run(...args),all:()=>({results:db.prepare(q).all(...args)})});const env={GIFTS:{prepare}};
  const browser=await (process.env.ENGINE==='webkit'?webkit:chromium).launch(),errors=[];
  let account,privateCode;
  async function page(width,initial=url){
@@ -46,7 +46,7 @@ const live=process.argv[2]==='--live-test',url='https://slime-giants.pages.dev/'
  try{
   const a=await page(390);
   await a.fill('#accName','QR-test');await a.click('#accMake');await a.click('#avSave');
-  await a.evaluate(()=>Object.assign(__sg.S,{done:29,coins:9876,gems:54,own:{'a:aurora':1},perk:{p_shoes:1}}));
+  await a.evaluate(()=>Object.assign(__sg.S,{done:29,coins:9876,gems:54,isle:{pet:1,pets:2,bought:3,decor:3,display:1,album:1,xp:8},own:{'a:aurora':1},perk:{p_shoes:1}}));
   await a.click('#meEdit');await a.click('#edSave');await a.click('#linkCloud');await a.click('#createCloud');await ready(a);
   privateCode=await a.evaluate(()=>localStorage.getItem('sg-vault-1:main'));
   const canceled=await scan(a);
@@ -64,9 +64,12 @@ const live=process.argv[2]==='--live-test',url='https://slime-giants.pages.dev/'
   await d.reload({waitUntil:'domcontentloaded'});await ready(d);
   assert.equal(await d.evaluate(()=>__sg.S.done),29);
   console.log('automatic pairing, balances, inventory, reload, replay protection verified');
+  await d.waitForSelector('#portalPanel bdi');await d.click('#me [data-go=hub]');await d.click('#hub [data-isle=week]');
+  await d.waitForFunction(()=>/منو بيكون|نجم/.test(document.querySelector('#weekList')?.innerText||''));
+  await d.click('#worldBack');await d.click('#hub [data-isle=home]');await d.click('[data-isle=furn-1]');await d.click('#worldBack');await d.click('.mechip');await ready(d);
   await d.click('#meEdit');await d.fill('#edName','QR-second');await d.click('#edSave');await ready(d);
   await a.click('#gov [data-close]');await a.click('#me [data-sync-now]');await a.waitForFunction(()=>__sg.S.name==='QR-second');
-  assert.deepEqual(errors,[]);console.log('paired device synced back')
+  assert.deepEqual(errors,[]);assert.equal(await a.evaluate(()=>__sg.S.isle.decor),1);console.log('weekly board read, pet and album restored, furniture change synced back')
  }finally{
   try{
    if(live&&account){

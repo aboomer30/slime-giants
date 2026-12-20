@@ -9,7 +9,7 @@
 .line b{direction:ltr;color:#76ffd6;font:bold 16px monospace}article{border-top:1px solid #514074;padding:14px 0;overflow-wrap:anywhere}
 .money,#recipient{color:#ffe285;font-weight:bold}summary{cursor:pointer;color:#abdbff}nav{display:flex;gap:14px;flex-wrap:wrap;margin:18px 0}nav a{color:#a5f9e8}#players button{font-size:14px}#search{direction:ltr;flex:1;min-width:135px;margin:0}
 @media(max-width:360px){#figures{grid-template-columns:1fr 1fr}}
-</style>
+select{display:block;width:100%;color:white;background:#251441;border:1px solid #8262a9;font:inherit;border-radius:12px;padding:10px}#campaign .line label{flex:1;min-width:100px}#campaign input[type=checkbox]{width:20px}#festExtras label{display:block}#eventRows article button{display:block;margin-top:8px}#campaign{padding:6px}#campaign [hidden]{display:none!important}</style>
 <small>سلايم العمالقة · للإدارة</small><h1>لوحة اللاعبين</h1>
 <p role="status" id="msg">نتأكد من صلاحية الجهاز…</p>
 <section id="pair" hidden><h2>اعتماد هذا المتصفّح</h2>
@@ -17,7 +17,7 @@
 <code dir="ltr" id="device"></code><p><button id="copy">انسخ معرّف الجهاز</button><button onclick="location.reload()" class="alt">تحديث</button></p>
 <small>استخدم جهازك الخاص وتجنّب التصفّح الخاص. المعرّف وحده ما يعطي صلاحية.</small></section>
 <main hidden>
-<nav><a href="#rank">الترتيب</a><a href="#giftForm">هدية</a><a href="#feedback">التقييمات</a><a href="#history">روابط الهدايا</a></nav>
+<nav><a href="#festivals">المناسبات</a><a href="#insights">النشاط</a><a href="#rank">الترتيب</a><a href="#giftForm">هدية</a><a href="#feedback">التقييمات</a><a href="#history">روابط الهدايا</a></nav>
 <div id="figures"></div><button class="alt" id="reload">تحديث الكل</button>
 <section id="rank"><h2>ترتيب الحسابات السحابية</h2><small>المراحل أولًا ثم عدد السلايمات. النشاط حسب المزامنة خلال آخر ٢٤ ساعة. الأرصدة من حفظ اللاعب، وقد تختلف عن الترتيب العام الاختياري.</small>
 <div class="line"><input type="search" id="search" placeholder="رقم اللاعب" aria-label="رقم اللاعب" maxlength="10"><button id="find">بحث</button></div>
@@ -28,6 +28,18 @@
 <div id="choices"></div><button id="issue">أنشئ رابط هدية</button>
 <p>للهدية المباشرة اختر لاعبًا من الترتيب. أرسل الروابط على الخاص فقط.</p><p id="issued" role="status"></p>
 <div hidden id="ready"><input id="url" dir="ltr" readonly aria-label="رابط الهدية"><button type="button" id="share">انسخ رابط الهدية</button></div></form><section><h2>آخر ٣٠ هدية مباشرة</h2><div id="direct"></div></section>
+<section id="insights"><h2>وقت اللعب وصعوبة المراحل</h2><small>آخر ٣٠ يوم · الجولات العادية عند المشاركين اختياريًا. العائد لعب في يومين مختلفين أو أكثر. الأوقات تقريبية ولا تشمل الانتظار خارج الجولة.</small><p id="timeReport"></p><div id="losses"></div></section>
+<section id="festivals"><h2>المناسبات وهدايا الجميع</h2>
+<form id="campaign">
+<label>المناسبة<select id="occasion"><option value="stars">مهرجان النجوم</option><option value="spring">ربيع الجزيرة</option><option value="friends">يوم الأصدقاء</option><option value="feast">هدية العيد</option><option value="rainbow">كرنفال الألوان</option></select></label>
+<label>طريقة التوزيع<select id="audience"><option value="code">بكود يكتبه اللاعب في صفحتي</option><option value="all">كل حساب سحابي يزامن أثناء المناسبة</option></select></label>
+<label id="codeLabel">الكود · من ٤ إلى ١٦ حرف إنجليزي أو رقم<input id="promo" dir="ltr" pattern="[A-Za-z0-9]{4,16}" maxlength="16" required></label>
+<div class="line"><label>بعد كم ساعة؟<input id="eventWait" type="number" min="0" max="720" value="0" required></label><label>مدة المناسبة بالساعات<input id="eventDuration" type="number" min="1" max="720" value="24" required></label></div>
+<div class="line"><label>ذهب<input type="number" min="0" max="50000" value="0" id="goldAll" required></label><label>جواهر<input type="number" min="0" max="5000" value="0" id="gemsAll" required></label></div>
+<div id="festExtras"></div>
+<small>مرة واحدة لكل حساب. إيقاف المناسبة يمنع التوزيع الجديد وتبقى الهدية اللي وصلت للصندوق. حتى ٨ مناسبات عامة نشطة أو مجدولة.</small>
+<button id="publishGift">راجع وانشر</button><p role="status" id="eventStatus"></p>
+</form><div id="eventRows"></div></section>
 <section id="feedback"><h2>آخر ٣٠ تقييم وملاحظة</h2><div id="reviews"></div></section>
 <section><h2>آخر ٣٠ هدية</h2><button class="alt" id="refresh">تحديث</button><div id="history"></div></section>
 <details><summary>معرّف هذا الجهاز</summary><code dir="ltr" id="current"></code></details></main>
@@ -52,6 +64,7 @@ async function dashboard(){
  const seq=++generation,q=el('search').value.trim().toUpperCase();
  if(q&&!/^[0-9A-F]{1,10}$/.test(q)){info('تأكد من رقم اللاعب');return}
  const x=await api('dashboard',{offset,search:q});if(seq!==generation)return;
+ if(x.island)renderReport(x.island);
  const c=x.counts;
  el('figures').replaceChildren();
  for(const [t,n] of [['لاعب سحابي',c.total],['نشط خلال ٢٤ ساعة',c.active],['مرتبط بالإيميل',c.registered],['حساب ولي أمر',c.parents],['تقييم',c.rated],['متوسط من ٥',c.average??'—']]){
@@ -100,6 +113,41 @@ async function list(){
  c.textContent='إلغاء';c.className='alt';c.onclick=async()=>{if(confirm('تلغي الهدية؟')){await api('cancel',{code:r.code});el('ready').hidden=true;await list()}};row.append(b,c)}
  el('history').append(row)}
 }
+const eventLabels=Object.fromEntries([...el('occasion').options].map(v=>[v.value,v.text]));
+Object.assign(items,{'o:dawn':'بطلة الفجر','o:wavelet':'بحّار اللؤلؤ','a:sunwing':'أجنحة الشمس'});
+for(const [k,v] of Object.entries(names)){
+ const l=node('label',''),opt=document.createElement('input');opt.type='checkbox';opt.value=k;l.append(opt,' '+v);el('festExtras').append(l)
+}
+let eventId='';
+el('campaign').oninput=()=>{eventId='';el('eventStatus').textContent=''};
+el('audience').onchange=()=>{el('promo').disabled=el('codeLabel').hidden=el('audience').value==='all'};
+el('campaign').onsubmit=async e=>{
+ e.preventDefault();const b=el('publishGift'),status=el('eventStatus');b.disabled=true;
+ const gift={coins:+el('goldAll').value,gems:+el('gemsAll').value,extras:[...document.querySelectorAll('#festExtras :checked')].map(x=>x.value),delay:+el('eventWait').value,hours:+el('eventDuration').value,theme:el('occasion').value,code:el('audience').value==='code'?el('promo').value.toUpperCase():''};
+ try{
+  if(!gift.coins&&!gift.gems&&!gift.extras.length){status.textContent='حدد الهدية أول';return}
+  if(!confirm([eventLabels[gift.theme],gift.code?'كود '+gift.code:'لكل حساب يزامن خلال المناسبة',gift.coins+' ذهب',gift.gems+' جواهر',...gift.extras.map(k=>names[k]),'بعد '+gift.delay+' ساعة لمدة '+gift.hours+' ساعة','تأكيد النشر؟'].join(' · ')))return;
+  eventId||=crypto.randomUUID().replaceAll('-','');await api('events',{op:eventId,...gift});
+  status.textContent='حُفظت المناسبة ✓';await dashboard()
+ }catch{status.textContent='تعذر النشر. راجع الاتصال وتأكد أن الكود جديد وعندك مساحة لمناسبة أخرى.'}finally{b.disabled=false}
+};
+function renderReport(x){
+ const t=x.totals;
+ el('timeReport').textContent=t.players?`${t.players} حساب · ${t.rounds} جولة · ${Math.round(t.duration/60)} دقيقة إجمالًا · ${Math.round(t.duration/t.rounds)} ثانية للجولة · عاد ${t.repeat_players} من ${t.players} (${Math.round(100*t.repeat_players/t.players)}٪)`:'ما وصلتنا جولات اختيارية حتى الآن.';
+ el('losses').replaceChildren(...x.stages.map(s=>node('p','المرحلة '+s.stage+' · '+s.losses+' خسارة من '+s.rounds+' جولة')));
+ el('eventRows').replaceChildren();
+ for(const v of x.events){
+  const now=Date.now()/1000,open=!v.stopped&&v.ends>now;
+  const a=node('article',''),state=v.stopped?'موقوفة':!open?'منتهية':v.begins>now?'مجدولة':'نشطة';
+  a.append(node('b',eventLabels[v.theme]+' · '+state),node('p',[v.code||'هدية الجميع',v.coins+' ذهب',v.gems+' جواهر',...v.extras.split(',').filter(Boolean).map(k=>names[k])].join(' · ')),node('small',when(v.begins)+' إلى '+when(v.ends)));
+  if(open){
+   if(v.code){const cp=node('button','نسخ الكود','alt');cp.onclick=()=>copy(v.code,cp);a.append(cp)}
+   const stop=node('button','إيقاف');stop.onclick=async()=>{if(confirm('إيقاف توزيع هالمناسبة؟')){await api('events',{op:v.id,stop:true});await dashboard()}};a.append(stop)
+  }
+  el('eventRows').append(a)
+ }
+}
+
 (async()=>{
  const user=await api('device');
  el('device').textContent=el('current').textContent=user.device;el('copy').onclick=e=>copy(user.device,e.target);

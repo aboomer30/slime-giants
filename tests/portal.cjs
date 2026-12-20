@@ -63,12 +63,25 @@ const url='https://slime-giants.pages.dev/',live=process.argv.includes('--live-t
  await owner.click('#reload');await owner.waitForFunction(id=>[...document.querySelectorAll('#direct article')].some(row=>row.textContent.includes(id)&&row.textContent.includes('مستلمة')),player);
  console.log('admin blocked for guest, rank/stats/inventory/rating, direct delivery + duplicate prevention + receipt OK');
  if(!live){
+  await owner.fill('#promo','SGTEST');await owner.fill('#goldAll','8');await owner.click('#publishGift');await owner.waitForSelector('#eventRows article:has-text("SGTEST")');
+  await a.fill('#eventCode','sgtest');await a.click('[data-isle=code]');await a.waitForSelector('#giftList button');await a.click('#giftList button');
+  await a.waitForFunction(()=>__sg.S.coins===356&&!__sg.S._sync.dirty);await a.click('#gov [data-close]');
+  await owner.click('#eventRows article button:has-text("إيقاف")');await owner.waitForSelector('#eventRows article:has-text("موقوفة")');
+  await a.click('#portalPanel summary');await a.click('[data-isle=metrics]');await a.click('#me [data-go=hub]');await a.click('#hub [data-isle=week]');await a.click('[data-isle=race]');await a.click('#ov [data-a=start]');await a.waitForFunction(()=>__sg.LV.ticket&&!__sg.LV.paused);
+  db.exec('UPDATE island_race SET start_ms=start_ms-8000');
+  await a.evaluate(()=>{const l=__sg.LV;l.gs=[];l.key=null;l.sp.forEach(s=>s.s=2);l.p.x=l.m.ex[0]+.5;l.p.y=l.m.ex[1]+.5});
+  await a.waitForSelector('#raceStatus:has-text("أفضل وقت")');await a.click('#ov [data-a=hub]');await a.click('#hub [data-isle=week]');await a.waitForSelector('#weekList:has-text("ترتيبك")');await a.click('#worldBack');
+  await a.click('#goBtn');await a.click('#ov [data-a=start]');await a.evaluate(()=>__sg.LV.activeSeconds=35);await a.click('#quit');await a.click('#ov [data-a=hub]');
+  await owner.click('#reload');await owner.waitForSelector('#timeReport:has-text("جولة")');await a.click('.mechip');await a.click('#portalPanel summary');await a.click('[data-isle=metrics]');
+  await a.waitForFunction(()=>!Object.keys(localStorage).some(k=>k.includes('island-stats')&&localStorage[k]==='yes'));
+  assert.equal(db.prepare('SELECT count(*) AS n FROM island_rounds').get().n,0);
+  console.log('offline admin campaign, code delivery, race and opt-in metrics OK');
   const fill=async p=>{await p.fill('#parentEmail','qa@example.invalid');await p.fill('#parentPass','test-only-123')};
   await a.click('[data-parent-bind]');await fill(a);await a.click('#createParent');await a.waitForSelector('#mailMsg:has-text("أرسلنا")');await a.click('#parentProfiles .big');await a.waitForSelector('#mailMsg:has-text("تم ربط")');await a.click('#gov [data-close]');
   await a.click('#meSwitch');await a.click('[data-easy]');await a.fill('#easyName','QA@example.invalid');await a.press('#easyName','Enter');await a.fill('#accPinIn','١٢٣٤');await a.click('#accPinGo');await a.waitForSelector('#meMove');
   assert.equal(await a.evaluate(()=>JSON.stringify(localStorage).includes('@example.invalid')),false);
   console.log('verified local email and 4 digits OK');
-  const d=await page(false,810);await d.click('[data-parent-login]');await fill(d);await d.click('#resetMail');await d.waitForSelector('#mailMsg:has-text("راجع")');await d.click('#signParent');await d.waitForSelector('#meMove');assert.equal(await d.evaluate(()=>__sg.S.coins),348);
+  const d=await page(false,810);await d.click('[data-parent-login]');await fill(d);await d.click('#resetMail');await d.waitForSelector('#mailMsg:has-text("راجع")');await d.click('#signParent');await d.waitForSelector('#meMove');assert.equal(await d.evaluate(()=>__sg.S.coins),356);
   assert.deepEqual(sent,['VERIFY_EMAIL','PASSWORD_RESET']);console.log('simulated verification, password reset request and recovery on a fresh browser OK')
  }
  assert.deepEqual(errors,[])

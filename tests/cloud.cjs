@@ -3,7 +3,7 @@ const live=process.argv[2]==='--live-test',url='https://slime-giants.pages.dev/'
 (async()=>{
  const db=new DatabaseSync(':memory:');db.exec(fs.readFileSync('schema.sql','utf8'));
  const worker=(await import('data:text/javascript;base64,'+fs.readFileSync('_worker.js').toString('base64'))).default;
- const env={GIFTS:{prepare:q=>({bind:(...args)=>({first:()=>db.prepare(q).get(...args)})})}};
+ const prepare=(q,args=[])=>({bind:(...v)=>prepare(q,v),first:()=>db.prepare(q).get(...args),run:()=>db.prepare(q).run(...args),all:()=>({results:db.prepare(q).all(...args)})});const env={GIFTS:{prepare}};
  const b=await (process.env.ENGINE==="webkit"?webkit:chromium).launch(),errors=[],auths=new Set();
  async function page(width){
  const ctx=await b.newContext({viewport:{width,height:860},hasTouch:true});

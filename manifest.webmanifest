@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "سلايم العمالقة",
+  "short_name": "سلايم العمالقة",
+  "dir": "rtl",
+  "lang": "ar",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#23123f",
+  "background_color": "#23123f",
+  "icons": [
+    {"src":"island-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"island-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}
+  ]
+}

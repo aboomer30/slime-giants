@@ -40,3 +40,22 @@ CREATE TABLE IF NOT EXISTS inbox(
  created INTEGER NOT NULL DEFAULT (unixepoch()), claimed INTEGER, canceled INTEGER DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS inbox_players ON inbox(account,claimed,canceled);
+
+CREATE TABLE IF NOT EXISTS island_events(
+ id TEXT PRIMARY KEY, theme TEXT NOT NULL, code TEXT UNIQUE, begins INTEGER NOT NULL, ends INTEGER NOT NULL,
+ coins INTEGER NOT NULL, gems INTEGER NOT NULL, extras TEXT NOT NULL, stopped INTEGER NOT NULL DEFAULT 0,
+ created INTEGER NOT NULL DEFAULT (unixepoch())
+);
+CREATE INDEX IF NOT EXISTS event_window ON island_events(stopped,ends);
+CREATE TABLE IF NOT EXISTS island_race(
+ week INTEGER NOT NULL, account TEXT NOT NULL REFERENCES game_saves(account) ON DELETE CASCADE,
+ label TEXT NOT NULL, ticket TEXT, start_ms INTEGER, ms INTEGER, finished INTEGER,
+ PRIMARY KEY(week,account)
+);
+CREATE INDEX IF NOT EXISTS week_results ON island_race(week,ms,finished);
+CREATE TABLE IF NOT EXISTS island_rounds(
+ account TEXT NOT NULL REFERENCES game_saves(account) ON DELETE CASCADE, run TEXT NOT NULL,
+ day INTEGER NOT NULL, stage INTEGER NOT NULL, seconds INTEGER NOT NULL, lost INTEGER NOT NULL,
+ PRIMARY KEY(account,run)
+);
+CREATE INDEX IF NOT EXISTS rounds_day ON island_rounds(day,stage);
