@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),WS=require('ws'),all=[],sleep=n=>new 
 async function check(f){for(let i=0;i<100;i++){if(f())return;await sleep(30)}throw Error('Timeout '+f)}
 async function connect(){
  const w=new WS('ws://127.0.0.1:8784/');all.push(w);w.last={};w.sendObj=(t,d={})=>w.send(JSON.stringify({t,...d}));
- w.on('message',(m,binary)=>{if(binary){w.audio=m;return}const d=JSON.parse(m);w.last[d.t]=d});
+ w.on('message',(m,binary)=>{if(binary){w.audio=m;w.received=(w.received||0)+1;return}const d=JSON.parse(m);w.last[d.t]=d});
  await check(()=>w.last.list);return w
 }
 (async()=>{
@@ -42,6 +42,14 @@ async function connect(){
  later.sendObj('enter',inv);await check(()=>later.last.error?.reason==='locked');
  guest.sendObj('walk',{x:520,y:175});await check(()=>host.last.walk?.x===520);
  guest.sendObj('prefs',{chat:true,listen:false});guest.sendObj('say',{m:'1234'});await check(()=>guest.last.error?.reason==='filter');
- host.sendObj('endRoom');await check(()=>guest.last.end);
+ host.sendObj('nick',{nick:'قمر'});await check(()=>host.last.nickSaved?.value==='قمر');
+ guest.sendObj('nick',{nick:'قمر'});await check(()=>guest.last.error?.reason==='taken');
+ await sleep(950);guest.sendObj('nick',{nick:'test7.com'});await check(()=>guest.last.error?.reason==='badNick');
+ host.sendObj('prefs',{listen:true});guest.sendObj('prefs',{listen:true});guest.sendObj('micStart',{seq:1});
+ await check(()=>guest.last.micReady?.seq===1);
+ for(let i=0;i<5;i++)guest.send(Buffer.alloc(2560,i));
+ await check(()=>host.received===5);
+ guest.sendObj('micStop',{seq:1});host.sendObj('endRoom');await check(()=>guest.last.end);
+ console.log('Duplicate and link/digit nickname refused, five bunched audio packets delivered OK');
  console.log('Listed five-seat approval, lock refusal, walk and digit filter OK')
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>all.forEach(w=>w.close()));

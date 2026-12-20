@@ -440,12 +440,58 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
 #sqHouse{width:100%;border-radius:16px}
 #sqWrap #sqMic{background:#3d927e;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #sqWrap #sqMic.hot{background:#be2a46}
+#sqWrap #sqMic{width:100%;min-height:48px;font-size:17px}
+#sqSpeaker{min-height:20px}
+#sqIdentity{margin-bottom:6px}
+#sqEditor{display:grid;gap:9px;background:#371d55;padding:12px;margin:6px 0;border-radius:16px}
+#sqWrap #sqRename{background:transparent;color:#89ffe1;text-decoration:underline;min-height:36px}
 #sqWrap .sparkGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
 #sqWrap .sparkGrid button{font-size:26px;min-height:55px}
 #sqWrap #sqAudio{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin-block:6px}
 #sqSpeaker{font-weight:bold;color:var(--mint)}
 #sqManage,.sqGallery{max-height:48dvh;overflow:auto}
 #sqWrap #sqRules{display:block;margin:6px}
+/* Tables inside the square */
+#sqWrap #pgToggle{width:100%;color:#301040;background:linear-gradient(110deg,#ffb976,#ffe065);min-height:45px;font-size:18px;margin:3px 0 9px;box-shadow:0 4px #ae5c43}
+#sqLive.atTable :is(#sqScene,#sqPlace,#sqRound,#sqTray,#sqMenu){display:none}
+#pgPanel{background:linear-gradient(155deg,#573180,#39235f);padding:13px 10px 16px;border-radius:21px;box-shadow:inset 0 1px 0 #966abe,0 4px #17082c;display:grid;gap:11px}
+#pgPanel h3{color:#ffe88c;font-size:22px}
+#pgPanel .pgList{display:grid;grid-template-columns:1fr 1fr;gap:11px 9px}
+#pgPanel .pgList button{display:grid;gap:4px;padding:11px 6px;border-radius:19px;box-shadow:0 4px #22113d,inset 0 1px #ffffff85;color:#241039;background:linear-gradient(130deg,#a6fff3,#5fefbc)}
+#pgPanel .pgList button:nth-child(2){background:linear-gradient(150deg,#ffe9a4,#ffbd62)}
+#pgPanel .pgList button:nth-child(3){background:linear-gradient(150deg,#bcf2ff,#77b6ff)}
+#pgPanel .pgList button:nth-child(4){background:linear-gradient(150deg,#ffd2de,#fb90c0)}
+#pgPanel .pgList button:last-child{grid-column:1/-1;background:linear-gradient(130deg,#e4d7ff,#b3a8ff)}
+#pgPanel .pgList b{font-size:18px}
+#pgPanel .pgList small{color:#422358;font-size:14px}
+#pgPanel .pgArt{display:block;font-size:36px;line-height:1.15;filter:drop-shadow(0 3px 0 #32174028)}
+#pgPanel .pgList button:last-child .pgArt{font-size:30px}
+#pgPanel .pgSeats{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+.pgSeats span{padding:4px 9px;background:#291340;border-radius:14px;font-size:14px;font-weight:700;overflow-wrap:anywhere}
+.pgSeats .mySeat{color:#95ffe0;box-shadow:inset 0 0 0 1px #67ebbf}
+#pgPanel .pgGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;direction:ltr}
+#pgPanel .pgGrid.six{grid-template-columns:repeat(3,1fr)}
+#pgPanel .pgGrid button,#pgPanel .pgClue{font-size:33px;line-height:1.3;min-height:61px;padding:5px;background:#fff1d9;color:#331943;border-radius:16px;box-shadow:0 4px #b99bd5}
+#pgPanel .pgGrid .shine{background:#ffe75a;transform:translateY(-4px) scale(1.05);box-shadow:0 0 20px #ffe156}
+#pgPanel .pgGrid button:disabled{opacity:.6}
+#pgPanel .pgClue{font-size:26px;padding:5px 9px;min-height:48px}
+#pgPanel .pgTrack{position:relative;isolation:isolate;background:linear-gradient(#7ad8ff,#f1ffff 68%,#92e892 68%,#62c98d 90%,#945679 90%,#4e356c 96%,#7b4c67 96%);display:flex;justify-content:center;align-items:end;border-radius:17px;height:122px;overflow:hidden;direction:ltr;padding-bottom:10px}
+.pgTrack svg{width:39%;max-height:88px;z-index:1}
+.pgTrack:before{content:'☁️　　　 ☀️　　　☁️';position:absolute;top:3px;left:0;width:100%;font-size:25px}
+.pgTrack .cart{display:grid;place-items:center;width:32%;height:66%;margin:0 0 4px 4px;background:#fff8d7;border:4px solid #542c66;border-radius:17px;position:relative;font-size:37px;line-height:1}
+.cart:after,.cart:before{content:'';position:absolute;bottom:-11px;left:12%;width:11px;height:11px;background:#ffce56;border:5px solid #462458;border-radius:50%}
+.cart:after{left:auto;right:12%}
+#pgPanel .pgSteps{letter-spacing:5px;color:#ffd960;font-size:22px;direction:ltr;line-height:1.2}
+#pgPanel .pgCards{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+#pgPanel .pgCard{display:inline-grid;place-items:center;color:#281d48;border:3px solid white;border-radius:13px;font:900 29px/1.3 sans-serif;padding:4px;width:56px;height:77px;box-shadow:0 4px #25133f}
+#pgPanel .pgCard:disabled{opacity:.48}
+#pgPanel .pgCard i{font:700 11px/1.1 Tahoma}
+#pgPanel .pgEnd{border-radius:18px;background:#2b1748;padding:15px;color:#a3ffde;font-size:19px;font-weight:800}
+@media(max-width:370px){#pgPanel .pgGrid button{font-size:26px}#pgPanel .pgList b{font-size:16px}}
+#pgPanel .pgChase{display:grid;grid-template-columns:repeat(5,1fr);direction:ltr;gap:4px;width:min(100%,310px);margin:auto;padding:6px;border-radius:17px;background:#418877}
+#pgPanel .pgChase button{font-size:22px;min-height:0;padding:0;aspect-ratio:1;background:#fff2af;color:#402052;overflow:hidden}
+#pgPanel .pgChase .mine{box-shadow:inset 0 0 0 3px #ff7893}
+#pgPanel .pgChase button:disabled{opacity:1;background:#85d995}
 </style>
 </head>
 <body>
@@ -528,11 +574,21 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
 <section class="scr" id="plaza">
  <header class="bar"><button class="back" id="sqBack">رجوع</button><h2>ساحات السلايم</h2><button class="back" id="sqPeople" hidden></button></header>
  <div id="sqWrap">
+  <div id="sqIdentity" hidden><button id="sqRename" aria-expanded="false"></button>
+   <div id="sqEditor" hidden>
+    <small>اللقب يطلع للكل. لا تحط اسمك الكامل أو بياناتك.</small>
+    <input id="sqAlias" class="inp" dir="auto" maxlength="12" placeholder="اكتب لقب من حرفين إلى ١٢" aria-label="لقب الساحة" autocomplete="off">
+    <div id="sqSuggestions" class="sqRow"></div>
+    <div class="sqRow"><button id="sqSaveAlias" class="primary">حفظ اللقب</button><button id="sqAuto">لقب تلقائي</button></div>
+   </div>
+  </div>
   <div id="sqEntry"></div>
   <section id="sqLive" hidden>
    <div id="sqInvite"></div>
    <div id="sqRequests" aria-live="polite"></div>
    <div id="sqManage" hidden></div>
+   <button id="pgToggle">🎮 ألعاب المجموعات</button>
+   <section id="pgPanel" hidden></section>
    <div id="sqPlace"></div>
    <canvas id="sqScene" width="720" height="580" aria-label="اضغط على الأرض للمشي أو على مخدّة للجلوس"></canvas>
    <div id="sqRound" aria-live="polite"></div>
@@ -540,7 +596,7 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
    <div id="sqTray"></div>
    <div id="sqTalk">
     <small id="sqRules">الكلام لكل الموجودين اللي يفتحونه. لا تشارك معلوماتك الشخصية.</small>
-    <div id="sqAudio"><button id="sqChat"></button><button id="sqListen"></button><button id="sqMic" hidden>🎙 اضغط مطوّل للكلام</button></div><div id="sqSpeaker"></div>
+    <div id="sqAudio"><button id="sqChat"></button><button id="sqListen"></button><button id="sqMic" aria-pressed="false" hidden>🎙 تكلّم ٥ ثواني</button></div><div id="sqSpeaker"></div>
     <div id="sqLog" role="log"></div>
     <div id="sqQuick"></div>
     <form id="sqForm" hidden autocomplete="off"><input class="inp" id="sqText" dir="auto" placeholder="رسالة للكل بدون معلومات شخصية" aria-label="اكتب للساحة" maxlength="60" autocomplete="off"><button>إرسال</button></form>
@@ -3662,14 +3718,47 @@ const square=(()=>{
  const quick=['هلا 👋','يلا نلعب','تعالوا هني','كفو!','دوري','باي 👋','😂','👏','💜','🤩'];
  const games=['أحلى لبس','أحلى بيت','أحلى حركة','سباق النجمة'];
  const moves=Object.keys(EMOS),modes={open:'عامة',ask:'بالموافقة',private:'خاصة'};
- const errors={locked:'الساحة مقفلة حاليًا',missing:'الساحة مو موجودة. تأكّد من الرمز.',full:'الساحة اكتملت',denied:'تم رفض الدخول أو إخراجك من الساحة',busy:'جرّب مرة ثانية بعد شوي',closed:'انتهت الساحة',slow:'شوي شوي، جرّب بعد لحظة',filter:'بدّل الرسالة، بدون أرقام أو روابط أو معلومات شخصية.'};
+ const errors={tables:'طلعوا من مجموعات اللعب أول',finishRound:'خلّصوا تحدّي الساحة أول',locked:'الساحة مقفلة حاليًا',missing:'الساحة مو موجودة. تأكّد من الرمز.',full:'الساحة اكتملت',denied:'تم رفض الدخول أو إخراجك من الساحة',busy:'جرّب مرة ثانية بعد شوي',closed:'انتهت الساحة',slow:'شوي شوي، جرّب بعد لحظة',filter:'بدّل الرسالة، بدون أرقام أو روابط أو معلومات شخصية.'};
  let room=null,sock=null,raf=0,prev=0,camX=0,camY=0,tab='',invite='',waiting=false,connecting=0;
  const muted=new Set(),blocks=new Set(),speaking=new Map();
  const live=$('#sqLive'),entry=$('#sqEntry'),back=$('#sqBack'),people=$('#sqPeople'),manage=$('#sqManage');
  const button=(key,title,style='',arg='')=>`<button data-sq="${key}" data-arg="${arg}" class="${style}">${title}</button>`;
  const row=html=>'<div class="sqRow">'+html+'</div>';
  const find=id=>room?.players.find(p=>p.id===id),mine=()=>find(room?.me),owner=()=>room?.host===room?.me;
- const label=p=>names[p.slot]+(p===mine()?' · أنا':'');
+function nickname(raw){
+ if(typeof raw!=='string'||raw.length>36)return '';
+ const n=raw.normalize('NFKC').trim().replace(/ +/g,' ');
+ if(!/^[a-zA-Zء-غف-ي ]{2,12}$/.test(n)||/https?|www|سناب|انستا|واتس|إدارة|ادارة|المشرف|admin|moderator/i.test(n.replaceAll(' ','')))return '';
+ return n
+}
+ const playerName=p=>nickname(p?.nick)||names[p?.slot]||'لاعب';
+ const label=p=>playerName(p)+(p===mine()?' · أنا':'');
+ const aliasBox=$('#sqIdentity'),editBox=$('#sqEditor'),aliasInput=$('#sqAlias'),rename=$('#sqRename');
+ const nickMsg='اختار لقب من ٢ إلى ١٢ حرف عربي أو إنجليزي، بدون أرقام أو روابط';
+ function identity(){
+  aliasBox.hidden=false;
+  const name=room?playerName(mine()):nickname(S.plazaNick)||'تلقائي';
+  rename.textContent='لقبي · '+name+'  ✎ تغيير'
+ }
+ function editNick(open){
+  editBox.hidden=!open;rename.setAttribute('aria-expanded',String(open));
+  if(open)aliasInput.value=room?playerName(mine()):nickname(S.plazaNick)
+ }
+ rename.onclick=()=>editNick(editBox.hidden);
+ for(const name of ['برق','لؤلؤة','غيمة','نجم','وردة','شهاب','موجة','قمر']){
+  const b=document.createElement('button');b.textContent=name;
+  b.onclick=()=>{aliasInput.value=name};$('#sqSuggestions').append(b)
+ }
+ function storedNick(value){
+  S.plazaNick=value;save();editNick(false);identity();flash(value?'حفظنا لقب الساحة':'رجعنا للقب التلقائي')
+ }
+ function submitNick(auto){
+  const value=auto?'':nickname(aliasInput.value);
+  if(!value&&!auto)return flash(nickMsg);
+  if(room)send('nick',{nick:value});else storedNick(value)
+ }
+ $('#sqSaveAlias').onclick=()=>submitNick(false);$('#sqAuto').onclick=()=>submitNick(true);
+ aliasInput.onkeydown=e=>{if(e.key==='Enter')submitNick(false)};
  const send=(t,data={})=>{if(sock?.readyState===1)sock.send(JSON.stringify({t,...data}))};
  const style=()=>({look:sanLook(S.look),col:COLS.indexOf(myCol()),home:shopView()});
  const codeOf=()=>/^#square=([A-Z2-9]{10})$/i.exec(location.hash)?.[1]?.toUpperCase();
@@ -3685,7 +3774,7 @@ const square=(()=>{
   sessionStorage.setItem(k,n);return n
  }
  function stop(){
-  clearTimeout(connecting);stopAudio();cancelAnimationFrame(raf);
+  pgReset();clearTimeout(connecting);stopAudio();aliasBox.hidden=true;editNick(false);cancelAnimationFrame(raf);
   const old=sock;sock=null;if(old)old.close();
   room=null;tab='';waiting=false;clearTimeout(micBtn.reset);$('#sqSpeaker').textContent='';muted.clear();blocks.clear();speaking.clear();
   live.hidden=people.hidden=manage.hidden=true;back.textContent='رجوع';
@@ -3707,10 +3796,13 @@ const square=(()=>{
    const d=JSON.parse(e.data);
    if(d.t==='list'){if(!room&&!waiting)directory(d.rooms);return}
    if(d.t==='end')return fail(errors[d.reason]||errors.closed);
-   if(d.t==='error'){waiting=false;return flash(errors[d.reason]||errors.busy)}
-   if(d.t==='wait'){entry.innerHTML=`<section class="sec"><h3>ننتظر موافقة صاحب الساحة</h3><p>علامتك <bdi>${d.tag}</bdi> · عطها لصاحب الساحة عشان يعرفك</p>${button('retry','إلغاء')}</section>`;return}
+   if(d.t==='error'){waiting=false;return flash(d.reason==='badNick'?nickMsg:d.reason==='taken'?'اللقب مستخدم بهالساحة، اختار غيره':errors[d.reason]||errors.busy)}
+   if(d.t==='nickSaved')return storedNick(nickname(d.value));
+   if(d.t==='wait'){aliasBox.hidden=true;entry.innerHTML=`<section class="sec"><h3>ننتظر موافقة صاحب الساحة</h3><p>علامتك <bdi>${d.tag}</bdi> · عطها لصاحب الساحة عشان يعرفك</p>${button('retry','إلغاء')}</section>`;return}
    if(d.t==='state')return setRoom(d);
-   if(d.t==='busyMic'){release();return flash('المايك مشغول، جرّب بعد شوي')}
+   if(d.t==='tables')return updatePG(d);
+   if(d.t==='micReady')return openMic(d.seq);
+   if(d.t==='busyMic'&&held&&(!d.seq||d.seq===held.seq)){release();return flash('فيه اثنين يتكلمون، جرّب بعد شوي')}
    const p=find(d.id);if(!p)return;
    if(d.t==='walk'){p.x=d.x;p.y=d.y}
    if(d.t==='pose'){p.pose=d.n;p.posed=performance.now()}
@@ -3720,9 +3812,10 @@ const square=(()=>{
  }
  function directory(rooms){
   if(!$('#sqList')){
+   identity();
    entry.innerHTML=`<canvas width="720" height="314" aria-label="شاطئ السلايم"></canvas>
     <section class="sec"><h3>وين نلتقي؟</h3>
-    <small>كل لاعب له لقب مؤقت. بالساحات العامة ممكن تقابل غرباء. لا تشارك معلوماتك أو رموز حسابك.</small>
+    <small>تقدر تختار لقبك من فوق. بالساحات العامة ممكن تقابل غرباء. لا تشارك معلوماتك أو رموز حسابك.</small>
     ${button('createForm','＋ افتح ساحة جديدة','big')}
     <div id="sqNew" hidden></div>
     <div class="sqRow"><input class="inp" id="sqCode" placeholder="رمز الساحة" maxlength="10" autocomplete="off" dir="ltr" value="${invite}">${button('code','دخول','primary')}</div></section>
@@ -3744,7 +3837,7 @@ const square=(()=>{
  function join(t,data){
   if(waiting)return;
   if(t==='enter'&&!/^[A-Z2-9]{10}$/.test(data.code))return flash('الرمز ١٠ حروف وأرقام');
-  waiting=true;send(t,{...style(),device:device(),...data});
+  editNick(false);waiting=true;send(t,{...style(),device:device(),nick:nickname(S.plazaNick),...data});
   setTimeout(()=>{if($('#sqList'))waiting=false},1300)
  }
  function setRoom(next){
@@ -3753,8 +3846,10 @@ const square=(()=>{
    const q=find(p.id);
    p.look=sanLook(p.look);p.cx=q?.cx??p.x;p.cy=q?.cy??p.y;p.msg=q?.msg;p.until=q?.until;p.posed=q?.posed;
   }
-  room=next;
-  if(!first&&held&&next.players.some(p=>!old.players.some(q=>q.id===p.id)))release();
+  room=next;identity();
+  if(first&&nickname(S.plazaNick)&&playerName(mine())!==nickname(S.plazaNick))flash('لقبك مستخدم هني، اخترنا لك لقب مؤقت');
+  for(const p of old?.players||[])if(!find(p.id))hush(p.id);
+  if(!first&&held&&next.players.some(p=>!old.players.some(q=>q.id===p.id))){release();flash('دخل لاعب جديد، وقفنا المايك للخصوصية')}
   if(first){
    entry.innerHTML='';invite='';waiting=false;
    live.hidden=people.hidden=false;back.textContent='خروج';
@@ -3771,7 +3866,7 @@ const square=(()=>{
   if(!manage.hidden)roster();
 
   if(r.game&&!old?.game)tab='';
-  round();tray();
+  round();tray();renderPG();
  }
  function roster(){
   manage.innerHTML=`<strong>الموجودين · ${room.players.length}</strong><small>الكتم يوقف الصوت والرسائل. الحظر يخفي اللاعب بعد، لين تطلع.</small>`+
@@ -3902,7 +3997,7 @@ function paint(now){
 }
 function frame(now){
  if(!room||cur!=='plaza')return;
- if(now-prev>32)paint(now);
+ if(pg.hidden&&now-prev>32)paint(now);
  raf=requestAnimationFrame(frame)
 }
 $('#sqScene').onclick=e=>{
@@ -3916,42 +4011,206 @@ function walk(x,y){
  send('walk',{x:clamp(Math.round(x),25,875),y:clamp(Math.round(y),118,485)})
 }
 
-// Short live frames, sent only while holding the mic. No recorder or replay.
- let listen=false,chat=false,ctx=null,loaded=null,held=null,mic=null,input=null,processor=null,cutoff,playAt=0;
- const playing=new Map();
+ // Small group tables, with a shared goal in the first two games.
+ const pg=$('#pgPanel'),pgToggle=$('#pgToggle');
+ const gamesPG=[
+  ['🚂🍓','قطار الفواكه','طابق الفاكهة مع العربة',1],
+  ['🐸 🥁','دقّات الرفاق','قلّد ترتيب الحيوانات',1],
+  ['🌳👀','الغميضة','تخبّوا وخلّونا ندوركم',2],
+  ['🕵️‍♀️🔎','مين المخرب؟','لمّح وصوّت واكشف السر',3],
+  ['🟨 🟪','بدّلها','طابق اللون أو الرمز',2],
+  ['🐯🐰','أكفش','طاردهم أو اهرب من النمر',2],
+  ['🌙🕵️','مافيا الحارة','احموا سلة الحلوى واكشفوا اللص',3]
+ ];
+ const fruits=['🍓','🍌','🍇','🍊'],animals=['🐸','🐥','🐱','🐻'],spots=['🌴','⛺','🛶','⛲','🏰','🌳'];
+ const secrets=['🍉','🍌','🍕','🍦','🍎','🥕','🍫','🧀'],clues=['🔴','🟡','🟢','🟤','🍬','🧂','❄️','🔥','⭕','🔺'];
+ let groups=[],table=null,memo=0,repeating=false;
+ const pgBtn=(op,title,arg='',cls='',disabled=false)=>`<button data-pg="${op}" data-val="${arg}" class="${cls}" ${disabled?'disabled':''}>${title}</button>`;
+ const actPG=(op,n,id)=>send('pg',{op,n,id,turn:table?.kind===0?table.players[table.i].score:table?.kind===1?table.level:table?.steps});
+ function pgShow(on){
+  live.classList.toggle('atTable',on);pg.hidden=!on;
+  if(!on){memo++;repeating=false;pg.replaceChildren()}
+  renderPG()
+ }
+ function pgReset(){memo++;groups=[];table=null;repeating=false;pg.hidden=true;live.classList.remove('atTable');pg.replaceChildren()}
+ pgToggle.onclick=()=>{pgShow(pg.hidden);if(!pg.hidden)pgToggle.scrollIntoView({block:'nearest'})};
+ function updatePG(d){
+  const before=table;groups=d.list;table=d.game;
+  if(!table||table.phase!=='play'||table.kind!==1){memo++;repeating=false}
+  const fresh=table&&(!before||before.phase!==table.phase||before.level!==table.level);
+  if(fresh&&table.phase==='done')sound('win');
+  if(table&&!before)pgShow(true);else renderPG();
+  if(fresh&&table.kind===1&&table.phase==='play'&&!pg.hidden)demo()
+ }
+ function beep(n){
+  if(!ac||quiet||ac.state!=='running')return;
+  const t=ac.currentTime,osc=ac.createOscillator(),v=ac.createGain();
+  osc.frequency.value=[330,415,494,659][n];osc.type='sine';v.gain.setValueAtTime(0,t);
+  v.gain.linearRampToValueAtTime(.15,t+.014);v.gain.exponentialRampToValueAtTime(.001,t+.38);
+  osc.connect(v);v.connect(ac.destination);osc.start();osc.stop(t+.4)
+ }
+ async function demo(){
+  const token=++memo,pattern=table.tune,wait=ms=>new Promise(r=>setTimeout(r,ms));
+  repeating=true;
+  const set=t=>{const line=$('#pgCue');if(line)line.textContent=t};
+  set('👀 شوف واسمع');await wait(370);
+  for(const n of pattern){
+   if(memo!==token)return;
+   beep(n);const target=pg.querySelector('[data-pg=play][data-val="'+n+'"]');target?.classList.add('shine');
+   await wait(530);target?.classList.remove('shine');await wait(170)
+  }
+  if(memo===token){repeating=false;set('👆 دورك، قلّد الدقّات')}
+ }
+ function pgPlay(g,me,who){
+  const icons=(arr,skip=()=>false)=>`<div class="pgGrid ${arr.length===6?'six':''}">${arr.map((s,i)=>pgBtn('play',s,i,'',skip(i))).join('')}</div>`;
+  const progress=max=>`<div class="pgSteps">${'★'.repeat(me.score)+'☆'.repeat(max-me.score)}</div>`;
+  const wait='<b>كفو! ننطر باقي الفريق 💛</b>';
+  if(g.kind===0){
+   return `<div class="pgTrack"><svg viewBox="0 0 126 94" aria-hidden="true">
+   <g fill="#fe6686" stroke="#4d285b" stroke-width="4" stroke-linejoin="round">
+   <path d="M20 54V27H37V52M15 22H42V32H15Z" fill="#ffc855"/>
+   <rect x="55" y="14" width="59" height="64" rx="11"/><rect x="46" y="6" width="77" height="15" rx="7" fill="#ffcd54"/>
+   <rect x="66" y="28" width="37" height="30" rx="11" fill="#9effec"/><rect x="7" y="42" width="58" height="32" rx="15" fill="#4ce3cc"/>
+   <path d="M7 63Q31 53 56 63V78H5Z"/><path d="M18 69H119V78H18Z" fill="#ffcb49"/>
+   <g fill="#7044a1"><circle cx="28" cy="77" r="13"/><circle cx="91" cy="74" r="17"/></g>
+   <path d="M28 77L91 74" stroke="#ffec96" stroke-width="6" stroke-linecap="round"/>
+   <path d="M76 39v2m16-2v2m-12 6q4 6 9 0" fill="none" stroke-width="3" stroke-linecap="round"/></g></svg>
+   <div class="cart">${me.score===6?'🏆':fruits[g.fruit]}</div></div>${progress(6)}${me.score===6?wait:'<b>وين نفس الفاكهة؟</b>'+icons(fruits)}`
+  }
+  if(g.kind===1){
+   return progress(g.tune.length)+(me.score===g.tune.length?wait:`<b id="pgCue">${repeating?'👀 شوف واسمع':'👆 دورك، قلّد الدقّات'}</b>${icons(animals)}${pgBtn('again','🔊 ورّني مرة ثانية')}`)
+  }
+  if(g.kind===2){
+   const seeker=g.seeker===g.i;
+   if(g.phase==='hide')return seeker?'<p>🙈 غمّض، خلّهم يتخبّون!</p>':me.hidden?'🤫 أنت هني '+spots[me.spot]:'<b>وين تبي تتخبّى؟</b>'+icons(spots);
+   const tiles=spots.map((icon,i)=>!g.open.includes(i)?icon:g.players.some(x=>x.spot===i)?'😆':'💨');
+   return `<p>${seeker?'اكفشهم! باقي لك '+(3-g.open.length)+' محاولات':me.spot!==undefined&&g.open.includes(me.spot)?'كفشوك! 😆':'🤫 '+who(g.seeker)+' يدوركم'}</p>${icons(tiles,i=>!seeker||g.open.includes(i))}`
+  }
+  if(g.kind===3){
+   if(g.phase==='clue')return `<div class="pgEnd">${g.impostor?'🤫 أنت المخرب! خمّن تلميح يخفي دورك':'سرّك '+secrets[g.secret]+' · اختار تلميح'}</div>${me.ready?'اخترت '+clues[me.clue]+' · ننطر الباقين':row(clues.map((s,i)=>pgBtn('play',s,i,'pgClue')).join(''))}`;
+   return `<b>${me.voted?'صوتك وصل ✓':'منو المخرب؟ اضغط على اسمه'}</b>${row(g.players.map((p,i)=>pgBtn('play',clues[p.clue]+' '+who(i),i,'',me.voted||i===g.i)).join(''))}<small>إذا تعادلت الأصوات يفوز المخرب</small>`
+  }
+  if(g.kind===5){
+   const hunter=g.seeker===g.i,icons=['🐰','🐹','🐥','🐶'].map((a,i)=>i===g.seeker?'🐯':a);
+   const tiles=Array.from({length:25},(_,i)=>{
+    const dist=Math.abs(me.pos%5-i%5)+Math.abs(Math.floor(me.pos/5)-Math.floor(i/5));
+    const here=g.players.map((p,j)=>p.pos===i&&!p.caught?icons[j]:'').join('');
+    return pgBtn('play',here||'·',i,me.pos===i?'mine':'',me.caught||me.moved||dist>(hunter?2:1))
+   }).join('');
+   return `<b>${icons[g.i]} ${me.caught?'كفشوك! شوف ربْعك':me.moved?'جاهز! ننتظر الباقين':hunter?'أنت النمر، تحرّك لحد خطوتين':'اهرب خطوة من النمر'} · ${g.steps+1} / ٦</b>
+    <div class="pgChase">${tiles}</div><small>اختر مربّع منوّر أو خلك بمكانك. نتحرك مع بعض. النمر يكفش اللي بمربّعه أو بجنبه فوق وتحت ويمين ويسار.</small>`
+  }
+  if(g.kind===6){
+   const role=['🥷 أنت اللص','🔍 أنت المحقّق','🛡️ أنت الحارس','🔔 أنت صاحب الجرس'][g.role];
+   if(g.phase==='night'){
+    const prompt=['تختار سلة منو؟','تبي تفتّش منو؟','تحمي سلة منو؟','على أي سلة تحط الجرس؟'][g.role];
+    return `<div class="pgEnd">🌙 ${role}</div>${me.acted?'اخترت '+who(g.target)+' · ننطر الصبح':'<b>'+prompt+'</b>'+row(g.players.map((p,i)=>pgBtn('play','🧺 '+who(i),i,'',g.role<2&&i===g.i)).join(''))}`
+   }
+   const clue=g.role===1?(g.check?'🔎 '+who(g.target)+' هو اللص!':'🔎 '+who(g.target)+' بريء'):g.role===3?(g.target===g.basket?'🔔 رن جرسك!':'الجرس ساكت'):'';
+   return `<b>☀️ ${g.saved?'الحارس حمى سلة ':'انسرقت حلوى ' }${who(g.basket)}</b><small>${role} · ${clue}</small>
+    <b>${me.voted?'صوّتّ ✓':'منو اللص؟'}</b>${row(g.players.map((p,i)=>pgBtn('play',who(i),i,'',me.voted||i===g.i)).join(''))}
+    <small>الأكثر أصوات ينكشف. إذا تعادل اللص على المركز الأول، الحارة تفوز إذا حمت السلة.</small>`
+  }
+  const playable=c=>c%4===g.top%4||(c>>2)===(g.top>>2),turn=g.turn===g.i;
+  const card=(c,i)=>`<button class="pgCard" style="background:${['#ff8181','#7bc9ff','#75edbe','#ffda6e'][c>>2]}" ${i==null?'disabled aria-label="ورقة الطاولة"':`data-pg="play" data-val="${i}" ${turn&&playable(c)?'':'disabled'}`}>${['★','♥','☂','☾'][c%4]}<i>${['أحمر','أزرق','أخضر','أصفر'][c>>2]}</i></button>`;
+  return row(card(g.top)+`<b>${turn?'دورك! طابق اللون أو الرمز':'دور '+who(g.turn)}</b>`)+
+    `<div class="pgCards">${g.hand.map(card).join('')}</div>${turn&&!g.hand.some(playable)?pgBtn('play','اسحب ورقة',15,'gold'):''}<small>لو طابقت اللون والرمز مع بعض، تروح ورقة زيادة!</small>`
+ }
+ function renderPG(){
+  const open=groups.filter(x=>x.open&&x.size<4),g=table;
+  pgToggle.textContent=pg.hidden?(g?'🎮 ارجع للعبة · '+gamesPG[g.kind][1]:'🎮 ألعاب المجموعات'+(open.length?' · '+open.length+' تنتظر لاعبين':'')):'🌴 شوف الساحة';
+  if(pg.hidden)return;
+  if(!g){
+   const pick=groups.map(x=>`<div class="sqRoom"><div>${gamesPG[x.kind][0]} ${gamesPG[x.kind][1]}<small>${playerName(find(x.id))} · ${x.size} من ٤</small></div>${x.open&&x.size<4?pgBtn('join','انضم',x.id,'primary'):x.open?'مكتملة':'يلعبون'}</div>`).join('');
+   pg.innerHTML=(pick?'<h3>المجموعات</h3>'+pick:'')+'<h3>اختار لعبة</h3><small>افتح مجموعة وانتظر أصحابك أو ابدأ مع بوتات 🤖</small><div class="pgList">'+gamesPG.map(([art,title,desc,min],i)=>pgBtn('make',`<span class="pgArt">${art}</span><b>${title}</b><small>${desc}</small><small>${min===1?'بروحك أو ':''}${Math.max(2,min)} إلى 4 لاعبين</small>`,i)).join('')+'</div>';
+   return
+  }
+  const [art,title,desc,min]=gamesPG[g.kind],who=i=>g.players[i].bot?'🤖 '+['بوبو','نونو','ريكو'][+g.players[i].id.slice(-1)]:playerName(find(g.players[i].id)),me=g.players[g.i];
+  const humans=g.players.filter(p=>!p.bot).length,lacking=Math.max(0,min-humans);
+  const start=g.i===0?row(pgBtn('start',lacking?'ابدأ مع '+(lacking===1?'بوت 🤖':'بوتين 🤖'):(g.phase==='done'?'جولة ثانية':'يلا نبدأ!'),'','primary')+
+   (g.kind>=2&&Math.max(min,humans)<4?pgBtn('start','كمّل لـ٤ بالبوتات',4):'')):'<small>ننتظر '+who(0)+' يبدأ</small>';
+  const list=g.players.map((p,i)=>`<span class="${i===g.i?'mySeat':''}">${who(i)}${i===g.i?' · أنا':''}${p.count!=null?' 🃏'+p.count:g.kind<2?' ⭐'+p.score:g.phase==='hide'&&p.hidden||g.phase==='night'&&p.acted||p.moved||g.phase==='clue'&&p.ready||g.phase==='vote'&&p.voted?' ✓':''}</span>`).join('');
+  let body='';
+  if(g.phase==='wait')body=`<span class="pgArt">${art}</span><b>${desc}</b><small>${min===1?'تقدر تبدأ بروحك أو تنتظر غيرك':min+' إلى 4 لاعبين'} · خلّ أصحابك يضغطون «انضم» قبل ما تبدأ</small>${start}`;
+  else if(g.phase==='done'){
+   const result=g.kind===2?g.players.map((p,i)=>i===g.seeker?'':who(i)+' '+spots[p.spot]).join(' '):g.kind===3?'المخرب '+who(g.spy)+' · السر '+secrets[g.secret]:g.kind===6?'🥷 اللص كان '+who(g.spy):'';
+   body=`<div class="pgEnd">🏆 ${g.kind<2?'كفو! خلّصتوا التحدّي':'الفوز لـ '+g.win.map(who).join(' و ')}</div>${result}${start}`
+  }else body=pgPlay(g,me,who);
+  // Keep other players' progress from replacing a button mid-tap or interrupting the musical cue.
+  const seatsEl=pg.querySelector('.pgSeats');
+  if(seatsEl&&g.phase==='play'&&g.kind<2&&pg.phaseKey===g.kind+'-'+g.level+'-'+me.score){
+   seatsEl.innerHTML=list;return
+  }
+  pg.phaseKey=g.phase==='play'?g.kind+'-'+g.level+'-'+me.score:'';
+  pg.innerHTML=`<h3>${title}</h3><div class="pgSeats">${list}</div>${body}<small>المحادثة يسمعها اللي مشغّل الصوت بالساحة كلها</small>${pgBtn('leave','اطلع من المجموعة','','link')}`
+ }
+ pg.onclick=e=>{
+  const b=e.target.closest('[data-pg]');if(!b)return;
+  const op=b.dataset.pg,id=b.dataset.val,n=+id;
+  if(op==='again')return demo();
+  if(op==='leave'&&table.players.length>1&&!['wait','done'].includes(table.phase)&&!confirm('إذا طلعت تتوقف الجولة. تطلع؟'))return;
+  if(op==='play'){
+   if(table.kind===0){if(n!==table.fruit)return flash('جرّب مرة ثانية '+fruits[table.fruit]);beep(n)}
+   if(table.kind===1){if(repeating)return;beep(n);if(n!==table.tune[table.players[table.i].score])flash('جرّب من أول 👏')}
+  }
+  actPG(op,n,op==='join'?id:undefined)
+ };
+
+// The speaker clocks are independent, so overlapping speech plays in parallel.
+ let listen=false,chat=false,ctx=null,loaded=null,held=null,mic=null,input=null,processor=null,cutoff,tick,mixer,seq=0;
+ const playing=new Map(),lanes=new Map();
  const micBtn=$('#sqMic');
  function choices(){
   $('#sqForm').hidden=!chat;micBtn.hidden=!listen;
   $('#sqChat').textContent=chat?'إيقاف الكتابة':'💬 فتح الكتابة';
   $('#sqListen').textContent=listen?'🔇 كتم الكل':'🔊 استماع';
-  $('#sqNote').textContent=listen?'شخص واحد يتكلم كل مرة · ارفع إصبعك للإيقاف · ١٠ ثواني كحد أقصى':'الصوت مقفّل. تقدر تكتفي بالعبارات والإيموجي.';
+  $('#sqNote').textContent=listen?'يقدرون اثنين يتكلمون مع بعض · اضغط مرة للكلام ومرة ثانية للإيقاف':'الصوت مقفّل. تقدر تكتفي بالعبارات والإيموجي.';
   send('prefs',{listen,chat})
+ }
+ function speakers(){
+  const active=room?.players.filter(p=>speaking.get(p.id)>performance.now())||[];
+  const el=$('#sqSpeaker'),name=active.map(label).join(' و ');
+  el.textContent=name?'🎙 '+name:'';
+  clearTimeout(micBtn.reset);if(name)micBtn.reset=setTimeout(speakers,200)
  }
  function hush(id){
   for(const [src,x] of playing)if(!id||x===id){try{src.stop()}catch{}playing.delete(src)}
-  playAt=0;if(id)speaking.delete(id);else speaking.clear()
+  if(id){lanes.delete(id);speaking.delete(id)}else{lanes.clear();speaking.clear()}
+  speakers()
  }
  function release(){
-  held=null;clearTimeout(cutoff);
+  const turn=held;held=null;clearTimeout(cutoff);clearInterval(tick);
+  if(turn?.requested)send('micStop',{seq:turn.seq});
   mic?.getTracks().forEach(t=>t.stop());mic=null;input?.disconnect();input=null;
   if(processor){processor.port.onmessage=null;processor.disconnect();processor=null}
-  micBtn.textContent='🎙 اضغط مطوّل للكلام';micBtn.classList.remove('hot')
+  micBtn.textContent='🎙 تكلّم ٥ ثواني';micBtn.classList.remove('hot');micBtn.setAttribute('aria-pressed','false')
  }
  function stopAudio(){
-  release();hush();ctx?.close().catch(()=>{});ctx=null;loaded=null;listen=chat=false
+  release();hush();ctx?.close().catch(()=>{});ctx=null;mixer=null;loaded=null;listen=chat=false
  }
  function receiveVoice(data){
   if(!listen||!ctx||document.hidden||data.byteLength!==2561)return;
   const bytes=new Uint8Array(data),p=room.players.find(x=>x.slot===bytes[0]);
   if(!p||muted.has(p.id)||blocks.has(p.id))return;
-  const now=ctx.currentTime;if(playAt>now+.45)return;
+  if(ctx.state!=='running'){ctx.resume().catch(()=>{});return}
+  const now=ctx.currentTime;
+  let lane=lanes.get(p.id);
+  if(!lane||now-lane.last>1){
+   lane={next:0,last:now,delay:.15};lanes.set(p.id,lane)
+  }
+  // Preserve packet order within one voice. Refill after a gap instead of inserting
+  // a new pause at every arrival. Bound backlog during extended network stalls.
+  if(lane.next<now+.006){
+   if(lane.next)lane.delay=Math.min(.29,lane.delay+.045);
+   lane.next=now+lane.delay
+  }
+  lane.last=now;if(lane.next-now>.75)return;
   const audio=ctx.createBuffer(1,1280,16000),samples=audio.getChannelData(0),pcm=new Int16Array(data.slice(1));
   for(let i=0;i<1280;i++)samples[i]=pcm[i]/32768;
-  const src=ctx.createBufferSource();src.buffer=audio;src.connect(ctx.destination);
+  const src=ctx.createBufferSource();src.buffer=audio;src.connect(mixer);
   playing.set(src,p.id);src.onended=()=>playing.delete(src);
-  playAt=Math.max(now+.025,playAt);src.start(playAt);playAt+=.08;speaking.set(p.id,performance.now()+400);
-  $('#sqSpeaker').textContent='🎙 '+label(p);
-  clearTimeout(micBtn.reset);micBtn.reset=setTimeout(()=>$('#sqSpeaker').textContent='',500)
+  src.start(lane.next);lane.next+=audio.duration;
+  speaking.set(p.id,performance.now()+1000*(lane.next-now)+170);speakers()
  }
  const capture=`class Live extends AudioWorkletProcessor{
   constructor(){super();this.a=new Int16Array(1280);this.i=this.f=this.sum=this.n=0}
@@ -3968,33 +4227,54 @@ function walk(x,y){
    }return true
   }
  }registerProcessor('live',Live)`;
- async function talk(id){
-  if(held!==null||!listen||!room||document.hidden)return;
-  const a=ctx,session={id};held=session;
-  micBtn.textContent='لحظة…';
+ function prepare(a){
+  if(!loaded){
+   const url=URL.createObjectURL(new Blob([capture],{type:'application/javascript'}));
+   loaded=a.audioWorklet.addModule(url).finally(()=>URL.revokeObjectURL(url))
+  }
+  return loaded
+ }
+ function openMic(n){
+  const turn=held;
+  if(!turn||!turn.requested||turn.seq!==n||turn.live||!listen||document.hidden)return;
+  try{
+   input=ctx.createMediaStreamSource(mic);processor=new AudioWorkletNode(ctx,'live');
+   turn.live=true;turn.until=performance.now()+5000;
+   processor.port.onmessage=e=>{
+    if(held!==turn||document.hidden||sock?.readyState!==1)return;
+    if(performance.now()>=turn.until)return release();
+    if(sock.bufferedAmount<32000)sock.send(e.data)
+   };
+   input.connect(processor);processor.connect(ctx.destination);
+   micBtn.classList.add('hot');micBtn.setAttribute('aria-pressed','true');
+   const count=()=>{
+    const left=Math.ceil((turn.until-performance.now())/1000);
+    if(left<=0)return release();
+    micBtn.textContent='🔴 تكلّم الحين · '+left+' ث · إيقاف'
+   };
+   clearTimeout(cutoff);cutoff=setTimeout(release,5000);tick=setInterval(count,200);count()
+  }catch{release();flash('تعذّر فتح المايك. جرّب مرة ثانية')}
+ }
+ async function talk(){
+  if(held)return release();
+  if(!listen||!room||document.hidden||!ctx)return;
+  const a=ctx,turn={seq:++seq};held=turn;
+  micBtn.textContent='جاري فتح المايك · إلغاء';
+  cutoff=setTimeout(()=>{release();flash('تأخر فتح المايك، اضغط مرة ثانية')},18000);
   try{
    a.resume().catch(()=>{});
-   const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:false});
-   if(session!==held){stream.getTracks().forEach(t=>t.stop());return}
+   const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1},video:false});
+   if(turn!==held||document.hidden){stream.getTracks().forEach(t=>t.stop());if(turn===held)release();return}
    mic=stream;
-   if(!loaded){
-    const url=URL.createObjectURL(new Blob([capture],{type:'application/javascript'}));
-    loaded=a.audioWorklet.addModule(url).finally(()=>URL.revokeObjectURL(url))
-   }
-   await loaded;if(session!==held)return;
-   input=a.createMediaStreamSource(stream);processor=new AudioWorkletNode(a,'live');
-   processor.port.onmessage=e=>{if(held===session&&!document.hidden&&sock?.readyState===1&&sock.bufferedAmount<16000)sock.send(e.data)};
-   input.connect(processor);processor.connect(a.destination);
-   micBtn.classList.add('hot');micBtn.textContent='🔴 تتكلم للكل · ارفع للإيقاف';
-   cutoff=setTimeout(release,10000)
-  }catch{if(session===held){release();loaded=null;flash('تأكد من إذن المايك وجرّب الضغط مرة ثانية')}}
+   stream.getAudioTracks()[0].onended=()=>{if(held===turn)release()};
+   await Promise.all([prepare(a),a.resume()]);if(turn!==held)return;
+   turn.requested=true;
+   clearTimeout(cutoff);cutoff=setTimeout(()=>{release();flash('ما وصل رد من الساحة، جرّب مرة ثانية')},3500);
+   send('micStart',{seq:turn.seq})
+  }catch{if(turn===held){release();loaded=null;flash('تأكد من إذن المايك وجرّب الضغط مرة ثانية')}}
  }
- micBtn.onpointerdown=e=>{if(e.button===0){e.preventDefault();micBtn.setPointerCapture(e.pointerId);talk(e.pointerId)}};
- micBtn.onpointerup=micBtn.onpointercancel=micBtn.onlostpointercapture=e=>{if(held?.id===e.pointerId)release()};
- micBtn.oncontextmenu=e=>e.preventDefault();
- micBtn.onkeydown=e=>{if(e.code==='Space'&&!e.repeat){e.preventDefault();talk('key')}};
- micBtn.onkeyup=micBtn.onblur=()=>release();
- window.addEventListener('blur',release);
+ micBtn.onclick=talk;
+ window.addEventListener('blur',()=>{if(held?.live)release()});
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&room){release();listen=false;hush();choices()}});
  addEventListener('pagehide',stop);
  addEventListener('pageshow',e=>{if(e.persisted&&cur==='plaza')start()});
@@ -4006,10 +4286,16 @@ function walk(x,y){
  };
  $('#sqListen').onclick=async()=>{
   if(listen){release();listen=false;hush();choices();return}
-  if(!confirm('ممكن تسمع غرباء وكلام مو مناسب. كل اللي مشغّل الاستماع بالساحة يسمعك إذا ضغطت المايك. إذا كنت طفل خذ إذن ولي أمرك. تشغّل الاستماع؟'))return;
+  if(!confirm('ممكن تسمع غرباء وكلام مو مناسب. كل اللي مشغّل الاستماع بالساحة يسمعك ٥ ثواني إذا ضغطت المايك. تقدر توقف بضغطة ثانية. إذا كنت طفل خذ إذن ولي أمرك. تشغّل الاستماع؟'))return;
   try{
    const a=ctx??=new (window.AudioContext||window.webkitAudioContext)();await a.resume();
-   if(ctx===a&&room&&!document.hidden){listen=true;choices()}
+   if(ctx===a&&room&&!document.hidden){
+    if(!mixer){
+     mixer=a.createDynamicsCompressor();mixer.threshold.value=-10;mixer.ratio.value=6;mixer.attack.value=.004;mixer.release.value=.12;mixer.connect(a.destination)
+    }
+    if(a.audioWorklet)prepare(a).catch(()=>{if(ctx===a)loaded=null});
+    listen=true;choices()
+   }
   }catch{flash('تعذّر تشغيل الصوت على هالجهاز')}
  };
 
