@@ -72,9 +72,19 @@ const live=process.argv.includes('--live-test'),safari=process.env.ENGINE==='web
   await a.click(at('cancel'));console.log('Race to five OK');
   const choose=(op,n)=>'[data-pg="'+op+'"]'+(n===undefined?'':'[data-val="'+n+'"]');
   await a.click('#pgToggle');await d.click('#pgToggle');
-  await a.waitForSelector(choose('make'));assert.equal(await a.locator(choose('make')).count(),7);
+  await a.waitForSelector(choose('make'));assert.equal(await a.locator(choose('make')).count(),8);
   const panel=async name=>{if(process.env.SHOTS)await a.locator('#pgPanel').screenshot({path:process.env.SHOTS+'/'+name+'.png'})};
   await panel('menu');
+  await a.click(choose('make',7));await d.click(choose('join'));
+  await a.click(choose('start',6));
+  await d.waitForSelector('.ludoPlay');
+  assert.equal(await d.locator('.ludoTeam').first().locator('span').count(),2);
+  assert(!(await d.isVisible('.ludoRoll')));
+  await a.click('.ludoRoll');await d.waitForSelector('.ludoLog');
+  assert.equal(await d.locator('.ludoLog').textContent(),await a.locator('.ludoLog').textContent());
+  await a.click(choose('leave'));await d.waitForFunction(()=>document.querySelector('.ludoNames')?.innerText.split('🤖').length===4);
+  await d.click(choose('leave'));
+  console.log('Ludo partners, synced roll and host replacement OK');
   await a.click(choose('make',0));await d.click(choose('join'));await a.waitForFunction(()=>document.querySelectorAll('.pgSeats span').length===2);
   await a.click(choose('start',''));await a.waitForSelector('.cart');await panel('fruits');
   await Promise.all([a,d].map(async p=>{
@@ -110,7 +120,7 @@ const live=process.argv.includes('--live-test'),safari=process.env.ENGINE==='web
   assert.equal(await a.locator('.pgSeats span').filter({hasText:'🤖'}).count(),3);
   await a.click(choose('leave'));
   console.log('Mafia night and discussion with two humans, six bots and four-seat card fill OK');
-  console.log('Seven games listed, co-op fruit train, animal sequence and synchronized chase OK');
+  console.log('Eight games listed, co-op fruit train, animal sequence and synchronized chase OK');
   await a.click('#sqPeople');await a.click(at('mute'));await d.click(at('quick',6));await a.waitForTimeout(280);
   assert(!(await a.innerText('#sqLog')).includes('😂'));await a.click(at('endRoom'));await d.waitForSelector(at('retry'));
   assert.deepEqual(errors,[]);console.log('Mute and closing room OK')

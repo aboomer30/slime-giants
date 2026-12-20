@@ -461,11 +461,10 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
 #pgPanel .pgList button:nth-child(2){background:linear-gradient(150deg,#ffe9a4,#ffbd62)}
 #pgPanel .pgList button:nth-child(3){background:linear-gradient(150deg,#bcf2ff,#77b6ff)}
 #pgPanel .pgList button:nth-child(4){background:linear-gradient(150deg,#ffd2de,#fb90c0)}
-#pgPanel .pgList button:last-child{grid-column:1/-1;background:linear-gradient(130deg,#e4d7ff,#b3a8ff)}
 #pgPanel .pgList b{font-size:18px}
 #pgPanel .pgList small{color:#422358;font-size:14px}
 #pgPanel .pgArt{display:block;font-size:36px;line-height:1.15;filter:drop-shadow(0 3px 0 #32174028)}
-#pgPanel .pgList button:last-child .pgArt{font-size:30px}
+#pgPanel .pgList button[data-val="6"] .pgArt{font-size:30px}
 #pgPanel .pgSeats{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
 .pgSeats span{padding:4px 9px;background:#291340;border-radius:14px;font-size:14px;font-weight:700;overflow-wrap:anywhere}
 .pgSeats .mySeat{color:#95ffe0;box-shadow:inset 0 0 0 1px #67ebbf}
@@ -519,6 +518,26 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
 .cityRules summary{cursor:pointer;color:#ffdf89;text-align:center;font-weight:700}
 #citySize{margin-inline:8px;color:white;background:#291341;font:inherit;padding:6px;border-radius:12px}
 @media(min-width:480px){.cityBlocks:has(.home:nth-child(7)){grid-template-columns:repeat(4,minmax(0,1fr))}}
+#pgPanel .pgList button[data-val="6"]{grid-column:1/-1;background:linear-gradient(130deg,#e4d7ff,#b3a8ff)}
+#pgPanel .pgList button[data-val="7"]{grid-column:1/-1;order:-1;background:linear-gradient(105deg,#ffad9e,#ffe084 48%,#75f3cf)}
+#pgPanel .ludoBoard{display:block;width:min(100%,430px);margin:auto;filter:drop-shadow(0 4px #20103980);touch-action:manipulation}
+.ludoPreview .ludoBoard{max-width:min(212px,27dvh)}
+.ludoModes,.ludoPlay{display:grid;gap:8px;min-width:0}
+#pgPanel .ludoModes button{min-height:46px;font-size:17px}
+.ludoNames,.ludoLog,.ludoTeam{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap}
+.ludoTeam{flex:1;border-radius:12px;background:#2b164a;padding:4px;gap:2px}
+.ludoNames span,.ludoLog span{color:#fff7dd;display:flex;align-items:center;justify-content:center;gap:4px;font-size:14px;line-height:1.3;overflow-wrap:anywhere;background:#2b164a;padding:4px 7px;border-radius:10px;font-weight:700}
+.ludoNames span b{color:var(--pawn);font-size:12px}
+.ludoNames i,.ludoLog i{background:var(--pawn);width:12px;height:12px;border-radius:50%;flex:none;box-shadow:inset 1px 2px #fff6}
+.ludoNames .ludoTurn{box-shadow:inset 0 0 0 2px var(--pawn)}
+#pgPanel .ludoRoll{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;font-size:21px;box-shadow:0 4px #1b987e;margin:0 0 5px}
+.ludoCue{line-height:1.3;color:#ffecac;font-size:18px}
+.ludoDie{background:#fff7d9;border-radius:11px;border:2px solid #321949;box-shadow:0 3px #321949;width:42px;height:42px;padding:5px;display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+.ludoDie i{background:#412353;border-radius:50%}
+#pgPanel .ludoPlay .gold{font-size:17px;min-height:44px}
+@keyframes ludoToss{from{transform:translateY(-6px) rotate(-40deg)}to{transform:none}}
+@keyframes ludoPulse{to{stroke:#ffef7b;stroke-width:5}}
+@media(prefers-reduced-motion:no-preference){.ludoDie{animation:ludoToss .24s ease-out}.ludoHalo{animation:ludoPulse .62s infinite alternate}}
 /* Quick access, independent of public room listings */
 .gameShelf,#sqWrap .gameShelf{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:6px 10px;border-radius:16px;background:linear-gradient(105deg,#ffb472,#ffe368);box-shadow:0 4px #b75549;color:#321443;font-size:19px;font-weight:800}
 .gameShelf small,#sqWrap .gameShelf small{font-size:14px;color:#50215d;line-height:1.2;font-weight:700}
@@ -534,8 +553,8 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
 #plaza.solo #pgPanel .pgList button:nth-child(5){background:linear-gradient(135deg,#fff8c5,#ffc88b)}
 #plaza.solo #pgPanel .pgList button:nth-child(6){background:linear-gradient(135deg,#a8eeff,#a4b4ff)}
 #plaza.solo #pgPanel .pgList button:active{transform:translateY(3px)}
-#plaza.solo #pgPanel .pgList button:last-child{min-height:86px}
-#plaza.solo #pgPanel .pgList button:last-child .pgArt{font-size:27px}
+#plaza.solo #pgPanel .pgList button[data-val="6"]{min-height:86px}
+#plaza.solo #pgPanel .pgList button[data-val="6"] .pgArt{font-size:27px}
 @media(min-width:680px){#plaza.solo #sqWrap{max-width:810px}#plaza.solo #pgPanel .pgList{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
@@ -543,7 +562,7 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
 
 <section id="acc" class="scr">
   <div class="acchero"><h1>سلايم العمالقة</h1><p>تسلل لبيوت العمالقة، وسوّ أحلى سلايم.</p></div>
-  <div class="cb" style="padding-bottom:4px"><button class="gameShelf" data-go="games">🎮 الألعاب السبع <small>العب فورًا</small></button></div>
+  <div class="cb" style="padding-bottom:4px"><button class="gameShelf" data-go="games">🎮 الألعاب الثماني <small>العب فورًا</small></button></div>
   <div class="cb" id="accBody" style="padding-top:16px"></div>
 </section>
 
@@ -560,7 +579,7 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
   <button id="syncHub" hidden data-sync-now data-sync-status></button>
   <div class="hero">
     <section id="trailZone" aria-label="خريطة المراحل">
-     <button class="gameShelf" data-go="games">🎮 الألعاب السبع <small>العب فورًا</small></button>
+     <button class="gameShelf" data-go="games">🎮 الألعاب الثماني <small>العب فورًا</small></button>
      <div class="stageLine"><h1 id="hName"></h1><p class="kick" id="hLevel"></p></div>
      <div id="trailHead"><button id="areaPrev" aria-label="المنطقة السابقة">→</button><select id="trailWorld" aria-label="اختر منطقة المراحل"></select><button id="areaNext" aria-label="المنطقة التالية">←</button></div>
      <div id="trailBoard"></div><p id="trailHint" role="status"></p>
@@ -2619,7 +2638,7 @@ function renderMe(){
  const sl=S.sl.slice(0,6),where=secretOf(AID)?'حساب سحابي · انتظر علامة الحفظ قبل تبديل الجهاز. الرقم السري خاص بهذا الجهاز.':inClaude&&AID==='main'?'حسابك ينحفظ في حسابك في Claude بعد.':'حسابك محفوظ على هالجهاز. عشان تلعب فيه من جهاز ثاني، استخدم «انقل حسابي».';
  $('#meBody').innerHTML=`<p class="note">${S.done>=TOTAL?'خلّصت كل المراحل! انت ملك المجرات جميعاً.':`المرحلة الجاية ${nxt} · ${esc(lvInfo(nxt).name)}${S.pend?' · موادك محفوظة بالمختبر':''}`}</p>
  <button class="big" data-go="hub">العب الآن · الخريطة</button>
- <button class="gameShelf" data-go="games">🎮 الألعاب السبع <small>العب فورًا</small></button>
+ <button class="gameShelf" data-go="games">🎮 الألعاب الثماني <small>العب فورًا</small></button>
  ${cloudPanel()}
  ${profileActions()}
  <div id="portalPanel">${panelHTML()}</div>
@@ -3864,7 +3883,7 @@ function nickname(raw){
   if(!$('#sqList')){
    identity();
    entryBox.innerHTML=`<canvas width="720" height="314" aria-label="شاطئ السلايم"></canvas>
-    <button class="gameShelf" data-go="games">🎮 الألعاب السبع <small>العب فورًا</small></button>
+    <button class="gameShelf" data-go="games">🎮 الألعاب الثماني <small>العب فورًا</small></button>
     <section class="sec"><h3>وين نلتقي؟</h3>
     <small>تقدر تختار لقبك من فوق. بالساحات العامة ممكن تقابل غرباء. لا تشارك معلوماتك أو رموز حسابك.</small>
     ${button('createForm','＋ افتح ساحة جديدة','big')}
@@ -4071,7 +4090,8 @@ function walk(x,y){
   ['🕵️‍♀️🔎','مين المخرب؟','لمّح وصوّت واكشف السر',3],
   ['🟨 🟪','بدّلها','طابق اللون أو الرمز',2],
   ['🐯🐰','أكفش','طاردهم أو اهرب من النمر',2],
-  ['🌙🕵️','مافيا المدينة','شرطي، دكتور، مواطنين ومافيا',5]
+  ['🌙🕵️','مافيا المدينة','شرطي، دكتور، مواطنين ومافيا',5],
+  ['🎲 ⭐','لودو السلايم','انحش يا ذيب! فريقين أو سباق فردي',2]
  ];
  const fruits=['🍓','🍌','🍇','🍊'],animals=['🐸','🐥','🐱','🐻'],spots=['🌴','⛺','🛶','⛲','🏰','🌳'];
  const secrets=['🍉','🍌','🍕','🍦','🍎','🥕','🍫','🧀'],clues=['🔴','🟡','🟢','🟤','🍬','🧂','❄️','🔥','⭕','🔺'];
@@ -4080,7 +4100,7 @@ function walk(x,y){
  let solo=null;
  function soloMenu(){
   stop();solo={player:{v:{id:'local'}}};
-  $('#plaza').classList.add('solo');$('#plaza .bar h2').textContent='🎮 الألعاب السبع';
+  $('#plaza').classList.add('solo');$('#plaza .bar h2').textContent='🎮 الألعاب الثماني';
   live.hidden=false;pgShow(true);scrollTo(0,0)
  }
  function soloBack(){
@@ -4101,7 +4121,7 @@ function walk(x,y){
   }
   const apply=action=>run.rules.action([run.player],run.player,action,(_,d)=>updatePG(d),()=>{});
   apply({op,n,turn:turnPG()});
-  if(op==='make')apply({op:'start',n:n===6?citySize:0});
+  if(op==='make'&&n!==7)apply({op:'start',n:n===6?citySize:0});
   back.textContent=table?'الألعاب':'رجوع';
   if(op==='make'||op==='start')scrollTo(0,0)
  }
@@ -4123,6 +4143,7 @@ function walk(x,y){
   if(fresh&&cityActive(table)&&!pg.hidden)pg.scrollIntoView({block:'start'});
   if(fresh&&table.kind!==6&&table.phase==='done')sound('win');
   if(table&&!before)pgShow(true);else renderPG();
+  if(fresh&&table.kind===7&&!pg.hidden&&!solo)pg.scrollIntoView({block:'start'});
   if(fresh&&table.kind===1&&table.phase==='play'&&!pg.hidden)demo()
  }
  function beep(n){
@@ -4215,7 +4236,7 @@ function walk(x,y){
  <p>٥–٧ لاعبين فيهم مافيا واحد، ٨–١٠ فيهم اثنين، ١١–١٢ فيهم ثلاثة. والباقي شرطي ودكتور ومواطنين.</p></details>`;
  function cityPanel(g,who,humans){
   const me=g.players[g.i],night=g.phase==='night',done=g.phase==='done';
-  const leave=pgBtn('leave',solo?'🎮 الألعاب السبع':'اطلع من المجموعة','','link');
+  const leave=pgBtn('leave',solo?'🎮 الألعاب الثماني':'اطلع من المجموعة','','link');
   const count=Math.max(citySize,humans);
   const start=(g.host??(g.i===0))?`<label>عدد اللاعبين مع البوتات <select id="citySize">${Array.from({length:8},(_,j)=>j+5).filter(n=>n>=humans).map(n=>`<option ${n===count?'selected':''}>${n}</option>`).join('')}</select></label>
    ${pgBtn('start',done?'جولة جديدة':'ابدأ المافيا',count,'primary')}`:'<b>ننتظر '+who(0)+' يبدأ</b>';
@@ -4255,17 +4276,140 @@ function walk(x,y){
    ${!solo&&!done&&!discuss?'<small>🔇 الكلام يفتح وقت النقاش بس</small>':''}${cityRules}${footer}`
  }
  pg.onchange=e=>{if(e.target.id==='citySize'){citySize=+e.target.value;renderPG()}};
+ // Slime race. Each gate is a quarter turn from the preceding one.
+ const ludoInk=['#ff6882','#44b6ff','#38dbab','#ffc344'];
+ const ludoNames=['وردي','أزرق','أخضر','ذهبي'];
+ const ludoArc=[[1,6],[2,6],[3,6],[4,6],[5,6],[6,5],[6,4],[6,3],[6,2],[6,1],[6,0],[7,0],[8,0]];
+ function ludoPoint(x,y,c){
+  for(let i=0;i<c;i++)[x,y]=[14-y,x];
+  return [15+30*x,15+30*y]
+ }
+ function pinPoint(c,x,j){
+  if(x<0)return ludoPoint(1.24+2.52*(j%2),1.38+2.35*(j>>1),c);
+  if(x===56)return ludoPoint(6.05+.38*(j%2),6.8+.4*(j>>1),c);
+  if(x>=51)return ludoPoint(x-50,7,c);
+  return ludoPoint(...ludoArc[x%13],(c+Math.floor(x/13))%4)
+ }
+ function ludoBase(){
+  let out='<rect width="450" height="450" rx="24" fill="#47335e"/>';
+  const star='<path d="M0-12 3.5-4 12-4 5 2 7 11 0 6-7 11-5 2-12-4-3.5-4Z" stroke="#53345e" stroke-width="1.5" stroke-linejoin="round" fill="#fff3ad"/>';
+  for(let c=0;c<4;c++){
+   const col=ludoInk[c];
+   out+=`<g transform="rotate(${90*c} 225 225)"><rect x="3" y="3" width="174" height="174" rx="23" fill="${col}"/>
+    <path d="M13 69Q9 13 62 13M160 124Q160 162 114 162" fill="none" stroke="#fff6" stroke-width="7" stroke-linecap="round"/>
+    <rect x="22" y="25" width="136" height="132" rx="34" fill="#fff9e8" stroke="#482552" stroke-width="3"/>
+    <path d="M180 180L225 225 180 270Z" fill="${col}" stroke="#47335e" stroke-width="2"/>`;
+   for(let j=0;j<4;j++){
+    const [x,y]=pinPoint(0,-1,j);
+    out+=`<circle cx="${x}" cy="${y}" r="23" fill="${col}" opacity=".34"/>`
+   }
+   for(const [k,[x,y]] of ludoArc.entries()){
+    out+=`<g transform="translate(${x*30+15} ${y*30+15})"><rect x="-14" y="-14" width="28" height="28" rx="6" fill="${k?'#fff6de':col}"/>
+    ${k===8||k===0?star:k===3?'<path d="M-5-7L4 0-5 7" fill="none" stroke="#b78d8b" stroke-width="4" stroke-linecap="round"/>':''}</g>`
+   }
+   for(let j=1;j<=5;j++)out+=`<rect x="${j*30+1}" y="211" width="28" height="28" fill="${col}" rx="5"/><circle cx="${j*30+15}" cy="225" r="4" fill="#fff9"/>`;
+   out+='</g>'
+  }
+  return out+'<g transform="translate(225 225) scale(1.22)">'+star+'</g>'
+ }
+ const ludoGrid=ludoBase();
+ function raceBoard(g,animate){
+  const stacks=new Map();
+  g.players.forEach(({pins,colour:c},i)=>pins.forEach((x,j)=>{
+   const [px,py]=pinPoint(c,x,j),key=px+','+py;
+   if(!stacks.has(key))stacks.set(key,[]);
+   stacks.get(key).push({i,c,x,j,px,py})
+  }));
+  let pins='';
+  const active=(i,j)=>i===g.owner&&g.options.includes(j);
+  for(const stack of stacks.values()){
+   const count=stack.length,cols=Math.ceil(Math.sqrt(count)),rows=Math.ceil(count/cols);
+   stack.sort((a,b)=>Number(active(a.i,a.j))-Number(active(b.i,b.j)));
+   stack.forEach(({i,c,x,j,px,py},k)=>{
+    const selected=active(i,j),col=ludoInk[c],size=x<0?1.48:x===56?.36:count===1?1:1.22/cols;
+    const dx=px+((k%cols)-(cols-1)/2)*size*24,dy=py+(Math.floor(k/cols)-(rows-1)/2)*size*23;
+    const motion=[];
+    if(animate)for(const [,die,seat,p,from,to] of g.events){
+     if(seat!==i||p!==j)continue;
+     for(let s=from;s<to;s++)motion.push(pinPoint(c,s,j))
+    }
+    motion.push([dx,dy]);
+    const tween=motion.length>1?`<animateTransform attributeName="transform" type="translate" values="${motion.map(v=>v.join(' ')).join(';')}" dur="${Math.min(.52,.085*motion.length)}s" fill="freeze"/>`:'';
+    pins+=`<g transform="translate(${dx} ${dy})" ${selected?'data-pg="play" data-val="'+j+'" style="cursor:pointer"':''}>${tween}
+     <g transform="scale(${size})">
+     ${selected?'<circle class="ludoHalo" r="17" fill="#fff" stroke="#581e7c" stroke-width="3"/>':''}
+     <path d="M-13 5Q-12-13 0-13T13 5Q13 13 0 13T-13 5" fill="${col}" stroke="#37204c" stroke-width="2.4"/>
+     <ellipse cx="-6" cy="-8" rx="3" ry="1.65" transform="rotate(-20 -6 -8)" fill="#fff"/>
+     <circle cx="-7" cy="0" r="1.75" fill="#371d49"/><circle cx="7" cy="0" r="1.75" fill="#371d49"/>
+     <text y="8" font-size="14" font-weight="900" text-anchor="middle" font-family="Arial" fill="#28133b">${j+1}</text>
+     </g></g>`
+   })
+  }
+  return `<svg class="ludoBoard" viewBox="-3 -3 456 456" aria-label="رقعة لودو السلايم" dir="ltr">${ludoGrid}${pins}</svg>`
+ }
+ function ludoDie(value){
+  const dots=[[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]][value-1];
+  return `<span class="ludoDie" aria-label="${value}">${Array.from({length:9},(_,i)=>dots.includes(i)?'<i></i>':'<b></b>').join('')}</span>`
+ }
+ const ludoRules=`<details class="cityRules"><summary>شلون ألعب لودو؟</summary>
+  <p>🎲 اضغط «ارم النرد». تحتاج ٦ عشان تطلّع دبوس. إذا كل دبابيسك الباقية بالبيت، نعطيك لحد ثلاث محاولات بضغطة. الستة تعطيك رمية ثانية، بحد أقصى ثلاث رميات متتالية.</p>
+  <p>اضغط على الدبوس المنوّر أو رقمه تحت الرقعة. إذا عندك حركة وحدة تتحرّك تلقائي. النجوم أمان، وباقي الخانات إذا وصلت لدبوس خصمك تردّه للبيت.</p>
+  <p>🏁 لفّ حول الرقعة وادخل ممر لونك. تحتاج الرقم بالضبط عشان توصل للنجمة بالنص. بالفرق، إذا خلّصت دبابيسك الأربعة، ساعد زميلك بدورك. أول فريق يوصل الثمانية يفوز.</p></details>`;
+ function ludoPanel(g,who,humans,animate){
+  const waiting=g.phase==='wait',done=g.phase==='done',mine=g.turn===g.i;
+  const exit=pgBtn('leave',solo?'🎮 الألعاب الثماني':'اطلع من المجموعة','','link');
+  const head='<h3>لودو السلايم 🎲</h3>';
+  const setup=(g.host??(g.i===0))?`<div class="ludoModes">
+   ${humans===2?pgBtn('start','حنا مع بعض ضد بوتين',6,'primary'):''}
+   ${pgBtn('start',humans===2?'كل واحد مع بوت':'فريقين · ٢ ضد ٢',5,humans===2?'gold':'primary')}
+   <small>أو سباق كل واحد بروحه</small><div class="sqRow">${[2,3,4].filter(n=>n>=humans).map(n=>pgBtn('start',n===2?'لاعبين':n+' لاعبين',n,'gold')).join('')}</div></div>`:
+   '<b>ننتظر '+who(0)+' يختار ويبدأ</b>';
+  if(waiting){
+   const demo={events:[],options:[],players:ludoInk.map((_,colour)=>({colour,pins:[-1,-1,-1,-1]}))};
+   return head+`<div class="ludoPreview">${raceBoard(demo,false)}</div>
+    <b>انحش يا ذيب! وصّل دبابيسك قبل ربعك</b>
+    ${solo?'':'<div class="pgSeats">'+g.players.map((_,i)=>'<span>'+who(i)+'</span>').join('')+'</div><small>خلّ ربعك يضغطون «انضم» قبل البداية</small>'}
+    <small>🤖 البوتات تكمّل العدد الناقص</small>${setup}${ludoRules}${exit}`
+  }
+  const colour=i=>ludoInk[g.players[i].colour],name=i=>who(i)+(i===g.i&&!solo?' (أنا)':'');
+  const seat=i=>`<span class="${!done&&i===g.turn?'ludoTurn':''}" style="--pawn:${colour(i)}"><i></i>${name(i)} <b dir="ltr">${g.players[i].score}/4</b></span>`;
+  const ids=g.players.map((_,i)=>i);
+  const team=t=>ids.filter(i=>g.players[i].colour%2===t).map(seat).join('');
+  const line=g.pairs?`<div class="ludoTeam">${team(0)}</div><div class="ludoTeam">${team(1)}</div>`:ids.map(seat).join('');
+  const draw=g.rolls.at(-1),last=g.events.filter(e=>e[0]===g.i).at(-1);
+  const own=g.players[g.owner],allowed=g.options.length;
+  const next=j=>own.pins[j]<0?'طلّع':own.pins[j]+g.die===56?'وصّل':'حرّك';
+  const notice=done?'':!mine?'دور '+who(g.turn):g.turn!==g.owner?'دورك، ساعد '+who(g.owner):allowed?'اختار دبوسك المنوّر':!g.steps?'أنت تبدأ، طلّع دبوسك بالستة':last?.[3]===-1?'ما في حركة، جرّب مرة ثانية':last?.[6]?'صدت '+last[6]+'! دورك':last?.[5]===56?'وصل دبوسك!':last?.[1]===6&&g.events.length===1?'طلعت ٦! دورك مرة ثانية':'دورك الحين';
+  const action=done?'':allowed?`<div class="sqRow">${ludoDie(g.die)}${g.options.map(j=>pgBtn('play',next(j)+' '+(j+1),j,'gold')).join('')}</div>`:
+    mine?pgBtn('play',ludoDie(draw||6)+'<span>ارم النرد</span>',4,'primary ludoRoll'):'<small>ننتظر رمية أو حركة '+who(g.turn)+'</small>';
+  const status=done?`<div class="pgEnd">🏆 ${g.win.includes(g.i)?(g.pairs?'فاز فريقك!':'فزت!'):'فاز '+g.win.map(who).join(' و ')}</div>`:`<b class="ludoCue" role="status">${notice}</b>`;
+  const log=g.events.map(([actor,d,i,j,from,to,hit])=>`<span style="--pawn:${colour(i)}"><i></i>${who(actor)} ${d}${j===-1?' ×':hit?' 💥':to===56?' 🏁':from===-1?' ↗':''}</span>`).join('');
+  return `<div class="ludoPlay">${head}<div class="ludoNames">${line}</div>${raceBoard(g,animate)}
+   ${status}${action}${done?setup:''}
+   ${g.rolls.length>1?'<small>محاولات البداية · '+g.rolls.join('، ')+'</small>':''}
+   ${log?'<div class="ludoLog">'+log+'</div>':''}
+   <small>لونك ${ludoNames[g.players[g.i].colour]} · ${g.pairs?'زميلك '+who(ids.find(i=>i!==g.i&&g.players[i].colour%2===g.players[g.i].colour%2)):'سباق فردي'} · ⭐ أمان</small>
+   </div>${ludoRules}${exit}`
+ }
  function renderPG(){
   const open=groups.filter(x=>x.open&&x.size<(x.kind===6?12:4)),g=table;
   pgToggle.textContent=pg.hidden?(g?'🎮 ارجع للعبة · '+gamesPG[g.kind][1]:'🎮 ألعاب المجموعات'+(open.length?' · '+open.length+' تنتظر لاعبين':'')):'🌴 شوف الساحة';
   if(pg.hidden)return;
   if(!g){
    const pick=groups.map(x=>`<div class="sqRoom"><div>${gamesPG[x.kind][0]} ${gamesPG[x.kind][1]}<small>${playerName(find(x.id))} · ${x.size} من ${x.kind===6?12:4}</small></div>${x.open&&x.size<(x.kind===6?12:4)?pgBtn('join','انضم',x.id,'primary'):x.open?'مكتملة':'يلعبون'}</div>`).join('');
-   pg.innerHTML=(pick?'<h3>المجموعات</h3>'+pick:'')+(solo?'<b>اضغط على اللعبة وابدأ على طول</b>':'<h3>اختار لعبة</h3><small>افتح مجموعة وانتظر أصحابك أو ابدأ مع بوتات 🤖</small>')+'<div class="pgList">'+gamesPG.map(([art,title,desc,min],i)=>pgBtn('make',`<span class="pgArt">${art}</span><b>${title}</b><small>${desc}</small><small>${solo?(min===1?'العب بروحك':'مع بوتات 🤖'):i===6?'٥ إلى ١٢ لاعب':(min===1?'بروحك أو ':'')+Math.max(2,min)+' إلى 4 لاعبين'}</small>`,i)).join('')+'</div>'+(solo?pgBtn('social',AID?'🎉 العب مع أصحابك بالساحات':'الرجوع للعبة الرئيسية','','primary'):'');
+   pg.innerHTML=(pick?'<h3>المجموعات</h3>'+pick:'')+(solo?'<b>اختار لعبتك</b>':'<h3>اختار لعبة</h3><small>افتح مجموعة وانتظر أصحابك أو ابدأ مع بوتات 🤖</small>')+'<div class="pgList">'+gamesPG.map(([art,title,desc,min],i)=>pgBtn('make',`<span class="pgArt">${art}</span><b>${title}</b><small>${desc}</small><small>${solo?(min===1?'العب بروحك':'مع بوتات 🤖'):i===6?'٥ إلى ١٢ لاعب':(min===1?'بروحك أو ':'')+Math.max(2,min)+' إلى 4 لاعبين'}</small>`,i)).join('')+'</div>'+(solo?pgBtn('social',AID?'🎉 العب مع أصحابك بالساحات':'الرجوع للعبة الرئيسية','','primary'):'');
    return
   }
   const [art,title,desc,min]=gamesPG[g.kind],who=i=>g.players[i].bot?'🤖 '+cityBots[+g.players[i].id.slice(4)]:(solo?'أنت':playerName(find(g.players[i].id))),me=g.players[g.i];
   const humans=g.players.filter(p=>!p.bot).length,lacking=Math.max(0,min-humans);
+  if(g.kind===7){
+   const expanded=pg.querySelector('.cityRules')?.open,changed=pg.ludoStep!==g.steps;
+   pg.ludoStep=g.steps;
+   pg.innerHTML=ludoPanel(g,who,humans,changed&&!matchMedia('(prefers-reduced-motion: reduce)').matches);
+   if(expanded)pg.querySelector('.cityRules').open=true;
+   if(changed&&g.phase==='play'&&g.steps)sound(g.events.some(e=>e[6]||e[5]===56)?'bell':'dig');
+   return
+  }
   if(g.kind===6){
    const expanded=pg.querySelector('.cityRules')?.open;
    pg.innerHTML=cityPanel(g,who,humans);guideControls();
@@ -4296,7 +4440,7 @@ function walk(x,y){
   if(op==='social')return AID?show('plaza'):entry();
   if(op==='leave'&&solo)return soloMenu();
   if(op==='again')return demo();
-  if(op==='leave'&&table.kind!==6&&table.players.length>1&&!['wait','done'].includes(table.phase)&&!confirm('إذا طلعت تتوقف الجولة. تطلع؟'))return;
+  if(op==='leave'&&table.kind!==6&&table.kind!==7&&table.players.length>1&&!['wait','done'].includes(table.phase)&&!confirm('إذا طلعت تتوقف الجولة. تطلع؟'))return;
   if(op==='play'){
    if(table.kind===0){if(n!==table.fruit)return flash('جرّب مرة ثانية '+fruits[table.fruit]);beep(n)}
    if(table.kind===1){if(repeating)return;beep(n);if(n!==table.tune[table.players[table.i].score])flash('جرّب من أول 👏')}
@@ -4506,11 +4650,12 @@ function walk(x,y){
    case 'hit':send(key,{turn:n});break
   }
  };
- return {start,stop,invited,soloMenu}
+ return {start,stop,invited,soloMenu,ludo:()=>playLocal('make',7)}
 })();
 
 function boot(d){
  loadAcc();if(visitRoute())return;
+ if(location.hash==='#ludo'){history.replaceState(null,'',location.pathname+location.search);show('games');return square.ludo()}
  if(location.hash==='#games'){history.replaceState(null,'',location.pathname+location.search);return show('games')}
  if(readPair())return;
  if(d&&d.aid&&d.S&&d.S.v===1&&accOf(d.aid)){AID=d.aid;S=JSON.parse(JSON.stringify(d.S));norm();show('me');cloud();return}

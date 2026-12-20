@@ -9,7 +9,7 @@ const live=process.argv.includes('--live-test'),url='https://slime-giants.pages.
   p.on('websocket',ws=>sockets.push(ws.url()));
   await p.route('**/*',r=>{
    const u=r.request().url().split('#')[0];
-   if(u===url||u===url+'plaza/tables.mjs'||u===url+'plaza/mafia.mjs'){
+   if(u===url||u===url+'plaza/tables.mjs'||u===url+'plaza/mafia.mjs'||u===url+'plaza/ludo.mjs'){
     if(live)return r.continue();
     return r.fulfill({path:u===url?'dist/index.html':'dist/'+u.slice(url.length),contentType:u===url?'text/html':'text/javascript'})
    }
@@ -25,10 +25,14 @@ const live=process.argv.includes('--live-test'),url='https://slime-giants.pages.
    }
   });
   const shot=async n=>{if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/'+n+'.png',fullPage:false})};
-  const menu=async()=>{await p.waitForSelector('#pgPanel .pgList');assert.equal(await p.locator('#pgPanel [data-pg=make]').count(),7)};
+  const menu=async()=>{await p.waitForSelector('#pgPanel .pgList');assert.equal(await p.locator('#pgPanel [data-pg=make]').count(),8)};
   await p.goto(url+'#games');await menu();await shot('list');
-  for(const i of [0,1,2,3,4,5,6]){
-   await p.tap('[data-pg=make][data-val="'+i+'"]');if(i===6){
+  for(const i of [0,1,2,3,4,5,6,7]){
+   await p.tap('[data-pg=make][data-val="'+i+'"]');if(i===7){
+    await p.tap('[data-pg=start][data-val="5"]');await p.waitForSelector('.ludoRoll');
+    await p.tap('.ludoRoll');await p.waitForSelector('.ludoLog');await p.tap('#sqBack');await menu();continue
+   }
+   if(i===6){
     await p.waitForSelector('.city.night');await p.waitForFunction(()=>window.narrated>=1);await shot('mafia');
     assert.equal(await p.locator('.home').count(),8);
     await p.tap('[data-pg=role]');assert((await p.innerText('.cityPrivate')).includes('مخفي'));await p.tap('[data-pg=role]');
@@ -51,7 +55,7 @@ const live=process.argv.includes('--live-test'),url='https://slime-giants.pages.
    await p.tap('#sqBack');await menu()
   }
   assert.equal(await p.evaluate(()=>localStorage.getItem('slime-giants-accounts')),null);
-  console.log('Direct link, all seven games, fruit and Mafia results without profile OK');
+  console.log('Direct link, all eight games, fruit and Mafia results without profile OK');
   await p.tap('#sqBack');await p.tap('[data-isle=quick]');await p.waitForSelector('#hub .gameShelf');
   const save=()=>p.evaluate(()=>localStorage.getItem('slime-giants-v1:main'));
   const before=await save();assert(before);await shot('map');

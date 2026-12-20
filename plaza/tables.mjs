@@ -1,8 +1,9 @@
+import {startLudo,ludoAction,ludoDepart,ludoView} from './ludo.mjs';
 import {startCity,cityAction,cityView,cityDepart} from './mafia.mjs';
 // Small games share the square's connection. Project a separate view for each
 // seat so hidden roles, hiding places and other players' cards stay private.
 const random=n=>Math.floor(Math.random()*n);
-const minimum=[1,1,2,3,2,2,5];
+const minimum=[1,1,2,3,2,2,5,2];
 const between=(v,n)=>Number.isInteger(v)&&v>=0&&v<n;
 const inGroup=(players,id)=>players.filter(p=>p.v.seat?.id===id).sort((a,b)=>a.v.seat.i-b.v.seat.i);
 const seats=group=>group.map(p=>p.v.seat);
@@ -17,8 +18,8 @@ export function leftTable(players,leaver){
  const id=leaver.v.seat?.id;if(!id)return;
  const group=inGroup(players.filter(p=>p!==leaver),id);
  const board=leaver.v.board??group[0]?.v.board,kind=board?.kind;
- if(group.length&&kind===6&&board.roles){
-  cityDepart(board,leaver.v.seat.i);
+ if(group.length&&(kind===6&&board.roles||kind===7&&board.pins)){
+  (kind===7?ludoDepart:cityDepart)(board,leaver.v.seat.i);
   group[0].v.board=board;
   for(const x of group)x.v.seat.id=group[0].v.id;
   delete leaver.v.board;delete leaver.v.seat;
@@ -31,6 +32,7 @@ function start(group,sizeHint){
  const kind=host(group).kind,prev=host(group).seeker;
  reset(group,kind);
  const b=host(group);
+ if(kind===7)return startLudo(b,group.length,sizeHint);
  if(kind===6)return startCity(b,group.length,sizeHint);
  const size=sizeHint===4&&kind>=2?4:minimum[kind];
  b.bots=Array.from({length:Math.max(0,size-group.length)},(_,j)=>({i:group.length+j,score:0}));
@@ -163,6 +165,7 @@ function runBots(group){
 }
 
 function view(group,me){
+ if(host(group).kind===7&&host(group).pins)return ludoView(host(group),group,me.v.seat.i);
  if(host(group).kind===6&&host(group).roles)return cityView(host(group),group,me.v.seat.i);
  group=withBots(group);
  const b=host(group),ps=seats(group),done=b.phase==='done',p=me.v.seat;
@@ -196,7 +199,11 @@ export function action(players,s,d,emit,save){
   group=inGroup(players,t.id);
   if(d.op==='leave')leftTable(players,s);
   else if(d.op==='start'&&group[0]===s&&['done','wait'].includes(host(group).phase))start(group,d.n);
-  else if(d.op==='play'&&(host(group).kind===6?cityAction(host(group),t.i,d.n,d.turn):play(withBots(group),t,d.n,d.turn)))only=t.id;
+  else if(d.op==='play'){
+   const b=host(group),special=b.kind===7?ludoAction:b.kind===6?cityAction:null;
+   if(!(special?special(b,t.i,d.n,d.turn):play(withBots(group),t,d.n,d.turn)))return;
+   only=t.id
+  }
   else return
  }else return;
  if(d.op==='play'||d.op==='start')runBots(group);

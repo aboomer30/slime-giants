@@ -1,0 +1,35 @@
+// Isolated browser, no account or room. Use --live-test to fetch public assets.
+const {webkit,chromium}=require('playwright'),assert=require('node:assert/strict');
+const live=process.argv.includes('--live-test'),base='https://slime-giants.pages.dev/';
+(async()=>{
+ const browser=await (process.env.ENGINE==='webkit'?webkit:chromium).launch();
+ try{
+  const p=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  const errors=[],sockets=[];p.on('pageerror',e=>{errors.push(e.message);console.log(e.message)});p.on('websocket',ws=>sockets.push(ws.url()));
+  await p.route('**/*',r=>{
+   const u=r.request().url().split('#')[0];
+   if(u!==base&&!u.startsWith(base+'plaza/'))return r.abort();
+   if(live)return r.continue();
+   return r.fulfill({path:u===base?'dist/index.html':'dist/'+u.slice(base.length),contentType:u===base?'text/html':'text/javascript'})
+  });
+  const shot=async n=>{if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/'+n+'.png'})};
+  const fits=async()=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await p.goto(base+'#ludo');await p.waitForSelector('.ludoModes');await shot('modes');
+  await p.tap('[data-pg=start][data-val="5"]');await p.waitForSelector('.ludoRoll');
+  await fits();await shot('race');await p.tap('.ludoRoll');await p.waitForSelector('.ludoLog');
+  await p.setViewportSize({width:320,height:660});await fits();
+  for(let i=0;i<50&&!await p.isVisible('.ludoPlay .pgEnd');i++){
+   await p.evaluate(()=>{for(let k=0;k<20;k++){
+    const b=document.querySelector('.ludoPlay button[data-pg=play]');if(!b)break;
+    b.click()
+   }});
+  }
+  await p.waitForSelector('.ludoPlay .pgEnd');await fits();await shot('finish');
+  await p.setViewportSize({width:820,height:1000});
+  await p.tap('[data-pg=start][data-val="2"]');await p.waitForSelector('.ludoRoll');
+  assert.equal(await p.locator('.ludoNames span').count(),2);await fits();await shot('duel');
+  await p.tap('#sqBack');await p.waitForSelector('.pgList');
+  assert.deepEqual(errors,[]);assert.deepEqual(sockets,[]);
+  console.log('Direct Ludo, full team race and duel replay, widths 320, 390 and 820 OK')
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})
