@@ -283,5 +283,11 @@ async function api(req,db,url,env){
 export default {async fetch(req,env){
   const url=new URL(req.url);
   if(!url.pathname.startsWith('/api/'))return env.ASSETS.fetch(req);
+  if(url.pathname==='/api/plaza'){
+    if(url.origin!=='https://slime-giants.pages.dev'||req.headers.get('Origin')!==url.origin||
+       req.method!=='GET'||req.headers.get('Upgrade')?.toLowerCase()!=='websocket')return error(403);
+    const lobby=env.PLAZA.get(env.PLAZA.idFromName('squares-v1'));
+    return lobby.fetch('https://internal/connect',{headers:{Upgrade:'websocket'}});
+  }
   try{return await api(req,env.GIFTS,url,env)}catch{return error(503)}
 }};

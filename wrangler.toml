@@ -5,3 +5,8 @@ compatibility_date = "2026-10-01"
 binding = "GIFTS"
 database_name = "slime-giants-gifts"
 database_id = "751beab6-9824-412c-883f-c29170be3556"
+
+[[durable_objects.bindings]]
+name = "PLAZA"
+class_name = "Square"
+script_name = "slime-giants-plaza"
