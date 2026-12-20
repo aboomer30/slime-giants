@@ -675,8 +675,9 @@ let gtT=0;
 function flash(m){const t=$('#gtoast');t.textContent=m;t.classList.add('show');clearTimeout(gtT);gtT=setTimeout(()=>t.classList.remove('show'),2600)}
 function coinsUI(){if(!S)return;document.querySelectorAll('[data-coins]').forEach(e=>e.textContent=S.coins);document.querySelectorAll('[data-gems]').forEach(e=>e.textContent=S.gems)}
 function show(n){
+ if(n!==cur)stopGuide();
  if(cur==='craft'&&n!=='craft')cancelAnimationFrame(craftRaf);
- if(cur==='play'&&n!=='play'){endStats(LV,false);stopLoop();if(LV?.lesson)window.speechSynthesis?.cancel()}
+ if(cur==='play'&&n!=='play'){endStats(LV,false);stopLoop();}
  cur=n;document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===n));
  coinsUI();
  if(n==='world')worldRender();else if(n==='champ')renderChamp();else if(n==='hub')renderHub();else if(n==='shop')renderShop();else if(n==='craft'){if(!CS||CS.ph==='res')newCS();renderCraft()}else if(n==='coll'){collN=60;renderColl()}else if(n==='myshop'){selSh=-1;renderMyShop()}else if(n==='mp')renderMp();else if(n==='guide')renderGuide();else if(n==='avatar')renderAvatar();else if(n==='closet'){clTry=null;clEmo='';renderCloset()}else if(n==='me')renderMe();else if(n==='acc')renderAcc();
@@ -1353,6 +1354,62 @@ const allP=()=>[LV.p,...LV.others.values()];
 /* مؤثرات محلية لا تتطلب أي تحميل */
 const pref=k=>{try{return localStorage.getItem('sg-'+k)==='yes'}catch{return false}};
 let quiet=pref('quiet'),scary=pref('surprise')&&!matchMedia('(prefers-reduced-motion: reduce)').matches,ac;
+// Locally generated Arabic narration. Only the current control scheme is loaded.
+const guideTracks=()=>[coarse?'slide':'arrows',coarse?'pink':'space','cover','exit'];
+const voiceBank=new Map();
+let guideMuted=pref('guide-muted'),guideClip=null,guideRequest=0;
+function stopGuide(){
+ guideRequest++;
+ if(guideClip){try{guideClip.stop()}catch{}guideClip.disconnect();guideClip=null}
+}
+function guideBuffer(key){
+ if(!ac||quiet||guideMuted)return Promise.resolve(null);
+ if(!voiceBank.has(key)){
+  const job=fetch('guide/'+key+'.mp3',{credentials:'omit'}).then(r=>{
+   if(!r.ok)throw Error('audio');return r.arrayBuffer()
+  }).then(bytes=>ac.decodeAudioData(bytes)).catch(()=>{voiceBank.delete(key);return null});
+  voiceBank.set(key,job)
+ }
+ return voiceBank.get(key)
+}
+function prepareGuide(){
+ if(quiet||guideMuted)return;
+ unlock();if(ac)guideTracks().forEach(guideBuffer)
+}
+async function playGuide(step,level=null){
+ stopGuide();
+ if(quiet||guideMuted||document.hidden)return;
+ unlock();if(!ac)return;
+ const id=guideRequest,screen=cur;
+ const buffer=await guideBuffer(guideTracks()[step]);
+ if(ac.state==='suspended')try{await ac.resume()}catch{return}
+ if(id!==guideRequest||cur!==screen||document.hidden||quiet||guideMuted)return;
+ if(level&&(level!==LV||level.paused||level.over||level.guideStep!==step))return;
+ if(!buffer||ac.state!=='running'){if(!level)flash('تعذّر تشغيل الصوت، جرّب مرة ثانية');return}
+ const clip=ac.createBufferSource();clip.buffer=buffer;clip.connect(ac.destination);
+ clip.onended=()=>{clip.disconnect();if(guideClip===clip)guideClip=null};
+ guideClip=clip;clip.start()
+}
+function guideControls(){
+ for(const btn of document.querySelectorAll('[data-guide-toggle]')){
+  btn.textContent=quiet?'كل الأصوات مكتومة':guideMuted?'شغّل صوت الشرح':'اكتم صوت الشرح';
+  btn.setAttribute('aria-pressed',String(!guideMuted));btn.disabled=quiet
+ }
+ for(const btn of document.querySelectorAll('[data-guide-sample]')){
+  btn.disabled=quiet||guideMuted;
+  btn.textContent=quiet?'شغّل الصوت من الخريطة':guideMuted?'صوت الشرح مكتوم':'اسمع صوت رفيقك'
+ }
+}
+document.addEventListener('click',e=>{
+ if(e.target.closest('[data-guide-toggle]')){
+  guideMuted=!guideMuted;try{localStorage.setItem('sg-guide-muted',guideMuted?'yes':'no')}catch{}
+  stopGuide();guideControls();if(!guideMuted&&cur==='play')prepareGuide()
+ }
+ if(e.target.closest('[data-guide-sample]'))playGuide(0)
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopGuide()});
+window.addEventListener('pagehide',stopGuide);
+
 function switches(){
  $('#sound').textContent=quiet?'الصوت مطفي':'الصوت شغّال';
  $('#fear').textContent=scary?'المفاجأة شغّالة':'بدون خوف';
@@ -1362,10 +1419,10 @@ function unlock(){
  try{if(!quiet){ac??=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume().catch(()=>{})}}catch{}
 }
 document.addEventListener('pointerdown',unlock,true);document.addEventListener('keydown',unlock,true);
-$('#sound').onclick=()=>{quiet=!quiet;switches();unlock();sound('mix')};
+$('#sound').onclick=()=>{quiet=!quiet;if(quiet)stopGuide();switches();guideControls();unlock();sound('mix')};
 $('#fear').onclick=()=>{scary=!scary;switches()};switches();
 function sound(k){
- if(!ac||quiet||document.hidden||ac.state!=='running')return;
+ if(!ac||quiet||document.hidden||ac.state!=='running'||(guideClip&&['dig','walk','bell'].includes(k)))return;
  if(k==='boo'){
   // A short, gentle cartoon squeak, only after opting in to surprises.
   const voice=ac.createOscillator(),vol=ac.createGain(),at=ac.currentTime;
@@ -1601,7 +1658,11 @@ function startLevel(L,mp,mode){
  if(mine){const me=LV;ovShow(vs?`<h2>تحدي: ${esc(info.name)}</h2><p>اللي يجمع نقاط أكثر خلال 3 دقايق يفوز!</p><ol><li>تاخذ من مكان يلمع: 3 نقاط</li><li>تغطيه بالزولية: نقطة</li><li>جوهرة: نقطتين</li><li>تهرب من الباب: نقطتين، وأول واحد يهرب ياخذ نقطة زيادة</li><li>إذا مسكك ${esc(th.giant)}: تخسر 3 نقاط وتطلع</li></ol><p class="mut">نبدأ بعد ثواني…</p>`:`<h2>${esc(info.name)}</h2><p>تلعبون ${mp.length} مع بعض! تسللوا وخذوا من الأماكن اللي تلمع (${info.spots})، غطوا الأثر بالزولية، واهربوا من فتحة الباب. اللي يمسكه ${esc(th.giant)} يطلع ويتفرج، وتربحون إذا هرب ولو واحد منكم.</p><p class="mut">نبدأ بعد ثواني…</p>`);setTimeout(()=>{if(LV===me&&LV.paused){$('#ov').classList.remove('on');LV.paused=false;last=0}},info.tier?5500:2500)}
  else ovShow(`<h2>${esc(info.name)}</h2><p>انت صغير و${esc(th.giant)} عملاق يتمشى بالبيت. تسلل مثل القطوة ولا تخليه يشوفك.</p><ol><li>روح للأماكن اللي تلمع (${info.spots}) واضغط مطوّل: ${esc(th.act)} ب${esc(th.tool)}.</li><li>اضغط مطوّل مرة ثانية عشان تغطي الأثر بالزولية.</li><li>ارجع لفتحة الباب واهرب.</li><li>فيه جواهر مخباية بالبيت قريب من طريق العملاق. خذها إذا تقدر، وتنحسب لك إذا هربت.</li></ol><p class="mut">${coarse?'اسحب بأي مكان بالشاشة عشان تمشي، ولآخر الدائرة تركض. الزر الوردي للحفر والتغطية.':'امش بالأسهم أو WASD، والركض بـShift، والحفر والتغطية بالمسافة أو E.'} الركض والحفر يسوون صوت. اختبي تحت الطاولات والسرير. الضوء الأصفر هو نظر العملاق.</p><div class="row"><button class="big" data-a="start">يلا!</button><button class="ghost" data-a="hub">رجوع</button></div>`);
  if(LV.lesson)ovShow('<h2>خلّنا نلعب!</h2><canvas id="introPet" style="width:100%;height:75px"></canvas><p>اتبع النجوم مع رفيقك، واختبئ إذا قرّب العملاق. إذا شفت اللمعة اضغط مطوّل عشان تاخذ الطين.</p><p class="mut">'+(coarse?'اسحب بإصبعك عشان تمشي.':'تحرّك بالأسهم واستخدم المسافة للحفر.')+'</p><div class="row"><button class="big" data-a="start">يلا!</button><button class="ghost" data-a="hub">رجوع</button></div>');
- if(LV.lesson){const [c,w,h]=fitCanvas($('#introPet'));petArt(c,w/2,h-3,31,worldData().pet,1)}
+ if(LV.lesson){
+  prepareGuide();
+  $('#ov .row').insertAdjacentHTML('beforebegin','<small class="mut">صوت الرفيق مولّد بالذكاء الاصطناعي</small><button type="button" class="link" data-guide-toggle></button>');
+  guideControls();
+  const [c,w,h]=fitCanvas($('#introPet'));petArt(c,w/2,h-3,31,worldData().pet,1)}
  if(info.tier)$('#ov h2').insertAdjacentHTML('afterend','<p style="color:#64f6c2">'+tasks[info.tier]+(info.tier>1&&info.tier<9&&(info.L-1)%20>=15?' ومعاه التحديات اللي تعلّمتها قبل.':'')+'</p>');
  startLoop();
 }
@@ -1621,7 +1682,7 @@ $('#ov').addEventListener('click',e=>{
 });
 $('#quit').addEventListener('click',()=>{if(!LV)return;
  if(MP){ovShow(`<h2>تبي تطلع من الغرفة؟</h2><p>${MP.role==='host'?'انت صاحب الغرفة، إذا طلعت اللعب يخلص للكل.':'بتطلع من اللعب وأصحابك يكملون.'}</p><div class="row"><button class="big" data-a="spect">كمّل</button><button class="ghost" data-a="mpleave">اطلع</button></div>`);return}
- if(LV.over)return;LV.paused=true;ovShow(`<h2>تبي تطلع؟</h2><p>إذا طلعت بتخسر هالمحاولة وترجع تبدأ البيت من أوله.</p><div class="row"><button class="big" data-a="resume">كمّل</button><button class="ghost" data-a="hub">اطلع</button></div>`)});
+ if(LV.over)return;stopGuide();LV.paused=true;ovShow(`<h2>تبي تطلع؟</h2><p>إذا طلعت بتخسر هالمحاولة وترجع تبدأ البيت من أوله.</p><div class="row"><button class="big" data-a="resume">كمّل</button><button class="ghost" data-a="hub">اطلع</button></div>`)});
 function resize(){
  if(cur!=='play')return;
  DPR=Math.min(2,devicePixelRatio||1);const w=innerWidth,h=innerHeight;
@@ -1681,12 +1742,12 @@ function stepGiant(g,dt,live){
 function chase(g,q){g.st='chase';g.tg=q;g.rp=0;tell(q.id,`${g.skin.giant} شافك! يلحقك وهو أسرع منك`,`${g.skin.giant} شاف ${q.name}! يلحقه`);for(const o of LV.gs)if(o!==g&&o.st!=='chase'&&o.st!=='sleep'&&!o.distract){o.st='inv';o.path=bfsPath(LV.m,Math.floor(o.x),Math.floor(o.y),Math.floor(q.x),Math.floor(q.y),gwalk)}}
 function caught(g,q){
  const L=LV;
- if(q===L.p)surprise(g);if(!MP){endStats(L,true);L.over=2;L.ct=0;L.cg=L.surprised?g:null;setTimeout(()=>{if(LV!==L)return;ovShow(`<h2>مسكك ${esc(L.th.giant)}!</h2><p>شافك وهو أسرع منك. خسرت الجولة ولازم تعيد البيت كله من أوله.</p><div class="row"><button class="big" data-a="retry">عيد المرحلة</button><button class="ghost" data-a="hub">ارجع للغرفة</button></div>`)},1000);return}
+ if(q===L.p)surprise(g);if(!MP){stopGuide();endStats(L,true);L.over=2;L.ct=0;L.cg=L.surprised?g:null;setTimeout(()=>{if(LV!==L)return;ovShow(`<h2>مسكك ${esc(L.th.giant)}!</h2><p>شافك وهو أسرع منك. خسرت الجولة ولازم تعيد البيت كله من أوله.</p><div class="row"><button class="big" data-a="retry">عيد المرحلة</button><button class="ghost" data-a="hub">ارجع للغرفة</button></div>`)},1000);return}
  q.caught=true;if(LV.vs)q.pts-=3;g.st='look';g.t=2;g.base=g.a;g.sw=0;g.al=0;g.tg=null;
  tell(q.id,`مسكك ${g.skin.giant}! تقدر تتفرج على أصحابك`,`${L.th.giant} مسك ${q.name}!`);
 }
 function win(){
- const L=LV,I=L.info,gg=L.p.gm;L.over=1;sound('win');
+ const L=LV,I=L.info,gg=L.p.gm;L.over=1;stopGuide();sound('win');
  if(L.weekly)return weeklyDone(L);endStats(L,false);markIsland('escape');
  S.coins+=I.reward;S.gems+=gg;S.pend={L:I.L,ready:false};save();
  ovShow(`<h2>هربت!</h2><p>أخذت <b>${esc(L.th.mat)}</b> وغطيت كل الأثر بالزولية، و${esc(L.th.giant)} ما درى عنك.</p><p class="gain">+${I.reward} عملة${gg?` · <span style="color:#7ef3ff">+${gg} جوهرة</span>`:''}</p><p>الحين روح لطاولة السلايم وسوّ <b>سلايم ${esc(L.th.sl)}</b>. إذا ناقصك غراء أو منشط، مر المتجر أول.</p><div class="row"><button class="big" data-a="craft">طاولة السلايم</button><button class="ghost" data-a="shop">المتجر</button></div>`);
@@ -3141,7 +3202,8 @@ function worldRender(){
   host.innerHTML=wpart('أسرار المختبر · '+secretsSG.filter((_,i)=>a.album&1<<i).length+' / ٨','<small>اجمع المكوّنين مع أي منشط في مختبر اللعبة. أول اكتشاف يعطيك جوهرتين وملصق دائم حتى لو بعت الخلطة. تقدر تعرض ٤ على رف بيتك.</small>'+goIsland('craft','افتح المختبر')+goIsland('shop','اشترِ المكوّنات'))+'<div class="isleGrid">'+secretsSG.map(([n,c,s,b,f],i)=>`<div><canvas data-book="${i}"></canvas><b>${a.album&1<<i?n:'سرّ '+(i+1)}</b><small>${IT[b].n} + ${IT[f].n}</small>${a.album&1<<i?wbtn('display-'+i,a.display&1<<i?'شيله من الرف':'اعرضه','sm ok'):''}</div>`).join('')+'</div>'+wbtn('home','شوف بيتي');
   host.querySelectorAll('canvas').forEach(cv=>{const i=+cv.dataset.book,[c,w,h]=fitCanvas(cv);if(!(a.album&1<<i))cv.style.filter='brightness(.4) grayscale(1)';drawSlime(c,w,h,secretTile(i))})
  }else if(k==='guide'){
-  host.innerHTML=wpart('من البيت إلى محلّك','<p>١. اتبع اللمعة وخذ المادة بالضغط المطوّل. غطّ المكان واهرب من الباب الأخضر.</p><p>٢. جهّز المادة في المختبر، اختر الغراء والمنشط واخلط لين توصل العلامة الخضراء.</p><p>٣. اعرض السلايم في محلّك وبيعه لزبون يطلبه.</p>'+goIsland('guide','وصفات السلايم')+wbtn('atlas','دليل العمالقة')+wbtn('level',S.pend?'كمّل الخلطة':'كمّل اللعب','big'))
+  host.innerHTML=wpart('صوت الرفيق','<button class="big" data-guide-sample></button><button class="ghost" data-guide-toggle></button><small>صوت الرفيق مولّد بالذكاء الاصطناعي. تقدر تكتم الشرح وتخلّي مؤثرات اللعبة شغّالة.</small>')+wpart('من البيت إلى محلّك','<p>١. اتبع اللمعة وخذ المادة بالضغط المطوّل. غطّ المكان واهرب من الباب الأخضر.</p><p>٢. جهّز المادة في المختبر، اختر الغراء والمنشط واخلط لين توصل العلامة الخضراء.</p><p>٣. اعرض السلايم في محلّك وبيعه لزبون يطلبه.</p>'+goIsland('guide','وصفات السلايم')+wbtn('atlas','دليل العمالقة')+wbtn('level',S.pend?'كمّل الخلطة':'كمّل اللعب','big'))
+  guideControls()
  }else if(k==='week')renderWeek(host)
 }
 function visitRoute(){
@@ -3208,13 +3270,15 @@ async function weeklyDone(l){
 function coach(l,force=false){
  if(!l.lesson||l.over||l.paused)return;
  const spot=l.sp[0],near=nearSpot(l.p),step=spot.s===2?3:spot.s===1?2:near?1:0;
- const hints=[coarse?'اسحب الشاشة واتبع النجوم':'امش بالأسهم واتبع النجوم',coarse?'اضغط مطوّل على الزر الوردي':'اضغط مطوّل على المسافة','اضغط مرة ثانية وغطّ الأثر','الحين ارجع للباب الأخضر'];
+ const hints=[coarse?'حرّك إصبعك واتبع النجوم':'تحرّك بالأسهم واتبع النجوم',coarse?'خلّيك ضاغط على الزر الوردي':'خلّيك ضاغط على المسافة','كمّل الضغط وغطّ المكان','كفو! الحين للباب الأخضر'];
  if(l.guideStep!==step||force){
   l.guideStep=step;$('#helper').hidden=false;$('#helper').innerHTML='<span>'+petsSG[worldData().pet][0]+'</span>'+hints[step];
-  if(!quiet){sound('bell');if(window.speechSynthesis&&window.SpeechSynthesisUtterance){
-   const voice=speechSynthesis.getVoices().find(v=>v.lang.startsWith('ar'));
-   if(voice){const u=new SpeechSynthesisUtterance(hints[step]);u.voice=voice;u.lang=voice.lang;u.rate=.94;speechSynthesis.cancel();speechSynthesis.speak(u)}
-  }}
+  if(!quiet&&!guideMuted){
+   if(step===3){
+    // Allow the short cover prompt to finish while the hold gesture continues.
+    setTimeout(()=>{if(l===LV&&cur==='play'&&!l.over&&!l.paused&&l.guideStep===3)playGuide(3,l)},130)
+   }else playGuide(step,l)
+  }
  }
  const [tx,ty]=spot.s===2?l.m.ex:[spot.x,spot.y],sx=Math.floor(l.p.x),sy=Math.floor(l.p.y),key=[sx,sy,step].join('/');
  if(l.guideKey!==key){l.guideKey=key;l.trail=near&&step<3?[]:bfsPath(l.m,sx,sy,tx,ty,(x,y)=>!blockedP(x,y))}
