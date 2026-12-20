@@ -341,6 +341,47 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
 @media(max-width:365px){#hub .brand{display:none}#hub .mechip{margin-left:auto;max-width:42%}#world>.bar h2{font-size:17px}#world>.bar{padding-inline:6px}}
 @media(prefers-reduced-motion:reduce){#mapBox .dest:before{animation:none}}
 
+/* خريطة المراحل */
+#trailZone{width:100%;max-width:485px;margin:auto}
+#trailHead{display:flex;align-items:center;gap:6px;padding:6px 9px 9px}
+#trailHead button{flex:none;min-width:43px;min-height:42px;border-radius:15px;background:#553587;box-shadow:0 3px #180b32;font-size:24px;line-height:1.2}
+#trailHead button:disabled{opacity:.35}
+#trailWorld{min-width:0;flex:1;text-align:center;text-align-last:center;font:inherit;font-size:clamp(14px,3.9vw,17px);font-weight:800;background:#392057;color:#fff3c7;border:1px solid #9574ba;border-radius:14px;height:43px;padding-inline:4px}
+#trailBoard{position:relative;isolation:isolate;aspect-ratio:400/416;overflow:hidden;border-radius:25px;box-shadow:0 5px #120825;direction:ltr;touch-action:manipulation}
+#trailBoard>svg,#trailWalker{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
+#trailWalker{z-index:2}
+.trailPin{display:grid;place-items:center;position:absolute;transform:translate(-50%,-50%);width:15%;aspect-ratio:1;min-width:44px;min-height:44px;touch-action:manipulation}
+.trailPin b{width:80%;aspect-ratio:1;display:grid;place-items:center;font-size:clamp(16px,4.7vw,23px);font-weight:900;letter-spacing:-.4px;line-height:1;background:linear-gradient(#f2eeff,#bdb7da);border-radius:50%;color:#564574;border:3px solid #534170;box-shadow:inset 0 3px #ffffffbb,0 4px #504063,0 7px 3px #43204f47}
+.trailPin b:after{content:"";position:absolute;top:6%;right:4%;width:30%;height:30%;border-radius:50%;background:#59476e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='3' y='7' width='10' height='7' rx='2' fill='white'/%3E%3Cpath d='M5 8V5a3 3 0 016 0v3' fill='none' stroke='white' stroke-width='1.8'/%3E%3C/svg%3E") center/77% no-repeat}
+.trailPin.done b{background:linear-gradient(#85ffe0,#22dbae);border-color:#155963;color:#123d50;box-shadow:inset 0 3px #ffffff88,0 4px #12626c,0 7px 4px #19163544}
+.trailPin.done b:after{content:'✓';font-size:clamp(12px,3.2vw,16px);display:grid;place-items:center;color:white;background:#11615a}
+.trailPin.now b{width:91%;background:linear-gradient(#fff58a,#ffb33a);color:#421c38;border:3px solid #963450;box-shadow:inset 0 4px #fffbb7,0 4px #852240,0 0 0 4px #fff,0 7px 10px #82375577}
+.trailPin.now b:after{display:none}
+.trailPin:active b{transform:translateY(3px)}
+#trailHint{line-height:1.45;min-height:26px;margin:12px 6px 0;color:#f4eaff;font-size:15px;text-align:center}
+#trailHint button{color:#75ffdc;text-decoration:underline;font-weight:800}
+#hub .htxt{padding-top:6px}
+#hub .stageLine{padding:3px 14px 4px;display:flex;justify-content:space-between;align-items:center;gap:7px;flex-wrap:wrap}
+#hub .stageLine #hName{font-size:20px;color:#ffd955}
+#hub #goBtn{padding-inline:8px;margin-bottom:6px}
+#hub .trailActions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#hub .trailActions button{padding:6px 7px;font-size:16px;line-height:1.3}
+#hub #toLab{background:#683ca1}
+#hub #toVillage{background:#41316f}
+#hub #hLevel{font-size:16px}
+#villageTitle{display:flex;align-items:center;justify-content:space-between;max-width:520px;margin:16px auto 6px;padding:0 14px;scroll-margin-top:85px}
+#villageTitle h2{font-size:22px;color:var(--sun)}
+#villageTitle button{font-size:15px}
+#mapBox{border-radius:24px}
+#trailMaterial{font-size:15px;color:#dccbf3;text-align:center}
+#trailMaterial button{font-weight:800;color:#79f4ce;text-decoration:underline;min-height:34px}
+#trailZone,#trailBoard{scroll-margin-top:85px}
+#hub .trailRank{font-size:14px;color:#ffe296}
+.materials{display:grid;gap:7px}.materials select{display:block;color:#fff;background:#251639;max-width:100%}
+@media(min-width:600px){#hub .hero{grid-template-columns:1.36fr 1fr}#trailHead{padding-inline:5px}#hub .htxt{padding-inline:12px}#trailWorld{font-size:15px}}
+@media(max-width:359px){#trailWorld{font-size:13px}#trailHead{gap:4px;padding-inline:5px}#hub .stageLine #hName{font-size:19px}#hub #hLevel{font-size:14px}}
+
+
 </style>
 </head>
 <body>
@@ -362,18 +403,23 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
   <header class="bar"><div class="brand">سلايم العمالقة</div><button class="mechip" data-go="me" aria-label="صفحتي"><i id="meDot"></i><span id="meName"></span></button><claude-people></claude-people><claude-share></claude-share><div class="gems" data-gems>0</div><div class="coins" data-coins>0</div></header>
   <button id="syncHub" hidden data-sync-now data-sync-status></button>
   <div class="hero">
-    <div id="mapBox"></div><canvas id="heroCv" aria-label="رسمة البيت والعملاق"></canvas>
+    <section id="trailZone" aria-label="خريطة المراحل">
+     <div class="stageLine"><h1 id="hName"></h1><p class="kick" id="hLevel"></p></div>
+     <div id="trailHead"><button id="areaPrev" aria-label="المنطقة السابقة">→</button><select id="trailWorld" aria-label="اختر منطقة المراحل"></select><button id="areaNext" aria-label="المنطقة التالية">←</button></div>
+     <div id="trailBoard"></div><p id="trailHint" role="status"></p>
+    </section>
+    <canvas id="heroCv" aria-label="رسمة البيت والعملاق"></canvas>
     <div class="htxt">
-      <p class="kick" id="hLevel">المرحلة 1</p>
-      <h1 id="hName">بيت الطين</h1>
-      <p id="hDesc"></p>
-      <div class="facts" id="hFacts"></div>
-      <button id="goBtn" class="big">ادخل البيت</button>
+      <button id="goBtn" class="big">ادخل المرحلة</button>
+      <div class="trailActions"><button class="ghost" id="toVillage">الجزيرة والمحلات</button><button class="ghost" id="toLab" data-go="craft">المختبر</button></div>
+      <div id="trailMaterial"></div>
       <button class="ghost" data-go="mp">العب مع أصحابك</button>
       <button id="atlasBtn" class="link">تعرّف على العمالقة الـ١٧</button><div class="row"><button class="sm ghost" id="sound"></button><button class="sm ghost" id="fear"></button></div>
     </div>
   </div>
   <nav id="dock" aria-label="الجزيرة"></nav>
+  <div id="villageTitle"><h2>الجزيرة والمحلات</h2><button class="link" id="toTrail">خريطة المراحل ↑</button></div>
+  <div id="mapBox"></div>
   <div class="tiles">
     <button class="tile" style="background:#ffab75" data-go="champ"><svg viewBox="0 0 64 64"><path d="M16 12H5Q4 33 23 33M48 12H59Q60 33 41 33M32 37V52M19 54H45" fill="none" stroke="#321548" stroke-width="6" stroke-linecap="round"/><path fill="#fff5ce" d="M14 6H50V20A18 18 0 0 1 14 20Z"/><path fill="#ff579c" d="M32 10L35 17 43 18 37 24 38 31 32 27 25 31 27 24 21 18 29 17Z"/></svg><span><b>الأبطال</b><br><small>الترتيب وشخصيات اللاعبين وسلايماتهم</small></span></button>
     <button class="tile t1" data-go="shop"><svg viewBox="0 0 64 64"><path d="M6 22 12 8h40l6 14z" fill="#fff"/><path d="M6 22h52v4a6 6 0 0 1-13 0 6 6 0 0 1-13 0 6 6 0 0 1-13 0 6 6 0 0 1-13 0z" fill="#1f0a36"/><rect x="10" y="30" width="44" height="28" rx="3" fill="#fff"/><rect x="16" y="38" width="12" height="20" fill="#1f0a36"/><rect x="34" y="38" width="14" height="10" rx="2" fill="#5ef0bf"/></svg><span><b>المتجر</b><br><small>غراء، منشطات، رغوة، صلصال، جليتر</small></span></button>
@@ -388,7 +434,7 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
     <p class="mut" id="rankNext"></p>
     <div class="ladder" id="ladder"></div>
   </section>
-  <p class="how"><b>طريقة اللعب:</b> ادخل بيت العملاق وانت صغير، تسلل واختبي تحت الطاولات والسرير. روح للمكان اللي يلمع واضغط مطوّل على الزر عشان تاخذ المادة، بعدها اضغط مطوّل مرة ثانية عشان تغطي الأثر بالزولية، وارجع لفتحة الباب. الركض والحفر يسوون صوت والعملاق يسمعه. إذا شافك يلحقك وهو أسرع منك وتخسر الجولة. بعدها اشتر المكونات وسوّ السلايم من المادة اللي أخذتها عشان تفتح المرحلة الجاية. <b>الجواهر:</b> تلقاها مخباية في البيوت وتنحسب لك إذا هربت، وتاخذ 5 جواهر كل ما تطلع مستوى، وجوهرة إذا طلع سلايمك 95% أو أكثر. تصرفها في «خاص بالجواهر» بالمتجر وعلى تطوير محلك. <b>متجري:</b> حط سلايماتك على الرف وبيعها للزباين اللي يطلبونها. <button class="link" data-go="guide">شلون أسوي سلايم؟</button></p>
+  <p class="how"><b>طريقة اللعب:</b> ادخل بيت العملاق وانت صغير، تسلل واختبي تحت الطاولات والسرير. روح للمكان اللي يلمع واضغط مطوّل على الزر عشان تاخذ المادة، بعدها اضغط مطوّل مرة ثانية عشان تغطي الأثر بالزولية، وارجع لفتحة الباب. الركض والحفر يسوون صوت والعملاق يسمعه. إذا شافك يلحقك وهو أسرع منك وتخسر الجولة. بمجرد ما تهرب تنفتح المرحلة الجاية، وتنحفظ المادة في المختبر. سوّ السلايم متى ما تبي. اضغط رقم مرحلة خضراء للتدريب بدون تكرار الجوائز. <b>الجواهر:</b> تلقاها مخباية في البيوت وتنحسب لك إذا هربت، وتاخذ 5 جواهر كل ما تطلع مستوى، وجوهرة إذا طلع سلايمك 95% أو أكثر. تصرفها في «خاص بالجواهر» بالمتجر وعلى تطوير محلك. <b>متجري:</b> حط سلايماتك على الرف وبيعها للزباين اللي يطلبونها. <button class="link" data-go="guide">شلون أسوي سلايم؟</button></p>
 </section>
 
 <section id="shop" class="scr">
@@ -646,7 +692,7 @@ const matSvg=th=>`<svg viewBox="0 0 72 72"><circle cx="36" cy="36" r="34" fill="
 const KEY='slime-giants-v1';
 let S=null,cur='hub';
 const fresh=()=>({v:1,coins:120,done:0,pend:null,inv:{g_white:1,a_borax:1,f_shave:1},sl:[],tot:0,ts:0});
-const norm=()=>{S.inv=S.inv||{};S.sl=S.sl||[];S.gems=S.gems||0;S.perk=S.perk||{};S.shop=S.shop||{sh:[],n:3,sign:0,deco:0,q:[],next:0};S.friends=Array.isArray(S.friends)?S.friends:[];S.look=sanLook(S.look);S.own=S.own&&typeof S.own==='object'&&!Array.isArray(S.own)?S.own:{}};
+const norm=()=>{S.inv=S.inv||{};S.sl=S.sl||[];S.gems=S.gems||0;S.perk=S.perk||{};S.shop=S.shop||{sh:[],n:3,sign:0,deco:0,q:[],next:0};S.friends=Array.isArray(S.friends)?S.friends:[];S.look=sanLook(S.look);S.own=S.own&&typeof S.own==='object'&&!Array.isArray(S.own)?S.own:{};restoreMaterials()};
 function loadLocal(){try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.v===1)return j}catch(e){}return null}
 let dref=null,writing=false,again=false;
 function save(){
@@ -675,7 +721,7 @@ let gtT=0;
 function flash(m){const t=$('#gtoast');t.textContent=m;t.classList.add('show');clearTimeout(gtT);gtT=setTimeout(()=>t.classList.remove('show'),2600)}
 function coinsUI(){if(!S)return;document.querySelectorAll('[data-coins]').forEach(e=>e.textContent=S.coins);document.querySelectorAll('[data-gems]').forEach(e=>e.textContent=S.gems)}
 function show(n){
- if(n!==cur)stopGuide();
+ if(n!==cur){stopGuide();if(cur==='hub')stopTrail()}
  if(cur==='craft'&&n!=='craft')cancelAnimationFrame(craftRaf);
  if(cur==='play'&&n!=='play'){endStats(LV,false);stopLoop();}
  cur=n;document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===n));
@@ -944,20 +990,180 @@ function ensureBasics(){
  const ok=has('ready')||(has('glue')&&has('act'));
  if(!ok&&S.coins<20){if(!has('glue'))S.inv.g_white=(S.inv.g_white||0)+1;if(!has('act'))S.inv.a_laundry=(S.inv.a_laundry||0)+1;save();flash('جدتك عطتك غراء ومنشط ببلاش عشان تكمل')}
 }
+// Escape earns the stage. A material stays available until its own mix is finished.
+function creditEscape(level){
+ if(level!==S.done+1||level>TOTAL)return 0;
+ const rankUp=rankOf(level)>rankOf(S.done),bonus=(rankUp?5:0)+(level===TOTAL?20:0);
+ S.done=level;S.gems+=bonus;return bonus
+}
+function restoreMaterials(){
+ // Older versions kept the last escape in pend until mixing. Its gold was already paid.
+ if(!Number.isInteger(S.done)||S.done<0||S.done>TOTAL)return;
+ if(S.pend?.L===S.done+1)creditEscape(S.pend.L);
+ if(!Array.isArray(S.materials))S.materials=[];
+ const seen=new Set([S.pend?.L]);
+ S.materials=S.materials.filter(v=>{
+  if(!v||!Number.isInteger(v.L)||v.L<1||v.L>S.done||seen.has(v.L))return false;
+  seen.add(v.L);return true
+ });
+ if(!S.pend&&S.materials.length)S.pend=S.materials.shift()
+}
+function keepMaterial(level){
+ if(level!==S.done+1||level>TOTAL)return 0;
+ const material={L:level,ready:false};
+ if(S.pend)(S.materials??=[]).push(material);else S.pend=material;
+ return creditEscape(level)
+}
+function materialCount(){return (S.pend?1:0)+(S.materials?.length||0)}
+function materialMenu(){
+ if(!S.pend)return '';
+ const all=[S.pend,...(S.materials||[])];
+ return `<section class="sec materials"><h3>مواد البيوت · ${all.length}</h3><p class="mut">تقدر تخلطها متى ما تبي. المراحل تفتح بالهروب.</p>
+ ${all.length>1?`<label for="materialChoice">اختر مادة</label><select id="materialChoice" class="inp">${all.map((m,i)=>`<option value="${i}">${m.L} · ${esc(lvInfo(m.L).th.mat)}${m.ready?' ✓':''}</option>`).join('')}</select>`:''}
+ <button class="link" data-go="hub">خريطة المراحل</button></section>`
+}
+$('#craftBody').addEventListener('change',e=>{
+ if(e.target.id!=='materialChoice'||CS.ph!=='pick'||S.inMix)return;
+ const i=Number(e.target.value)-1;
+ if(i<0||!S.materials?.[i])return;
+ [S.pend,S.materials[i]]=[S.materials[i],S.pend];CS.tap=0;save();renderCraft()
+});
+function launchStage(level){
+ if(!Number.isInteger(level)||level<1||level>TOTAL||level>S.done+1||MP)return;
+ startLevel(level)
+}
+function escapeScreen(L){
+ const n=L.info.L,first=n===S.done+1;
+ let gems=0;
+ if(first){
+  markIsland('escape');gems=L.p.gm+keepMaterial(n);S.gems+=L.p.gm;S.coins+=L.info.reward;save();coinsUI()
+ }
+ const next=Math.min(TOTAL,S.done+1),finished=S.done===TOTAL;
+ const promoted=first&&rankOf(n)>rankOf(n-1);
+ const title=first&&n===TOTAL?'مبروك! خلّصت ٢٠٠ مرحلة':`هربت من المرحلة ${n}!`;
+ const loot=first?`<p class="gain">+${L.info.reward} ذهب${gems?' · +'+gems+' جواهر':''}</p>${promoted?`<p>ترقّيت إلى ${RANKS[rankOf(n)][1]}!</p>`:''}<p>حفظنا ${esc(L.th.mat)} بالمختبر، تقدر تخلطها بعدين.</p>`:'<p>هذي إعادة للتدريب. تقدّمك ومقتنياتك محفوظة.</p>';
+ ovShow(`<h2>${title}</h2>${loot}${finished?'':`<button class="big" data-a="next">ادخل المرحلة ${next} · ${esc(lvInfo(next).name)}</button>`}
+ <button class="${finished?'big':'ghost'}" data-a="hub">خريطة المراحل</button>
+ <button class="link" data-a="craft">طاولة السلايم · اختياري</button>`)
+}
+
+/* A winding route of 20 houses per area. Each button and the walker use the same geometry. */
+const trailAreas=[
+ ['وادي الطين','#65cdf3','#b7ee85','#5ec696','#209477'],
+ ['جزر البطّات','#3dafe9','#fff2a1','#f1a368','#f57565'],
+ ['غابة الظلال','#414483','#9589ec','#594b9a','#4dd8d4'],
+ ['جبل المفاتيح','#42c6d1','#ffcf98','#e7797c','#89539e'],
+ ['تلال الجرو','#85cffa','#f4f183','#91d16a','#48a365'],
+ ['مدينة الليزر','#4657bb','#70ebea','#507ec8','#7548a0'],
+ ['وادي الأحلام','#605fca','#f8c2ec','#c687e9','#775bbf'],
+ ['بحيرة السلايم','#45b6e4','#90ffe4','#25c5a8','#228995'],
+ ['صحراء الوقت','#fc879a','#ffe792','#ec875e','#b25d6c'],
+ ['مملكة المجرّات','#2d2155','#b293eb','#6058b1','#da76ee']
+];
+const trailNext=()=>Math.min(TOTAL,S.done+1);
+const areaOf=n=>Math.floor((n-1)/TIER);
+let trailArea=0,trailFrame=0,trailToken=0,arrival=null;
+function stopTrail(){
+ cancelAnimationFrame(trailFrame);trailToken++;
+}
+function trailPoint(z){
+ const i=clamp(Math.floor(z),0,19),r=Math.floor(i/4),offset=i%4,dir=r%2?1:-1;
+ const x=(dir>0?67:333)+dir*(offset*88.66667),y=371-r*76;
+ const f=z-i;
+ if(offset===3)return [x+dir*32*Math.sin(f*PI),y-76*(.5-.5*Math.cos(f*PI))];
+ return [x+dir*88.66667*f,y+Math.sin(f*PI)*5*(offset===1?1:-1)]
+}
+function trailLand(a){
+ const [name,sea,top,base,leaf]=trailAreas[a],random=rngf(801+a),route=[];
+ const dot=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+ const tree=(x,y,z)=>`<g transform="translate(${x} ${y}) scale(${z})"><ellipse rx="19" ry="6" fill="#20424833"/><path d="M0 1V-22" stroke="#99506a" stroke-width="6"/><path d="M-17-19Q-16-46 0-51Q15-49 17-19Q13-8 0-8Q-15-9-17-19" fill="${leaf}" stroke="#18244d35" stroke-width="2"/>${dot(-5,-33,9,'#dcffdb5e')}${dot(-7,-35,4,'#fff9bd88')}</g>`;
+ for(let i=0;i<=19*10;i++)route.push(trailPoint(i/10).map(v=>v.toFixed(1)).join(','));
+ const shape='M27 93Q14 52 80 40Q115 0 185 26Q260 2 324 34Q395 39 370 110Q409 160 372 200Q402 244 375 285Q406 325 373 369Q359 414 274 394Q217 419 160 394Q66 416 29 377Q-6 335 28 290Q-8 241 25 204Q0 131 27 93Z';
+ const count=Math.max(0,Math.min(19,S.done-a*TIER));
+ const road=(color,width,points,pattern='')=>`<polyline points="${points.join(' ')}" stroke="${color}" fill="none" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" ${pattern}/>`;
+ return art(`<defs><linearGradient x2="0" y2="1" id="trailGrass"><stop stop-color="${top}"/><stop offset="1" stop-color="${base}"/></linearGradient></defs>
+ <rect width="400" height="416" fill="${sea}"/>
+ ${Array.from({length:44},()=>`<path d="M${~~(random()*400)} ${~~(random()*416)}q6 4 12 0t12 0" fill="none" stroke="#fff8" stroke-width="2"/>`).join('')}
+ <path d="${shape}" stroke="#ffffffb0" stroke-width="20" fill="none"/>
+ <path d="${shape}" stroke="#ffda94" stroke-width="12" fill="url(#trailGrass)"/>
+ ${Array.from({length:105},()=>dot(41+~~(random()*318),52+~~(random()*330),1+random()*2,random()>.5?'#fff7ad':'#20276827')).join('')}
+ ${[[35,77,.8],[106,50,.69],[127,39,.66],[215,49,.58],[357,57,.8],[376,88,.6],[177,126,.56],[278,129,.79],[28,171,.8],[114,202,.77],[207,202,.48],[362,240,.93],[282,278,.74],[199,278,.62],[30,323,.67],[111,355,.62],[27,381,.61],[370,387,.62]].map(q=>tree(...q)).join('')}
+ ${road('#94583e55',25,route)}${road('#ffdf9f',20,route)}${road('#fff6cd',4,route,'stroke-dasharray="5 9"')}
+ ${count?road('#0d9578',15,route.slice(0,count*10+1))+road('#a9ffe7',4,route.slice(0,count*10+1),'stroke-dasharray="5 9"'):''}
+ <g transform="translate(291 33)" stroke="#793752" stroke-width="2.8" stroke-linejoin="round"><path d="M-18-2V17H18V-2L0-18Z" fill="#fff2c2"/><path d="M-25 1L0-22L25 1L21 6L0-12L-21 6Z" fill="#ff7091"/><path d="M-6 17V8Q0-4 6 8V17" fill="#8d5065"/></g>
+ ${[[-5,5],[1,-6],[8,4]].map(([x,y])=>dot(185+x,29+y,5,'#ffdc5b')).join('')}
+ `,'0 0 400 416')
+}
+function trailWalk(from,to,arrive){
+ stopTrail();
+ const token=trailToken,cv=$('#trailWalker'),c=cv.getContext('2d'),start=performance.now(),id=AID;
+ const ms=reduceWorld.matches||from===to?0:Math.min(1450,320+Math.abs(to-from)*125);
+ const moving=ms>0;
+ function frame(now){
+  if(token!==trailToken||cur!=='hub'||AID!==id||!cv.isConnected)return;
+  const f=ms?clamp((now-start)/ms,0,1):1,z=from+(to-from)*f;
+  const [x,y]=trailPoint(z),[nextX,nextY]=trailPoint(clamp(z+Math.sign(to-from)*.06,0,19));
+  const walk=moving&&f<1;
+  c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,400,416);
+  drawKid(c,x,y-23,41,walk?Math.atan2(nextY-y,nextX-x):PI/2,now/92,walk,myCol(),S.look);
+  petArt(c,x+(x>327?-25:25),y-24,10,worldData().pet,now/1000,petStage());
+  if(walk)trailFrame=requestAnimationFrame(frame);else arrive?.()
+ }
+ frame(start)
+}
+function trailHint(message=''){
+ const el=$('#trailHint');
+ if(message)el.textContent=message;
+ else el.textContent=trailArea===areaOf(trailNext())?'اضغط الرقم الذهبي للعب، أو الأخضر للإعادة':'';
+ if(trailArea!==areaOf(trailNext()))el.append(' ',Object.assign(document.createElement('button'),{textContent:'ارجع لمرحلتي',onclick:()=>drawRoute(areaOf(trailNext()))}))
+}
+function drawRoute(a,enterFrom=null){
+ stopTrail();trailArea=clamp(a,0,trailAreas.length-1);
+ const start=trailArea*TIER,next=trailNext();
+ $('#trailWorld').value=String(trailArea);
+ $('#areaPrev').disabled=!trailArea;$('#areaNext').disabled=trailArea===trailAreas.length-1;
+ let html=trailLand(trailArea);
+ for(let i=0;i<TIER;i++){
+  const [x,y]=trailPoint(i),level=start+i+1,done=level<=S.done,current=level===next&&!done;
+  const label=done?'أعد':current?'ادخل':'مقفلة';
+  html+=`<button class="trailPin ${done?'done':current?'now':'locked'}" data-stage="${level}" style="left:${x/4}%;top:${y/4.16}%" aria-label="${label} المرحلة ${level} · ${esc(lvInfo(level).name)}" ${current?'aria-current="step"':''}><b>${level}</b></button>`
+ }
+ $('#trailBoard').innerHTML=html+'<canvas id="trailWalker" width="800" height="832" aria-hidden="true"></canvas>';
+ if(next>start){
+  const end=Math.min(19,next-start-1);
+  trailWalk(enterFrom==null?end:clamp(enterFrom-start-1,0,19),end)
+ }
+ trailHint(next<=start?`منطقة مقفلة · خلّص المرحلة ${start} أول.`:S.done===TOTAL?'خلّصت كل المراحل! اختار أي رقم للإعادة.':'')
+}
+$('#areaPrev').onclick=()=>drawRoute(trailArea-1);
+$('#areaNext').onclick=()=>drawRoute(trailArea+1);
+$('#trailWorld').innerHTML=trailAreas.map(([name],a)=>`<option value="${a}">${name} · &#x2066;${a*TIER+1} – ${(a+1)*TIER}&#x2069;</option>`).join('');
+$('#trailWorld').onchange=e=>drawRoute(+e.target.value);
+$('#trailBoard').onclick=e=>{
+ const b=e.target.closest('[data-stage]');if(!b||cur!=='hub')return;
+ const level=+b.dataset.stage,first=trailArea*TIER+1;
+ if(level>trailNext()){drawRoute(trailArea);trailHint(`المرحلة ${level} مقفلة · اهرب من ${level-1} أول.`);return}
+ trailHint(`${level<=S.done?'إعادة':'دخول'} المرحلة ${level} · ${lvInfo(level).name}`);
+ trailWalk(Math.min(TIER-1,trailNext()-first),level-first,()=>launchStage(level))
+};
+$('#toVillage').onclick=()=>$('#villageTitle').scrollIntoView({behavior:reduceWorld.matches?'instant':'smooth'});
+$('#toTrail').onclick=()=>{drawRoute(areaOf(trailNext()));scrollTo({top:0,behavior:reduceWorld.matches?'instant':'smooth'})};
+$('#trailMaterial').onclick=e=>{const b=e.target.closest('[data-repeat]');if(b)launchStage(+b.dataset.repeat)};
+function routeHub(){
+ const n=trailNext(),last=S.done,finished=last===TOTAL,info=lvInfo(n);
+ $('#hName').textContent='خريطة المراحل';$('#hLevel').textContent=finished?'خلّصت ٢٠٠ مرحلة!':`أنجزت ${last} من ${TOTAL}`;
+ $('#goBtn').textContent=finished?'أعد المرحلة 200':`ادخل المرحلة ${n} · ${info.name}`;
+ const count=materialCount();
+ $('#toLab').textContent=S.inMix?'كمّل خلطتك':count?`المختبر (${count})`:'المختبر';
+ $('#trailMaterial').innerHTML=(last?`<button data-repeat="${last}">أعد المرحلة ${last} · ${esc(lvInfo(last).name)}</button>`:'')+(count?'<div>موادك محفوظة · اخلطها متى ما تبي</div>':'');
+ $('#tCraft').textContent=count?'مواد البيوت · '+count:'اخلط وسوّ سلايمك';
+ drawRoute(areaOf(n),arrival?.id===AID?arrival.level:Math.max(1,last));arrival=null;
+ return info
+}
+
 function renderHub(){
  ensureBasics();coinsUI();
- const L=Math.min(S.done+1,TOTAL),info=lvInfo(L),th=info.th,go=$('#goBtn');
- $('#hLevel').textContent=S.done>=TOTAL?'خلّصت كل المراحل':`المرحلة ${L} من ${TOTAL} · مستوى ${RANKS[info.tier][1]}`;
- $('#hName').textContent=info.name;
- let desc,btn;
- if(S.done>=TOTAL){desc='انت ملك المجرات جميعاً. ما في مستوى أعلى من كذا.';btn='شوف مجموعتك'}
- else if(S.pend){const pi=lvInfo(S.pend.L);desc=`عندك ${pi.th.mat} من ${pi.name}. روح طاولة السلايم وسوّ سلايم ${pi.th.sl} عشان تفتح المرحلة الجاية.`;btn='روح طاولة السلايم'}
- else{desc=`تسلل ل${info.name} وانت صغير مثل القطوة. ${th.act} ب${th.tool}، غطّ الأثر بالزولية واهرب قبل لا يشوفك ${th.giant}. إذا شافك يلحقك وهو أسرع منك.`;btn='ادخل البيت'}
- if(L===TOTAL&&!S.pend&&S.done<TOTAL)desc='آخر مرحلة! '+desc;
- $('#hDesc').textContent=desc;go.textContent=btn;
- const stars=1+Math.min(4,Math.floor(info.tier/2));
- $('#hFacts').innerHTML=[`العمالقة: ${info.giants}`,`الأماكن: ${info.spots}`,`الصعوبة: ${'●'.repeat(stars)}${'○'.repeat(5-stars)}`].map(t=>`<span>${t}</span>`).join('');
- $('#tCraft').textContent=S.pend?`عندك ${lvInfo(S.pend.L).th.mat} تنتظرك`:'اخلط وسوّ سلايمك';
+ const info=routeHub();
  $('#tColl').textContent=`${S.tot} سلايم`;
  $('#meDot').style.background=myCol();$('#meName').textContent=S.name||'';
  shopTick();$('#tShop').textContent=S.shop.q.length?`${S.shop.q.length} زباين ينتظرونك`:'بيع سلايماتك للزباين';
@@ -988,11 +1194,7 @@ function drawHero(th){
  drawGiant(c,w*.76,h*.92,Math.min(h*.78,w*.44),th,PI,0,'');
  drawKid(c,hx0+hw*.97,h*.9,h*.17,PI,0,false,myCol(),sanLook(S.look));
 }
-$('#goBtn').addEventListener('click',()=>{
- if(S.done>=TOTAL)return show('coll');
- if(S.pend)return show('craft');
- startLevel(S.done+1);
-});
+$('#goBtn').addEventListener('click',()=>launchStage(trailNext()));
 
 /* ---------- المتجر ---------- */
 let tab='glue';
@@ -1044,11 +1246,11 @@ function renderCraft(){
  cancelAnimationFrame(craftRaf);
  const b=$('#craftBody');
  if(CS.ph==='pick'){
-  const pend=S.pend,pi=pend?lvInfo(pend.L):null,inf=CS.info&&IT[CS.info];let h='';
+  const pend=S.pend,pi=pend?lvInfo(pend.L):null,inf=CS.info&&IT[CS.info];let h=materialMenu();
   h+=`<button class="ghost" data-isle="album">أسرار المختبر</button><button class="big pink" data-go="guide">الوصفات: شلون أسوي سلايم؟</button>`;
   if(!S.tot)h+=`<p class="note">أول مرة؟ اضغط «الوصفات» واختار أي وصفة، ونجهز لك المكونات بضغطة.</p>`;
   if(pend){h+=`<div class="matc">${matSvg(pi.th)}<div><b>${esc(pend.ready?pi.th.prepd:pi.th.mat)}</b><span>${pend.ready?'جاهزة تنحط بالسلايم':'أخذتها من '+esc(pi.name)+'. جهّزها أول.'}</span>${pend.ready?'':`<button class="btn2" id="prep">${esc(pi.th.prep)} (${CS.tap}/${PREP})</button><div class="prog"><i style="width:${CS.tap/PREP*100}%"></i></div>`}</div></div>`}
-  else h+=`<p class="note">ما عندك مادة مسروقة. تقدر تسوي سلايم للمتعة، بس عشان تفتح المرحلة الجاية لازم تدخل البيت وتاخذ منه أول.</p>`;
+  else h+=`<p class="note">تقدر تخلط بدون مادة بيت. وإذا تبي مادة خاصة، اهرب من بيت جديد.</p>`;
   const isR=CS.base&&IT[CS.base].cat==='ready';
   h+=`<div class="info">${inf?icon(inf)+`<span><b>${esc(inf.n)}</b><br>${esc(infoTxt(inf))}</span>`:'<span>اضغط على أي مكون عشان تعرف شنو يسوي في السلايم.</span>'}</div>`;
   h+=sec('1. الأساس','لازم: غراء أو سلايم جاهز',owned('glue','ready'),'base',1);
@@ -1086,7 +1288,7 @@ function renderCraft(){
   };craftRaf=requestAnimationFrame(tick);
  }else{
   const R=CS.res;
-  b.innerHTML=`<div class="res"><canvas id="resCv"></canvas><h2>${esc(R.s.n)}</h2><p class="mut">${esc(R.s.sub)}</p><p>الجودة: <b>${R.s.q}%</b> · ${esc(R.lab)}</p><p class="gain">+${R.coins} عملة${R.gems?` · <span style="color:#7ef3ff">+${R.gems} جوهرة</span>`:''}</p>${R.lv?`<p>خلّصت المرحلة ${R.lv}! انفتحت المرحلة الجاية.</p>`:''}<div class="row" style="width:100%"><button class="big" data-go="hub">${R.lv?'المرحلة الجاية':'رجوع للغرفة'}</button><button class="ghost" data-go="coll">مجموعتي</button></div></div>`;
+  b.innerHTML=`<div class="res"><canvas id="resCv"></canvas><h2>${esc(R.s.n)}</h2><p class="mut">${esc(R.s.sub)}</p><p>الجودة: <b>${R.s.q}%</b> · ${esc(R.lab)}</p><p class="gain">+${R.coins} عملة${R.gems?` · <span style="color:#7ef3ff">+${R.gems} جوهرة</span>`:''}</p>${R.lv?`<p>استخدمت مادة المرحلة ${R.lv}.</p>`:''}${S.pend?'<button class="ghost" data-go="craft">اخلط مادة ثانية</button>':''}<div class="row" style="width:100%"><button class="big" data-go="hub">خريطة المراحل</button><button class="ghost" data-go="coll">مجموعتي</button></div></div>`;
   const[c,w,hh]=fitCanvas($('#resCv'));let tm=0,last=0;
   const tick=ts=>{craftRaf=requestAnimationFrame(tick);tm+=Math.min(.05,(ts-(last||ts))/1000);last=ts;drawSlime(c,w,hh,R.s,tm)};craftRaf=requestAnimationFrame(tick);
  }
@@ -1136,14 +1338,10 @@ function finishMix(){
  if(v>=lo&&v<=hi){q=Math.round(100-Math.abs(v-M.c)/(M.w/2)*15);lab='مضبوط'}
  else{const o=v<lo?lo-v:v-hi;q=Math.max(40,Math.round(80-o*200));lab=v<lo?'يلصق شوي':'قاسي شوي'}
  if(M.r)q=Math.max(q,90);
- const s={...M.s,q};let coins=3,lv=0;const before=rankOf(S.done);
- if(S.pend&&S.pend.ready){lv=S.pend.L;s.l=lv;coins=Math.round((15+lv*.25)*q/100)+5;S.done=Math.max(S.done,lv);S.pend=null}
- let gems=q>=95?1:0;if(rankOf(S.done)>before)gems+=5;if(lv===TOTAL)gems+=20;sound('win');S.sl.unshift(s);if(S.sl.length>300)S.sl.length=300;delete S.inMix;markIsland('mix');discover(s);S.tot++;S.coins+=coins;S.gems+=gems;save();coinsUI();
+ const s={...M.s,q};let coins=3,lv=0;
+ if(S.pend&&S.pend.ready){lv=S.pend.L;s.l=lv;coins=Math.round((15+lv*.25)*q/100)+5;S.pend=S.materials?.shift()||null}
+ let gems=q>=95?1:0;sound('win');S.sl.unshift(s);if(S.sl.length>300)S.sl.length=300;delete S.inMix;markIsland('mix');discover(s);S.tot++;S.coins+=coins;S.gems+=gems;save();coinsUI();
  CS.res={s,coins,lv,lab,gems};CS.ph='res';renderCraft();scrollTo(0,0);
- const after=rankOf(S.done);
- const pop=h=>setTimeout(()=>{$('#gov').innerHTML=`<div class="card" style="text-align:center">${h}<button class="big" data-close>حلو!</button></div>`;$('#gov').classList.add('on')},700);
- if(lv===TOTAL)pop(`<h2>خلّصت اللعبة!</h2><p>سرقت قلب المجرة وسويت سلايم ملك المجرات. خلّصت 200 مرحلة.</p><p class="gain" style="color:#7ef3ff">+20 جوهرة</p><p class="rankbig">ملك المجرات جميعاً</p>`);
- else if(after>before)pop(`<h2>ترقيت!</h2><p>صار مستواك</p><p class="rankbig">${RANKS[after][1]}</p><p class="gain" style="color:#7ef3ff">+5 جواهر</p><p class="mut">المراحل الجاية أصعب: العمالقة أسرع ويشوفون أبعد.</p>`);
 }
 
 /* ---------- الوصفات ---------- */
@@ -1663,6 +1861,7 @@ function startLevel(L,mp,mode){
   $('#ov .row').insertAdjacentHTML('beforebegin','<small class="mut">صوت الرفيق مولّد بالذكاء الاصطناعي</small><button type="button" class="link" data-guide-toggle></button>');
   guideControls();
   const [c,w,h]=fitCanvas($('#introPet'));petArt(c,w/2,h-3,31,worldData().pet,1)}
+ if(!mp&&!LV.weekly&&L<=S.done)$('#ov h2').insertAdjacentHTML('afterend','<p class="kick">إعادة المرحلة '+L+' للتدريب · بدون تكرار المكافأة</p>');
  if(info.tier)$('#ov h2').insertAdjacentHTML('afterend','<p style="color:#64f6c2">'+tasks[info.tier]+(info.tier>1&&info.tier<9&&(info.L-1)%20>=15?' ومعاه التحديات اللي تعلّمتها قبل.':'')+'</p>');
  startLoop();
 }
@@ -1673,6 +1872,7 @@ $('#ov').addEventListener('click',e=>{
  if(a==='resume'){$('#ov').classList.remove('on');LV.paused=false;last=0}
  else if(a==='spect')$('#ov').classList.remove('on');
  else if(a==='retry')LV.weekly?weeklyStart(LV.weekly.ranked):startLevel(LV.info.L);
+ else if(a==='next'&&LV.over===1&&!MP&&S.done<TOTAL)launchStage(trailNext());
  else if(a==='hub')show('hub');
  else if(a==='craft')show('craft');
  else if(a==='shop')show('shop');
@@ -1747,10 +1947,10 @@ function caught(g,q){
  tell(q.id,`مسكك ${g.skin.giant}! تقدر تتفرج على أصحابك`,`${L.th.giant} مسك ${q.name}!`);
 }
 function win(){
- const L=LV,I=L.info,gg=L.p.gm;L.over=1;stopGuide();sound('win');
- if(L.weekly)return weeklyDone(L);endStats(L,false);markIsland('escape');
- S.coins+=I.reward;S.gems+=gg;S.pend={L:I.L,ready:false};save();
- ovShow(`<h2>هربت!</h2><p>أخذت <b>${esc(L.th.mat)}</b> وغطيت كل الأثر بالزولية، و${esc(L.th.giant)} ما درى عنك.</p><p class="gain">+${I.reward} عملة${gg?` · <span style="color:#7ef3ff">+${gg} جوهرة</span>`:''}</p><p>الحين روح لطاولة السلايم وسوّ <b>سلايم ${esc(L.th.sl)}</b>. إذا ناقصك غراء أو منشط، مر المتجر أول.</p><div class="row"><button class="big" data-a="craft">طاولة السلايم</button><button class="ghost" data-a="shop">المتجر</button></div>`);
+ const L=LV,I=L.info;if(L.over)return;L.over=1;stopGuide();sound('win');
+ if(L.weekly)return weeklyDone(L);endStats(L,false);
+ if(I.L===S.done+1)arrival={id:AID,level:I.L};
+ escapeScreen(L)
 }
 function moveLocal(dt){
  const L=LV,p=L.p,m=L.m;
@@ -1990,8 +2190,8 @@ function handleEnd(r){
  MP.players.filter(x=>x.id!==L.p.id).forEach(x=>recFriend(x,0,0,1));save();
  const I=L.info,me=L.p.id,mine=(r.esc||[]).map(String).includes(me),gems=Math.max(0,Math.min(9,(r.gm&&+r.gm[me])||0));
  let h;
- if(r.win&&mine){markIsland('team');markIsland('escape');sound('win');const curL=!S.pend&&S.done+1===I.L,coins=curL?I.reward:Math.round(I.reward/2);S.coins+=coins;S.gems+=gems;if(curL)S.pend={L:I.L,ready:false};save();
-  h=`<h2>هربتوا!</h2><p>أخذتوا <b>${esc(L.th.mat)}</b> و${esc(L.th.giant)} ما درى عنكم.</p><p class="gain">+${coins} عملة${gems?` · <span style="color:#7ef3ff">+${gems} جوهرة</span>`:''}</p><p>${curL?`انحسبت لك المرحلة ${I.L}. روح طاولة السلايم وسوّ سلايم ${esc(L.th.sl)} عشان تفتح اللي بعدها.`:'هذي مو مرحلتك الحالية، فأخذت نص العملات بس.'}</p>`}
+ if(r.win&&mine){markIsland('team');markIsland('escape');sound('win');const curL=S.done+1===I.L,coins=curL?I.reward:Math.round(I.reward/2),earned=gems+(curL?keepMaterial(I.L):0);S.coins+=coins;S.gems+=gems;save();
+  h=`<h2>هربتوا!</h2><p>أخذتوا <b>${esc(L.th.mat)}</b> و${esc(L.th.giant)} ما درى عنكم.</p><p class="gain">+${coins} عملة${earned?` · <span style="color:#7ef3ff">+${earned} جوهرة</span>`:''}</p><p>${curL?`انحسبت لك المرحلة ${I.L} وحفظنا المادة بالمختبر. ${I.L<TOTAL?'انفتحت المرحلة '+(I.L+1):'خلّصت اللعبة!'}`:'هذي مو مرحلتك الحالية، فأخذت نص العملات بس.'}</p>`}
  else if(r.win)h=`<h2>أصحابك هربوا!</h2><p>بس انت انمسكت، فما أخذت شي هالمرة.</p>`;
  else if(r.timeout)h='<h2>خلص الوقت!</h2><p>جرّبوا مرة ثانية.</p>';else h=`<h2>مسككم ${esc(L.th.giant)} كلكم!</h2><p>خسرتوا الجولة. جرّبوا مرة ثانية.</p>`;
  h+=MP.role==='host'?`<div class="row"><button class="big" data-a="mpagain">العبوا مرة ثانية</button><button class="ghost" data-a="mplobby">ارجعوا للغرفة</button></div>`:`<p class="mut">انتظر صاحب الغرفة يبدأ الجولة الجاية.</p><div class="row"><button class="ghost" data-a="mpleave">اطلع من الغرفة</button></div>`;
@@ -2120,8 +2320,9 @@ function loadSave(id){try{const j=JSON.parse(localStorage.getItem(skey(id))||'nu
 function openAcc(id){
  const a=accOf(id);if(!a)return entry();
  mpLeave();AID=id;ACC.last=id;saveAcc();
- S=loadSave(id)||fresh();S.name=a.name;norm();
- dref=null;newCS();resumeMix();show('me');cloud();queueScore();
+ S=loadSave(id)||fresh();S.name=a.name;const oldDone=S.done;norm();
+ if(S.done!==oldDone&&!secretOf(id))try{localStorage.setItem(skey(id),JSON.stringify(S))}catch{}
+ dref=null;arrival=null;newCS();resumeMix();show('me');cloud();queueScore();
 }
 function entry(){
  AID=null;
@@ -2221,7 +2422,7 @@ function renderMe(){
  $('#meSince').textContent=a.created?`معانا من ${fmtD(a.created)}`:'';avatar($('#meAv'),col,S.look);
  $('#meStats').innerHTML=[[`${S.done}/${TOTAL}`,'المراحل'],[S.coins,'العملات'],[S.gems,'الجواهر'],[S.tot,'سلايم سويته'],[S.sold||0,'سلايم بعته'],[S.shop.sh.length,'على رفوف محلك']].map(([v,l])=>`<div class="st"><b>${v}</b><span>${l}</span></div>`).join('');
  const sl=S.sl.slice(0,6),where=secretOf(AID)?'حساب سحابي · انتظر علامة الحفظ قبل تبديل الجهاز. الرقم السري خاص بهذا الجهاز.':inClaude&&AID==='main'?'حسابك ينحفظ في حسابك في Claude بعد.':'حسابك محفوظ على هالجهاز. عشان تلعب فيه من جهاز ثاني، استخدم «انقل حسابي».';
- $('#meBody').innerHTML=`<p class="note">${S.done>=TOTAL?'خلّصت كل المراحل! انت ملك المجرات جميعاً.':S.pend?`عندك ${esc(lvInfo(S.pend.L).th.mat)} تنتظرك على طاولة السلايم.`:`المرحلة الجاية: ${nxt} · ${esc(lvInfo(nxt).name)}`}</p>
+ $('#meBody').innerHTML=`<p class="note">${S.done>=TOTAL?'خلّصت كل المراحل! انت ملك المجرات جميعاً.':`المرحلة الجاية ${nxt} · ${esc(lvInfo(nxt).name)}${S.pend?' · موادك محفوظة بالمختبر':''}`}</p>
  <button class="big" data-go="hub">العب الآن · الخريطة</button>
  ${cloudPanel()}
  ${profileActions()}
@@ -2583,7 +2784,7 @@ function applyCloud(id,rec,rev){
  const next={...ACC,list:ACC.list.map(a=>a.id===id?{...a,name:rec.name,col:rec.col,created:rec.created}:a)};
  localStorage.setItem(skey(id),JSON.stringify(st));
  localStorage.setItem(AKEY,JSON.stringify(next));ACC=next;
- if(id===AID){S=st;norm();newCS();resumeMix();show(cur);queueScore()}
+ if(id===AID){const oldDone=st.done;S=st;norm();newCS();resumeMix();show(cur);queueScore();if(S.done!==oldDone)queueSync(id,250)}
  statusFor(id,syncedText)
 }
 const cloudSafe=id=>id===AID&&(cur==='me'||cur==='hub')&&!MP&&!claiming&&!$('#gov').classList.contains('on');
@@ -2631,7 +2832,10 @@ async function syncAccount(id,manual=false){
    }catch(e){if(e.message!=='409')throw e}
   }
   const r=await vaultCall('pull',auth,{rev:m.rev});
-  if(!r.body){statusFor(id,loadSave(id)?._sync?.dirty?'بانتظار المزامنة…':syncedText);if(loadSave(id)?._sync?.dirty)repeat=true;return}
+  if(!r.body){
+   // Only migrate a clean cloud version once we know a newer device has not changed it.
+   if(id===AID&&st.pend?.L===st.done+1&&S.done===st.pend.L&&!loadSave(id)?._sync?.dirty&&S._sync?.rev===m.rev){save();return}
+   statusFor(id,loadSave(id)?._sync?.dirty?'بانتظار المزامنة…':syncedText);if(loadSave(id)?._sync?.dirty)repeat=true;return}
   const rec=await unseal(key,r.body),now=loadSave(id);
   if(secretOf(id)!==code||now?._sync?.rev!==m.rev)return;
   if(now._sync.dirty){
@@ -3082,7 +3286,7 @@ let worldFrame=0;
 function paintMap(info){
  const map=$('#mapBox');
  const stop=(x,y,title,act,css='')=>`<button style="left:${x}%;top:${y}%" class="${css}" ${act}><span>${title}</span></button>`;
- map.innerHTML=village()+'<canvas id="mapCast"></canvas>'+stop(51,39,S.pend?'كمّل الخلطة':esc(info.name),'data-isle="level"','dest')+stop(20,58,'بيتي','data-isle="home"')+stop(79,58,'المتجر','data-go="shop"')+stop(24,88,'المختبر','data-go="craft"')+stop(77,88,'محلّي','data-go="myshop"');
+ map.innerHTML=village()+'<canvas id="mapCast"></canvas>'+stop(51,39,'المراحل · '+info.L,'data-isle="level"','dest')+stop(20,58,'بيتي','data-isle="home"')+stop(79,58,'المتجر','data-go="shop"')+stop(24,88,'المختبر','data-go="craft"')+stop(77,88,'محلّي','data-go="myshop"');
  const ready=tasksNow().some(a=>a.n>=a.goal&&!a.taken);
  $('#dock').innerHTML=[['quests','مهماتي'],['pets','رفيقي'],['week','البطولة'],['album','ألبومي'],['guide','الدليل']].map(([k,label])=>`<button data-isle="${k}">${art(sgIcons[k])}${label}${ready&&k==='quests'?'<i></i>':''}</button>`).join('');
  const cv=$('#mapCast');cv.width=800;cv.height=712;const c=cv.getContext('2d');c.scale(2,2);
@@ -3202,7 +3406,7 @@ function worldRender(){
   host.innerHTML=wpart('أسرار المختبر · '+secretsSG.filter((_,i)=>a.album&1<<i).length+' / ٨','<small>اجمع المكوّنين مع أي منشط في مختبر اللعبة. أول اكتشاف يعطيك جوهرتين وملصق دائم حتى لو بعت الخلطة. تقدر تعرض ٤ على رف بيتك.</small>'+goIsland('craft','افتح المختبر')+goIsland('shop','اشترِ المكوّنات'))+'<div class="isleGrid">'+secretsSG.map(([n,c,s,b,f],i)=>`<div><canvas data-book="${i}"></canvas><b>${a.album&1<<i?n:'سرّ '+(i+1)}</b><small>${IT[b].n} + ${IT[f].n}</small>${a.album&1<<i?wbtn('display-'+i,a.display&1<<i?'شيله من الرف':'اعرضه','sm ok'):''}</div>`).join('')+'</div>'+wbtn('home','شوف بيتي');
   host.querySelectorAll('canvas').forEach(cv=>{const i=+cv.dataset.book,[c,w,h]=fitCanvas(cv);if(!(a.album&1<<i))cv.style.filter='brightness(.4) grayscale(1)';drawSlime(c,w,h,secretTile(i))})
  }else if(k==='guide'){
-  host.innerHTML=wpart('صوت الرفيق','<button class="big" data-guide-sample></button><button class="ghost" data-guide-toggle></button><small>صوت الرفيق مولّد بالذكاء الاصطناعي. تقدر تكتم الشرح وتخلّي مؤثرات اللعبة شغّالة.</small>')+wpart('من البيت إلى محلّك','<p>١. اتبع اللمعة وخذ المادة بالضغط المطوّل. غطّ المكان واهرب من الباب الأخضر.</p><p>٢. جهّز المادة في المختبر، اختر الغراء والمنشط واخلط لين توصل العلامة الخضراء.</p><p>٣. اعرض السلايم في محلّك وبيعه لزبون يطلبه.</p>'+goIsland('guide','وصفات السلايم')+wbtn('atlas','دليل العمالقة')+wbtn('level',S.pend?'كمّل الخلطة':'كمّل اللعب','big'))
+  host.innerHTML=wpart('صوت الرفيق','<button class="big" data-guide-sample></button><button class="ghost" data-guide-toggle></button><small>صوت الرفيق مولّد بالذكاء الاصطناعي. تقدر تكتم الشرح وتخلّي مؤثرات اللعبة شغّالة.</small>')+wpart('من البيت إلى محلّك','<p>١. اتبع اللمعة وخذ المادة بالضغط المطوّل. غطّ المكان واهرب من الباب الأخضر.</p><p>٢. المرحلة الجاية تفتح فورًا. إذا تبي تخلط، جهّز المادة في المختبر، اختر الغراء والمنشط واخلط لين توصل العلامة الخضراء.</p><p>٣. اعرض السلايم في محلّك وبيعه لزبون يطلبه.</p>'+goIsland('guide','وصفات السلايم')+wbtn('atlas','دليل العمالقة')+wbtn('level','خريطة المراحل','big'))
   guideControls()
  }else if(k==='week')renderWeek(host)
 }
@@ -3314,7 +3518,7 @@ document.addEventListener('click',async e=>{
  if(k==='sample'&&visitData&&visitData.paints[i]){const color=visitData.paints[i];if(color)govShow('<h2>سلايم المحل</h2><canvas id="shopSample" style="width:100%;height:180px"></canvas><button class="ghost" data-close>رجوع</button>');const [c,w,h]=fitCanvas($('#shopSample'));return drawSlime(c,w,h,{...secretTile(0),c:color})}
  if(!AID)return;
  if(hasK(pageNames,k)&&k!=='visit')return islandOpen(k);
- if(k==='level')return $('#goBtn').click();
+ if(k==='level'){if(cur!=='hub')return show('hub');return $('#toTrail').click()}
  if(k==='atlas')return $('#atlasBtn').click();
  if(k==='invite')return visitCopy();
  if(k==='outfits'||k==='wings'){clTab=k==='outfits'?'out':'acc';return show('closet')}
