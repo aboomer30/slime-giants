@@ -33,7 +33,7 @@ function start(group,sizeHint,botLevel){
  const kind=host(group).kind,prev=host(group).seeker;
  reset(group,kind);
  const b=host(group);
- if(kind===7)return startLudo(b,group.length,sizeHint);
+ if(kind===7)return startLudo(b,group.length,sizeHint,botLevel);
  if(kind===6)return startCity(b,group.length,sizeHint);
  const size=kind===8&&sizeHint===3?3:sizeHint===4?4:minimum[kind];
  b.bots=Array.from({length:Math.max(0,size-group.length)},(_,j)=>({i:group.length+j,score:0}));

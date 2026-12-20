@@ -15,8 +15,12 @@ const live=process.argv.includes('--live-test'),base='https://slime-giants.pages
   const shot=async n=>{if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/'+n+'.png'})};
   const fits=async()=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await p.goto(base+'#ludo');await p.waitForSelector('.ludoModes');await shot('modes');
+  assert.equal(await p.getAttribute('.botMenu [aria-pressed=true]','data-val'),'1');
+  await p.tap('[data-pg=botLevel][data-val="2"]');
+  await p.tap('[data-pg=ludoSound]');assert.equal(await p.getAttribute('[data-pg=ludoSound]','aria-pressed'),'false');
+  await p.tap('[data-pg=ludoSound]');
   await p.tap('[data-pg=start][data-val="5"]');await p.waitForSelector('.ludoRoll');
-  await fits();await shot('race');await p.tap('.ludoRoll');await p.waitForSelector('.ludoLog');
+  assert.match(await p.innerText('.botBadge'),/صعب/);await fits();await shot('race');await p.tap('.ludoRoll');await p.waitForSelector('.ludoLog');
   await p.setViewportSize({width:320,height:660});await fits();
   for(let i=0;i<50&&!await p.isVisible('.ludoPlay .pgEnd');i++){
    await p.evaluate(()=>{for(let k=0;k<20;k++){
@@ -26,8 +30,8 @@ const live=process.argv.includes('--live-test'),base='https://slime-giants.pages
   }
   await p.waitForSelector('.ludoPlay .pgEnd');await fits();await shot('finish');
   await p.setViewportSize({width:820,height:1000});
-  await p.tap('[data-pg=start][data-val="2"]');await p.waitForSelector('.ludoRoll');
-  assert.equal(await p.locator('.ludoNames span').count(),2);await fits();await shot('duel');
+  await p.tap('[data-pg=botLevel][data-val="0"]');await p.tap('[data-pg=start][data-val="2"]');await p.waitForSelector('.ludoRoll');
+  assert.match(await p.innerText('.botBadge'),/سهل/);assert.equal(await p.locator('.ludoNames span').count(),2);await fits();await shot('duel');
   await p.tap('#sqBack');await p.waitForSelector('.pgList');
   assert.deepEqual(errors,[]);assert.deepEqual(sockets,[]);
   console.log('Direct Ludo, full team race and duel replay, widths 320, 390 and 820 OK')

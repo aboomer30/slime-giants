@@ -452,6 +452,7 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
 #sqManage,.sqGallery{max-height:48dvh;overflow:auto}
 #sqWrap #sqRules{display:block;margin:6px}
 /* Tables inside the square */
+#sqWrap #joinLudo{width:100%;margin-bottom:7px;min-height:48px;font-size:19px}
 #sqWrap #pgToggle{width:100%;color:#301040;background:linear-gradient(110deg,#ffb976,#ffe065);min-height:45px;font-size:18px;margin:3px 0 9px;box-shadow:0 4px #ae5c43}
 #sqLive.atTable :is(#sqScene,#sqPlace,#sqRound,#sqTray,#sqMenu){display:none}
 #pgPanel{background:linear-gradient(155deg,#573180,#39235f);padding:13px 10px 16px;border-radius:21px;box-shadow:inset 0 1px 0 #966abe,0 4px #17082c;display:grid;gap:11px}
@@ -507,6 +508,25 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
 #pgPanel .pgList button[data-val="6"]{grid-column:1/-1;background:linear-gradient(130deg,#e4d7ff,#b3a8ff)}
 #pgPanel .pgList button[data-val="7"]{grid-column:1/-1;order:-1;background:linear-gradient(105deg,#ffad9e,#ffe084 48%,#75f3cf)}
 #pgPanel .ludoBoard{display:block;width:min(100%,430px);margin:auto;filter:drop-shadow(0 4px #20103980);touch-action:manipulation}
+#pgPanel .ludoTitle{flex-wrap:wrap;gap:6px}
+#pgPanel .ludoTitle button{font-size:14px;padding:6px 9px;min-height:38px;border:1px solid #b091df80}
+#pgPanel .friendsLudo{display:grid;gap:3px;font-size:19px;background:linear-gradient(115deg,#86f9e1,#54edbd);color:#23113d;padding:11px 6px;box-shadow:0 4px #269678}
+#pgPanel .friendsLudo small{color:#382154;font-size:14px}
+#sqLive.ludoRoom #pgPanel{scroll-margin-top:calc(68px + env(safe-area-inset-top))}
+#sqLive.ludoRoom #sqTalk{position:sticky;bottom:0;z-index:4;border:1px solid #9168c5;box-shadow:0 -6px 16px #16072860;padding:5px 6px max(5px,env(safe-area-inset-bottom));max-height:40dvh;overflow:auto}
+#sqLive.ludoRoom #sqRules{font-size:13px;margin:0;line-height:1.4}
+#sqLive.ludoRoom #sqAudio{margin:3px 0;gap:4px}
+#sqLive.ludoRoom #sqAudio button{padding:6px 3px;flex:1;min-width:0;font-size:14px}
+#sqLive.ludoRoom #sqAudio #sqMic{flex:1.45;width:auto;min-height:44px;background:#197965}
+#sqLive.ludoRoom #sqAudio #sqMic.hot{background:#be2a46}
+#sqLive.ludoRoom #sqAudio button:not(#sqMic):not(:disabled){background:#533478;color:white}
+#sqLive.ludoRoom #sqListen:not(:disabled){border:1px solid #75efcf}
+#sqLive.ludoRoom #sqLog{max-height:68px}
+#sqLive.ludoRoom #sqQuick{flex-wrap:nowrap;overflow:auto;justify-content:start;margin:2px 0}
+#sqLive.ludoRoom #sqQuick button{flex:none;min-height:32px;padding:4px 9px}
+#sqLive.ludoRoom #sqSpeaker:empty,#sqLive.ludoRoom #sqNote:empty{display:none}
+#sqLive.ludoRoom #sqForm input{min-width:0}
+@media(max-height:500px){#sqLive.ludoRoom #sqTalk{position:static;max-height:none}}
 .ludoPreview .ludoBoard{max-width:min(212px,27dvh)}
 .ludoModes,.ludoPlay{display:grid;gap:8px;min-width:0}
 #pgPanel .ludoModes button{min-height:46px;font-size:17px}
@@ -931,6 +951,7 @@ button[data-phone-guide]{display:block;margin:0 auto;color:#aaeedf;font-size:15p
    <div id="sqInvite"></div>
    <div id="sqRequests" aria-live="polite"></div>
    <div id="sqManage" hidden></div>
+   <button hidden class="primary" id="joinLudo">🎲 انضم إلى لودو</button>
    <button id="pgToggle">🎮 ألعاب المجموعات</button>
    <section id="pgPanel" hidden></section>
    <div id="sqPlace"></div>
@@ -2121,9 +2142,9 @@ function sound(k){
   vol.gain.setValueAtTime(0,at);vol.gain.linearRampToValueAtTime(.06,at+.06);vol.gain.exponentialRampToValueAtTime(.0001,at+.43);
   voice.connect(vol);vol.connect(ac.destination);voice.start(at);voice.stop(at+.45)
  }
- const notes={night:[494,370,294,247],walk:[100],dig:[160,95],alert:[540,750],chase:[147,196,155,220],mix:[380,510],win:[392,494,587,784],boo:[180,94],bell:[880,660,880]};
+ const notes={dice:[520,295,470,335],pawn:[570,735],catch:[620,425,245],night:[494,370,294,247],walk:[100],dig:[160,95],alert:[540,750],chase:[147,196,155,220],mix:[380,510],win:[392,494,587,784],boo:[180,94],bell:[880,660,880]};
  (notes[k]||[]).forEach((f,i)=>{
-  const start=ac.currentTime+i*(k==='chase'?.16:.092),osc=ac.createOscillator(),env=ac.createGain(),short=k==='walk'||k==='dig';
+  const start=ac.currentTime+i*(k==='chase'?.16:k==='dice'?.048:.092),osc=ac.createOscillator(),env=ac.createGain(),short=k==='walk'||k==='dig'||k==='dice'||k==='pawn';
   osc.type=k==='chase'||short?'triangle':'sine';osc.frequency.setValueAtTime(f,start);osc.frequency.exponentialRampToValueAtTime(f*(short||k==='boo'?.48:k==='mix'?1.45:1),start+.09);
   env.gain.setValueAtTime(0,start);env.gain.linearRampToValueAtTime(short?.045:.075,start+.01);env.gain.exponentialRampToValueAtTime(.0001,start+(short?.09:.25));osc.connect(env);env.connect(ac.destination);osc.start(start);osc.stop(start+.27)
  })
@@ -4314,7 +4335,7 @@ function nickname(raw){
  }
  $('#sqSaveAlias').onclick=()=>submitNick(false);$('#sqAuto').onclick=()=>submitNick(true);
  aliasInput.onkeydown=e=>{if(e.key==='Enter')submitNick(false)};
- let planned=null,joiningGame=null,recoverSid='',retries=0,returnTimer,clockTimer;
+ let hostingLudo=false,planned=null,joiningGame=null,recoverSid='',retries=0,returnTimer,clockTimer;
  function invitation(code,game,to=''){
   show('plaza');planned={code,game,to}
  }
@@ -4385,7 +4406,7 @@ function nickname(raw){
  function invited(){
   const code=codeOf();
   if(code){invite=code;history.replaceState(null,'',location.pathname)}
-  return !!code
+  return !!code||hostingLudo
  }
  function device(){
   const k='sg-square-device-'+AID,v=localStorage.getItem(k);
@@ -4408,7 +4429,10 @@ function nickname(raw){
   stop();entryBox.innerHTML=`<section class="sec"><h3>${msg}</h3>${button('retry','قائمة الساحات','primary')}</section>`
  }
  function start(resume=false){
-  if(!resume){stop();invited()}
+  if(!resume){
+   stop();invited();
+   if(hostingLudo){hostingLudo=false;planned={code:'',game:7}}
+  }
   entryBox.innerHTML=`<section class="sec"><p>نفتح الساحات…</p></section>`;
   const ws=sock=new WebSocket('wss://slime-giants.pages.dev/api/plaza');ws.binaryType='arraybuffer';
   connecting=setTimeout(()=>{if(sock===ws)fail('تأخر الاتصال بالساحة')},14000);
@@ -4422,7 +4446,7 @@ function nickname(raw){
     if(!room&&!waiting)directory(d.rooms);
     if(planned&&!waiting){
      const z=joiningGame=planned;planned=null;
-     if(z.code)join('enter',{code:z.code});else join('create',{title:6,mode:'private',max:24})
+     if(z.code)join('enter',{code:z.code});else join('create',{title:6,mode:'private',max:z.game===7?4:24})
     }
     return
    }
@@ -4465,7 +4489,11 @@ function nickname(raw){
     <section class="sec"><h3>الساحات العامة</h3><div id="sqList"></div>${button('refresh','تحديث القائمة','link')}</section>`;
    const c=entryBox.querySelector('canvas').getContext('2d');c.scale(2,2);c.translate(-270,0);park(c,0);
    for(let i=0;i<3;i++)drawKid(c,393+i*57,148,60,PI/2,1,false,COLS[i],i===1?S.look:{...DEF_LOOK,hat:i?'party':'phones'},i===1?'':'dance',1);
-   if(invite)flash('رمز الدعوة جاهز، اضغط دخول')
+   if(invite){
+    const box=entryBox.querySelector('.sqCodeBox');
+    entryBox.prepend(box);box.querySelector('small').textContent='وصلتك دعوة! اضغط دخول عشان تنضم للساحة';
+    box.querySelector('button').textContent='دخول الساحة'
+   }
   }
   $('#sqList').innerHTML=rooms.map(r=>`<div class="sqRoom"><div><b>${titles[r.title]} · ${r.code.slice(0,3)}</b><small>${modes[r.mode]} · ${r.n} من ${r.max}</small></div>${r.locked?'🔒 مغلقة':r.n>=r.max?'مكتملة':button('enter',r.mode==='open'?'ادخل':'اطلب دخول','primary',r.code)}</div>`).join('')||'<p>ما فيه ساحة عامة الحين. افتح أول ساحة!</p>'
  }
@@ -4712,7 +4740,7 @@ function walk(x,y){
  // The same game rules run in this tab for solo play. No room, microphone or account required.
  let solo=null;
  function soloMenu(){
-  stop();solo={player:{v:{id:'local'}}};
+  hostingLudo=false;stop();solo={player:{v:{id:'local'}}};
   $('#plaza').classList.add('solo');$('#plaza .bar h2').textContent='🎮 الألعاب التسع';
   live.hidden=false;pgShow(true);scrollTo(0,0)
  }
@@ -4724,7 +4752,9 @@ function walk(x,y){
  // Local choice, separate from the cloud save. Only the host supplies it at round start.
  const botLabels=['سهل','متوسط','صعب'];
  const botHints=['البوت يلعب ببساطة ويستعمل الخلّاط بدري','البوت يختار اللون اللي عنده منه أكثر','البوت يبدأ ويخطط عشان يعطّل اللي قرب يفوز'];
- const botKey=()=>'sg-card-level-'+(AID||'guest');
+ const ludoHints=['البوت يختار دبوس عشوائي','البوت يحاول يصيد ويوصّل دبابيسه','البوت يحسب الخطر ويحمي دبابيسه ويصيدك'];
+ const hints=()=>table?.kind===7?ludoHints:botHints;
+ const botKey=()=>(table?.kind===7?'sg-ludo-level-':'sg-card-level-')+(AID||'guest');
  const botChoices=new Map();
  function chosenLevel(){
   const key=botKey();
@@ -4739,7 +4769,7 @@ function walk(x,y){
   const current=chosenLevel();
   return `<div class="botMenu" role="group" aria-label="مستوى البوتات"><b>مستوى البوتات</b><div>
    ${botLabels.map((name,i)=>`<button data-pg="botLevel" data-val="${i}" aria-pressed="${i===current}"><i aria-hidden="true">${'★'.repeat(i+1)}</i>${name}</button>`).join('')}
-   </div><small aria-live="polite">${botHints[current]}</small></div>`
+   </div><small aria-live="polite">${hints()[current]}</small></div>`
  }
  async function playLocal(op,n,botLevel){
   const run=solo;if(!run||run.loading)return;
@@ -4761,7 +4791,7 @@ function walk(x,y){
  const pgBtn=(op,title,arg='',cls='',disabled=false)=>`<button data-pg="${op}" data-val="${arg}" class="${cls}" ${disabled?'disabled':''}>${title}</button>`;
  const turnPG=()=>table?.kind===0?table.players[table.i].score:table?.kind===1?table.level:table?.steps;
  const actPG=(op,n,id)=>{
-  const botLevel=op==='start'&&table?.kind===8?chosenLevel():undefined;
+  const botLevel=op==='start'&&[7,8].includes(table?.kind)?chosenLevel():undefined;
   return solo?playLocal(op,n,botLevel):send('pg',{op,n,id,turn:turnPG(),botLevel})
  };
  function pgShow(on){
@@ -4769,7 +4799,9 @@ function walk(x,y){
   if(!on){memo++;repeating=false;pg.replaceChildren()}
   renderPG()
  }
- function pgReset(){cityAudio(null,table);memo++;groups=[];table=null;repeating=false;pg.hidden=true;live.classList.remove('atTable');pg.replaceChildren()}
+ function pgReset(){cityAudio(null,table);memo++;groups=[];table=null;repeating=false;$('#joinLudo').hidden=pg.hidden=true;live.classList.remove('atTable','ludoRoom');pg.replaceChildren()}
+ const loneLudo=()=>!table&&groups.length===1&&groups[0].kind===7&&groups[0].open&&groups[0].size<4;
+ $('#joinLudo').onclick=()=>{if(loneLudo())actPG('join',0,groups[0].id)};
  pgToggle.onclick=()=>{pgShow(pg.hidden);if(!pg.hidden)pgToggle.scrollIntoView({block:'nearest'})};
  function updatePG(d){
   const before=table;groups=d.list;table=d.game;
@@ -4793,7 +4825,10 @@ function walk(x,y){
   if(fresh&&cityActive(table)&&!pg.hidden)pg.scrollIntoView({block:'start'});
   if(fresh&&table.kind!==6&&table.phase==='done')sound('win');
   if(fresh&&table.phase==='done'&&table.win?.includes(table.i)&&!pg.hidden)winningStars();
-  if(table&&!before)pgShow(true);else renderPG();
+  if(table&&!before){
+   pgShow(true);
+   if(!solo&&table.kind===7&&table.i!==0)pg.scrollIntoView({block:'start'})
+  }else renderPG();
   if(fresh&&!pg.hidden&&!solo&&(table.phase==='play'||table.phase==='hide'||table.phase==='clue'))pg.scrollIntoView({block:'start'});
   if(fresh&&table.kind===1&&table.phase==='play'&&!pg.hidden)demo()
  }
@@ -5129,21 +5164,24 @@ function walk(x,y){
   <p>🎲 اضغط «ارم النرد». تحتاج ٦ عشان تطلّع دبوس. إذا كل دبابيسك الباقية بالبيت، نعطيك لحد ثلاث محاولات بضغطة. الستة تعطيك رمية ثانية، بحد أقصى ثلاث رميات متتالية.</p>
   <p>اضغط على الدبوس المنوّر أو رقمه تحت الرقعة. إذا عندك حركة وحدة تتحرّك تلقائي. النجوم أمان، وباقي الخانات إذا وصلت لدبوس خصمك تردّه للبيت.</p>
   <p>🏁 لفّ حول الرقعة وادخل ممر لونك. تحتاج الرقم بالضبط عشان توصل للنجمة بالنص. بالفرق، إذا خلّصت دبابيسك الأربعة، ساعد زميلك بدورك. أول فريق يوصل الثمانية يفوز.</p></details>`;
+ const ludoSound=()=>quiet?'🔇 مؤثرات مطفّية':'🔊 مؤثرات اللعبة';
  function ludoPanel(g,who,humans,animate){
   const waiting=g.phase==='wait',done=g.phase==='done',mine=g.turn===g.i;
   const exit=pgBtn('leave',solo?'🎮 الألعاب التسع':'اطلع من المجموعة','','link');
-  const head='<h3>لودو السلايم 🎲</h3>';
-  const setup=(g.host??(g.i===0))?`<div class="ludoModes">
+  const badge=!waiting&&g.players.some(p=>p.bot)?'<b class="botBadge">بوتات · '+botLabels[g.botLevel??1]+'</b>':'';
+  const head=`<div class="cardTitle ludoTitle"><h3>لودو 🎲</h3>${badge}<button data-pg="ludoSound" aria-pressed="${!quiet}">${ludoSound()}</button></div>`;
+  const friends=solo?pgBtn('friendsLudo','🎙️ العب مع ربعي · صوت وكتابة<small>افتح ساحة خاصة لغاية ٤ لاعبين وشارك الدعوة</small>','','friendsLudo'):'';
+  const setup=(g.host??(g.i===0))?`<div class="ludoModes">${humans<4?levelMenu():'<small>٤ لاعبين · بدون بوتات</small>'}
    ${humans===2?pgBtn('start','حنا مع بعض ضد بوتين',6,'primary'):''}
    ${pgBtn('start',humans===2?'كل واحد مع بوت':'فريقين · ٢ ضد ٢',5,humans===2?'gold':'primary')}
    <small>أو سباق كل واحد بروحه</small><div class="sqRow">${[2,3,4].filter(n=>n>=humans).map(n=>pgBtn('start',n===2?'لاعبين':n+' لاعبين',n,'gold')).join('')}</div></div>`:
    '<b>ننتظر '+who(0)+' يختار ويبدأ</b>';
   if(waiting){
    const demo={events:[],options:[],players:ludoInk.map((_,colour)=>({colour,pins:[-1,-1,-1,-1]}))};
-   return head+`${around(g,who,'<div class="ludoPreview">'+raceBoard(demo,false)+'</div>')}
-    <b>انحش يا ذيب! وصّل دبابيسك قبل ربعك</b>
-    ${solo?'':'<small>خلّ ربعك يضغطون «انضم» قبل البداية</small>'}
-    <small>🤖 البوتات تكمّل العدد الناقص</small>${setup}${ludoRules}${exit}`
+   return head+friends+`${solo?'<b>🤖 العب بروحك ضد البوتات</b>':
+    '<small>انسخ الدعوة من فوق. خلّ ربعك ينضمّون قبل البداية، والبوتات تكمّل العدد الناقص.</small>'}
+    ${setup}${around(g,who,'<div class="ludoPreview">'+raceBoard(demo,false)+'</div>')}
+    ${ludoRules}${exit}`
   }
   const colour=i=>ludoInk[g.players[i].colour],name=i=>who(i)+(i===g.i&&!solo?' (أنا)':'');
   const ids=g.players.map((_,i)=>i);
@@ -5160,14 +5198,19 @@ function walk(x,y){
    ${g.rolls.length>1?'<small>محاولات البداية · '+g.rolls.join('، ')+'</small>':''}
    ${log?'<div class="ludoLog">'+log+'</div>':''}
    <small>لونك ${ludoNames[g.players[g.i].colour]} · ${g.pairs?'زميلك '+who(ids.find(i=>i!==g.i&&g.players[i].colour%2===g.players[g.i].colour%2)):'سباق فردي'} · ⭐ أمان</small>
-   </div>${ludoRules}${exit}`
+   </div>${friends}${ludoRules}${exit}`
  }
  function renderPG(){
   const open=groups.filter(x=>x.open&&x.size<(x.kind===6?12:4)),g=table;
   pgToggle.textContent=pg.hidden?(g?'🎮 ارجع للعبة · '+gamesPG[g.kind][1]:'🎮 ألعاب المجموعات'+(open.length?' · '+open.length+' تنتظر لاعبين':'')):'🌴 شوف الساحة';
+  $('#joinLudo').hidden=!(pg.hidden&&loneLudo());
+  const dock=!!(!solo&&!pg.hidden&&g?.kind===7);
+  if(dock!==live.classList.contains('ludoRoom')){
+   live.classList.toggle('ludoRoom',dock);paintTalk()
+  }
   if(pg.hidden)return;
   if(!g){
-   const pick=groups.map(x=>`<div class="sqRoom"><div>${gamesPG[x.kind][0]} ${gamesPG[x.kind][1]}<small>${playerName(find(x.id))} · ${x.size} من ${x.kind===6?12:4}</small></div>${x.open&&x.size<(x.kind===6?12:4)?pgBtn('join','انضم',x.id,'primary'):x.open?'مكتملة':'يلعبون'}</div>`).join('');
+   const pick=groups.map(x=>`<div class="sqRoom"><div>${gamesPG[x.kind][0]} ${gamesPG[x.kind][1]}<small>${playerName(find(x.id))} · ${x.size} من ${x.kind===6?12:4}</small></div>${x.open&&x.size<(x.kind===6?12:4)?pgBtn('join',x.kind===7?'انضم إلى لودو':'انضم',x.id,'primary'):x.open?'مكتملة':'يلعبون'}</div>`).join('');
    pg.innerHTML=(pick?'<h3>المجموعات</h3>'+pick:'')+(solo?'<b>اختار لعبتك</b>':'<h3>اختار لعبة</h3><small>افتح مجموعة وانتظر أصحابك أو ابدأ مع بوتات 🤖</small>')+'<div class="pgList">'+gamesPG.map(([art,title,desc,min],i)=>pgBtn('make',`<span class="pgArt">${art}</span><b>${title}</b><small>${desc}</small><small>${solo?'مع بوتات 🤖':i===6?'٥ إلى ١٢ لاعب':(min===1?'بروحك أو ':'')+Math.max(2,min)+' إلى 4 لاعبين'}</small>`,i)).join('')+'</div>'+(solo?pgBtn('social',AID?'🎉 العب مع أصحابك بالساحات':'الرجوع للعبة الرئيسية','','primary'):'');
    return
   }
@@ -5185,7 +5228,7 @@ function walk(x,y){
    pg.ludoStep=g.steps;
    pg.innerHTML=ludoPanel(g,who,humans,changed&&!matchMedia('(prefers-reduced-motion: reduce)').matches);seatArt(g);
    if(expanded)pg.querySelector('.cityRules').open=true;
-   if(changed&&g.phase==='play'&&g.steps)sound(g.events.some(e=>e[6]||e[5]===56)?'bell':'dig');
+   if(changed&&g.phase==='play'&&g.steps)sound(g.events.some(e=>e[5]===56)?'bell':g.events.some(e=>e[6])?'catch':g.events.some(e=>e[3]>=0)?'pawn':g.turn!==g.i?'dice':'');
    return
   }
   if(g.kind===6){
@@ -5214,12 +5257,22 @@ function walk(x,y){
  pg.onclick=e=>{
   const b=e.target.closest('[data-pg]');if(!b)return;
   const op=b.dataset.pg,id=b.dataset.val,n=+id;
+  if(op==='friendsLudo'&&solo&&table?.kind===7){
+   if(table.phase==='play'&&!confirm('نطلع من جولة البوتات ونفتح لودو خاصة لربعك؟'))return;
+   if(AID)return invitation('',7);
+   hostingLudo=true;entry();
+   if(!ACC.list.length)instantPlay();
+   return
+  }
+  if(op==='ludoSound'){
+   $('#sound').click();b.textContent=ludoSound();b.setAttribute('aria-pressed',String(!quiet));return
+  }
   if(op==='botLevel'){
-   if(table?.kind!==8||table.i!==0||table.phase==='play'||![0,1,2].includes(n))return;
+   if(![7,8].includes(table?.kind)||!(table.host??(table.i===0))||table.phase==='play'||![0,1,2].includes(n))return;
    botChoices.set(botKey(),n);
    try{localStorage.setItem(botKey(),String(n))}catch{}
    pg.querySelectorAll('[data-pg="botLevel"]').forEach(el=>el.setAttribute('aria-pressed',String(el===b)));
-   pg.querySelector('.botMenu small').textContent=botHints[n];return
+   pg.querySelector('.botMenu small').textContent=hints()[n];return
   }
   if(op==='blend'||op==='unmix'){
    pg.mixStep=op==='blend'?table.steps:null;pg.mixIndex=n;renderPG();return
@@ -5230,6 +5283,7 @@ function walk(x,y){
   if(op==='again')return demo();
   if(op==='leave'&&table.kind!==6&&table.kind!==7&&table.players.length>1&&!['wait','done'].includes(table.phase)&&!confirm('إذا طلعت تتوقف الجولة. تطلع؟'))return;
   if(op==='play'){
+   if(table.kind===7&&n===4)sound('dice');
    if(table.kind===8){pg.mixStep=null;sound(n>=100?'mix':'dig')}
    if(table.kind===0){if(n!==table.fruit)return flash('جرّب مرة ثانية '+fruits[table.fruit]);beep(n)}
    if(table.kind===1){if(repeating)return;beep(n);if(n!==table.tune[table.players[table.i].score])flash('جرّب من أول 👏')}
@@ -5241,15 +5295,18 @@ function walk(x,y){
  let listen=false,chat=false,ctx=null,loaded=null,held=null,mic=null,input=null,processor=null,cutoff,tick,mixer,seq=0;
  const playing=new Map(),lanes=new Map();
  const micBtn=$('#sqMic');
- function choices(){
-  const policy=room?.policy??3;
+ function paintTalk(){
+  const dock=live.classList.contains('ludoRoom'),policy=room?.policy??3;
   $('#sqChat').disabled=!(policy&1);$('#sqListen').disabled=!(policy&2);
   $('#sqForm').hidden=!chat;micBtn.hidden=!listen;
-  $('#sqChat').textContent=chat?'إيقاف الكتابة':'💬 فتح الكتابة';
-  $('#sqListen').textContent=listen?'🔇 كتم الكل':'🔊 استماع';
+  $('#sqChat').textContent=chat?(dock?'قفل الكتابة':'إيقاف الكتابة'):'💬 فتح الكتابة';
+  $('#sqListen').textContent=listen?'🔇 كتم الكل':dock?'🎙️ الصوت والمايك':'🔊 استماع';
   $('#sqNote').textContent=listen?'يقدرون اثنين يتكلمون مع بعض · اضغط مرة للكلام ومرة ثانية للإيقاف':'الصوت مقفّل. تقدر تكتفي بالعبارات والإيموجي.';
+  if(dock)$('#sqNote').textContent='';
   if(policy!==3)$('#sqNote').textContent='تحكم ولي الأمر مفعّل · العبارات الجاهزة متاحة';
-  send('prefs',{listen,chat})
+ }
+ function choices(){
+  paintTalk();send('prefs',{listen,chat})
  }
  function speakers(){
   const active=room?.players.filter(p=>speaking.get(p.id)>performance.now())||[];
@@ -5366,7 +5423,7 @@ function walk(x,y){
  $('#sqChat').onclick=()=>{
   if(!chat&&!confirm('الرسائل متاحة لكل من يفتح الكتابة في هالساحة، وممكن يكونون غرباء. لا ترسل معلوماتك. إذا كنت طفل خذ إذن ولي أمرك. تفتح الكتابة؟'))return;
   chat=!chat;if(!chat){$('#sqText').value='';for(const l of $('#sqLog').querySelectorAll('[data-type=say]'))l.remove();for(const p of room.players)p.until=0}
-  choices()
+  choices();if(chat&&live.classList.contains('ludoRoom'))$('#sqText').focus()
  };
  $('#sqListen').onclick=async()=>{
   if(listen){release();listen=false;hush();choices();return}

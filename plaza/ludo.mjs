@@ -56,14 +56,35 @@ function roll(b){
  if(!legal.length){b.events.push([b.turn,b.die,i,-1]);advance(b)}
  else if(legal.length===1)move(b,legal[0])
 }
+// Only visible positions count. Opponents must be able to reach this
+// square in one throw without turning into their private lane.
+function danger(b,i,x){
+ const c=cell(b,i,x);
+ if(c<0||safe(c))return 0;
+ let risk=0;
+ b.pins.forEach((row,k)=>{
+  if(ally(b,i,k))return;
+  for(const y of new Set(row)){
+   if(y<0||y>50)continue;
+   const gap=(c-cell(b,k,y)+52)%52;
+   if(gap>=1&&gap<=6&&y+gap<=50)risk++
+  }
+ });
+ return risk*(x+6)
+}
 function botChoice(b){
- const i=playing(b);
+ const i=playing(b),legal=choices(b);
+ if(b.botLevel===0)return legal[Math.floor(Math.random()*legal.length)];
  const score=j=>{
-  const from=b.pins[i][j],to=target(from,b.die);
-  return (to===FINISH?140:0)+victims(b,i,to).length*90+(from<0?30:0)+
-    (to>=51?18:safe(cell(b,i,to))?14:0)+to/5+Math.random()*10
+  const from=b.pins[i][j],to=target(from,b.die),hits=victims(b,i,to);
+  if(b.botLevel!==2)return (to===FINISH?100:0)+hits.length*70+(from<0?25:0)+Math.random()*15;
+  const captured=hits.reduce((v,[k,p])=>v+45+b.pins[k][p]*3,0);
+  const protect=danger(b,i,from)-danger(b,i,to);
+  const lane=to>=51&&from<51?26:0;
+  return captured+protect+lane+(from<0?34:0)+(to===FINISH?45:0)+
+   (to<=50&&safe(cell(b,i,to))?10:0)+to/6
  };
- return choices(b).map(j=>[j,score(j)]).sort((a,c)=>c[1]-a[1])[0][0]
+ return legal.map(j=>[j,score(j)]).sort((a,c)=>c[1]-a[1])[0][0]
 }
 function bots(b){
  const humanRolls=b.rolls;
@@ -83,7 +104,8 @@ function limitSixes(b){
 }
 // 2, 3, 4 are individual races. 5 pairs opposite seats, 6 pairs two
 // local friends against two bots while keeping alternating team turns.
-export function startLudo(b,humans,mode){
+export function startLudo(b,humans,mode,botLevel){
+ b.botLevel=[0,1,2].includes(botLevel)?botLevel:1;
  const pairs=mode===5||mode===6;
  const size=pairs?4:Math.max(humans,[2,3,4].includes(mode)?mode:2);
  const order=mode===6&&humans===2?[0,2,1,3]:[0,1,2,3];
@@ -108,7 +130,7 @@ export function ludoView(b,group,i){
   pins,colour:colour(b,j),score:pins.filter(x=>x===FINISH).length
  }));
  const owner=playing(b);
- return {kind:7,i,host:group[0].v.seat.i===i,players,phase:b.phase,steps:b.steps,
+ return {kind:7,i,botLevel:b.botLevel??1,host:group[0].v.seat.i===i,players,phase:b.phase,steps:b.steps,
   pairs:b.pairs,turn:b.turn,owner,die:b.die,rolls:b.rolls,events:b.events,win:b.win,
   options:i===b.turn?choices(b):[]}
 }
