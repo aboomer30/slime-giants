@@ -46,17 +46,6 @@ for(let n=1;n<=4;n++){
  }
  end(n);
  if(n<3)continue;
- begin(6,n);
- const thief=all.findIndex(x=>x.state?.impostor);
- assert.equal(new Set(all.slice(0,n).map(x=>x.state.role)).size,n);
- for(let i=0;i<n;i++){
-  const g=all[i].state;
-  assert.equal(g.spy,undefined);assert(!g.players.some(p=>p.role!==undefined||p.target!==undefined));
-  act(i,'play',i===thief?(i+1)%n:thief)
- }
- assert.equal(all.find(x=>x.state?.role===1).state.check,true);
- for(let i=0;i<n;i++)act(i,'play',i===thief?(i+1)%n:thief);
- assert(!all[0].state.win.includes(thief));end(n);
  begin(3,n);
  const spy=all.findIndex(p=>p.state?.impostor);
  assert(spy>=0);assert.equal(all[spy].state.secret,undefined);
@@ -70,11 +59,11 @@ begin(4,4);act(4,'make',0);act(5,'join',0,'4');act(4,'start');
 assert.equal(all[1].state.kind,4);assert.equal(all[5].state.kind,0);
 leftTable(all.slice(1),all[0]);tables(all.slice(1),emit);
 assert.equal(all[1].state.phase,'wait');assert.equal(all[5].state.phase,'play');
-console.log('All seven games at all allowed sizes, private views, 75 card rounds, separate tables and owner disconnect OK');
+console.log('Six other games at all allowed sizes, private views, 75 card rounds, separate tables and owner disconnect OK');
 
 // Solo and undersized groups can always finish against automatic seats.
 for(const [i,x] of all.entries()){x.v={id:String(i)};x.state=null}
-for(const k of [2,3,4,5,6])for(const n of [1,2,3])for(const extra of [0,4]){
+for(const k of [2,3,4,5])for(const n of [1,2,3])for(const extra of [0,4]){
  const size=extra||Math.max(n,[1,1,2,3,2,2,3][k]);
  act(0,'make',k);
  for(let i=1;i<n;i++)act(i,'join',0,'0');
@@ -91,7 +80,6 @@ for(const k of [2,3,4,5,6])for(const n of [1,2,3])for(const extra of [0,4]){
     if(k===3)x=g.phase==='clue'?i:(i+1)%size;
     if(k===4){if(g.turn!==i)continue;x=g.hand.findIndex(c=>matches(c,g.top));if(x<0)x=15}
     if(k===5)x=p.pos;
-    if(k===6)x=(i+1)%size;
     act(i,'play',x)
    }
   }
@@ -99,4 +87,4 @@ for(const k of [2,3,4,5,6])for(const n of [1,2,3])for(const extra of [0,4]){
  }
  end(n)
 }
-console.log('120 rounds with one to three humans and default or four-seat fill OK');
+console.log('96 rounds with one to three humans and default or four-seat fill OK');

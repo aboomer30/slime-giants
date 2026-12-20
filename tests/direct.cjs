@@ -9,24 +9,45 @@ const live=process.argv.includes('--live-test'),url='https://slime-giants.pages.
   p.on('websocket',ws=>sockets.push(ws.url()));
   await p.route('**/*',r=>{
    const u=r.request().url().split('#')[0];
-   if(u===url||u===url+'plaza/tables.mjs'){
+   if(u===url||u===url+'plaza/tables.mjs'||u===url+'plaza/mafia.mjs'){
     if(live)return r.continue();
-    return r.fulfill({path:u===url?'dist/index.html':'dist/plaza/tables.mjs',contentType:u===url?'text/html':'text/javascript'})
+    return r.fulfill({path:u===url?'dist/index.html':'dist/'+u.slice(url.length),contentType:u===url?'text/html':'text/javascript'})
    }
+   if(u.startsWith(url+'guide/mafia-'))return live?r.continue():r.fulfill({path:'dist/'+u.slice(url.length),contentType:'audio/mpeg'});
    return r.abort()
+  });
+  await p.addInitScript(()=>{
+   window.narrated=0;
+   const start=AudioBufferSourceNode.prototype.start;
+   AudioBufferSourceNode.prototype.start=function(...args){
+    if(this.buffer?.duration>1&&this.context.state==='running'&&this.buffer.getChannelData(0).some(n=>Math.abs(n)>.05))window.narrated++;
+    return start.apply(this,args)
+   }
   });
   const shot=async n=>{if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/'+n+'.png',fullPage:false})};
   const menu=async()=>{await p.waitForSelector('#pgPanel .pgList');assert.equal(await p.locator('#pgPanel [data-pg=make]').count(),7)};
   await p.goto(url+'#games');await menu();await shot('list');
   for(const i of [0,1,2,3,4,5,6]){
-   await p.tap('[data-pg=make][data-val="'+i+'"]');await p.waitForSelector('#pgPanel .pgSeats');
+   await p.tap('[data-pg=make][data-val="'+i+'"]');if(i===6){
+    await p.waitForSelector('.city.night');await p.waitForFunction(()=>window.narrated>=1);await shot('mafia');
+    assert.equal(await p.locator('.home').count(),8);
+    await p.tap('[data-pg=role]');assert((await p.innerText('.cityPrivate')).includes('مخفي'));await p.tap('[data-pg=role]');
+    for(let j=0;j<90&&!(await p.isVisible('.pgEnd'));j++){
+     assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+     await p.locator('[data-pg=play]:enabled').first().tap();
+     if(j===0){await p.waitForSelector('.cityChat');await p.waitForFunction(()=>window.narrated>=2);await shot('day')}
+    }
+    await p.waitForSelector('.pgEnd');await p.waitForFunction(()=>window.narrated>=3);await p.selectOption('#citySize','12');await p.tap('[data-pg=start]');
+    assert.equal(await p.locator('.home').count(),12);
+    await p.tap('#sqBack');await menu();continue
+   }
+   await p.waitForSelector('#pgPanel .pgSeats');
    assert.equal(await p.locator('#pgPanel .pgSeats span').count(),[1,1,2,3,2,2,3][i]);
    assert(!(await p.isVisible('#sqTalk')));assert(!(await p.isVisible('#sqInvite')));
    if(i===0){
     for(let j=0;j<6;j++){const choice=await p.innerText('.cart');await p.locator('.pgGrid button').filter({hasText:choice}).tap()}
     await p.waitForSelector('.pgEnd')
    }
-   if(i===6){await p.tap('[data-pg=play][data-val="1"]');await p.tap('[data-pg=play][data-val="2"]');await p.waitForSelector('.pgEnd')}
    await p.tap('#sqBack');await menu()
   }
   assert.equal(await p.evaluate(()=>localStorage.getItem('slime-giants-accounts')),null);

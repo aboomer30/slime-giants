@@ -1,7 +1,8 @@
+import {startCity,cityAction,cityView,cityDepart} from './mafia.mjs';
 // Small games share the square's connection. Project a separate view for each
 // seat so hidden roles, hiding places and other players' cards stay private.
 const random=n=>Math.floor(Math.random()*n);
-const minimum=[1,1,2,3,2,2,3];
+const minimum=[1,1,2,3,2,2,5];
 const between=(v,n)=>Number.isInteger(v)&&v>=0&&v<n;
 const inGroup=(players,id)=>players.filter(p=>p.v.seat?.id===id).sort((a,b)=>a.v.seat.i-b.v.seat.i);
 const seats=group=>group.map(p=>p.v.seat);
@@ -15,14 +16,23 @@ function reset(group,kind){
 export function leftTable(players,leaver){
  const id=leaver.v.seat?.id;if(!id)return;
  const group=inGroup(players.filter(p=>p!==leaver),id);
- const kind=leaver.v.board?.kind??group[0]?.v.board?.kind;
+ const board=leaver.v.board??group[0]?.v.board,kind=board?.kind;
+ if(group.length&&kind===6&&board.roles){
+  cityDepart(board,leaver.v.seat.i);
+  group[0].v.board=board;
+  for(const x of group)x.v.seat.id=group[0].v.id;
+  delete leaver.v.board;delete leaver.v.seat;
+  return
+ }
  delete leaver.v.board;delete leaver.v.seat;
  if(group.length)reset(group,kind)
 }
-function start(group,fill){
+function start(group,sizeHint){
  const kind=host(group).kind,prev=host(group).seeker;
  reset(group,kind);
- const b=host(group),size=fill&&kind>=2?4:minimum[kind];
+ const b=host(group);
+ if(kind===6)return startCity(b,group.length,sizeHint);
+ const size=sizeHint===4&&kind>=2?4:minimum[kind];
  b.bots=Array.from({length:Math.max(0,size-group.length)},(_,j)=>({i:group.length+j,score:0}));
  const ps=seats(withBots(group));
  b.phase='play';
@@ -33,10 +43,6 @@ function start(group,fill){
  if(kind===5){
   b.seeker=prev===undefined?(b.bots.length?0:random(ps.length)):(prev+1)%ps.length;b.steps=0;
   const starts=[0,24,4];for(const p of ps)p.pos=p.i===b.seeker?12:starts.shift()
- }
- if(kind===6){
-  b.phase='night';const order=ps.map(x=>x.i);
-  for(const p of ps){p.role=order.splice(random(order.length),1)[0];if(!p.role)b.spy=p.i}
  }
  if(kind===4){b.turn=random(ps.length);b.top=random(16);b.steps=0;for(const p of ps)p.hand=Array.from({length:4},()=>random(16))}
 }
@@ -80,19 +86,14 @@ function play(group,p,n,turn){
    const left=ps.filter(x=>x!==seeker&&!x.caught);
    if(++b.steps===6||!left.length){b.phase='done';b.win=left.length?left.map(x=>x.i):[b.seeker]}
   }
- }else if(k===3||k===6){
-  if(b.phase==='night'&&between(n,ps.length)&&p.target===undefined&&(p.role>=2||p.i!==n)){
-   p.target=n;
-   if(ps.every(x=>x.target!==undefined)){
-    b.phase='vote';b.basket=ps[b.spy].target;b.saved=ps.some(x=>x.role===2&&x.target===b.basket)
-   }
-  }else if(b.phase==='clue'&&p.clue===undefined&&between(n,10)){
+ }else if(k===3){
+  if(b.phase==='clue'&&p.clue===undefined&&between(n,10)){
    p.clue=n;if(ps.every(x=>x.clue!==undefined))b.phase='vote'
   }else if(b.phase==='vote'&&between(n,ps.length)&&p.i!==n&&p.pick===undefined){
    p.pick=n;
    if(ps.every(x=>x.pick!==undefined)){
     const tally=ps.map(x=>ps.filter(y=>y.pick===x.i).length);
-    const caught=tally.every((v,i)=>i===b.spy||v<tally[b.spy]||(b.saved&&v===tally[b.spy]));
+    const caught=tally.every((v,i)=>i===b.spy||v<tally[b.spy]);
     b.phase='done';b.win=caught?ps.filter(x=>x.i!==b.spy).map(x=>x.i):[b.spy]
    }
   }else return false
@@ -130,14 +131,8 @@ function computer(group,p){
   const hints=[[0,2,4,8],[1,4],[0,1,5,7,9],[4,6],[0,2,4,8],[1,9],[3,4],[1,5,9]];
   return playAs(b.spy===p.i?random(10):pick(hints[b.secret]))
  }
- if(b.kind===6&&b.phase==='night'&&p.target===undefined)return playAs(pick(p.role>=2?ps:others).i);
  if(b.phase==='vote'&&p.pick===undefined){
   let suspects=others;
-  if(b.kind===6&&p.role!==0){
-   // The detective knows only the result of their own check.
-   if(p.role===1&&p.target===b.spy)return playAs(p.target);
-   suspects=others.filter(x=>x.i!==b.basket&&(p.role!==1||x.i!==p.target))
-  }
   if(b.kind===3&&p.i!==b.spy){
    const unique=others.filter(x=>ps.filter(y=>y.clue===x.clue).length===1);
    if(unique.length)suspects=unique
@@ -168,6 +163,7 @@ function runBots(group){
 }
 
 function view(group,me){
+ if(host(group).kind===6&&host(group).roles)return cityView(host(group),group,me.v.seat.i);
  group=withBots(group);
  const b=host(group),ps=seats(group),done=b.phase==='done',p=me.v.seat;
  const {kind,phase,level,tune,open,seeker,turn,steps,top,win}=b;
@@ -178,8 +174,6 @@ function view(group,me){
    clue:phase!=='clue'||s===p?s.clue:undefined,voted:s.pick!==undefined}
  });
  return {kind,phase,level,tune,open,seeker,turn,steps,top,win,players,i:p.i,hand:p.hand,fruit:p.fruit,
-  role:p.role,target:p.target,basket:b.basket,saved:b.saved,
-  check:phase==='vote'&&p.role===1?p.target===b.spy:undefined,
   spy:done?b.spy:undefined,impostor:b.spy===p.i,secret:done||p.i!==b.spy?b.secret:undefined}
 }
 export function tables(players,emit,only){
@@ -196,13 +190,13 @@ export function action(players,s,d,emit,save){
   group=[s];reset(group,d.n)
  }else if(d.op==='join'&&!t&&typeof d.id==='string'){
   group=inGroup(players,d.id);
-  if(!group.length||group.length>=4||host(group).phase!=='wait')return;
+  if(!group.length||group.length>=(host(group).kind===6?12:4)||host(group).phase!=='wait')return;
   v.seat=fresh(d.id,group.length);group.push(s)
  }else if(t){
   group=inGroup(players,t.id);
   if(d.op==='leave')leftTable(players,s);
-  else if(d.op==='start'&&group[0]===s&&['done','wait'].includes(host(group).phase))start(group,d.n===4);
-  else if(d.op==='play'&&play(withBots(group),t,d.n,d.turn))only=t.id;
+  else if(d.op==='start'&&group[0]===s&&['done','wait'].includes(host(group).phase))start(group,d.n);
+  else if(d.op==='play'&&(host(group).kind===6?cityAction(host(group),t.i,d.n,d.turn):play(withBots(group),t,d.n,d.turn)))only=t.id;
   else return
  }else return;
  if(d.op==='play'||d.op==='start')runBots(group);

@@ -1,3 +1,4 @@
+import {audience} from './mafia.mjs';
 import {action,tables,leftTable} from './tables.mjs';
 // Transient room directory. Only membership/game state goes in hibernation attachments.
 // Text and voice are forwarded to opted-in sockets and never put in storage or logs.
@@ -127,7 +128,7 @@ export class Square{
   return true
  }
  voice(s,data,ps,now){
-  if(!s.v.listen||data.byteLength!==2560)return;
+  if(!ps.length||!s.v.listen||data.byteLength!==2560)return;
   // Keep earlier clients working, including press-and-hold microphones.
   if(!(s.until>now)){
    if(s.modern)return emit(s,{t:'busyMic',seq:s.seq});
@@ -145,7 +146,7 @@ export class Square{
   if(!s.start||now-s.start>=1000){s.start=now;s.count=0}
   if(++s.count>36)return;
   if(typeof msg!=='string'){
-   if(member(s))this.voice(s,msg,this.group(v.room).filter(member),now);
+   if(member(s))this.voice(s,msg,audience(this.group(v.room).filter(member),s),now);
    return
   }
   if(msg.length>1600)return;
@@ -161,11 +162,17 @@ export class Square{
   const group=this.group(v.room),ps=group.filter(member),h=ps.find(x=>x.v.config);
   if(!h)return;
   const cfg=h.v.config,g=cfg.game,target=group.find(x=>x.v.id===d.id);
-  const cast=data=>this.broadcast(ps,{...data,id:v.id},q=>!q.blocked.includes(v.id));
+  const peers=['pose','quick','say','micStart'].includes(t)?audience(ps,s):ps;
+  if(!peers.length)return t==='micStart'?emit(s,{t:'busyMic',seq:d.seq}):undefined;
+  if(t==='nick'&&v.seat&&ps.find(x=>x.v.id===v.seat.id)?.v.board?.roles)return;
+  const cast=data=>this.broadcast(peers,{...data,id:v.id},q=>!q.blocked.includes(v.id));
   const limited=(k,n)=>{if(now-s[k]<n)return true;s[k]=now;return false};
   if(t==='pg'){
    if(g&&!g.done)return emit(s,{t:'error',reason:'finishRound'});
-   return action(ps,s,d,emit,save)
+   if(d.op==='leave'&&v.seat)s.until=0;
+   action(ps,s,d,emit,save);
+   for(const x of ps)if(x.until&&!audience(ps,x).length)x.until=0;
+   return
   }
   if(t==='walk'&&!limited('walkAt',100)){
    v.p.x=int(d.x,875,25);v.p.y=int(d.y,485,118);save(s);
@@ -178,7 +185,7 @@ export class Square{
   if(t==='say'&&v.chat){
    if(limited('sayAt',1450))return emit(s,{t:'error',reason:'slow'});
    const m=text(d.m);if(!m)return emit(s,{t:'error',reason:'filter'});
-   return this.broadcast(ps,{t,id:v.id,m},q=>q.chat&&!q.blocked.includes(v.id))
+   return this.broadcast(peers,{t,id:v.id,m},q=>q.chat&&!q.blocked.includes(v.id))
   }
   if(t==='nick'){
    const value=nickname(d.nick);
@@ -190,7 +197,7 @@ export class Square{
   if(t==='micStart'){
    const seq=int(d.seq,2147483647,1);s.modern=true;
    if(limited('lastRequest',180))return emit(s,{t:'busyMic',seq});
-   if(this.reserve(s,ps,now,seq))emit(s,{t:'micReady',seq});
+   if(this.reserve(s,peers,now,seq))emit(s,{t:'micReady',seq});
    return
   }
   if(t==='micStop'){if(s.seq===d.seq)s.until=0;return}

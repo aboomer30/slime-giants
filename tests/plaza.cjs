@@ -94,16 +94,22 @@ const live=process.argv.includes('--live-test'),safari=process.env.ENGINE==='web
   await a.click('.pgChase .mine');await d.click('.pgChase .mine');
   await a.waitForFunction(()=>document.querySelector('#pgPanel').innerText.includes('2 /'));
   await d.click(choose('leave'));await a.waitForFunction(()=>document.querySelectorAll('.pgSeats span').length===1);await a.click(choose('leave'));
-  await a.click(choose('make',6));await panel('bots');await a.click(choose('start',''));
-  await a.waitForFunction(()=>document.querySelectorAll('.pgSeats span').length===3);
-  assert.equal(await a.locator('.pgSeats span').filter({hasText:'🤖'}).count(),2);
-  await a.click(choose('play',1));await a.waitForFunction(()=>document.querySelector('#pgPanel').innerText.includes('☀️'));
-  await a.click(choose('play',2));await a.waitForFunction(()=>document.querySelector('#pgPanel').innerText.includes('🥷 اللص كان'));
+  await a.click(choose('make',6));await panel('bots');await d.click(choose('join'));
+  await a.waitForFunction(()=>document.querySelectorAll('.pgSeats span').length===2);
+  await a.click(choose('start',8));
+  for(const p of [a,d]){
+   await p.waitForSelector('.city.night');assert.equal(await p.locator('.home').count(),8);
+   assert.equal(await p.locator('.home').filter({hasText:'🤖'}).count(),6);
+   assert(!await p.isVisible('#sqTalk'));await p.locator('[data-pg=play]:enabled').first().click()
+  }
+  await a.waitForSelector('.city:not(.night)');await d.waitForSelector('.city:not(.night)');
+  assert(await a.isVisible('#sqTalk'));await panel('discussion');
+  await d.click(choose('leave'));await a.waitForFunction(()=>[...document.querySelectorAll('.home')].filter(el=>el.innerText.includes('🤖')).length===7);
   await a.click(choose('leave'));
   await a.click(choose('make',4));await a.click(choose('start',4));await a.waitForSelector('.pgCards');await panel('cards');
   assert.equal(await a.locator('.pgSeats span').filter({hasText:'🤖'}).count(),3);
   await a.click(choose('leave'));
-  console.log('Mafia round with two bots and four-seat card fill OK');
+  console.log('Mafia night and discussion with two humans, six bots and four-seat card fill OK');
   console.log('Seven games listed, co-op fruit train, animal sequence and synchronized chase OK');
   await a.click('#sqPeople');await a.click(at('mute'));await d.click(at('quick',6));await a.waitForTimeout(280);
   assert(!(await a.innerText('#sqLog')).includes('😂'));await a.click(at('endRoom'));await d.waitForSelector(at('retry'));

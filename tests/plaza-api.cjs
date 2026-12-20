@@ -26,6 +26,35 @@ async function connect(){
  await check(()=>s(d).players.length===24&&friends.every(f=>s(f)?.players.length===24));
  assert.equal(new Set(s(d).players.map(u=>u.slot)).size,24);
  const extra=await connect();extra.sendObj('enter',{code:s(d).code});await check(()=>extra.last.error?.reason==='full');
+ // One full twelve-seat table and a thirteenth listener in the same room.
+ const city=[d,...friends.slice(0,11)],outside=friends[11],game=x=>x.last.tables?.game;
+ for(const x of [...city,outside])x.sendObj('prefs',{chat:true,listen:true});
+ const pg=(w,op,n)=>w.sendObj('pg',{op,n,id:s(d).me,turn:game(w)?.steps});
+ pg(d,'make',6);await check(()=>game(d));
+ for(let i=1;i<12;i++){pg(city[i],'join');await check(()=>game(city[i]))}
+ pg(d,'start',12);await check(()=>city.every(x=>game(x)?.phase==='night'));
+ const mafia=city.filter(x=>game(x).role===0),victim=city.find(x=>game(x).role===3);
+ const doc=city.find(x=>game(x).role===2),cop=city.find(x=>game(x).role===1),speaker=mafia[0];
+ assert.equal(mafia.length,3);assert.equal(game(outside),null);
+ speaker.sendObj('say',{m:'اختبار'});speaker.sendObj('micStart',{seq:1});
+ await check(()=>speaker.last.busyMic);assert(!doc.last.say);
+ for(const x of city)pg(x,'play',[game(victim).i,game(speaker).i,game(doc).i,12][game(x).role]);
+ await check(()=>city.every(x=>game(x).phase==='discuss'));
+ assert(game(cop).checks[game(speaker).i]);assert(!game(doc).checks);
+ assert(game(victim).players[game(victim).i].out);
+ victim.sendObj('say',{m:'بره'});victim.sendObj('micStart',{seq:1});
+ await check(()=>victim.last.busyMic);assert(!doc.last.say);
+ speaker.sendObj('say',{m:'مناقشة'});speaker.sendObj('micStart',{seq:2});
+ await check(()=>speaker.last.micReady&&doc.last.say?.m==='مناقشة');
+ speaker.send(Buffer.alloc(2560,1));await check(()=>doc.audio&&victim.audio);
+ outside.sendObj('say',{m:'الساحة'});outside.send(Buffer.alloc(2560,2));await sleep(120);
+ assert(!outside.audio&&!outside.last.say?.m?.includes('مناقشة'));
+ assert.equal(doc.received,1);assert.equal(doc.last.say.m,'مناقشة');
+ for(const x of city)if(x!==victim)pg(x,'play',12);
+ await check(()=>city.every(x=>game(x).phase==='vote'));
+ speaker.send(Buffer.alloc(2560,3));await sleep(100);assert.equal(doc.received,1);
+ for(const x of city)pg(x,'leave');await check(()=>city.every(x=>!game(x)));
+ console.log('12-seat Mafia, private roles, night and vote silence, observer and outsider separation over WS OK');
  d.sendObj('lock',{on:true});await check(()=>s(d).locked);d.close();
  await check(()=>s(friends[0]).players.length===23&&s(friends[0]).host!==s(d).me);
  const h=friends.find(f=>s(f).me===s(friends[0]).host);h.sendObj('round',{n:1});await check(()=>friends.every(f=>s(f).game));
