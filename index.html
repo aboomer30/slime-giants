@@ -746,9 +746,39 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
 #pgPanel .type8.setup:not(.trio){grid-template-rows:0 minmax(90px,auto) auto;padding-top:6px}
 #pgPanel .type8.setup:not(.trio):has(.rail.top){grid-template-rows:auto minmax(90px,auto) auto}
 #pgPanel .type8.setup .paintFan{margin:4px 0 16px}
+/* The welcome poster scrolls independently, with play always in reach. */
+html.installOpen,html.installOpen body{overflow:hidden}
+#phoneGuide{display:none;color:var(--ink);background:radial-gradient(ellipse at top,#482274,#170d32 77%);position:fixed;inset:0;margin:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;border:0;padding:0;z-index:30000;overflow:hidden}
+#phoneGuide[open]{display:grid;grid-template-rows:minmax(0,1fr) auto}
+#phoneGuide::backdrop{background:#170d32}
+#guideScroll{overflow-y:auto;overscroll-behavior:contain;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);display:flex;flex-direction:column;align-items:center}
+#guideSheet{width:min(100%,max(380px,calc((100dvh - 85px)*.5625)),540px);max-width:100%;margin:auto;flex:none}
+#guideSheet img{width:100%;height:auto;aspect-ratio:9/16;display:block}
+#guideText{padding:24px;line-height:1.7;color:var(--ink);font-size:19px}
+#guideText b{display:block;color:var(--sun);font-size:23px;margin-bottom:10px}
+#guideActions{padding:10px max(13px,env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(13px,env(safe-area-inset-left));background:#21113d;box-shadow:0 -1px 0 #ffffff2c}
+#guideActions>div{width:min(100%,510px);margin:auto;display:flex;gap:10px;align-items:center}
+#guideActions button{min-height:49px;padding:5px 8px;line-height:1.35}
+#guidePlay{flex:1.45;gap:8px;font-size:20px}
+#guideSwitch{flex:1;font-size:15px;color:#f4eaff}
+button[data-phone-guide]{display:block;margin:0 auto;color:#aaeedf;font-size:15px;min-height:42px;text-decoration:underline;text-underline-offset:3px}
+#me button[data-phone-guide]{margin-bottom:25px}
+@media(min-width:540px){#guideSheet{border-radius:23px;overflow:hidden}}
 </style>
 </head>
 <body>
+<dialog id="phoneGuide" aria-label="طريقة إضافة اللعبة إلى الشاشة الرئيسية" dir="rtl">
+ <div id="guideScroll">
+  <div id="guideSheet">
+   <img id="guidePicture" alt="" width="1080" height="1920" hidden>
+   <p id="guideText" role="status"><b>سلايم العمالقة</b><span></span></p>
+  </div>
+ </div>
+ <footer id="guideActions"><div>
+  <button class="big" id="guidePlay" autofocus>العب الحين <svg width="15" height="18" viewBox="0 0 15 18" aria-hidden="true"><path fill="currentColor" d="M14 1 1 9l13 8z"/></svg></button>
+  <button class="ghost" id="guideSwitch"></button>
+ </div></footer>
+</dialog>
 
 <section id="acc" class="scr">
   <div class="acchero"><div><h1>سلايم العمالقة</h1><p>تسلل لبيوت العمالقة، وسوّ أحلى سلايم.</p></div><svg class="dashArt" aria-hidden="true" viewBox="0 0 222 170" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -776,6 +806,7 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
  </svg>
 </div>
   <div class="cb" style="padding-bottom:4px"><button class="gameShelf" data-go="games">🎮 الألعاب التسع <small>العب فورًا</small></button></div>
+  <button data-phone-guide hidden>شلون أحط اللعبة على شاشة التلفون؟</button>
   <div class="cb" id="accBody" style="padding-top:16px"></div>
 </section>
 
@@ -784,6 +815,7 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
   <div class="mehero" id="meHero"><canvas id="meAv"></canvas><div><h1 id="meN"></h1><p id="meR"></p><p class="since" id="meSince"></p><div class="row" style="margin-top:8px"><button class="sm" id="meLook" style="background:var(--dark);color:#fff">عدّل شكلي</button><button class="sm" data-go="closet" style="background:var(--dark);color:#fff">الخزانة</button></div></div></div>
   <div class="stats" id="meStats"></div>
   <div class="cb" id="meBody"></div>
+  <button data-phone-guide hidden>شلون أحط اللعبة على شاشة التلفون؟</button>
 </section>
 
 <section id="world" class="scr"><header class="bar"><button id="worldBack" class="back" data-isle="back">الخريطة</button><h2 id="worldTitle"></h2><div class="gems" data-gems></div><div class="coins" data-coins></div></header><div id="worldBody"></div></section>
@@ -978,6 +1010,8 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
 <script>
 {
 const $=s=>document.querySelector(s);
+// Capture before single-use gift and account links remove their fragments.
+const plainGameEntry=!location.hash&&['/','/index.html'].includes(location.pathname);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const hyp=Math.hypot,PI=Math.PI,TAU=PI*2;
@@ -5419,6 +5453,48 @@ function walk(x,y){
  return {start,stop,invited,soloMenu,invitation,sendInvite,ludo:()=>playLocal('make',7),splash:()=>playLocal('make',8)}
 })();
 
+function setupPhoneGuide(){
+ const ua=navigator.userAgent,android=/Android/i.test(ua)||navigator.userAgentData?.platform==='Android';
+ const ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/i.test(ua)&&navigator.maxTouchPoints>1);
+ const installed=navigator.standalone||matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)').matches;
+ if(installed||(!ios&&!android)||oldSite||inClaude||window.self!==window.top)return;
+ const guide=$('#phoneGuide'),pic=$('#guidePicture'),fallback=$('#guideText'),swap=$('#guideSwitch');
+ const key='sg-install-seen',device=android?'android':'iphone';
+ let seen=false,os=device;
+ try{seen=localStorage.getItem(key)==='yes'}catch{}
+ function remember(){try{localStorage.setItem(key,'yes')}catch{}}
+ function picture(next){
+  os=next;
+  const apple=os==='iphone';
+  const steps=apple?'افتح رابط اللعبة في سفاري. اضغط مشاركة، ثم إضافة إلى الشاشة الرئيسية. شغّل فتح كتطبيق ويب إذا ظهر لك واضغط إضافة.':'افتح رابط اللعبة في كروم. اضغط على الثلاث نقاط، ثم التثبيت وإنشاء اختصار أو إضافة إلى الشاشة الرئيسية. أكّد التثبيت أو الإضافة.';
+  swap.textContent=apple?'شرح أندرويد':'شرح آيفون';
+  pic.hidden=true;fallback.hidden=false;
+  fallback.querySelector('span').textContent=steps;
+  pic.alt=steps;pic.src='install-'+os+'.png';
+  $('#guideScroll').scrollTop=0
+ }
+ pic.onload=()=>{pic.hidden=false;fallback.hidden=true;if(guide.open)remember()};
+ pic.onerror=()=>{pic.hidden=true;fallback.hidden=false};
+ function openGuide(){
+  if(guide.open)return;
+  if(guide.showModal)guide.showModal();else guide.setAttribute('open','');
+  document.documentElement.classList.add('installOpen');
+  picture(device)
+ }
+ function closeGuide(){
+  if(!guide.open)return;
+  remember();document.documentElement.classList.remove('installOpen');
+  if(guide.close)guide.close();else guide.removeAttribute('open')
+ }
+ guide.oncancel=e=>{e.preventDefault();closeGuide()};
+ $('#guidePlay').onclick=closeGuide;
+ swap.onclick=()=>picture(os==='iphone'?'android':'iphone');
+ window.addEventListener('hashchange',closeGuide);
+ for(const button of document.querySelectorAll('[data-phone-guide]')){
+  button.hidden=false;button.onclick=openGuide
+ }
+ if(plainGameEntry&&!pendingGift&&!seen)openGuide()
+}
 function boot(d){
  loadAcc();if(visitRoute())return;
  if(location.hash==='#colors'||location.hash==='#uno'){history.replaceState(null,'',location.pathname+location.search);show('games');return square.splash()}
@@ -5429,6 +5505,7 @@ function boot(d){
  entry();receiptRoute();
 }
 if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data||{});
+setupPhoneGuide();
 window.__sg={get S(){return S},set S(v){S=v},show,startLevel,get LV(){return LV}};
 }
 </script>

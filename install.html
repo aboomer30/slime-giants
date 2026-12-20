@@ -60,6 +60,7 @@ el('copy').onclick=async()=>{
  catch{note.textContent=text}
 };
 for(const key of ['iphone','android'])el(key).onclick=()=>select(key);
+document.querySelector('.play').addEventListener('click',()=>{try{localStorage.setItem('sg-install-seen','yes')}catch{}});
 select(/Android/i.test(navigator.userAgent)?'android':'iphone');
 </script>
 </body></html>
