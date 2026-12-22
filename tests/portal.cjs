@@ -67,7 +67,7 @@ const url='https://slime-giants.pages.dev/',live=process.argv.includes('--live-t
   await a.fill('#eventCode','sgtest');await a.click('[data-isle=code]');await a.waitForSelector('#giftList button');await a.click('#giftList button');
   await a.waitForFunction(()=>__sg.S.coins===356&&!__sg.S._sync.dirty);await a.click('#gov [data-close]');
   await owner.click('#eventRows article button:has-text("إيقاف")');await owner.waitForSelector('#eventRows article:has-text("موقوفة")');
-  await a.click('#portalPanel summary');await a.click('[data-isle=metrics]');await a.click('#me [data-go=hub]');await a.click('#hub [data-isle=week]');await a.click('[data-isle=race]');await a.click('#ov [data-a=start]');await a.waitForFunction(()=>__sg.LV.ticket&&!__sg.LV.paused);
+  await a.click('#portalPanel summary');await a.click('[data-isle=metrics]');await a.click('#me [data-go=hub]');await a.click('#hubMore>summary');await a.click('#hub [data-isle=week]');await a.click('[data-isle=race]');await a.click('#ov [data-a=start]');await a.waitForFunction(()=>__sg.LV.ticket&&!__sg.LV.paused);
   db.exec('UPDATE island_race SET start_ms=start_ms-8000');
   await a.evaluate(()=>{const l=__sg.LV;l.gs=[];l.key=null;l.sp.forEach(s=>s.s=2);l.p.x=l.m.ex[0]+.5;l.p.y=l.m.ex[1]+.5});
   await a.waitForSelector('#raceStatus:has-text("أفضل وقت")');await a.click('#ov [data-a=hub]');await a.click('#hub [data-isle=week]');await a.waitForSelector('#weekList:has-text("ترتيبك")');await a.click('#worldBack');

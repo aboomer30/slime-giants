@@ -1,7 +1,8 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
-mkdir -p dist/guide dist/plaza
+mkdir -p dist/guide dist/plaza dist/play
+cp play/arcade.mjs dist/play/
 cp plaza/tables.mjs plaza/mafia.mjs plaza/ludo.mjs plaza/splash.mjs dist/plaza/
 cp guide/*.mp3 dist/guide/
 cp docs/stars.png install.html docs/install-iphone.png docs/install-android.png dist/

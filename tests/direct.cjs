@@ -64,7 +64,7 @@ const live=process.argv.includes('--live-test'),url='https://slime-giants.pages.
   await p.tap('#sqBack');await p.tap('[data-isle=quick]');await p.waitForSelector('#hub .gameShelf');
   const save=()=>p.evaluate(()=>localStorage.getItem('slime-giants-v1:main'));
   const before=await save();assert(before);await shot('map');
-  assert((await p.locator('#hub .gameShelf').boundingBox()).y<180);
+  assert((await p.locator('#hub .gameShelf').boundingBox()).y<320);assert((await p.locator('#goBtn').count())&&!(await p.locator('#villageTitle').isVisible()));
   await p.tap('#hub .gameShelf');await menu();await p.tap('[data-pg=make][data-val="5"]');await p.waitForSelector('.pgChase');
   await p.tap('[data-pg=leave]');await menu();await p.tap('#sqBack');assert.equal(await save(),before);
   await p.tap('#hub .mechip');await p.tap('#me .gameShelf');await menu();

@@ -31,7 +31,7 @@ const {chromium}=require('playwright'),{DatabaseSync}=require('node:sqlite'),fs=
  let a,b;
  const open=async p=>{
   await p.click('[data-isle=quick]');await p.click('#hub .mechip');
-  await p.waitForSelector('#me .profileLane button');assert.equal(await p.locator('#me .profileLane button').count(),4);if(p.viewportSize().width<600)await shot(p,'profile');
+  await p.waitForSelector('#me .profileLane button');assert.equal(await p.locator('#me .profileLane button').count(),3);if(p.viewportSize().width<600)await shot(p,'profile');
   await p.click('#linkCloud');await p.click('#createCloud');await p.waitForSelector('#portalPanel bdi');await p.click('#gov [data-close]');
   const id=await p.innerText('#portalPanel bdi');
   await p.click('#me [data-club=open]');await p.click('[data-club=on]');await p.waitForSelector('#friendID');return id
@@ -57,7 +57,7 @@ const {chromium}=require('playwright'),{DatabaseSync}=require('node:sqlite'),fs=
   await a.click('#sqBack');await a.click('#sqBack');await a.waitForSelector('#hub.on');if(process.env.SHOTS)await a.waitForSelector('#gtoast.show',{state:'detached'});await shot(a,'hub');
   await a.click('.fastLane [data-isle=town]');await shot(a,'town');await a.click('[data-isle=expand]');await a.click('[data-gate=home]');await a.click('[data-isle=furn-0]');await a.click('[data-isle=place-0]');
   await a.locator('#scene').tap({position:{x:95,y:140}});await a.waitForFunction(()=>__sg.S.isle.layout?.[0]>0);
-  await a.click('#worldBack');await a.click('#seasonBadge');
+  await a.click('#worldBack');await a.click('#hubMore>summary');await a.click('#seasonBadge');
   for(let i=0;i<5;i++)await a.click('[data-isle=find-'+i+']');
   const before=await a.evaluate(()=>__sg.S.gems);await a.click('[data-isle=seasonGift]');assert.equal(await a.evaluate(()=>__sg.S.gems),before+1);
   assert(await a.isDisabled('[data-isle=seasonGift]'));await a.click('#worldBack');

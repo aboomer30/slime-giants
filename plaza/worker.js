@@ -20,7 +20,7 @@ function assign(v,others,requested){
 function style(d={}){
  const l=d.look||{},v=d.home||{},look={sk:int(l.sk,5),hc:int(l.hc,5)};
  for(const k of ['b','ey','hd','mo','hn','out','hat','acc'])look[k]=typeof l[k]==='string'&&/^[a-z]{1,14}$/.test(l[k])?l[k]:'';
- return {look,col:int(d.col,5),home:{zone:int(v.zone,3),vip:int(v.vip,3),layout:Array.from({length:6},(_,i)=>int(v.layout?.[i],9)),pet:int(v.pet,4),stage:int(v.stage,4),decor:int(v.decor,63),display:int(v.display,255),album:int(v.album,255),
+ return {look,col:int(d.col,5),home:{zone:int(v.zone,3),vip:int(v.vip,3),layout:Array.from({length:6},(_,i)=>int(v.layout?.[i],9)),pet:int(v.pet,60),stage:int(v.stage,4),decor:int(v.decor,63),display:int(v.display,255),album:int(v.album,255),
  paints:Array.isArray(v.paints)?v.paints.filter(x=>typeof x==='string'&&/^#[a-f0-9]{6}$/i.test(x)).slice(0,4):[]}}
 }
 function text(v){
@@ -34,6 +34,9 @@ const close=(s,reason)=>{emit(s,{t:'end',reason});try{s.ws.close(1000)}catch{}};
 const save=s=>s.ws.serializeAttachment(s.v);
 const member=s=>s.v.room&&!s.v.pending;
 const LIMIT=24;
+// Listed rooms are open to strangers, so they only carry ready phrases, moves and emoji.
+// Writing and voice need a private, invite-only room as well as the parent's setting.
+const allowed=(v,mode)=>mode==='private'?v.policy??3:0;
 export class Square{
  constructor(ctx,env){
   this.db=env?.GIFTS;this.resumes=new Map();
@@ -136,7 +139,7 @@ export class Square{
   if(req.method==='POST'&&new URL(req.url).pathname==='/policy'){
    const {player,policy}=await req.json();
    for(const s of this.all.values())if(s.v.ref===player){
-    s.v.policy=policy;s.v.listen=s.v.chat=false;s.until=0;save(s);emit(s,{t:'policy',policy})
+    s.v.policy=policy;s.v.listen=s.v.chat=false;s.until=0;save(s);emit(s,{t:'policy',policy:allowed(s.v,this.modeOf(s.v.room))})
    }
    for(const {s} of this.resumes.values())if(s.v.ref===player)s.v.policy=policy;
    return new Response('ok')
@@ -148,6 +151,7 @@ export class Square{
   const s={ws,v:{id:key()}};this.all.set(ws,s);save(s);this.list(s);
   return new Response(null,{status:101,webSocket:client})
  }
+ modeOf(code){return [...this.all.values()].find(s=>s.v.room===code&&s.v.config)?.v.config.mode}
  group(code){return [...this.all.values()].filter(s=>s.v.room===code)}
  list(one){
   const a=[...this.all.values()],rooms=[];
@@ -162,7 +166,7 @@ export class Square{
   const h=group.find(s=>s.v.config);if(!h)return;
   const {mode,title,max,locked,game}=h.v.config,ps=group.filter(member);
   const players=ps.map(({v})=>({...v.p,id:v.id,slot:v.slot,points:v.points||0,voted:!!v.vote}));
-  for(const s of ps)emit(s,{t:'state',sid:s.v.sid,policy:s.v.policy??3,code:h.v.room,host:h.v.id,me:s.v.id,mode,title,max,locked,game,players,
+  for(const s of ps)emit(s,{t:'state',sid:s.v.sid,policy:allowed(s.v,mode),code:h.v.room,host:h.v.id,me:s.v.id,mode,title,max,locked,game,players,
    pending:s===h?group.filter(x=>x.v.pending).map(x=>({id:x.v.id,tag:x.v.tag})):[]});
   if(update){this.list();tables(ps,emit)}
  }
@@ -290,9 +294,9 @@ export class Square{
    return this.broadcast(ps,{t,x:v.p.x,y:v.p.y,id:v.id})
   }
   if(t==='pose'&&!limited('poseAt',400)){
-   v.p.pose=int(d.n,7);save(s);return cast({t,n:v.p.pose})
+   v.p.pose=int(d.n,15);save(s);return cast({t,n:v.p.pose})
   }
-  if(t==='quick'&&!limited('quickAt',1000))return cast({t,n:int(d.n,9)});
+  if(t==='quick'&&!limited('quickAt',1000))return cast({t,n:int(d.n,23)});
   if(t==='say'&&v.chat){
    if(limited('sayAt',1450))return emit(s,{t:'error',reason:'slow'});
    const m=text(d.m);if(!m)return emit(s,{t:'error',reason:'filter'});
@@ -314,7 +318,7 @@ export class Square{
   if(t==='micStop'){if(s.seq===d.seq)s.until=0;return}
   if(t==='prefs'){
    if(!d.listen)s.until=0;
-   v.listen=d.listen===true&&!!((v.policy??3)&2);v.chat=d.chat===true&&!!((v.policy??3)&1);save(s);return
+   const may=allowed(v,h.v.config.mode);v.listen=d.listen===true&&!!(may&2);v.chat=d.chat===true&&!!(may&1);save(s);return
   }
   if(t==='mute'&&target&&target!==s){
    v.blocked=v.blocked.filter(k=>k!==d.id&&ps.some(x=>x.v.id===k));if(d.on)v.blocked.push(d.id);save(s);return

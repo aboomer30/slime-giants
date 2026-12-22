@@ -12,7 +12,7 @@ const live=process.argv.includes('--live-test'),url='https://slime-giants.pages.
  }
  try{
  const p=await open(390),click=k=>p.click('[data-isle="'+k+'"]:visible'),get=()=>p.evaluate(()=>__sg.S);
- await click('quick');await p.waitForSelector('#mapCast');
+ await click('quick');await p.click('#hubMore>summary');await p.waitForSelector('#mapCast');
  assert.equal((await get()).coins,120);
  await click('home');await click('furn-0');await click('furn-0');await click('furn-0');
  assert.equal((await get()).coins,95);await click('back');await click('pets');await click('pet-1');await click('back');
@@ -37,7 +37,7 @@ const live=process.argv.includes('--live-test'),url='https://slime-giants.pages.
  const obj=JSON.parse(Buffer.from(link.split('=')[1],'base64').toString());assert.deepEqual(Object.keys(obj).sort(),['album','decor','display','layout','paints','pet','stage','vip','zone']);assert.equal(obj.display,1);
  const d=await open(820,'#'+link.split('#')[1]);await d.waitForSelector('#scene');await d.click('[data-isle=sample-0]');await d.click('#gov [data-close]');await d.click('#worldBack');await d.waitForSelector('[data-isle=quick]');
  assert.equal(await d.evaluate(()=>localStorage.getItem('slime-giants-accounts')),null);
- await p.reload({waitUntil:'domcontentloaded'});await p.click('#me [data-go=hub]');assert.equal((await get()).isle.pet,1);assert.equal((await get()).isle.decor,1);
+ await p.reload({waitUntil:'domcontentloaded'});await p.click('#me [data-go=hub]');await p.click('#hubMore>summary');assert.equal((await get()).isle.pet,1);assert.equal((await get()).isle.decor,1);
  console.log('decor, pet, one-time mission, album shelf, private visitor view and reload OK');
  await p.setViewportSize({width:820,height:1000});
  for(const width of [820,320]){

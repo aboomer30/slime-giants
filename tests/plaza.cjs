@@ -21,7 +21,7 @@ const live=process.argv.includes('--live-test'),safari=process.env.ENGINE==='web
     navigator.mediaDevices.getUserMedia=async c=>{window.testMic=await ask(c);return window.testMic}}
   });
   if(!live)p.on('console',e=>{if(e.text().includes('WebSocket'))console.log(e.text())});
-  await p.goto(url+hash);await p.click('[data-isle=quick]');if(!hash)await p.click('#hub .sqLaunch');await p.waitForSelector('#sqList');
+  await p.goto(url+hash);await p.click('[data-isle=quick]');if(!hash){await p.click('#hubMore>summary');await p.click('#hub .sqLaunch')}await p.waitForSelector('#sqList');
   return p
  }
  let a,d;

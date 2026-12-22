@@ -22,7 +22,7 @@ const live=process.argv.includes('--live-test'),base='https://slime-giants.pages
  try{
   const p=await open(390,'#uno');await p.waitForSelector('.paintFan');
   const level=i=>'[data-pg=botLevel][data-val="'+i+'"]';
-  assert.equal(await p.innerText('.cardTitle h3'),'أونو');
+  assert.equal(await p.innerText('.cardTitle h3'),'ورق الألوان');
   assert.equal(await p.getAttribute(level(1),'aria-pressed'),'true');
   await p.tap(level(2));await shot(p,'lobby');
   await p.goto(base+'#uno');await p.reload();await p.waitForSelector('.botMenu');
@@ -52,7 +52,7 @@ const live=process.argv.includes('--live-test'),base='https://slime-giants.pages
   await p.goto(base+'#colors');await p.reload();await p.waitForSelector('.botMenu');assert.equal(await p.getAttribute(level(0),'aria-pressed'),'true');
   await p.close();
   if(live){
-   const a=await open(390,'');await a.click('[data-isle=quick]');await a.click('#hub .sqLaunch');
+   const a=await open(390,'');await a.click('[data-isle=quick]');await a.click('#hubMore>summary');await a.click('#hub .sqLaunch');
    await a.click('[data-sq=createForm]');await a.selectOption('#sqMode','private');await a.click('[data-sq=create]');
    await a.click('[data-sq=invite]');const hash=await a.evaluate(()=>window.inv.split('#')[1]);
    const b=await open(820,'#'+hash);await b.click('[data-isle=quick]');await b.click('[data-sq=code]');

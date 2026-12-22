@@ -208,7 +208,7 @@ async function crewAPI(db,account,d){
  }
  if(action==='on'||me?.enabled&&(action==='pulse'||action==='list')){
   const h=d.home||{},int=(x,n)=>valid(x,n)?x:0;
-  const home=JSON.stringify({pet:int(h.pet,4),stage:int(h.stage,4),decor:int(h.decor,63),album:int(h.album,255),display:int(h.display,255),
+  const home=JSON.stringify({pet:int(h.pet,60),stage:int(h.stage,4),decor:int(h.decor,63),album:int(h.album,255),display:int(h.display,255),
    paints:Array.isArray(h.paints)?h.paints.filter(v=>typeof v==='string'&&/^#[a-f0-9]{6}$/i.test(v)).slice(0,4):[],
    layout:Array.from({length:6},(_,i)=>int(h.layout?.[i],9)),zone:int(h.zone,3),vip:int(h.vip,3)});
   if(action==='on')await db.prepare('INSERT INTO crew(player,enabled,seen,home) VALUES(?,1,unixepoch(),?) ON CONFLICT(player) DO UPDATE SET enabled=1,seen=unixepoch(),home=excluded.home').bind(id,home).run();
