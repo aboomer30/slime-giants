@@ -65,7 +65,7 @@ const live=process.argv[2]==='--live-test',url='https://slime-giants.pages.dev/'
   assert.equal(await d.evaluate(()=>__sg.S.done),29);
   assert.deepEqual(await d.evaluate(()=>[__sg.S.pend,...__sg.S.materials]),[{L:28,ready:true},{L:29,ready:false}]);
   console.log('automatic pairing, balances, inventory, reload, replay protection verified');
-  await d.waitForSelector('#portalPanel bdi');await d.click('#me [data-go=hub]');await d.click('#hubMore>summary');await d.click('#hub [data-isle=week]');
+  await d.waitForSelector('#hub.on');await d.click('#hubMore>summary');await d.click('#hub [data-isle=week]');
   await d.waitForFunction(()=>/منو بيكون|نجم/.test(document.querySelector('#weekList')?.innerText||''));
   await d.click('#worldBack');await d.click('#hub [data-isle=home]');await d.click('[data-isle=furn-1]');await d.click('#worldBack');await d.click('.mechip');await ready(d);
   await d.click('#meEdit');await d.fill('#edName','QR-second');await d.click('#edSave');await ready(d);

@@ -45,7 +45,7 @@ const url='https://slime-giants.pages.dev/',live=process.argv.includes('--live-t
  await a.click('#meEdit');await a.click('#edSave');await a.reload({waitUntil:'domcontentloaded'});
  await a.goto(url+'#find='+digest);await a.click('#giftHits button');await a.fill('#accPinIn','1234');await a.click('#accPinGo');await a.waitForSelector('#meMove');
  assert.equal(await a.evaluate(()=>__sg.S.gems),9);
- await a.click('#meSwitch');await a.click('[data-easy]');await a.fill('#easyName','qa-player');await a.press('#easyName','Enter');await a.fill('#accPinIn','١٢٣٤');await a.click('#accPinGo');
+ await a.click('#meSwitch');await a.click('[data-easy]');await a.fill('#easyName','qa-player');await a.press('#easyName','Enter');await a.fill('#accPinIn','١٢٣٤');await a.click('#accPinGo');await a.click('#hub .mechip');
  console.log('receipt lookup and username with Arabic or Latin four-digit PIN OK');
  await a.click('#linkCloud');await a.click('#createCloud');await a.waitForSelector('#portalPanel bdi');await a.click('#gov [data-close]');
  const player=await a.innerText('#portalPanel bdi');
@@ -84,7 +84,7 @@ const url='https://slime-giants.pages.dev/',live=process.argv.includes('--live-t
   assert(!(await a.isChecked('#parentVoice'))&&await a.isChecked('#parentChat'));
   console.log('Parental voice off and text allowed, persisted on verified re-entry OK');
   await a.click('#gov [data-close]');
-  await a.click('#meSwitch');await a.click('[data-easy]');await a.fill('#easyName','QA@example.invalid');await a.press('#easyName','Enter');await a.fill('#accPinIn','١٢٣٤');await a.click('#accPinGo');await a.waitForSelector('#meMove');
+  await a.click('#meSwitch');await a.click('[data-easy]');await a.fill('#easyName','QA@example.invalid');await a.press('#easyName','Enter');await a.fill('#accPinIn','١٢٣٤');await a.click('#accPinGo');await a.click('#hub .mechip');await a.waitForSelector('#meMove');
   assert.equal(await a.evaluate(()=>JSON.stringify(localStorage).includes('@example.invalid')),false);
   console.log('verified local email and 4 digits OK');
   const d=await page(false,810);await d.click('[data-parent-login]');await fill(d);await d.click('#resetMail');await d.waitForSelector('#mailMsg:has-text("راجع")');await d.click('#signParent');await d.waitForSelector('#meMove');assert.equal(await d.evaluate(()=>__sg.S.coins),356);

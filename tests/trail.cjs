@@ -10,7 +10,7 @@ const live=process.argv.includes('--live-test'),url='https://slime-giants.pages.
    if(r.request().url()===url)return live?r.continue():r.fulfill({path:'index.html',contentType:'text/html'});
    return r.abort()
   });
-  const state=()=>p.evaluate(()=>__sg.S),hub=async()=>{await p.reload();await p.click('#me [data-go=hub]')};
+  const state=()=>p.evaluate(()=>__sg.S),hub=async()=>{await p.reload();await p.waitForSelector('#hub.on')};
   const oldSave=async level=>{
    await p.evaluate(n=>{
     const k='slime-giants-v1:main',s=JSON.parse(localStorage.getItem(k));

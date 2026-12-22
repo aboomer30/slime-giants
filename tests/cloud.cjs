@@ -33,18 +33,32 @@ const live=process.argv[2]==='--live-test',url='https://slime-giants.pages.dev/'
  assert.equal((await state(d)).done,37);assert.equal((await state(d)).gems,17);assert.ok((await state(d)).own['o:ninja']);assert.ok((await state(d)).perk.p_drill);
  console.log('cloud create + login two contexts OK');
  await d.evaluate(()=>__sg.show('shop'));await d.click('#boxInfo');await d.click('#openBox');await d.click('#gov [data-close]');await ready(d,2);
- await a.reload({waitUntil:'domcontentloaded'});await ready(a,2);assert.deepEqual(await state(a),await state(d));console.log('other device reward retrieved');
+ const saved=p=>p.evaluate(()=>JSON.parse(localStorage.getItem('slime-giants-v1:'+JSON.parse(localStorage.getItem('slime-giants-accounts')).last)));
+ await a.reload({waitUntil:'domcontentloaded'});await a.waitForSelector('#hub.on');await ready(a,2);assert.deepEqual(await saved(a),await saved(d));console.log('opens on the home, other device reward retrieved');
+ // The first device returns after a while: customers and pocket money are due, but a newer save is in the cloud.
+ await a.evaluate(()=>{const k='slime-giants-v1:'+JSON.parse(localStorage.getItem('slime-giants-accounts')).last,s=JSON.parse(localStorage.getItem(k));s.shop.next=1;s.tr={...s.tr,pa:{c:100,g:1,f:0,w:0}};localStorage.setItem(k,JSON.stringify(s))});
+ await d.evaluate(()=>{__sg.S.coins=4321;__sg.show('me')});await edit(d,'test-qa');await ready(d,3);
+ await a.route('**/api/cloud/*',async r=>{await new Promise(k=>setTimeout(k,900));return r.fallback()});
+ await a.reload({waitUntil:'domcontentloaded'});await a.waitForSelector('#hub.on');await a.waitForTimeout(300);
+ assert.equal((await saved(a))._sync.dirty,undefined);await a.waitForFunction(()=>__sg.S.coins===4321);await a.waitForTimeout(1200);
+ assert.equal(await a.locator('#takeRemote').count(),0);await a.unroute('**/api/cloud/*');await ready(a,3);
+ // Nothing newer in the cloud: the due customers arrive once the first sync has answered.
+ await a.evaluate(()=>{const k='slime-giants-v1:'+JSON.parse(localStorage.getItem('slime-giants-accounts')).last,s=JSON.parse(localStorage.getItem(k));s.shop.next=1;localStorage.setItem(k,JSON.stringify(s))});
+ await a.reload({waitUntil:'domcontentloaded'});await a.waitForFunction(()=>__sg.S?.shop.q.length>0&&!__sg.S._sync.dirty);
+ await d.evaluate(()=>__sg.show('hub'));await d.waitForFunction(n=>__sg.S._sync.rev===n&&!__sg.S._sync.dirty,(await state(a))._sync.rev);
+ console.log('home waits for the first sync, no false conflict');
+ await a.click('#hub .mechip');
  await a.click('#meMove');await a.waitForSelector('#mvCode');assert.ok(!(await a.inputValue('#mvCode')).includes(key));await a.click('#gov [data-close]');
  await d.evaluate(()=>__sg.show('me'));await a.context().setOffline(true);
  await a.route('**/api/cloud/*',r=>r.abort());
  await edit(a,'offline');await a.waitForFunction(()=>__sg.S._sync.dirty);
- await edit(d,'second');await ready(d,3);
+ const rev=(await state(d))._sync.rev;await edit(d,'second');await ready(d,rev+1);
  await a.unroute('**/api/cloud/*');await a.context().setOffline(false);
  await a.waitForSelector('#takeRemote');await a.click('#takeRemote');
  assert.equal((await state(a)).name,'second');assert.equal(await a.evaluate(()=>JSON.parse(localStorage.getItem('slime-giants-accounts')).list.length),2);
  console.log('offline conflict protected and forked');
  await a.click('#manageCloud');await a.click('#gov summary');await a.click('#previousCloud');await a.waitForFunction(()=>JSON.parse(localStorage.getItem('slime-giants-accounts')).list.length===3);console.log('backup OK');
- await d.context().setOffline(true);await d.route('**/api/cloud/*',r=>r.abort());await edit(d,'recover');await d.waitForTimeout(600);await d.unroute('**/api/cloud/*');await d.context().setOffline(false);await ready(d,4);console.log('auto retry OK');
+ await d.context().setOffline(true);await d.route('**/api/cloud/*',r=>r.abort());await edit(d,'recover');await d.waitForTimeout(600);await d.unroute('**/api/cloud/*');await d.context().setOffline(false);await ready(d,rev+2);console.log('auto retry OK');
  await d.evaluate(()=>{__sg.S.pend={L:38,ready:true};__sg.show('craft')});
  await d.click('.chip[data-id=g_white]');await d.click('.chip[data-id=a_borax]');await d.click('#startMix');
  for(let i=0;i<5;i++)await d.click('#dropBtn');
@@ -56,7 +70,7 @@ const live=process.argv[2]==='--live-test',url='https://slime-giants.pages.dev/'
  await a.waitForSelector('#doneBtn:enabled');await a.locator('#doneBtn').evaluate(e=>e.scrollIntoView({block:'center'}));
  const rect=await a.locator('#doneBtn').boundingBox();await a.touchscreen.tap(rect.x+rect.width/2,rect.y+rect.height/2);await a.waitForSelector('#resCv');
  await a.waitForFunction(()=>__sg.S.done===38&&!__sg.S._sync.dirty);
- await d.reload({waitUntil:'domcontentloaded'});await d.waitForFunction(()=>__sg.S?.done===38);assert.equal((await state(d)).tot,51);
+ await d.reload({waitUntil:'domcontentloaded'});await d.waitForFunction(()=>__sg.S?.done===38);assert.equal((await state(d)).tot,51);await d.click('#hub .mechip');
  console.log('mix resumed from second device, level completed and received back');
  await d.click('#manageCloud');await d.click('#gov summary');d.once('dialog',dialog=>dialog.accept());await d.click('#eraseCloud');await d.waitForSelector('#linkCloud');assert.equal((await state(d)).name,'recover');
  assert.equal(auths.size,1);assert.deepEqual(errors,[]);console.log('cloud removal, local kept OK')

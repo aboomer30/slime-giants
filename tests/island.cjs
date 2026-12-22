@@ -37,7 +37,7 @@ const live=process.argv.includes('--live-test'),url='https://slime-giants.pages.
  const obj=JSON.parse(Buffer.from(link.split('=')[1],'base64').toString());assert.deepEqual(Object.keys(obj).sort(),['album','decor','display','layout','paints','pet','stage','vip','zone']);assert.equal(obj.display,1);
  const d=await open(820,'#'+link.split('#')[1]);await d.waitForSelector('#scene');await d.click('[data-isle=sample-0]');await d.click('#gov [data-close]');await d.click('#worldBack');await d.waitForSelector('[data-isle=quick]');
  assert.equal(await d.evaluate(()=>localStorage.getItem('slime-giants-accounts')),null);
- await p.reload({waitUntil:'domcontentloaded'});await p.click('#me [data-go=hub]');await p.click('#hubMore>summary');assert.equal((await get()).isle.pet,1);assert.equal((await get()).isle.decor,1);
+ await p.reload({waitUntil:'domcontentloaded'});await p.waitForSelector('#hub.on');await p.click('#hubMore>summary');assert.equal((await get()).isle.pet,1);assert.equal((await get()).isle.decor,1);
  console.log('decor, pet, one-time mission, album shelf, private visitor view and reload OK');
  await p.setViewportSize({width:820,height:1000});
  for(const width of [820,320]){

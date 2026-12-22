@@ -1801,11 +1801,11 @@ function routeHub(){
 }
 
 function renderHub(){
- ensureBasics();coinsUI();
+ if(!settling)ensureBasics();coinsUI();
  const info=routeHub();
  $('#tColl').textContent=`${S.tot} سلايم`;
  $('#meDot').style.background=myCol();$('#meName').textContent=S.name||'';
- shopTick();$('#tShop').textContent=S.shop.q.length?`${S.shop.q.length} زباين ينتظرونك`:'بيع سلايماتك للزباين';
+ if(!settling)shopTick();$('#tShop').textContent=S.shop.q.length?`${S.shop.q.length} زباين ينتظرونك`:'بيع سلايماتك للزباين';
  const ri=rankOf(S.done);
  $('#rankName').textContent=RANKS[ri][1];
  const nx=RANKS[ri+1];
@@ -2960,12 +2960,20 @@ const newId=()=>'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6
 function loadAcc(){try{const j=JSON.parse(localStorage.getItem(AKEY)||'null');if(j&&Array.isArray(j.list))ACC=j}catch(e){}}
 function saveAcc(){try{localStorage.setItem(AKEY,JSON.stringify(ACC))}catch(e){}}
 function loadSave(id){try{const j=JSON.parse(localStorage.getItem(skey(id))||'null');if(j&&j.v===1)return j}catch(e){}return null}
-function openAcc(id){
+// Returning players land on the home screen. A cloud account shows it straight away, but the home
+// writes nothing until the first sync answers, so a second device never causes a false conflict.
+let settling='',accTo='hub';
+function settleHome(id){
+ if(!id||settling!==id)return;
+ settling='';if(id===AID&&cur==='hub'&&!syncConflicts.has(id))renderHub()
+}
+function openAcc(id,to='hub'){
  const a=accOf(id);if(!a)return entry();
  mpLeave();AID=id;ACC.last=id;saveAcc();
  S=loadSave(id)||fresh();S.name=a.name;const oldDone=S.done;norm();
  if(S.done!==oldDone&&!secretOf(id))try{localStorage.setItem(skey(id),JSON.stringify(S))}catch{}
- dref=null;arrival=null;newCS();resumeMix();show('me');cloud();queueScore();
+ settling=secretOf(id)?id:'';if(settling)setTimeout(()=>settleHome(id),4000);
+ dref=null;arrival=null;newCS();resumeMix();show(pendingGift?'me':to);cloud();queueScore();
 }
 function entry(){
  AID=null;
@@ -3008,7 +3016,7 @@ function makeAcc(){
  const first=!ACC.list.length,id=first?'main':newId(),st=(first&&loadLocal())||fresh();
  ACC.list.push({id,name,col:accCol,pin:pin?ph(id,pin):'',created:Date.now()});saveAcc();
  try{localStorage.setItem(skey(id),JSON.stringify(st))}catch(e){}
- openAcc(id);if(cur==='plaza')return;openAvatar('me');flash(`أهلين ${name}! صمّم شخصيتك`);
+ openAcc(id,'me');if(cur==='plaza')return;openAvatar('me');flash(`أهلين ${name}! صمّم شخصيتك`);
 }
 function pinGo(){
  const a=accOf(accSel),v=latinDigits($('#accPinIn').value).trim(),err=$('#accPinErr');
@@ -3017,7 +3025,7 @@ function pinGo(){
  let failures=0,until=0;
  try{({failures=0,until=0}=JSON.parse(localStorage.getItem(k)||'{}'))}catch{}
  if(until>Date.now()){err.textContent='انتظر '+Math.ceil((until-Date.now())/1000)+' ثانية وحاول مرة ثانية';return}
- if(ph(a.id,v)===a.pin){try{localStorage.removeItem(k)}catch{}return openAcc(a.id)}
+ if(ph(a.id,v)===a.pin){try{localStorage.removeItem(k)}catch{}const to=accTo;accTo='hub';return openAcc(a.id,to)}
  failures++;if(failures>=5){until=Date.now()+60000;failures=0}
  try{localStorage.setItem(k,JSON.stringify({failures,until}))}catch{}
  err.textContent=until>Date.now()?'جرّب بعد دقيقة':'الرقم السري غلط'
@@ -3046,13 +3054,13 @@ async function importAcc(){
   const next={...ACC,list:[...ACC.list,{id,name,col:ACOLS.includes(o.col)?o.col:ACOLS[0],pin:'',created:+o.created||Date.now()}]};
   try{localStorage.setItem(skey(id),JSON.stringify(st));localStorage.setItem(AKEY,JSON.stringify(next));ACC=next}
   catch{err.textContent='ما قدرنا نحفظ. تأكد من مساحة الجهاز وجرّب مرة ثانية.';return}
-  openAcc(id);flash(`انتقل حساب ${name}! تقدر تحط له رقم سري من «عدّل حسابي»`);
+  openAcc(id,'me');flash(`انتقل حساب ${name}! تقدر تحط له رقم سري من «عدّل حسابي»`);
  }catch(e){err.textContent='الرمز مو صحيح. تأكد إنك نسخته كامل.'}
 }
 $('#accBody').addEventListener('click',e=>{const t=e.target;
  const am=t.closest('[data-am]');if(am){accMode=am.dataset.am;return renderAcc()}
  const sw=t.closest('[data-sw]');if(sw){accCol=sw.dataset.sw;document.querySelectorAll('#accBody [data-sw]').forEach(x=>x.classList.toggle('on',x===sw));return}
- const ac=t.closest('[data-acc]');if(ac){const a=accOf(ac.dataset.acc);if(!a)return;if(a.pin){accSel=a.id;accMode='pin';return renderAcc()}return openAcc(a.id)}
+ const ac=t.closest('[data-acc]');if(ac){const a=accOf(ac.dataset.acc);if(!a)return;if(a.pin){accTo='hub';accSel=a.id;accMode='pin';return renderAcc()}return openAcc(a.id)}
  if(t.closest('#accMake'))return makeAcc();
  if(t.closest('#accPinGo'))return pinGo();
  if(t.closest('#accImp'))return importAcc();
@@ -3496,7 +3504,7 @@ async function syncAccount(id,manual=false){
   statusFor(id,e.message==='404'?'الحساب غير موجود · حفظك على الجهاز':e.message==='413'?'الحفظ كبير · محفوظ محليًا فقط':'ما تزامن · بنحاول مرة ثانية');
   if(id===AID&&e.message!=='404'&&e.message!=='413'&&!document.hidden)queueSync(id,18000)
  }finally{
-  syncJobs.delete(id);
+  syncJobs.delete(id);settleHome(id);
   if(repeat||(!syncConflicts.has(id)&&loadSave(id)?._sync?.dirty&&syncLabel(id)===syncedText))queueSync(id,40)
  }
 }
@@ -3613,7 +3621,7 @@ async function loginVault(code,field){
  const keys=await vaultKeys(code),r=await vaultCall('pull',keys.auth),rec=await unseal(keys.key,r.body);
  if(!field.isConnected||!$('#gov').classList.contains('on'))return;
  const id=newProfile(rec,code,r.revision);
- if(field.tagName==='INPUT')field.value='';$('#gov').classList.remove('on');openAcc(id);flash('ارتبط الحساب · حط رقم سري لهالجهاز من عدّل حسابي')
+ if(field.tagName==='INPUT')field.value='';$('#gov').classList.remove('on');openAcc(id,'me');flash('ارتبط الحساب · حط رقم سري لهالجهاز من عدّل حسابي')
 }
 async function cloudAction(b){
  const id=AID;
@@ -3713,11 +3721,11 @@ async function loadPanel(id,force=false){
   if(!panel.linked)clearLogin(id);panels.set(id,panel);refreshPanel(id)
  }catch{if(profileChecks.get(id)===stamp)profileChecks.delete(id)}
 }
-function loginByID(id){
+function loginByID(id,to='hub'){
  const a=accOf(id);if(!a)return;
  $('#gov').classList.remove('on');
  if(a.id===AID&&cur==='me')return;
- if(a.pin){mpLeave();AID=null;accSel=a.id;accMode='pin';show('acc')}else openAcc(a.id)
+ if(a.pin){mpLeave();AID=null;accTo=to;accSel=a.id;accMode='pin';show('acc')}else openAcc(a.id,to)
 }
 // Match a verified email locally. No address or PIN in the cloud save.
 async function emailTag(code,address){
@@ -3755,7 +3763,7 @@ function findGifts(){
  const target=/^[0-9a-f]{64}$/.test(specific)?specific:null;
  const hits=ACC.list.filter(a=>{const st=loadSave(a.id);return target?Array.isArray(st?.received)&&st.received.includes(target):st?.received?.length||st?.delivered?.length});
  govShow(`<h2>وين هديتي؟</h2><p>${hits.length?'لقينا إيصال الاستلام في هالحسابات. اختر الحساب وشوف الرصيد والخزانة.':'ما لقينا الإيصال في هالمتصفّح. افتح نفس الرابط من الجهاز والمتصفّح اللي استلمت فيه، حتى لو كان داخل تطبيق.'}</p><div id="giftHits"></div><p class="mut">الفحص يصير على جهازك. استرجاع الحساب ما يضيف الهدية مرتين.</p><button class="ghost" data-close>رجوع</button>`);
- for(const a of hits){const b=document.createElement('button');b.className='big';b.textContent=a.name+' · افتح الحساب';b.onclick=()=>loginByID(a.id);$('#giftHits').append(b)}
+ for(const a of hits){const b=document.createElement('button');b.className='big';b.textContent=a.name+' · افتح الحساب';b.onclick=()=>loginByID(a.id,'me');$('#giftHits').append(b)}
 }
 function receiptRoute(){
  if(!cloudSite)return;
@@ -3869,7 +3877,7 @@ function parentDialog(bind){
      const b=document.createElement('button');b.className='big';b.textContent='اللاعب '+item.player+' · '+item.done+' مرحلة';
      b.onclick=async()=>{if(!valid())return;try{
       const same=ACC.list.find(x=>secretOf(x.id)===item.code);
-      if(same){await rememberLogin(same.id,item.code,address);if(!valid())return;$('#gov').classList.remove('on');$('#gov').replaceChildren();openAcc(same.id);flash('تقدر تغيّر الرقم السري من عدّل حسابي');return}
+      if(same){await rememberLogin(same.id,item.code,address);if(!valid())return;$('#gov').classList.remove('on');$('#gov').replaceChildren();openAcc(same.id,'me');flash('تقدر تغيّر الرقم السري من عدّل حسابي');return}
       await loginVault(item.code,b);if(AID&&secretOf(AID)===item.code)await rememberLogin(AID,item.code,address);if(!$('#gov').classList.contains('on'))$('#gov').replaceChildren()
      }catch(e){notice(e)}};choices.append(b)
     }
@@ -4456,7 +4464,7 @@ function treasureLine(){
 }
 const orderSample=t=>({t,c:PVD.map(k=>IT[k].c)[RCP.findIndex(r=>r.t===t)%6]||'#5ef0bf',g:[],a:t==='clear'?.62:1,seed:7,w:0,gl:1});
 function hubTreasure(){
- const T=trData(),pay=payday();treasureLine();
+ const T=trData(),pay=settling?null:payday();treasureLine();if(settling)return;
  if(pay&&!$('#gov').classList.contains('on'))return topupShow(pay);
  if(T.late.length&&!$('#gov').classList.contains('on')){const got=T.late.splice(0).flatMap(give);save();coinsUI();govShow(`<h2>موسم جديد بدا!</h2><p>جوائزك اللي ما استلمتها من الموسم اللي راح انحفظت لك:</p><p class="trNews">${got.join('<br>')}</p><button class="big" data-close>حلو!</button>`)}
 }
