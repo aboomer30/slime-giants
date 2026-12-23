@@ -6,7 +6,7 @@ export function makeKid(T,{mesh,lined,toon,flat,paint,steps,ball,small,pill,cone
  const cloth=toon(k.cloth),deep=toon(shade(k.cloth,-.15)),skin=toon(k.skin),hair=toon(k.hair),dark=flat('#241038'),gold=toon('#ffd23f'),pink=toon('#ff9ecb'),white=toon('#fffaf2');
  const dome=new T.SphereGeometry(1,22,10,0,TAU,0,PI/2),hoop=(r,t)=>new T.TorusGeometry(r,t,8,26).rotateX(PI/2),group=(to,x=0,y=0,z=0)=>{const g=new T.Group();g.position.set(x,y,z);to.add(g);return g},two=f=>[-1,1].map(f);
  // نقشة اللبس.
- const PAT={stripes(c){c.fillStyle='#2b2533';for(let y=14;y<128;y+=34)c.fillRect(0,y,128,15)},rainbow(c){['#ff5d73','#ff9f45','#ffe14d','#5fe08a','#58b8ff','#a678ff'].forEach((q,i)=>{c.fillStyle=q;c.fillRect(0,i*21.4,128,22)})},stars(c){c.fillStyle='#ffd23f';for(let i=0;i<22;i++){const x=i*47%128,y=i*29%128;c.beginPath();for(let j=0;j<10;j++){const a=j/10*TAU,r=j%2?2.6:6;c.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}c.fill()}},
+ const PAT={stripes(c){c.fillStyle='#2b2533';for(let y=14;y<128;y+=34)c.fillRect(0,y,128,15)},rainbow(c){['#ff5d73','#ff9f45','#ffe14d','#5fe08a','#58b8ff','#a678ff'].forEach((q,i)=>{c.fillStyle=q;c.fillRect(0,i*21.4,128,22)})},tiger(c){c.fillStyle='#7a3b12';for(let y=16;y<128;y+=30)for(const x of [0,64]){c.beginPath();c.moveTo(x,y);c.lineTo(x+44,y+7);c.lineTo(x,y+15);c.fill()}},hearts(c){c.fillStyle='#ff5f9e';for(let i=0;i<12;i++){const x=i*47%118+5,y=i*31%112+8;c.beginPath();c.arc(x-4,y,5,0,TAU);c.arc(x+4,y,5,0,TAU);c.fill();c.beginPath();c.moveTo(x-9,y+2);c.lineTo(x+9,y+2);c.lineTo(x,y+13);c.fill()}},stars(c){c.fillStyle='#ffd23f';for(let i=0;i<22;i++){const x=i*47%128,y=i*29%128;c.beginPath();for(let j=0;j<10;j++){const a=j/10*TAU,r=j%2?2.6:6;c.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}c.fill()}},
   lava(c){c.strokeStyle='#ff6a1f';c.lineWidth=7;for(let x=6;x<128;x+=21){c.beginPath();for(let y=0;y<=128;y+=16)c.lineTo(x+(y/16%2?6:-3),y);c.stroke()}},gold(c){c.fillStyle=k.trim||'#fff6c4';for(let i=0;i<20;i++){const x=i*39%128,y=i*53%128;c.beginPath();c.moveTo(x,y-7);c.lineTo(x+5,y);c.lineTo(x,y+7);c.lineTo(x-5,y);c.fill()}},
   belt(c){c.fillStyle='#e8364a';c.fillRect(0,72,128,16)},sash(c){c.fillStyle='#2b2533';c.fillRect(0,68,128,18)},plate(c){c.fillStyle='#74839a';c.fillRect(0,62,128,6);c.fillRect(0,92,128,6)},jersey(c){c.fillStyle='#fff';c.fillRect(0,34,128,12);c.fillRect(0,84,128,8)}};
  const wear=PAT[k.pat]?new T.MeshToonMaterial({gradientMap:steps,map:paint(['wear',k.cloth,k.pat,k.trim].join(),128,128,c=>{c.fillStyle=k.cloth;c.fillRect(0,0,128,128);PAT[k.pat](c)})}):cloth;
@@ -21,6 +21,9 @@ export function makeKid(T,{mesh,lined,toon,flat,paint,steps,ball,small,pill,cone
   if(kind==='bunny')two(s=>{const g=group(head,s*.16,.33);g.rotation.z=-s*.16;lined(ball,m,g,0,.24,0,.095,.3,.07,.025);mesh(ball,pink,g,0,.24,.04,.05,.2,.05)});
   if(kind==='frog')two(s=>{lined(ball,m,head,s*.22,.34,.06,.15,.15,.14,.025);mesh(ball,white,head,s*.22,.36,.14,.1,.1,.09);mesh(small,dark,head,s*.22,.36,.215,.05,.06,.03)});
   if(kind==='horn'){ears('cat',m);const h=lined(cone,gold,head,0,.52,.08,.08,.36,.08,.02);h.rotation.x=.2;['#ff8fd0','#a78bff','#7fe3ff'].forEach((q,i)=>mesh(ball,toon(q),head,0,.26-i*.2,-.34+Math.abs(i-1)*.03,.13,.15,.13))}
+  if(kind==='tuft')for(const s of [-1,0,1]){const e=lined(cone,m,head,s*.09,.44-Math.abs(s)*.03,0,.06,.24,.06,.02);e.rotation.z=-s*.4}
+  if(kind==='mush'){const red=toon('#ff3f58');lined(dome,red,head,0,.06,0,.62,.5,.6);for(const [x,y,z] of [[0,.5,.2],[.33,.3,.38],[-.36,.32,.34],[.42,.28,-.2],[-.4,.3,-.22],[0,.38,-.42]])mesh(ball,white,head,x,y,z,.1,.09,.1)}
+  if(kind==='butter')two(s=>{const a=mesh(tube,dark,head,s*.15,.46,0,.02,.26,.02);a.rotation.z=-s*.4;mesh(ball,gold,head,s*.21,.59,0,.06);const g=group(body,s*.08,.56,-.22);mesh(ball,pink,g,s*.36,.2,0,.36,.3,.03);mesh(ball,gold,g,s*.28,-.16,0,.24,.2,.03);mesh(ball,white,g,s*.4,.22,-.02,.14,.12,.03);moving.push((t,r)=>g.rotation.y=s*(.25+Math.sin(t*(6+r*6))*.35))});
   if(kind==='fin'){const f=lined(cone,m,head,0,.46,-.08,.07,.42,.24,.02);f.rotation.x=-.35}
   if(kind==='horns')two(s=>{const h=lined(cone,toon('#ffd98a'),head,s*.25,.42,0,.09,.36,.09,.02);h.rotation.z=-s*.3})
  };
@@ -64,5 +67,23 @@ export function makeKid(T,{mesh,lined,toon,flat,paint,steps,ball,small,pill,cone
   bow(){two(s=>{const c=lined(cone,toon('#ff4fa3'),head,.2+s*.1,.33,.08,.09,.17,.07,.015);c.rotation.z=s*PI/2});mesh(ball,gold,head,.2,.33,.1,.05)},medal(){mesh(ball,gold,body,0,.46,.21,.09,.09,.03)},sword(){const g=group(body,0,.5,-.24);g.rotation.z=.6;lined(pill,toon('#46e6b4'),g,0,-.02,0,.05,.2,.03,.015);mesh(ball,gold,g,0,.36,0,.12,.03,.04);mesh(tube,toon('#8f5b2f'),g,0,.45,0,.03,.16,.03)},
   balloon(){const g=group(body,-.26,.5);mesh(tube,white,g,-.12,.5,0,.008,.9,.008).rotation.z=.25;lined(ball,toon('#ff4f7f'),g,-.24,1.1,0,.2,.25,.2,.02);moving.push((t,r)=>{g.rotation.x=-r*.4;g.rotation.z=Math.sin(t*1.5)*.08})},
   glasses(){two(s=>mesh(new T.TorusGeometry(.08,.014,6,18),dark,head,s*.115,0,.405))},sun(){two(s=>mesh(ball,dark,head,s*.115,0,.39,.1,.07,.035));mesh(tube,dark,head,0,.02,.405,.012,.1,.012).rotation.z=PI/2}})[k.acc]?.();
- return{legs,arms,head,eyes,tail,pet:k.pet,tick(t,run){for(const f of moving)f(t,run)}}
+ return{legs,arms,head,eyes,tail,pet:k.pet,petk:k.petk,grow:k.grow,tick(t,run){for(const f of moving)f(t,run)}}
+}
+// الرفيق يمشي ورا صاحبه: لونه وأذانه من رفيقه الحقيقي، ويكبر ويلبس مثله.
+export function makePet(T,{mesh,lined,toon,flat,ball,small,cone,tube},{pet,petk='',grow=0},into){
+ const g=new T.Group(),two=f=>[-1,1].map(f),dark=flat('#241038'),skin=toon(pet),gold=toon('#ffd23f'),pink=toon('#ff9ecb');into.add(g);g.scale.setScalar(.92+Math.max(0,Math.min(4,grow|0))*.13);
+ const body=lined(ball,skin,g,0,.2,0,.27,.21,.26,.025);two(s=>{mesh(small,dark,g,s*.09,.23,.235,.03,.042,.02);mesh(small,toon('#ff9ab5'),g,s*.15,.17,.215,.03,.02,.015)});
+ if(petk==='cat'||petk==='tail')two(s=>{lined(cone,skin,g,s*.14,.42,0,.08,.17,.06,.02).rotation.z=-s*.3});
+ else if(petk==='bear')two(s=>lined(ball,skin,g,s*.17,.37,0,.085,.085,.06,.02));
+ else if(petk==='bunny')two(s=>{lined(ball,skin,g,s*.09,.5,0,.05,.17,.04,.02).rotation.z=-s*.15;mesh(ball,pink,g,s*.09,.5,.025,.027,.11,.03)});
+ else if(petk==='unicorn')lined(cone,gold,g,0,.48,.05,.05,.24,.05,.015);
+ else if(petk==='dragon')two(s=>{lined(cone,gold,g,s*.12,.43,0,.045,.16,.045,.015);const w=mesh(ball,toon('#a32242'),g,s*.3,.3,-.12,.17,.08,.02);w.rotation.z=s*.5});
+ else if(petk==='wings'||petk==='bee')two(s=>{const w=mesh(ball,toon('#d8f4ff'),g,s*.28,.33,-.1,.16,.09,.02);w.rotation.z=s*.5});
+ else if(petk==='crown'||petk==='stars')mesh(ball,gold,g,0,.45,0,.07);
+ else{mesh(ball,toon('#99ce61'),g,.06,.45,0,.1,.035,.055).rotation.z=.5;mesh(tube,toon('#5a9b3a'),g,0,.41,0,.014,.07,.014)}
+ if(grow>0)two(s=>{const c=mesh(cone,toon('#ff4fa3'),g,.17+s*.055,.36,.1,.045,.09,.03);c.rotation.z=s*Math.PI/2});
+ if(grow>1){const t=mesh(new T.TorusGeometry(.225,.035,8,24).rotateX(Math.PI/2),gold,g,0,.13)}
+ if(grow>2)mesh(ball,toon('#ff4f7f'),g,0,.2,-.17,.24,.21,.13);
+ if(grow>3)for(let i=0;i<6;i++){const a=i/6*Math.PI*2;mesh(cone,gold,g,Math.cos(a)*.11,.46,Math.sin(a)*.11,.035,.12,.035)}
+ return body
 }

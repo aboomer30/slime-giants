@@ -12,12 +12,12 @@ const RACING=99;
 // آخر منصة بالمرحلة، وأقل وقت معقول لها. مرحلة الطفل فيها البداية وقطعه وخط النهاية.
 const last=c=>c.map?split(c.map).length+1:NODES[c.stage]-1,least=c=>c.map?quickest(c.map):6000;
 const int=(n,max,min=0)=>Number.isInteger(n)&&n>=min&&n<=max?n:min;
-const HEX=/^#[0-9a-f]{6}$/i,colors=['skin','hair','cloth','earc','trim','belly','cape','pet'],words=['head','ear','pat','hat','acc','eyes'],flags=['hood','long','helmet','spikes','mask','ant'];
+const HEX=/^#[0-9a-f]{6}$/i,colors=['skin','hair','cloth','earc','trim','belly','cape','pet'],words=['head','ear','pat','hat','acc','eyes','petk'],flags=['hood','long','helmet','spikes','mask','ant'];
 export function cleanLook(l){
  const o={};if(!l||typeof l!=='object')return o;
  for(const k of colors)if(typeof l[k]==='string'&&HEX.test(l[k]))o[k]=l[k];
  for(const k of words)if(typeof l[k]==='string'&&/^[a-z]{0,14}$/.test(l[k]))o[k]=l[k];
- for(const k of flags)if(typeof l[k]==='boolean')o[k]=l[k];
+ for(const k of flags)if(typeof l[k]==='boolean')o[k]=l[k];o.grow=int(l.grow,4);
  return o
 }
 const emit=(s,d)=>{if(!s.off)try{s.ws.send(typeof d==='string'?d:JSON.stringify(d))}catch{}};

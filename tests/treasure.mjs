@@ -48,6 +48,8 @@ for(let th=0;th<4;th++){const r=TR.road(th);assert.equal(r.length,30);assert.dee
 // Jumping challenge: stages open in any order, first finish pays more, replays stay under the same daily limit
 {const T=TR.clean(null,0,t0),go=(level,stars)=>TR.arcade(T,'obby',{level,score:stars,stars},t0);assert.equal(go(3,2).c,16);assert.equal(T.arc.obby.st,'002');assert.equal(go(1,1).c,12);assert.equal(go(1,3).c,6);assert.equal(go(1,2).c,4);assert.equal(T.arc.obby.st,'302');assert.equal(T.arc.obby.b,5);
  let c=38;for(let i=0;i<40;i++)c+=go(2,3).c;assert.equal(c,90);T.arc.obby.st='9x';go(2,1);assert.equal(T.arc.obby.st,'01');assert(!TR.games.includes('obby'))}
+// Companion sizes: each step takes longer, and an edited save never gives a size that does not exist
+{assert.deepEqual([0,5,6,18,39,40,80,999].map(TR.sizeOf),[0,0,1,2,2,3,4,4]);const T=TR.clean({gx:{0:7,3:'x',28:5000,29:4,'-1':9,a:2}},0,t0);assert.deepEqual(T.gx,{0:7,28:999});assert.equal(TR.clean({gx:7},0,t0).gx&&Object.keys(TR.clean({gx:7},0,t0).gx).length,0)}
 // Damaged or edited saves never break the page
 for(const bad of [null,[],'x',{eg:'q',in:[{}],cr:[9,-1],bud:99,pu:5,arc:[],sn:'a',late:3},{in:[{k:1,at:1e99}]}])TR.clean(bad,12,t0);
 console.log('calendar, odds, collection, road, weekend, orders, merchant, solo limits OK')

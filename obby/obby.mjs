@@ -1,7 +1,7 @@
 // تحدي القفز: الرسم والتحكم. القوانين كلها بـworld.mjs.
 import * as T from './three.module.min.js';
 import {World,STAGES,at,fistAt,FIST,DT,SEA} from './world.mjs';
-import {makeKid} from './kid.mjs';
+import {makeKid,makePet} from './kid.mjs';
 import {madeStage,isMade,split,DRAFT,MOST,LEAST} from './maker.mjs';
 import {PANEL,CSS as MAKE,mapArt,skyFace,hammer} from './build.mjs';
 import {CITY,DOORS,doorAt,buildCity} from './city.mjs';
@@ -90,9 +90,8 @@ export function openObby(root,{look:wear={},stars=()=>'',muted=null,onMute=null,
 
  // ---------- الشخصية: نفس بطل اللعبة ولبس القطوة ----------
  const kid=new T.Group(),bodyG=new T.Group();scene.add(kid);kid.add(bodyG);
- const dark=flat('#241038'),{legs,arms,head,eyes,tail,pet:petColor,tick}=makeKid(T,{mesh,lined,toon,flat,paint,steps,ball,small,pill,cone,tube},wear,bodyG);
- const pet=new T.Group();scene.add(pet);const jelly=lined(ball,toon(petColor),pet,0,.2,0,.27,.21,.26,.025);for(const s of [-1,1]){mesh(small,dark,pet,s*.09,.23,.235,.03,.042,.02);mesh(small,toon('#ff9ab5'),pet,s*.15,.17,.215,.03,.02,.015)}
- {const l=mesh(ball,toon('#99ce61'),pet,.06,.45,0,.1,.035,.055);l.rotation.z=.5;mesh(tube,toon('#5a9b3a'),pet,0,.41,0,.014,.07,.014)}
+ const dark=flat('#241038'),{legs,arms,head,eyes,tail,pet:petColor,petk,grow,tick}=makeKid(T,{mesh,lined,toon,flat,paint,steps,ball,small,pill,cone,tube},wear,bodyG);
+ const pet=new T.Group();scene.add(pet);const petKit={mesh,lined,toon,flat,ball,small,cone,tube};makePet(T,petKit,{pet:petColor,petk,grow},pet);
  const shade=mesh(new T.CircleGeometry(.5,24).rotateX(-PI/2),new T.MeshBasicMaterial({map:blob,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4}),scene),petShade=mesh(shade.geometry,shade.material,scene);
  const ring=mesh(new T.RingGeometry(.42,.5,30).rotateX(-PI/2),new T.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.75,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-5}),scene);
 
@@ -283,7 +282,7 @@ export function openObby(root,{look:wear={},stars=()=>'',muted=null,onMute=null,
   for(const [id,f] of pals)if(!r.players.some(p=>p.id===id))dropPal(id,f);
   for(const p of r.players){if(p.id===r.me)continue;let f=pals.get(p.id);
    if(!f){const g=new T.Group(),body=new T.Group();g.add(body);scene.add(g);const parts=makeKid(T,{mesh,lined,toon,flat,paint,steps,ball,small,pill,cone,tube},p.look||{},body);f={g,body,parts,track:new Track(),blink:1+Math.random()*3};
-    f.shade=mesh(shade.geometry,shade.material,scene);f.pet=new T.Group();scene.add(f.pet);lined(ball,toon(parts.pet),f.pet,0,.2,0,.27,.21,.26,.025);for(const s of [-1,1])mesh(small,dark,f.pet,s*.09,.23,.235,.03,.042,.02);pals.set(p.id,f)}
+    f.shade=mesh(shade.geometry,shade.material,scene);f.pet=new T.Group();scene.add(f.pet);makePet(T,petKit,parts,f.pet);pals.set(p.id,f)}
    if(f.in!==p.in){f.in=p.in;f.track=new Track()}f.slot=p.slot;f.off=p.off;f.on=p.on;if(f.nick!==p.nick){if(f.tag)unlabel(f.tag);f.nick=p.nick;f.tag=label(p.nick,COLORS[p.slot]);f.g.add(f.tag)}}
  }
  function dropPal(id,f){if(f.say)unlabel(f.say);if(f.tag)unlabel(f.tag);scene.remove(f.g,f.shade,f.pet);pals.delete(id)}

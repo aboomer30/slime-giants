@@ -33,7 +33,7 @@ const folds=p=>p.evaluate(()=>document.querySelectorAll('.meFold').forEach(d=>d.
  const state=async p=>p.evaluate(()=>__sg.S);
  assert.equal((await state(d)).done,37);assert.equal((await state(d)).gems,17);assert.ok((await state(d)).own['o:ninja']);assert.ok((await state(d)).perk.p_drill);
  console.log('cloud create + login two contexts OK');
- await d.evaluate(()=>__sg.show('hub'));await d.click('#tiles [data-tr=open-eggs]');await d.click('.picks.ready [data-tr=box]',{force:true});await d.click('#openBox');await d.click('#gov [data-close]');await ready(d,2);
+ await d.evaluate(()=>__sg.show('hub'));await d.click('#gov.on [data-close]');/* شخصيات انفتحت */await d.click('#tiles [data-tr=open-eggs]');await d.click('.picks.ready [data-tr=surprise]',{force:true});for(let i=0;i<3;i++)await d.click('#giftTap',{force:true});await d.waitForSelector('.giftGot');await d.click('#gov [data-close]');await ready(d,2);
  const saved=p=>p.evaluate(()=>JSON.parse(localStorage.getItem('slime-giants-v1:'+JSON.parse(localStorage.getItem('slime-giants-accounts')).last)));
  await a.reload({waitUntil:'domcontentloaded'});await a.waitForSelector('#hub.on');await ready(a,2);assert.deepEqual(await saved(a),await saved(d));console.log('opens on the home, other device reward retrieved');
  // The first device returns after a while: a newer save is in the cloud, and nothing on the home may write before it arrives.
