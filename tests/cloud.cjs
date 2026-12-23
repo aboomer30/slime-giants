@@ -1,5 +1,6 @@
 const {chromium,webkit}=require('playwright'),{DatabaseSync}=require('node:sqlite'),fs=require('fs'),assert=require('node:assert/strict');
 const live=process.argv[2]==='--live-test',url='https://slime-giants.pages.dev/';
+const folds=p=>p.evaluate(()=>document.querySelectorAll('.meFold').forEach(d=>d.open=true));
 (async()=>{
  const db=new DatabaseSync(':memory:');db.exec(fs.readFileSync('schema.sql','utf8'));
  const worker=(await import('data:text/javascript;base64,'+fs.readFileSync('_worker.js').toString('base64'))).default;
@@ -48,7 +49,7 @@ const live=process.argv[2]==='--live-test',url='https://slime-giants.pages.dev/'
  await d.evaluate(()=>__sg.show('hub'));await d.waitForFunction(n=>__sg.S._sync.rev===n&&!__sg.S._sync.dirty,(await state(a))._sync.rev);
  console.log('home waits for the first sync, no false conflict');
  await a.click('#hub .mechip');
- await a.click('#meMove');await a.waitForSelector('#mvCode');assert.ok(!(await a.inputValue('#mvCode')).includes(key));await a.click('#gov [data-close]');
+ await folds(a);await a.click('#meMove');await a.waitForSelector('#mvCode');assert.ok(!(await a.inputValue('#mvCode')).includes(key));await a.click('#gov [data-close]');
  await d.evaluate(()=>__sg.show('me'));await a.context().setOffline(true);
  await a.route('**/api/cloud/*',r=>r.abort());
  await edit(a,'offline');await a.waitForFunction(()=>__sg.S._sync.dirty);
@@ -57,14 +58,14 @@ const live=process.argv[2]==='--live-test',url='https://slime-giants.pages.dev/'
  await a.waitForSelector('#takeRemote');await a.click('#takeRemote');
  assert.equal((await state(a)).name,'second');assert.equal(await a.evaluate(()=>JSON.parse(localStorage.getItem('slime-giants-accounts')).list.length),2);
  console.log('offline conflict protected and forked');
- await a.click('#manageCloud');await a.click('#gov summary');await a.click('#previousCloud');await a.waitForFunction(()=>JSON.parse(localStorage.getItem('slime-giants-accounts')).list.length===3);console.log('backup OK');
+ await folds(a);await a.click('#manageCloud');await a.click('#gov summary');await a.click('#previousCloud');await a.waitForFunction(()=>JSON.parse(localStorage.getItem('slime-giants-accounts')).list.length===3);console.log('backup OK');
  await d.context().setOffline(true);await d.route('**/api/cloud/*',r=>r.abort());await edit(d,'recover');await d.waitForTimeout(600);await d.unroute('**/api/cloud/*');await d.context().setOffline(false);await ready(d,rev+2);console.log('auto retry OK');
  await d.evaluate(()=>{__sg.S.pend={L:38,ready:true};__sg.show('craft')});
  await d.click('.chip[data-id=g_white]');await d.click('.chip[data-id=a_borax]');await d.click('#startMix');
  for(let i=0;i<5;i++)await d.click('#dropBtn');
  await d.waitForFunction(()=>__sg.S.inMix&&!__sg.S._sync.dirty);
  const mix=(await state(d)).inMix;
- await a.click('#me [data-sync-now]');await a.waitForFunction(()=>__sg.S.inMix);
+ await folds(a);await a.click('#me [data-sync-now]');await a.waitForFunction(()=>__sg.S.inMix);
  assert.equal((await state(a)).inMix.vt,mix.vt);
  await a.evaluate(()=>__sg.show('craft'));await a.locator('#stirBtn').click({delay:1700});
  await a.waitForSelector('#doneBtn:enabled');await a.locator('#doneBtn').evaluate(e=>e.scrollIntoView({block:'center'}));
@@ -72,7 +73,7 @@ const live=process.argv[2]==='--live-test',url='https://slime-giants.pages.dev/'
  await a.waitForFunction(()=>__sg.S.done===38&&!__sg.S._sync.dirty);
  await d.reload({waitUntil:'domcontentloaded'});await d.waitForFunction(()=>__sg.S?.done===38);assert.equal((await state(d)).tot,51);await d.click('#hub .mechip');
  console.log('mix resumed from second device, level completed and received back');
- await d.click('#manageCloud');await d.click('#gov summary');d.once('dialog',dialog=>dialog.accept());await d.click('#eraseCloud');await d.waitForSelector('#linkCloud');assert.equal((await state(d)).name,'recover');
+ await folds(d);await d.click('#manageCloud');await d.click('#gov summary');d.once('dialog',dialog=>dialog.accept());await d.click('#eraseCloud');await d.waitForSelector('#linkCloud');assert.equal((await state(d)).name,'recover');
  assert.equal(auths.size,1);assert.deepEqual(errors,[]);console.log('cloud removal, local kept OK')
  }finally{
  if(live){for(const auth of auths){

@@ -2,6 +2,7 @@
 const {chromium,webkit}=require('playwright'),{DatabaseSync}=require('node:sqlite'),fs=require('fs'),assert=require('node:assert/strict');
 const jsQR=require('jsqr'),{PNG}=require('pngjs');
 const live=process.argv[2]==='--live-test',url='https://slime-giants.pages.dev/';
+const folds=p=>p.evaluate(()=>document.querySelectorAll('.meFold').forEach(d=>d.open=true));
 (async()=>{
  const db=new DatabaseSync(':memory:');db.exec(fs.readFileSync('schema.sql','utf8'));
  const worker=(await import('data:text/javascript;base64,'+fs.readFileSync('_worker.js').toString('base64'))).default;
@@ -53,11 +54,11 @@ const live=process.argv[2]==='--live-test',url='https://slime-giants.pages.dev/'
   const cancel=a.waitForResponse(r=>r.url().endsWith('/pair-cancel'));await a.click('#gov [data-close]');assert.equal((await cancel).status(),200);
   await blocked(canceled); console.log('QR screenshot decoded, dismissal revoked link');
   if(!live){
-   await a.click('#manageCloud');const expired=await scan(a);
+   await folds(a);await a.click('#manageCloud');const expired=await scan(a);
    db.exec('UPDATE device_links SET deadline=unixepoch()-1');await blocked(expired);
    await a.click('#gov [data-close]');console.log('expired link rejected')
   }
-  await a.click('#manageCloud');const link=await scan(a);
+  await folds(a);await a.click('#manageCloud');const link=await scan(a);
   const d=await page(820,link);await ready(d);
   assert.ok(d.url()===url);assert.deepEqual(await d.evaluate(()=>__sg.S),await a.evaluate(()=>__sg.S));
   await blocked(link);
@@ -69,7 +70,7 @@ const live=process.argv[2]==='--live-test',url='https://slime-giants.pages.dev/'
   await d.waitForFunction(()=>/منو بيكون|نجم/.test(document.querySelector('#weekList')?.innerText||''));
   await d.click('#worldBack');await d.click('#hub [data-isle=town]');await d.click('[data-gate=home]');await d.click('[data-isle=furn-1]');await d.click('#worldBack');await d.click('.mechip');await ready(d);
   await d.click('#meEdit');await d.fill('#edName','QR-second');await d.click('#edSave');await ready(d);
-  await a.click('#gov [data-close]');await a.click('#me [data-sync-now]');await a.waitForFunction(()=>__sg.S.name==='QR-second');
+  await a.click('#gov [data-close]');await folds(a);await a.click('#me [data-sync-now]');await a.waitForFunction(()=>__sg.S.name==='QR-second');
   assert.deepEqual(errors,[]);assert.equal(await a.evaluate(()=>__sg.S.isle.decor),1);console.log('weekly board read, pet and album restored, furniture change synced back')
  }finally{
   try{

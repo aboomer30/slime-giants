@@ -1,5 +1,6 @@
 // Local in-memory D1 and isolated room. No external accounts or messages.
 const {chromium}=require('playwright'),{DatabaseSync}=require('node:sqlite'),fs=require('fs'),assert=require('node:assert/strict'),crypto=require('node:crypto');
+const folds=p=>p.evaluate(()=>document.querySelectorAll('.meFold').forEach(d=>d.open=true));
 (async()=>{
  const db=new DatabaseSync(':memory:');db.exec(fs.readFileSync('schema.sql','utf8'));
  function prepare(q,args=[]){const st=db.prepare(q);return {bind:(...a)=>prepare(q,a),run:()=>st.run(...args),first:()=>st.get(...args),all:()=>({results:st.all(...args)})}}
@@ -31,10 +32,10 @@ const {chromium}=require('playwright'),{DatabaseSync}=require('node:sqlite'),fs=
  let a,b;
  const open=async p=>{
   await p.click('[data-isle=quick]');await p.click('#hub .mechip');
-  await p.waitForSelector('#me .profileLane button');assert.equal(await p.locator('#me .profileLane button').count(),3);if(p.viewportSize().width<600)await shot(p,'profile');
-  await p.click('#linkCloud');await p.click('#createCloud');await p.waitForSelector('#portalPanel bdi');await p.click('#gov [data-close]');
-  const id=await p.innerText('#portalPanel bdi');
-  await p.click('#me [data-club=open]');await p.click('[data-club=on]');await p.waitForSelector('#friendID');return id
+  await p.waitForSelector('#meBody [data-go=hub]');if(p.viewportSize().width<600)await shot(p,'profile');
+  await p.click('#linkCloud');await p.click('#createCloud');await p.waitForSelector('#meSince bdi');await p.click('#gov [data-close]');
+  const id=await p.innerText('#meSince bdi');
+  await p.click('#meBody [data-go=hub]');await p.locator('#hub [data-club=open]:visible').first().click();await p.click('[data-club=on]');await p.waitForSelector('#friendID');return id
  };
  try{
   a=await page();await shot(a,'welcome');const aid=await open(a);b=await page(false,820);const bid=await open(b);
@@ -42,8 +43,8 @@ const {chromium}=require('playwright'),{DatabaseSync}=require('node:sqlite'),fs=
   await b.click('[data-club=list]');await b.click('[data-club=accept]');await b.waitForSelector('[data-club=visit]');
   await a.click('[data-club=list]');await a.click('[data-club=visit]');await a.waitForSelector('#friendHouse');await a.click('#gov [data-close]');
   await a.click('[data-club=gift]');await a.click('[data-club=send2]');await a.waitForSelector('#gov',{state:'hidden'});await shot(a,'friends');
-  await b.click('#worldBack');await b.click('#hub .mechip');await b.click('[data-inbox]');await b.click('#giftList button');
-  await b.waitForFunction(()=>__sg.S.sl.some(s=>s.n==='سلايم غيمة الفجر'));await b.click('#gov [data-close]');await b.click('#me [data-go=hub]');
+  await b.click('#worldBack');await b.click('#hub .mechip');await folds(b);await b.click('[data-inbox]');await b.click('#giftList button');
+  await b.waitForFunction(()=>__sg.S.sl.some(s=>s.n==='سلايم غيمة الفجر'));await b.click('#gov [data-close]');await b.click('#meBody [data-go=hub]');
   console.log('Cloud enrollment, mutual friends, home and receiving gift OK');
   const splash=process.argv.includes('--splash'),screen=splash?'.paintHand':'.ludoPlay';
   await a.click('[data-club=party]');await a.click(splash?'[data-club=pick8]':'[data-club=pick7]');await a.waitForSelector(splash?'.paintFan':'.ludoModes');await a.waitForSelector('#gtoast:has-text("دعوة داخل")');

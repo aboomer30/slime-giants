@@ -619,11 +619,11 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
 #acc .cb{max-width:600px}
 #hub .bar{background:#231342e8;backdrop-filter:blur(12px)}
 #hub .launchPad{max-width:540px;margin:auto;padding:4px 12px 6px;display:grid;gap:12px}
-:is(#hub .fastLane,#me .profileLane){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
-:is(#hub .fastLane,#me .profileLane) button{font-weight:800;font-size:clamp(14px,3.8vw,17px);border-radius:17px;display:grid;gap:3px;justify-items:center;align-items:center;padding:8px 0;line-height:1.25;color:#fff4db;background:#4b327a;border:1px solid #ffffff25;position:relative;box-shadow:0 3px #14072e}
-:is(#hub .fastLane,#me .profileLane) button:first-child{background:linear-gradient(130deg,#ffe784,#ffba5e);color:#341442}
-:is(#hub .fastLane,#me .profileLane) button:nth-child(2){background:#166869}
-:is(#hub .fastLane,#me .profileLane) button:nth-child(4){background:#993b78}
+#hub .fastLane{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+#hub .fastLane button{font-weight:800;font-size:clamp(14px,3.8vw,17px);border-radius:17px;display:grid;gap:3px;justify-items:center;align-items:center;padding:8px 0;line-height:1.25;color:#fff4db;background:#4b327a;border:1px solid #ffffff25;position:relative;box-shadow:0 3px #14072e}
+#hub .fastLane button:first-child{background:linear-gradient(130deg,#ffe784,#ffba5e);color:#341442}
+#hub .fastLane button:nth-child(2){background:#166869}
+#hub .fastLane button:nth-child(4){background:#993b78}
 :is(.fastLane,.profileLane) svg{width:42px;height:36px;stroke:#352049;stroke-width:2.8;stroke-linejoin:round;stroke-linecap:round}
 #friendAlert{position:absolute;background:#df285e;border:2px solid #fff;color:white;border-radius:20px;min-width:23px;font-size:13px;top:-3px;right:-2px;font-style:normal}
 .newHero{position:relative;isolation:isolate;overflow:hidden;display:flex;min-height:142px;align-items:center;background:radial-gradient(ellipse at left bottom,#fb8cb4,transparent 66%),linear-gradient(114deg,#694ede,#6432b2 67%,#462187);border-radius:25px;box-shadow:inset 0 1px 0 #cebbff,0 4px #190f31;padding:12px 16px}
@@ -679,6 +679,20 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
 #me .mehero canvas{width:clamp(78px,24vw,104px);height:auto;aspect-ratio:110/126;box-shadow:0 4px 0 #45295c30}
 #me .mehero .row{gap:5px;flex-wrap:wrap}
 #me .mehero .sm{font-size:14px;padding:5px 10px;min-height:40px}
+/* Profile: daily things first, the rest inside two folds. */
+#me>.bar h2{font-size:19px}#me .since bdi{font-weight:700}#me .since:empty{display:none}
+#me .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px;max-width:714px}#me .st{padding:8px 4px}#me .st b{font-size:21px}#me .st span{font-size:13px}
+#meBody{max-width:714px;margin-inline:auto;padding-inline:12px;display:flex;flex-direction:column;gap:10px}
+.mePair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mePair .ghost{font-size:15px;padding:8px 6px;min-height:50px;line-height:1.3}
+.meFold{background:#38205e;border:1px solid #6d549b;border-radius:18px}.meFold.hot,.meFold:has(.big){border-color:#ffd97a}
+.meFold summary{display:flex;align-items:center;gap:11px;padding:10px 14px;min-height:60px;cursor:pointer;list-style:none}.meFold summary::-webkit-details-marker{display:none}
+.meFold>summary::after{content:'▾';margin-inline-start:auto;font-size:20px;color:#cdbbf5}.meFold[open]>summary::after{transform:rotate(180deg)}
+.meFold summary i{font-style:normal;font-size:25px}.meFold summary span{display:grid;line-height:1.35}.meFold summary small,.meFold summary small span{color:#cdbbf5;font-size:14px;display:inline}
+.meFold>div{padding:2px 14px 14px;display:grid;gap:9px}.meFold>div .ghost,.meFold>div .big{width:100%}#portalPanel,#giftPanel{display:grid;gap:9px}#portalPanel details{margin:0;background:#27143f55;border-radius:14px;padding:0 12px}#portalPanel details summary{min-height:44px;padding:0;color:#cdbbf5;justify-content:center;font-size:15px}#portalPanel details[open]{padding-bottom:12px}
+#me .mehero>div{flex:1}#me .mehero .row{display:grid;grid-template-columns:1fr 1fr;max-width:300px}#me .mehero .sm{padding-inline:3px;min-width:0}
+@media(max-width:365px){#me>.bar h2{display:none}}@media(min-width:700px){#meAccount>div,#portalPanel{grid-template-columns:1fr 1fr}#portalPanel,#meAccount p{grid-column:1/-1}}
+.codeRow{display:grid;grid-template-columns:1fr auto;gap:8px}.codeRow .inp{margin:0;min-width:0}
+.meSlimes{padding:12px 14px}.meSlimes h3{margin:0 0 6px}.meSlimes>div{display:flex;gap:9px;overflow-x:auto;scrollbar-width:none}.meSlimes figure{margin:0;flex:0 0 112px;background:var(--dark);border-radius:14px;padding:6px;text-align:center}.meSlimes canvas{width:100%;height:62px}.meSlimes figcaption{font-size:13px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.meSlimes figcaption small{display:block;color:#cdbbf5}
 #meStats,#meBody{max-width:714px;width:100%;padding-inline:12px;gap:10px}
 #meStats{gap:6px;padding-block:13px 9px}
 #meStats .st{background:#ffffff0d;box-shadow:inset 0 0 0 1px #ffffff19;text-align:center;padding:6px 1px;border-radius:14px}
@@ -876,7 +890,7 @@ button[data-phone-guide]{display:block;margin:0 auto;color:#aaeedf;font-size:15p
 </section>
 
 <section id="me" class="scr">
-  <header class="bar"><div class="brand">صفحتي</div><div class="gems" data-gems>0</div><div class="coins" data-coins>0</div></header>
+  <header class="bar"><button class="back" data-go="hub">رجوع</button><h2>صفحتي</h2><div class="gems" data-gems>0</div><div class="coins" data-coins>0</div></header>
   <div class="mehero" id="meHero"><canvas id="meAv"></canvas><div><h1 id="meN"></h1><p id="meR"></p><p class="since" id="meSince"></p><div class="row" style="margin-top:8px"><button class="sm" id="meLook" style="background:var(--dark);color:#fff">عدّل شكلي</button><button class="sm" data-go="closet" style="background:var(--dark);color:#fff">الخزانة</button></div></div></div>
   <div class="stats" id="meStats"></div>
   <div class="cb" id="meBody"></div>
@@ -2957,7 +2971,7 @@ function renderAcc(){
  }else if(accMode==='pin'){const a=accOf(accSel);
   h+=`<section class="sec" style="text-align:center"><h3>أهلين ${esc(a?a.name:'')}!</h3><p class="mut" style="margin-bottom:8px">اكتب رقمك السري</p>${pinIn('accPinIn')}<button class="big" id="accPinGo" style="width:100%;margin-top:12px">ادخل</button><p id="accPinErr" style="margin-top:6px;color:#ffc2d6"></p><button class="link" data-am="pick">رجوع</button></section>`;
  }else{
-  h+=`<section class="sec"><h3>انقل حسابك من الرابط القديم أو جهاز ثاني</h3><p class="mut">في الجهاز الثاني افتح «صفحتي» واضغط «انقل حسابي لجهاز ثاني»، وانسخ الرمز والصقه هني.</p><textarea class="inp" id="accCode" placeholder="الصق الرمز هني" style="margin-top:8px"></textarea><button class="big" id="accImp" style="width:100%;margin-top:12px">ادخل الحساب</button><p id="accImpErr" style="margin-top:6px;color:#ffc2d6"></p></section><p><button class="link" data-am="${ACC.list.length?'pick':'new'}">رجوع</button></p>`;
+  h+=`<section class="sec"><h3>انقل حسابك من الرابط القديم أو جهاز ثاني</h3><p class="mut">في الجهاز الثاني افتح «صفحتي» واضغط «انقل حسابي لجهاز ثاني» (تلقاه داخل «الحساب والأجهزة»)، وانسخ الرمز والصقه هني.</p><textarea class="inp" id="accCode" placeholder="الصق الرمز هني" style="margin-top:8px"></textarea><button class="big" id="accImp" style="width:100%;margin-top:12px">ادخل الحساب</button><p id="accImpErr" style="margin-top:6px;color:#ffc2d6"></p></section><p><button class="link" data-am="${ACC.list.length?'pick':'new'}">رجوع</button></p>`;
  }
  if(cloudSite&&accMode==='pin')h+='<button class="link" data-parent-login>نسيت الرقم؟ ادخل بإيميل الاسترجاع</button>';
  b.dataset.mode=accMode;b.innerHTML=h;markIntro();$('#accPinIn')?.focus();
@@ -3009,7 +3023,7 @@ async function importAcc(){
   const next={...ACC,list:[...ACC.list,{id,name,col:ACOLS.includes(o.col)?o.col:ACOLS[0],pin:'',created:+o.created||Date.now()}]};
   try{localStorage.setItem(skey(id),JSON.stringify(st));localStorage.setItem(AKEY,JSON.stringify(next));ACC=next}
   catch{err.textContent='ما قدرنا نحفظ. تأكد من مساحة الجهاز وجرّب مرة ثانية.';return}
-  openAcc(id,'me');flash(`انتقل حساب ${name}! تقدر تحط له رقم سري من «عدّل حسابي»`);
+  openAcc(id,'me');flash(`انتقل حساب ${name}! تقدر تحط له رقم سري من «عدّل بياناتي»`);
  }catch(e){err.textContent='الرمز مو صحيح. تأكد إنك نسخته كامل.'}
 }
 $('#accBody').addEventListener('click',e=>{const t=e.target;
@@ -3027,26 +3041,27 @@ function renderMe(){
  const a=accOf(AID);if(!a)return entry();
  coinsUI();const col=myCol(),ri=rankOf(S.done),nxt=Math.min(S.done+1,TOTAL);
  $('#meHero').style.background=col;$('#meN').textContent=a.name;$('#meR').textContent=`مستواك: ${RANKS[ri][1]}`;
- $('#meSince').textContent=a.created?`معانا من ${fmtD(a.created)}`:'';avatar($('#meAv'),col,S.look);
- $('#meStats').innerHTML=[[`${S.done}/${TOTAL}`,'المراحل'],[S.coins,'العملات'],[S.gems,'الجواهر'],[S.tot,'سلايم سويته'],[S.sold||0,'سلايم بعته'],[S.shop.sh.length,'على رفوف محلك']].map(([v,l])=>`<div class="st"><b>${v}</b><span>${l}</span></div>`).join('');
- const sl=S.sl.slice(0,6),where=secretOf(AID)?'حساب سحابي · انتظر علامة الحفظ قبل تبديل الجهاز. الرقم السري خاص بهذا الجهاز.':inClaude&&AID==='main'?'حسابك ينحفظ في حسابك في Claude بعد.':'حسابك محفوظ على هالجهاز. عشان تلعب فيه من جهاز ثاني، استخدم «انقل حسابي».';
- $('#meBody').innerHTML=`<p class="note">${S.done>=TOTAL?'خلّصت كل المراحل! انت ملك المجرات جميعاً.':`المرحلة الجاية ${nxt} · ${esc(lvInfo(nxt).name)}${S.pend?' · موادك محفوظة بالمختبر':''}`}</p>
- <button class="big" data-go="hub">العب الآن · الخريطة</button>
- <nav class="profileLane" aria-label="اختصارات اللعب"></nav>
- ${cloudPanel()}
- ${profileActions()}
+ avatar($('#meAv'),col,S.look);meNumber();
+ $('#meStats').innerHTML=[[`${S.done}/${TOTAL}`,'المراحل'],[S.tot,'سلايم سويته'],[S.sold||0,'سلايم بعته']].map(([v,l])=>`<div class="st"><b>${v}</b><span>${l}</span></div>`).join('');
+ const cloud=!!secretOf(AID),sl=S.sl.slice(0,6),open=k=>$('#'+k)?.open?' open':'',fold=(id,icon,title,sub,body,o)=>`<details class="meFold" id="${id}"${o||open(id)}><summary><i>${icon}</i><span><b>${title}</b><small>${sub}</small></span></summary><div>${body}</div></details>`;
+ const where=cloud?'انتظر علامة الحفظ قبل تبديل الجهاز. الرقم السري خاص بهذا الجهاز.':inClaude&&AID==='main'?'حسابك ينحفظ في حسابك في Claude بعد.':'حسابك محفوظ على هالجهاز.';
+ $('#meBody').innerHTML=`${S.done>=TOTAL?'<p class="note">خلّصت كل المراحل! انت ملك المجرات جميعاً.</p>':''}
+ <button class="big" data-go="hub">العب الآن</button>
+ ${oldSite?profileActions():''}${!cloud||syncConflicts.has(AID)?cloudPanel():''}
+ <div class="mePair"><button class="ghost" id="meEdit">✏️ عدّل بياناتي</button><button class="ghost" id="meSwitch">🔄 بدّل اللاعب</button></div>
+ ${oldSite?'':fold('meGifts','🎁','هداياي',`<span id="giftNote">${giftNote()}</span>`,`<div id="giftPanel">${giftHTML()}</div>`,pendingGift||freshGifts()?' open':'')}
+ ${sl.length?`<section class="sec meSlimes"><h3>آخر سلايماتي</h3><div>${sl.map((x,i)=>`<figure><canvas data-i="${i}"></canvas><figcaption>${esc(x.n)}<small>${+x.q||0}%</small></figcaption></figure>`).join('')}</div></section>`:''}
+ ${(S.friends||[]).length?`<section class="sec"><h3>لعبت معاهم</h3><div style="display:flex;flex-direction:column;gap:8px">${S.friends.slice(0,12).map(f=>`<div class="pl"><canvas class="pav" data-fi="${S.friends.indexOf(f)}"></canvas><span>${esc(f.n)}<br><small class="mut">${RANKS[rankOf(f.done|0)][1]} · ${f.done|0}/${TOTAL}${f.tot?` · ${f.tot|0} سلايم`:''}</small></span><small class="mut" style="margin-inline-start:auto;text-align:end">${f.w||f.l?`فزت ${f.w|0} · خسرت ${f.l|0}`:''}${f.co?`${f.w||f.l?'<br>':''}فريق ${f.co|0} مرة`:''}</small></div>`).join('')}</div></section>`:''}
+ ${fold('meAccount','⚙️','الحساب والأجهزة',cloud?`<span data-sync-status role="status">${esc(syncLabel(AID))}</span>`:'محفوظ على هالجهاز',`${cloud&&!syncConflicts.has(AID)?'<button class="ghost" id="manageCloud">ربط جهاز ثاني</button><button class="ghost" data-sync-now>زامن الآن</button>':''}
  <div id="portalPanel">${panelHTML()}</div>
- <section class="sec"><h3>آخر سلايماتي</h3>${sl.length?`<div class="grid" style="padding:0">${sl.map((x,i)=>`<div class="card2" style="background:var(--dark)"><canvas data-i="${i}"></canvas><b>${esc(x.n)}</b><small>${esc(TYPES[x.t]||'')} · ${+x.q||0}%</small></div>`).join('')}</div>`:'<p class="mut">ما سويت سلايم للحين.</p>'}</section>
- <section class="sec"><h3>لعبت معاهم</h3>${(S.friends||[]).length?`<div style="display:flex;flex-direction:column;gap:8px">${S.friends.slice(0,12).map(f=>`<div class="pl"><canvas class="pav" data-fi="${S.friends.indexOf(f)}"></canvas><span>${esc(f.n)}<br><small class="mut">${RANKS[rankOf(f.done|0)][1]} · ${f.done|0}/${TOTAL}${f.tot?` · ${f.tot|0} سلايم`:''}</small></span><small class="mut" style="margin-inline-start:auto;text-align:end">${f.w||f.l?`فزت ${f.w|0} · خسرت ${f.l|0}`:''}${f.co?`${f.w||f.l?'<br>':''}فريق ${f.co|0} مرة`:''}</small></div>`).join('')}</div>`:'<p class="mut">العب مع أصحابك من «العب مع أصحابك»، ويطلعون هني بمستوياتهم ونتايج التحديات.</p>'}</section>
- <section class="sec"><h3>حسابي</h3><div class="row"><button class="ghost" id="meEdit">عدّل حسابي</button><button class="ghost" id="meMove">انقل حسابي لجهاز ثاني</button><button class="ghost" id="meSwitch">بدّل الحساب</button><button class="ghost" id="meDel" style="color:#ffc2d6">احذف الحساب</button></div><p class="mut" style="margin-top:8px">${where}</p></section>`;
- const shortcuts=$('#hub .fastLane').cloneNode(true);shortcuts.querySelector('#friendAlert').remove();
- $('#meBody .profileLane').append(...shortcuts.children);
+ <button class="ghost" id="meMove">${cloud?'خذ نسخة برمز نقل':'انقل حسابي لجهاز ثاني'}</button><button class="ghost" id="meDel" style="color:#ffc2d6">احذف الحساب</button><p class="mut">${where}${a.created?` معانا من ${fmtD(a.created)}.`:''}</p>`)}
+ ${cloud?'<button class="link" data-rate>قيّم اللعبة ★</button>':''}`;
  $('#meBody').querySelectorAll('canvas[data-i]').forEach(cv=>{const[c,w,h]=fitCanvas(cv);drawSlime(c,w,h,sl[+cv.dataset.i],0)});
  $('#meBody').querySelectorAll('canvas[data-fi]').forEach(cv=>{const f=S.friends[+cv.dataset.fi];if(f)avatar(cv,safeCol(f.col),f.look?sanLook(f.look):null)});
 }
 function govShow(h){const g=$('#gov');g.innerHTML=`<div class="card">${h}</div>`;g.classList.add('on')}
 $('#meBody').addEventListener('click',async e=>{const t=e.target;
- if(t.closest('#meEdit')){const a=accOf(AID);accCol=myCol();return govShow(`<h2>عدّل حسابي</h2><label class="mut" for="edName">اسمك</label><input class="inp" id="edName" maxlength="14" value="${esc(a.name)}"><p class="mut">لون الهودي</p>${swatches('esw',accCol)}<label class="mut" for="edPin">رقم سري جديد من 4 أرقام (${a.pin?'اتركه فاضي عشان يظل نفسه':'اختياري'})</label>${pinIn('edPin')}${a.pin?'<label style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="edNoPin" style="width:22px;height:22px"> شيل الرقم السري</label>':''}<div class="row"><button class="big" id="edSave">احفظ</button><button class="ghost" data-close>إلغاء</button></div>`)}
+ if(t.closest('#meEdit')){const a=accOf(AID);accCol=myCol();return govShow(`<h2>عدّل بياناتي</h2><label class="mut" for="edName">اسمك</label><input class="inp" id="edName" maxlength="14" value="${esc(a.name)}"><p class="mut">لون الهودي</p>${swatches('esw',accCol)}<label class="mut" for="edPin">رقم سري جديد من 4 أرقام (${a.pin?'اتركه فاضي عشان يظل نفسه':'اختياري'})</label>${pinIn('edPin')}${a.pin?'<label style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="edNoPin" style="width:22px;height:22px"> شيل الرقم السري</label>':''}<div class="row"><button class="big" id="edSave">احفظ</button><button class="ghost" data-close>إلغاء</button></div>`)}
  if(t.closest('#meMove')){govShow('<h2>انقل حسابي</h2><p class="mut">قاعد أجهّز الرمز…</p>');const code=await packAcc();return govShow(`<h2>انقل حسابي</h2><p>انسخ الرمز وخله خاص. ${oldSite?'افتح الرابط الجديد من الزر تحت والصقه هناك.':'على الجهاز الثاني اختر «عندي رمز نقل» والصقه.'} ${enrolled()?'إذا بتنقل مشاركتك، انسحب من لوحة الأبطال القديمة واشترك من جديد.':''}</p><textarea class="inp" id="mvCode" readonly>${esc(code)}</textarea><p class="mut">الرمز ياخذ نسخة من تقدمك الحين، وبعدها كل جهاز يكمل بروحه. والرقم السري ما ينتقل معاه.</p><div class="row"><button class="big" id="mvCopy">انسخ الرمز</button>${oldSite?'<a class="link" id="goNew" href="https://slime-giants.pages.dev/#import" rel="noreferrer">افتح الرابط الجديد</a>':''}<button class="ghost" data-close>سكّر</button></div>`)}
  if(t.closest('#meSwitch')){mpLeave();accMode='pick';AID=null;return show('acc')}
  if(t.closest('#meDel')){if(secretOf(AID))return flash('احفظ رمز حسابك وافصل الجهاز من «ربط جهاز ثاني» أول');const a=accOf(AID);return govShow(`<h2>تحذف حساب ${esc(a.name)}؟</h2><p>بينمسح كل تقدم ${esc(a.name)} من هالجهاز: المراحل والعملات والجواهر والسلايمات، وما يرجع.</p><div class="row"><button class="big pink" id="delYes">إي، احذفه</button><button class="ghost" data-close>لا</button></div>`)}
@@ -3564,7 +3579,7 @@ function manageCloud(){
  <p id="cloudError" role="status"></p><button class="ghost" data-close>تم</button>`)
 }
 function joinCloud(){
- govShow('<h2>دخول بحساب سحابي موجود</h2><p>من الجهاز الأول افتح «صفحتي» ثم «ربط جهاز ثاني». امسح الباركود بكاميرا الجهاز الثاني أو الصق رمز الحساب هنا. الحسابات الموجودة على هالجهاز بتبقى محفوظة.</p><input id="vaultCode" class="inp" dir="ltr" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="رمز الحساب السحابي"><p id="cloudError" role="status"></p><button class="big" id="fetchCloud">دخول</button><button class="ghost" data-close>رجوع</button>')
+ govShow('<h2>دخول بحساب سحابي موجود</h2><p>من الجهاز الأول افتح «صفحتي» ثم «الحساب والأجهزة» ثم «ربط جهاز ثاني». امسح الباركود بكاميرا الجهاز الثاني أو الصق رمز الحساب هنا. الحسابات الموجودة على هالجهاز بتبقى محفوظة.</p><input id="vaultCode" class="inp" dir="ltr" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="رمز الحساب السحابي"><p id="cloudError" role="status"></p><button class="big" id="fetchCloud">دخول</button><button class="ghost" data-close>رجوع</button>')
 }
 async function fetchCloud(){
  const code=$('#vaultCode').value.replace(/[-\s]/g,'').toLowerCase();
@@ -3578,7 +3593,7 @@ async function loginVault(code,field){
  const keys=await vaultKeys(code),r=await vaultCall('pull',keys.auth),rec=await unseal(keys.key,r.body);
  if(!field.isConnected||!$('#gov').classList.contains('on'))return;
  const id=newProfile(rec,code,r.revision);
- if(field.tagName==='INPUT')field.value='';$('#gov').classList.remove('on');openAcc(id,'me');flash('ارتبط الحساب · حط رقم سري لهالجهاز من عدّل حسابي')
+ if(field.tagName==='INPUT')field.value='';$('#gov').classList.remove('on');openAcc(id,'me');flash('ارتبط الحساب · حط رقم سري لهالجهاز من «عدّل بياناتي»')
 }
 async function cloudAction(b){
  const id=AID;
@@ -3648,22 +3663,29 @@ function saveStats(s){
 }
 function panelHTML(){
  if(!cloudSite||!AID)return '';
- const m=panels.get(AID),count=m?.gifts?.filter(g=>!S.delivered?.includes(g.id)).length||0;
- return `<div class="sky">${m?`<b>رقم اللاعب <bdi dir="ltr">${esc(m.player)}</bdi></b>`:''}
- ${m?.events?.length?`<p class="gain">${m.events.map(v=>esc(eventTitles[v.theme]||'مناسبة')).join(' · ')} · شوف صندوق الهدايا</p>`:''}
- <div class="row">${secretOf(AID)?`<button class="sm ${count?'ok':'ghost'}" data-inbox>صندوق الهدايا ${count?'('+count+')':''}</button><button class="sm ghost" data-rate>قيّم اللعبة ★</button>`:''}
- <button class="sm ghost" data-easy>دخول سريع</button><button class="sm ghost" data-receipts>وين هديتي؟</button></div>
- ${secretOf(AID)?`<button class="ghost" data-parent-bind>${m?.linked?'تحكم ولي الأمر · الإيميل مربوط ✓':'اربط إيميل للاسترجاع'}</button>`:''}
- ${secretOf(AID)?`<div class="row"><input class="inp" id="eventCode" dir="ltr" maxlength="16" style="width:55%" aria-label="كود المناسبة" placeholder="كود المناسبة"><button class="sm ok" data-isle="code">استلم</button></div>${metricsControl()}`:''}
- <button class="link" data-parent-login>دخول بالإيميل</button></div>`
+ const m=panels.get(AID);
+ return secretOf(AID)?`<button class="ghost" data-parent-bind>${m?.linked?'تحكم ولي الأمر · الإيميل مربوط ✓':'اربط إيميل للاسترجاع'}</button>${metricsControl()}`:''
 }
+// Gifts, event codes and lost gifts live in one fold on the profile.
+const freshGifts=()=>panels.get(AID)?.gifts?.filter(g=>!S.delivered?.includes(g.id)).length||0;
+const giftNote=()=>pendingGift||freshGifts()?'وصلتك هدية! استلمها':'الصندوق وأكواد المناسبات';
+function giftHTML(){
+ const m=panels.get(AID),count=freshGifts(),cloud=cloudSite&&secretOf(AID);
+ return `${m?.events?.length?`<p class="gain">${m.events.map(v=>esc(eventTitles[v.theme]||'مناسبة')).join(' · ')} · شوف صندوق الهدايا</p>`:''}
+ ${cloud?`<button class="${count?'big':'ghost'}" data-inbox>صندوق الهدايا ${count?'('+count+')':''}</button>
+ <div class="codeRow"><input class="inp" id="eventCode" dir="ltr" maxlength="16" aria-label="كود المناسبة" placeholder="كود المناسبة"><button class="sm ok" data-isle="code">استلم</button></div>`:''}
+ ${profileActions()}${cloudSite?'<button class="link" data-receipts>ما لقيت هديتي</button>':''}`
+}
+function meNumber(){const m=panels.get(AID);$('#meSince').innerHTML=cloudSite&&m&&secretOf(AID)?`رقم اللاعب <bdi dir="ltr">${esc(m.player)}</bdi>`:''}
 function refreshPanel(id){
- const area=$('#portalPanel');
+ const area=$('#portalPanel'),gifts=$('#giftPanel');
  if(area&&id===AID){
-  const field=area.querySelector('#eventCode'),value=field?.value,focused=field&&document.activeElement===field,opened=area.querySelector('details')?.open;
-  area.innerHTML=panelHTML();
-  const next=area.querySelector('#eventCode');if(next&&value)next.value=value;
-  if(focused)next?.focus({preventScroll:true});if(opened&&area.querySelector('details'))area.querySelector('details').open=true
+  const opened=area.querySelector('details')?.open;area.innerHTML=panelHTML();if(opened&&area.querySelector('details'))area.querySelector('details').open=true;meNumber()
+ }
+ if(gifts&&id===AID){
+  const field=gifts.querySelector('#eventCode'),value=field?.value,focused=field&&document.activeElement===field;
+  gifts.innerHTML=giftHTML();$('#giftNote').textContent=giftNote();$('#meGifts').classList.toggle('hot',!!freshGifts());if(freshGifts())$('#meGifts').open=true;
+  const next=gifts.querySelector('#eventCode');if(next&&value)next.value=value;if(focused)next?.focus({preventScroll:true})
  }
  if(id===AID&&cur==='hub')treasureLine();
  if(id===AID&&cur==='world'&&islandPage==='treasure'&&trTab==='pay')worldRender()

@@ -17,7 +17,11 @@ const {chromium}=require('playwright'),{existsSync,readFileSync}=require('fs'),a
   const quiet=await p.innerText('#sound');await p.click('#sound');assert.notEqual(await p.innerText('#sound'),quiet);
   await p.click('#dock [data-isle=guide]');await p.click('[data-isle=atlas]');await on('atlas');await p.evaluate(()=>__sg.show('hub'));
   // A second child with a PIN on the same device
-  await p.click('#hub .mechip');await p.click('#meSwitch');await p.click('[data-am=new]');await p.fill('#accName','second');await p.fill('#accPin','1234');await p.click('#accMake');await p.click('#avSave');
+  // The profile fits about one screen; rare actions wait inside two folds, and every one is still there
+  await p.click('#hub .mechip');await on('me');const tall=await p.evaluate(()=>document.documentElement.scrollHeight/innerHeight);assert(tall<1.6,'profile height '+tall);await fits();
+  assert(!await p.isVisible('#meDel')&&!await p.isVisible('#meMove')&&await p.isVisible('#meEdit')&&await p.isVisible('#linkCloud'));
+  await p.click('#meAccount summary');await p.waitForSelector('#meMove');assert(await p.isVisible('#meDel'));await p.click('#meGifts summary');await p.waitForSelector('#giftPanel [data-gift]');assert(await p.isVisible('#giftPanel [data-receipts]'));
+  await p.click('#meSwitch');await p.click('[data-am=new]');await p.fill('#accName','second');await p.fill('#accPin','1234');await p.click('#accMake');await p.click('#avSave');
   await p.reload();await on('acc');await inView('.accs [data-acc]');await inView('.accs [data-acc]:nth-child(2)');assert(!await p.isVisible('[data-easy]'));await fits();
   await p.click('.accs [data-acc]:nth-child(2)');await p.locator('#accPinIn').pressSequentially('111');await p.click('#accPinGo');assert((await p.innerText('#accPinErr')).includes('الأربع'));
   await p.locator('#accPinIn').pressSequentially('1');assert((await p.innerText('#accPinErr')).includes('غلط'));assert.equal(await p.inputValue('#accPinIn'),'');
