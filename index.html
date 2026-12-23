@@ -265,6 +265,7 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
 .pairBox{text-align:center;line-height:1.55}.pairBox b{color:#86ffe0}.pairBox p{margin:7px 0}.pairBox h2{margin-bottom:10px}
 #pairNumber,#joinNumber{font:800 30px/1.3 ui-monospace,Menlo,monospace;letter-spacing:3px;direction:ltr;text-align:center}#pairNumber{display:block;color:var(--sun)}#joinNumber{width:100%;padding:9px 6px}#joinNumber::placeholder{color:#cdbcf5;opacity:.55}
 #scanBox{position:relative;border-radius:20px;overflow:hidden;background:#12082a;aspect-ratio:1}#scanBox video{width:100%;height:100%;object-fit:cover;display:block}#scanBox::after{content:'';position:absolute;inset:14%;border:4px solid #8dffdf;border-radius:22px;pointer-events:none}
+#scanPhoto[hidden]{display:none!important}#scanNote small{display:block;opacity:.7;direction:ltr;text-align:right}
 #scanPhoto{position:relative;display:grid;place-items:center;min-height:48px;border-radius:16px}#scanPhoto input{position:absolute;inset:0;width:100%;height:100%;opacity:0}
 #showPair{width:100%}#showPair:disabled{opacity:.5}
 #parentForm,#parentProfiles,#giftList,#giftHits{display:grid;gap:10px}
@@ -3623,13 +3624,23 @@ async function openScan(){
  note.textContent='إذا سألك الجهاز عن الكاميرا، اضغط «سماح».';
  const reader=import('/scan.js');reader.catch(()=>{});
  try{
-  if(!navigator.mediaDevices?.getUserMedia)throw Error('camera');
-  const stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'environment',width:{ideal:1280},height:{ideal:960}}});
+  const open=video=>navigator.mediaDevices.getUserMedia({audio:false,video});
+  if(!navigator.mediaDevices?.getUserMedia)throw Object.assign(Error(),{name:'NoCamera'});
+  const stream=await open({facingMode:'environment',width:{ideal:1280},height:{ideal:960}}).catch(e=>{if(e.name==='NotAllowedError')throw e;return open({facingMode:'environment'})});
   if(live!==scanLive||!video.isConnected){stream.getTracks().forEach(t=>t.stop());return}
-  live.stream=stream;video.srcObject=stream;box.hidden=false;$('#scanGo').hidden=true;await video.play()
- }catch{
+  live.stream=stream;box.hidden=false;$('#scanGo').hidden=true;
+  // A refused play() is not a refused camera: installed iPhone apps may need the picture attached twice.
+  const attach=()=>{video.srcObject=null;video.srcObject=stream;video.play().catch(()=>{})};attach();
+  for(let i=1;!(video.videoWidth&&video.readyState>1);i++){
+   if(i===20)attach();if(i>50)throw Object.assign(Error(),{name:'NoPicture'});
+   await new Promise(r=>setTimeout(r,100));if(live!==scanLive)return
+  }
+ }catch(e){
   if(live!==scanLive)return;
-  scanStop();$('#scanGo').hidden=false;$('#joinMore').open=true;note.textContent='الكاميرا ما فتحت. اكتب الرقم، أو اضغط «صوّر الباركود» تحت.';return
+  scanStop();$('#scanGo').hidden=false;$('#scanPhoto').hidden=false;
+  note.textContent=e.name==='NotAllowedError'?(/iPhone|iPad/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1?'الجهاز مانع الكاميرا عن اللعبة. سكّر اللعبة كامل وافتحها، واضغط «سماح» إذا سألك. إذا ما سألك: الإعدادات ← التطبيقات ← Safari ← الكاميرا ← «اسأل».':'المتصفح مانع الكاميرا عن اللعبة. اسمح لها من إعدادات الموقع وجرّب مرة ثانية.')
+   :e.name==='NotReadableError'||e.name==='AbortError'?'الكاميرا مشغولة. سكّر أي تطبيق ثاني يستخدمها وجرّب مرة ثانية.':'الكاميرا ما طلّعت صورة. جرّب مرة ثانية.';
+  note.append(' أو صوّر الباركود، أو اكتب الرقم.');const code=document.createElement('small');code.textContent=e.name;note.append(code);return
  }
  note.textContent='خلّ الباركود كله داخل المربع.';
  let read;try{({read}=await reader)}catch{if(live===scanLive){scanStop();$('#scanGo').hidden=false;note.textContent='ما قدرنا نجهّز القارئ. تأكد من الإنترنت، أو اكتب الرقم.'}return}
@@ -3640,7 +3651,7 @@ async function openScan(){
    if(live!==scanLive)return;
    const ticket=found.map(pairLink).find(Boolean);if(ticket)return takePair(ticket);
    if(found.length)note.textContent='هذا مو باركود ربط الحساب. اعرضه من «ربط جهاز ثاني».';
-   else if(Date.now()-from>9000)note.textContent='قرّب شوي وثبّت يدك، أو اكتب الرقم.'
+   else if(Date.now()-from>9000){note.textContent='قرّب شوي وثبّت يدك، أو صوّر الباركود، أو اكتب الرقم.';$('#scanPhoto').hidden=false}
   }
   await new Promise(r=>setTimeout(r,160))
  }
@@ -3690,9 +3701,9 @@ function manageCloud(){
 function joinCloud(){
  scanStop();
  govShow(`<h2>ادخل حسابك</h2><p>بجهازك الأول: «حسابي» ثم «الحساب والأجهزة» ثم «ربط جهاز ثاني» ثم «اعرض الباركود والرقم».</p>
- <div id="scanBox" hidden><video id="scanCam" playsinline muted autoplay></video></div><button class="big" id="scanGo">📷 امسح الباركود</button><p id="scanNote" role="status"></p>
+ <div id="scanBox" hidden><video id="scanCam" playsinline muted autoplay></video></div><button class="big" id="scanGo">📷 امسح الباركود</button><p id="scanNote" role="status"></p><label id="scanPhoto" class="big" hidden>📸 صوّر الباركود<input type="file" id="scanFile" accept="image/*" capture="environment"></label>
  <b>أو اكتب الرقم</b><input id="joinNumber" class="inp" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="0000 0000" aria-label="رقم الربط"><button class="big" id="joinGo">دخول بالرقم</button><p id="cloudError" role="status"></p>
- <details id="joinMore"><summary>طريقة ثانية</summary><label id="scanPhoto" class="ghost">📸 صوّر الباركود<input type="file" id="scanFile" accept="image/*" capture="environment"></label><p class="mut">أو الصق رمز الحساب الطويل:</p><input id="vaultCode" class="inp" dir="ltr" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="رمز الحساب السحابي"><button class="ghost" id="fetchCloud">دخول بالرمز</button></details>
+ <details id="joinMore"><summary>طريقة ثانية</summary><p class="mut">الصق رمز الحساب الطويل:</p><input id="vaultCode" class="inp" dir="ltr" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="رمز الحساب السحابي"><button class="ghost" id="fetchCloud">دخول بالرمز</button></details>
  <p class="mut">حساباتك الثانية على هالجهاز ما تتأثر.</p><button class="ghost" data-close>رجوع</button>`)
 }
 async function fetchCloud(){

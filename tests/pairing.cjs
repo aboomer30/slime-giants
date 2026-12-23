@@ -95,11 +95,18 @@ const folds=p=>p.evaluate(()=>document.querySelectorAll('.meFold').forEach(d=>d.
    const closed=await offer();await a.click('#gov [data-close]');await a.waitForTimeout(300);assert.equal(db.prepare('SELECT count(*) n FROM device_numbers').get().n,0);
    const late=await page(320);await join(late);await enter(late,closed);await late.waitForSelector('#pairResult:has-text("الرقم غلط")');console.log('8-digit number: Arabic digits, one use, wrong, limited and dismissed');
    tries();await offer();const shot=await a.locator('#pairArt canvas').screenshot();
-   await late.click('#pairRetry');await late.click('#joinMore summary');await late.setInputFiles('#scanFile',{name:'photo.png',mimeType:'image/png',buffer:shot});await ready(late);await late.context().close();console.log('photo of the barcode read');
+   await late.click('#pairRetry');await late.setInputFiles('#scanFile',{name:'photo.png',mimeType:'image/png',buffer:shot});await ready(late);await late.context().close();console.log('photo of the barcode read');
    await offer();const reel=film(await a.locator('#pairArt canvas').screenshot());
    const cam=await chromium.launch({args:['--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream','--use-file-for-fake-video-capture='+reel]});
-   try{const f=await page(320,url,cam);await join(f);await f.click('#scanGo');await ready(f);assert.equal(await f.evaluate(()=>__sg.S.done),29);assert.equal(await f.locator('video').count(),0);console.log('live camera scan joined')}finally{await cam.close();fs.unlinkSync(reel)}
-   const none=await page(820);await join(none);await none.click('#scanGo');await none.waitForSelector('#scanNote:has-text("الكاميرا ما فتحت")');assert(await none.isVisible('#scanPhoto')&&await none.isVisible('#joinNumber')&&await none.isHidden('#scanBox'));await none.context().close();console.log('refused camera leaves the number and photo')
+   try{const f=await page(320,url,cam);await join(f);await f.click('#scanGo');await ready(f);assert.equal(await f.evaluate(()=>__sg.S.done),29);assert.equal(await f.locator('video').count(),0);console.log('live camera scan joined');
+    // play() refused and a first request the camera cannot meet: still scans. Each refusal says what to do.
+    await offer();fs.copyFileSync(film(await a.locator('#pairArt canvas').screenshot()),reel);
+    const g=await page(390,url,cam);await join(g);
+    const fail=async(name,words)=>{await g.evaluate(n=>{navigator.mediaDevices.getUserMedia=()=>Promise.reject(new DOMException('',n))},name);await g.click('#scanGo');await g.waitForSelector(`#scanNote:has-text("${words}")`);assert.equal(await g.innerText('#scanNote small'),name);assert(await g.isVisible('#scanPhoto')&&await g.isVisible('#scanGo'))};
+    await g.evaluate(()=>{window.realCam=MediaDevices.prototype.getUserMedia});await fail('NotAllowedError','مانع الكاميرا');await fail('NotReadableError','مشغولة');await fail('NotFoundError','ما طلّعت صورة');
+    await g.evaluate(()=>{let n=0;navigator.mediaDevices.getUserMedia=c=>n++?realCam.call(navigator.mediaDevices,c):Promise.reject(new DOMException('','OverconstrainedError'));HTMLMediaElement.prototype.play=()=>Promise.reject(new DOMException('','AbortError'))});
+    await g.click('#scanGo');await ready(g);console.log('camera errors explained, refused play still scans')}finally{await cam.close();fs.unlinkSync(reel)}
+   const none=await page(820);await join(none);await none.click('#scanGo');await none.waitForSelector('#scanNote:has-text("اكتب الرقم")');assert(await none.isVisible('#scanPhoto')&&await none.isVisible('#joinNumber')&&await none.isHidden('#scanBox'));await none.context().close();console.log('refused camera leaves the number and photo')
   }
   assert.deepEqual(errors,[]);assert.equal(await a.evaluate(()=>__sg.S.isle.decor),1);console.log('weekly board read, pet and album restored, furniture change synced back')
  }finally{
