@@ -1,16 +1,11 @@
 import {audience} from './mafia.mjs';
 import {action,tables,leftTable} from './tables.mjs';
+import {aliases,nickname} from './names.mjs';
+export {Race} from './race.mjs';
 // Transient room directory. Only membership/game state goes in hibernation attachments.
 // Text and voice are forwarded to opted-in sockets and never put in storage or logs.
 const int=(n,max,min=0)=>Number.isInteger(n)&&n>=min&&n<=max?n:min;
 const key=()=>Array.from(crypto.getRandomValues(new Uint8Array(10)),n=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n%32]).join('');
-const aliases='فستق توت لوز مشمش مانجو خوخ بندق فراولة كيوي كرز عنب موز بطيخ جوز ليمون تين رمان تمر عسل سكر فلفل نعناع قرفة زعفران'.split(' ');
-function nickname(raw){
- if(typeof raw!=='string'||raw.length>36)return '';
- const n=raw.normalize('NFKC').trim().replace(/ +/g,' ');
- if(!/^[a-zA-Zء-غف-ي ]{2,12}$/.test(n)||/https?|www|سناب|انستا|واتس|إدارة|ادارة|المشرف|admin|moderator/i.test(n.replaceAll(' ','')))return '';
- return n
-}
 function assign(v,others,requested){
  const taken=new Set(others.map(x=>(x.v.p.nick||aliases[x.v.slot]).toLowerCase()));
  if(requested&&taken.has(requested.toLowerCase()))return false;

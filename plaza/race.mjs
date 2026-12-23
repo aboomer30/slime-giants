@@ -1,0 +1,141 @@
+// غرف سباق تحدي القفز: برقم خاص بس، لين ٤ لاعبين، بدون قائمة عامة وبدون كتابة أو صوت.
+// ما ينحفظ شي عن اللعب: الغرفة بذاكرة الاتصال، والتخزين فيه عداد رسايل اليوم بس.
+import {aliases,nickname} from './names.mjs';
+import {STAGES,World} from '../obby/world.mjs';
+const NODES=STAGES.map((_,i)=>new World(i).path.length),MAX=4,HOLD=25000,LAST=45000,LONG=360000;
+// الباقة المجانية ١٠٠ ألف طلب باليوم وكل ٢٠ رسالة طلب. نوقف الغرف الجديدة بدري ونخلي باقي للساحات.
+export const DAY_LIMIT=1300000;
+const int=(n,max,min=0)=>Number.isInteger(n)&&n>=min&&n<=max?n:min;
+const HEX=/^#[0-9a-f]{6}$/i,colors=['skin','hair','cloth','earc','trim','belly','cape','pet'],words=['head','ear','pat','hat','acc','eyes'],flags=['hood','long','helmet','spikes','mask','ant'];
+export function cleanLook(l){
+ const o={};if(!l||typeof l!=='object')return o;
+ for(const k of colors)if(typeof l[k]==='string'&&HEX.test(l[k]))o[k]=l[k];
+ for(const k of words)if(typeof l[k]==='string'&&/^[a-z]{0,14}$/.test(l[k]))o[k]=l[k];
+ for(const k of flags)if(typeof l[k]==='boolean')o[k]=l[k];
+ return o
+}
+const emit=(s,d)=>{if(!s.off)try{s.ws.send(typeof d==='string'?d:JSON.stringify(d))}catch{}};
+export class Race{
+ constructor(ctx,env){
+  this.ctx=ctx;this.db=env?.GIFTS;this.limit=+env?.RACE_LIMIT||DAY_LIMIT;this.all=new Map();this.held=new Map();this.rooms=new Map();this.miss=new Map();this.misses=[];this.timers=new Map();this.used=0;this.day=0;
+  // نبضة الاتصال يرد عليها النظام بدون ما تصحى الخدمة.
+  ctx.setWebSocketAutoResponse?.(new WebSocketRequestResponsePair('ping','pong'));
+  for(const ws of ctx.getWebSockets()){const v=ws.deserializeAttachment();if(v&&ws.readyState===1)this.all.set(ws,{ws,v})}
+  for(const s of this.all.values())if(s.v.cfg){this.rooms.set(s.v.room,s.v.cfg);if(s.v.cfg.phase==='race')this.clock(s.v.room,LAST)}
+  ctx.blockConcurrencyWhile(async()=>{const x=await ctx.storage.get('use');if(x){this.day=x.day;this.used=x.n}})
+ }
+ count(){
+  const day=Math.floor(Date.now()/86400000);if(day!==this.day){this.day=day;this.used=0}
+  if(++this.used%4000===0)this.ctx.storage.put('use',{day,n:this.used})
+ }
+ async fetch(req){
+  const url=new URL(req.url);
+  if(req.method==='POST'&&url.pathname==='/suspend'){const {player}=await req.json();for(const s of this.people())if(s.v.ref===player)this.drop(s,'denied');return new Response('ok')}
+  if(req.headers.get('Upgrade')?.toLowerCase()!=='websocket')return new Response(null,{status:400});
+  if(this.all.size>=200)return new Response(null,{status:503});
+  const [client,ws]=Object.values(new WebSocketPair());this.ctx.acceptWebSocket(ws);
+  const s={ws,v:{id:crypto.randomUUID().slice(0,8)},ip:(req.headers.get('x-from')||'').slice(0,45)};this.all.set(ws,s);this.keep(s);emit(s,{t:'hi'});
+  return new Response(null,{status:101,webSocket:client})
+ }
+ keep(s){try{s.ws.serializeAttachment(s.v)}catch{}}
+ people(){return [...this.all.values(),...this.held.values()]}
+ group(code){return this.people().filter(s=>s.v.room===code).sort((a,b)=>a.v.slot-b.v.slot)}
+ host(code){return this.group(code).find(s=>s.v.cfg)}
+ cast(code,d,not){const m=JSON.stringify(d);for(const s of this.group(code))if(s!==not)emit(s,m)}
+ state(code){
+  const c=this.rooms.get(code);if(!c)return;const g=this.group(code),h=g.find(s=>s.v.cfg);if(h){h.v.cfg=c;this.keep(h)}
+  const players=g.map(({v,off})=>({id:v.id,slot:v.slot,nick:v.nick,look:v.look,on:!!v.on,place:v.place||0,ms:v.ms||0,off:!!off}));
+  for(const s of g)emit(s,{t:'room',code,me:s.v.id,sid:s.v.sid,host:h?.v.id,phase:c.phase,stage:c.stage,round:c.round,since:c.phase==='race'?Date.now()-c.at:0,players})
+ }
+ // التخمين: ١٠ أرقام غلط بالدقيقة للجهة الواحدة، و١٢٠ لكل الناس.
+ guess(s,wrong){
+  const now=Date.now(),old=now-60000,mine=(this.miss.get(s.ip)||[]).filter(t=>t>old);this.misses=this.misses.filter(t=>t>old);
+  if(wrong){mine.push(now);this.misses.push(now);this.miss.set(s.ip,mine);if(this.miss.size>500)for(const [k,v] of this.miss)if(v.at(-1)<old)this.miss.delete(k)}
+  return mine.length<10&&this.misses.length<120
+ }
+ async enter(s,d){
+  if(s.busy)return;s.busy=true;const fail=reason=>emit(s,{t:'error',reason}),v=s.v;
+  try{
+   const making=d.t==='open',code=making?'':String(d.code);
+   if(!making){if(!this.guess(s))return fail('slow');if(!/^\d{6}$/.test(code)||!this.rooms.has(code)){this.guess(s,true);return fail('missing')}}
+   else if(this.used>this.limit&&Math.floor(Date.now()/86400000)===this.day)return fail('rest');
+   else if(this.rooms.size>=40)return fail('busy');
+   const device=typeof d.device==='string'&&/^[a-f0-9]{16}$/.test(d.device)?d.device:crypto.randomUUID().replaceAll('-','').slice(0,16);let ref;
+   if(d.pass){
+    if(typeof d.pass!=='string'||!/^[a-f0-9]{32}$/.test(d.pass))return fail('check');
+    ref=(await this.db.prepare('UPDATE crew SET pass=NULL WHERE pass=? AND expires>unixepoch() RETURNING player').bind(d.pass).first())?.player;if(!ref)return fail('check')
+   }else ref='g'+Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('guest:'+device))).slice(0,12),x=>x.toString(16).padStart(2,'0')).join('');
+   const rows=await this.db.prepare('SELECT peer FROM plaza_blocks WHERE actor=? UNION SELECT actor AS peer FROM plaza_blocks WHERE peer=? UNION SELECT peer FROM plaza_bans WHERE peer=?').bind(ref,ref,ref).all(),avoid=new Set(rows.results.map(x=>x.peer));
+   // بعد الانتظار نتأكد من كل شي مرة ثانية.
+   if(!this.all.has(s.ws)||v.room)return;if(avoid.has(ref))return fail('denied');
+   let room=code;const c=making?{phase:'lobby',stage:0,round:0,at:0,out:[]}:this.rooms.get(code);if(!c)return fail('missing');
+   const g=making?[]:this.group(code);
+   if(c.out.includes(device)||g.some(x=>avoid.has(x.v.ref)))return fail('denied');if(g.length>=MAX)return fail('full');
+   if(making){do room=String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);while(this.rooms.has(room));this.rooms.set(room,c)}
+   Object.assign(v,{room,ref,device,sid:crypto.randomUUID(),look:cleanLook(d.look),slot:[0,1,2,3].find(i=>!g.some(x=>x.v.slot===i)),on:false});this.name(s,g,nickname(d.nick));
+   if(making)v.cfg=c;this.keep(s);this.state(room)
+  }catch{fail('check')}finally{s.busy=false}
+ }
+ name(s,g,want){
+  const taken=new Set(g.filter(x=>x!==s).map(x=>x.v.nick.toLowerCase())),n=want&&!taken.has(want.toLowerCase())?want:'';
+  const from=crypto.getRandomValues(new Uint8Array(1))[0]%aliases.length;s.v.nick=n||[...aliases.slice(from),...aliases.slice(0,from)].find(a=>!taken.has(a));return !want||!!n
+ }
+ resume(s,sid){
+  const old=this.held.get(sid)||[...this.all.values()].find(x=>x!==s&&x.v.sid===sid);if(typeof sid!=='string'||!old?.v.room)return emit(s,{t:'end',reason:'expired'});
+  clearTimeout(old.timer);this.held.delete(sid);if(this.all.delete(old.ws))try{old.ws.close(1000)}catch{}
+  s.v={...old.v,sid:crypto.randomUUID()};this.keep(s);this.state(s.v.room)
+ }
+ clock(code,ms){clearTimeout(this.timers.get(code));this.timers.set(code,setTimeout(()=>this.finish(code),ms))}
+ finish(code){
+  const c=this.rooms.get(code);if(c?.phase!=='race')return;clearTimeout(this.timers.get(code));this.timers.delete(code);c.phase='result';
+  this.group(code).forEach(s=>this.keep(s));this.state(code)
+ }
+ // كلهم وصلوا أو طلعوا: خلص السباق.
+ settle(code){const c=this.rooms.get(code);if(c?.phase!=='race')return;const g=this.group(code).filter(s=>s.v.on);if(!g.length||g.every(s=>s.v.place||s.off))this.finish(code)}
+ drop(s,reason){
+  clearTimeout(s.timer);this.held.delete(s.v.sid);const here=this.all.delete(s.ws),code=s.v.room;
+  if(reason&&here)emit(s,{t:'end',reason});if(here)try{s.ws.close(1000)}catch{}
+  if(!code)return;const c=this.rooms.get(code),g=this.group(code);
+  if(!g.length){clearTimeout(this.timers.get(code));this.timers.delete(code);this.rooms.delete(code);return}
+  if(s.v.cfg){const h=g.find(x=>!x.off)||g[0];h.v.cfg=c;this.keep(h)}
+  this.settle(code);this.state(code)
+ }
+ lost(s){
+  if(!this.all.has(s.ws))return;if(!s.v.room)return void this.all.delete(s.ws);
+  // تلفون انقفل أو نت ضعيف: مكانه محفوظ شوي.
+  this.all.delete(s.ws);s.off=true;this.held.set(s.v.sid,s);s.timer=setTimeout(()=>this.drop(s),HOLD);
+  if(s.v.cfg){const h=this.group(s.v.room).find(x=>!x.off);if(h){h.v.cfg=s.v.cfg;delete s.v.cfg;this.keep(h)}}
+  this.state(s.v.room)
+ }
+ webSocketClose(ws){const s=this.all.get(ws);if(s)this.lost(s);try{ws.close(1000)}catch{}}
+ webSocketError(ws){const s=this.all.get(ws);if(s)this.lost(s)}
+ webSocketMessage(ws,msg){
+  const s=this.all.get(ws);if(!s)return;this.count();const now=Date.now(),v=s.v;
+  if(!s.start||now-s.start>=1000){s.start=now;s.n=0}if(++s.n>18||typeof msg!=='string'||msg.length>1400)return;
+  let d;try{d=JSON.parse(msg)}catch{return}if(!d||typeof d.t!=='string')return;
+  if(!v.room){if(d.t==='open'||d.t==='enter')return this.enter(s,d);if(d.t==='resume')return this.resume(s,d.sid);return}
+  const c=this.rooms.get(v.room);if(!c)return;
+  if(d.t==='p'){
+   // مكان اللاعب: [وقت، x، y، z، اتجاه، منصة، حالة] أرقام صحيحة، وما ينرسل إلا وقت السباق.
+   if(c.phase!=='race'||!v.on||now-s.moved<85||!Array.isArray(d.d)||d.d.length!==7||!d.d.every(n=>Number.isInteger(n)&&Math.abs(n)<100000))return;
+   s.moved=now;s.node=d.d[5];return this.cast(v.room,{t:'p',i:v.slot,d:d.d},s)
+  }
+  if(d.t==='bye')return this.drop(s);
+  if(d.t==='quick'){if(now-s.said<900)return;s.said=now;return this.cast(v.room,{t:'quick',id:v.id,n:int(d.n,7)})}
+  if(d.t==='nick'){if(now-s.named<900)return;s.named=now;const n=nickname(d.nick);if(!n)return emit(s,{t:'error',reason:'badNick'});if(!this.name(s,this.group(v.room),n))emit(s,{t:'error',reason:'taken'});this.keep(s);return this.state(v.room)}
+  if(d.t==='done'){
+   // أسرع من ٦ ثواني أو قبل ما يوصل آخر منصة ما ينحسب.
+   if(c.phase!=='race'||!v.on||v.place||now-c.at<6000||s.node!==NODES[c.stage]-1)return;
+   const g=this.group(v.room);v.place=1+g.filter(x=>x.v.place).length;v.ms=now-c.at;this.keep(s);if(v.place===1)this.clock(v.room,LAST);
+   this.state(v.room);return this.settle(v.room)
+  }
+  if(!v.cfg)return;
+  if(d.t==='stage'&&c.phase!=='race'){c.stage=int(d.n,STAGES.length-1);c.phase='lobby';return this.state(v.room)}
+  if(d.t==='go'&&c.phase!=='race'){
+   const g=this.group(v.room).filter(x=>!x.off);c.phase='race';c.round++;c.at=now+3500;for(const x of this.group(v.room)){x.v.on=g.includes(x);x.v.place=x.v.ms=0;x.node=0;this.keep(x)}
+   this.clock(v.room,LONG);return this.state(v.room)
+  }
+  if(d.t==='stop'&&c.phase==='race')return this.finish(v.room);
+  if(d.t==='remove'){const x=this.group(v.room).find(x=>x.v.id===d.id&&x!==s);if(x){c.out=[...c.out.slice(-11),x.v.device];this.drop(x,'removed')}}
+ }
+}

@@ -10,3 +10,8 @@ database_id = "751beab6-9824-412c-883f-c29170be3556"
 name = "PLAZA"
 class_name = "Square"
 script_name = "slime-giants-plaza"
+
+[[durable_objects.bindings]]
+name = "RACE"
+class_name = "Race"
+script_name = "slime-giants-plaza"

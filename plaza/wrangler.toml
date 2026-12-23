@@ -8,9 +8,17 @@ preview_urls = false
 name = "PLAZA"
 class_name = "Square"
 
+[[durable_objects.bindings]]
+name = "RACE"
+class_name = "Race"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Square"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Race"]
 
 [[d1_databases]]
 binding = "GIFTS"

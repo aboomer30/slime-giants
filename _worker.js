@@ -325,6 +325,7 @@ async function safetyAdmin(db,d,env){
   if(!row)return error(404);
   if(d.op==='ban')await db.prepare('INSERT OR IGNORE INTO plaza_bans(peer) VALUES(?)').bind(row.peer).run();
   if(d.op==='ban'&&env.PLAZA)await env.PLAZA.get(env.PLAZA.idFromName('squares-v1')).fetch('https://internal/suspend',{method:'POST',body:JSON.stringify({player:row.peer})});
+  if(d.op==='ban'&&env.RACE)await env.RACE.get(env.RACE.idFromName('race-v1')).fetch('https://internal/suspend',{method:'POST',body:JSON.stringify({player:row.peer})});
   if(d.op==='allow')await db.prepare('DELETE FROM plaza_bans WHERE peer=?').bind(row.peer).run();
   await db.prepare('UPDATE plaza_flags SET resolved=1 WHERE id=?').bind(d.id).run()
  }
@@ -462,6 +463,14 @@ export default {async fetch(req,env){
        req.method!=='GET'||req.headers.get('Upgrade')?.toLowerCase()!=='websocket')return error(403);
     const lobby=env.PLAZA.get(env.PLAZA.idFromName('squares-v1'));
     return lobby.fetch('https://internal/connect',{headers:{Upgrade:'websocket'}});
+  }
+  if(url.pathname==='/api/race'){
+    if(!/^https:\/\/([a-z0-9-]+\.)?slime-giants\.pages\.dev$/.test(url.origin)||req.headers.get('Origin')!==url.origin||
+       req.method!=='GET'||req.headers.get('Upgrade')?.toLowerCase()!=='websocket')return error(403);
+    if(!env.RACE)return error(503);
+    // الجهة تستخدم بالذاكرة لحد التخمين بس، وما تنحفظ. عنوان IPv6 نجمعه بأول أربع خانات.
+    const ip=req.headers.get('CF-Connecting-IP')||'',from=ip.includes(':')?ip.split(':').slice(0,4).join(':'):ip;
+    return env.RACE.get(env.RACE.idFromName('race-v1')).fetch('https://internal/connect',{headers:{Upgrade:'websocket','x-from':from}});
   }
   try{return await api(req,env.GIFTS,url,env)}catch{return error(503)}
 }};
