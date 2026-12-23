@@ -1,4 +1,4 @@
-// كل الألعاب مع الربع بالمتصفح: node tests/party.cjs play | table | host | routes | sizes | wide | scan.
+// كل الألعاب مع الربع بالمتصفح: node tests/party.cjs play | table | host | routes | sizes | wide | four | scan.
 // يحتاج الخدمة المحلية 8784 مع --var RACE_FAST:6. ما يلمس الموقع المنشور.
 const {chromium}=require('playwright'),WS=require('ws'),fs=require('fs'),os=require('os'),path=require('path'),assert=require('node:assert/strict'),{PNG}=require('pngjs');
 const part=process.argv[2]||'play',SHOT=process.env.SHOT,url='https://slime-giants.pages.dev/',lab='party'+part+Date.now(),GL=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'],reel=path.join(os.tmpdir(),'sg-party-'+process.pid+'.y4m');
@@ -77,6 +77,13 @@ function film(shot){const png=PNG.sync.read(shot),W=1280,H=960,y=Buffer.alloc(W*
    for(const g of ['sort','ice','blocks','stack']){await pick(a,g);await each('ready');await begin(a,ps,'.arcCanvas');await a.waitForTimeout(300);for(const [i,p] of ps.entries()){const out=await p.evaluate(()=>{const r=[...document.querySelectorAll('.arcCanvas,.arcFoot button,.ptTop')].map(e=>e.getBoundingClientRect());return r.filter(r=>r.bottom>innerHeight+1||r.right>innerWidth+1||r.left<-1).length});assert.equal(out,0,g+' outside '+sizes[i])}await shot(a,sizes[0].join('x')+'-'+g);await tap(a,'#ptBack');await tap(a,'[data-pt=stop]');await a.waitForSelector('[data-pt=pick]')}
    for(const g of ['ludo','cards','tag','swap','hide','spy']){await pick(a,g);await begin(a,ps,'#ptTable .seatPic');await a.waitForTimeout(150);await each(g);await tap(a,'#ptBack');await tap(a,'[data-pt=stop]');await a.waitForSelector('[data-pt=pick]')}
    console.log('Every screen fits',sizes.join(' '),'OK')
+  }
+  if(part==='four'){
+   // أربع أجهزة بمقاسات مختلفة، والخامس ما يدخل.
+   const ps=await Promise.all([[320,568],[390,844],[820,1180],[844,390]].map(([w,h],i)=>open(w,h,{player:i<2}))),[a]=ps,code=await host(a);for(const p of ps.slice(1))await enter(p,code);await a.waitForFunction(()=>document.querySelectorAll('.ptCrew canvas').length===4);
+   const five=await open(390,844);await tap(five,'.palsTop');await five.fill('#ptHost input',code);await five.waitForSelector('.ptNote:not(:empty)');await five.waitForTimeout(500);assert.equal(await count(five,'.ptCrew'),0);
+   await pick(a,'tune');assert.equal(await count(a,'[data-pt=bots]:enabled'),0);await begin(a,ps,'#ptTable .seatPic');for(const p of ps){assert.equal(await count(p,'.seatPic'),4);await wide(p,'tune')}await a.waitForFunction(()=>document.querySelector('#ptTable [data-pg=play]:not([disabled])'),null,{timeout:12000});for(const p of ps)await p.locator('#ptTable [data-pg=play]:enabled').first().tap();await shot(ps[1],'tune');assert.equal(await count(a,'#ptTable'),1);
+   await tap(a,'#ptBack');await tap(a,'[data-pt=stop]');await a.waitForSelector('[data-pt=pick]');await pick(a,'merge');await begin(a,ps,'.arcCanvas');for(const p of ps)assert.equal(await count(p,'.ptOne'),4);await Promise.all(ps.map(p=>p.waitForSelector('.ptCrew strong',{timeout:25000})));console.log('Four devices, fifth stays out, rhythm game and a timed round OK')
   }
   if(part==='scan'){
    const a=await open(390,844);const code=await host(a);await tap(a,'[data-pt=big]');await a.waitForSelector('.ptQr.huge canvas');await a.waitForTimeout(200);film(await a.locator('.ptQr.huge canvas').screenshot());
