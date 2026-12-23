@@ -6,7 +6,7 @@ export const EMOJI=['🚀','👏','✋','🏃','😂','🍀','❤️','👋'];
 const SAID=['يلا!','كفو!','انتظرني','الحقني!','هههه','حظ أوفر','شكراً','باي'],MEDAL=['','🥇','🥈','🥉','4️⃣'],AGES=['6 – 7','8 – 10','11 – 15'];
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 export function openParty(root,api){
- let link=null,room=null,wants=null,note='',card='',round=-1,zero=0,run=null,mine=0,sent=0,said=0,ended=false,ticker=0,late=0,gain=null,paid=-1,splash=0,stopped=false,naming,qr=null,want=null,level=1,bots=false;
+ let link=null,room=null,wants=null,note='',card='',round=-1,zero=0,run=null,mine=0,sent=0,said=0,ended=false,ticker=0,late=0,gain=null,paid=-1,splash=0,stopped=false,naming,qr=null,want=null,level=1,bots=false,opened=false,near=[],nearT=0,wave=new Set(),waved=new Set();
  root.innerHTML='<div class="ptTop" hidden><div class="ptBar"><i></i></div><div class="ptWho"></div></div><div class="ptPlay"></div><div class="ptCard"></div><div class="ptSay" hidden></div><div class="ptCount" hidden aria-live="assertive"></div>';
  const $=q=>root.querySelector(q),top=$('.ptTop'),who=$('.ptWho'),play=$('.ptPlay'),box=$('.ptCard'),say=$('.ptSay'),count=$('.ptCount');
  say.innerHTML=EMOJI.map((e,i)=>`<button data-pt="say" data-n="${i}" aria-label="${SAID[i]}">${e}</button>`).join('');
@@ -15,17 +15,25 @@ export function openParty(root,api){
  const left=()=>room.len-(performance.now()-zero)/1000,waiting=()=>!room||room.phase!=='race'||performance.now()<zero||left()<=0;
  function faces(){for(const c of root.querySelectorAll('canvas[data-face]')){const p=room?.players.find(p=>p.id===c.dataset.face);if(p){const x=c.getContext('2d');x.clearRect(0,0,120,120);api.face(x,p)}}}
  const paint=(name,html)=>{card=name;root.classList.toggle('ptOver',name==='out'&&!!play.firstChild);root.classList.toggle('ptAt',api.table.on);box.innerHTML=html;box.hidden=!html;faces()},tell=t=>{note=t;const n=box.querySelector('.ptNote');if(n)n.textContent=t};
+ // صور الربع المضافين: اللي فاتح غرفة تنور صورته، وضغطة وحدة تدخل عنده.
+ const nearby=()=>near.map((f,i)=>{const g=f.room&&game(f.game),name=esc(f.nick),pic=`<canvas width="120" height="120" data-near="${i}"></canvas>`;return f.room?`<button class="ptPal on" data-pt="hop" data-code="${f.room}" aria-label="ادخل عند ${name}">${pic}<b>${name}</b><em>${g?g.art:'👫'}</em><u>▶️</u></button>`:`<span class="ptPal${f.online?' here':''}">${pic}<b>${name}</b></span>`}).join('');
+ function drawNear(){const at=box.querySelector('.ptNear');if(!at)return;at.innerHTML=nearby();at.hidden=!near.length;for(const c of at.querySelectorAll('canvas'))api.face(c.getContext('2d'),{slot:0,...near[+c.dataset.near]})}
+ async function look(){
+  clearTimeout(nearT);if(stopped||room||!api.near)return;
+  if(!document.hidden){const l=(await api.near().catch(()=>null))?.slice(0,8);if(stopped||room)return;if(l&&JSON.stringify(l)!==JSON.stringify(near)){const had=near.some(f=>f.room);near=l;drawNear();if(!had&&l.some(f=>f.room)&&card==='door'){api.tone(660);api.voice('pt-near')}}}
+  nearT=setTimeout(look,10000)
+ }
  // الباب: أفتح غرفة، أو أدخل عند صاحبي برقم أو كاميرا.
  function door(again=''){
-  end();room=null;gain=null;top.hidden=say.hidden=true;api.table.close();const g=game(wants);api.title('العب مع ربعك 👫');
-  paint('door',`${g?`<span class="ptArt">${g.art}</span><h3>${g.name}</h3>`:'<span class="ptArt">👫</span>'}${again?btn('again',`🚪 ارجع للغرفة ${again}`,'ptBig',`data-code="${again}"`):btn('open','➕ افتح غرفة')}<p class="ptOr">أو ادخل عند صاحبك</p>${btn('scan','📷 امسح الكود','ptBig alt')}<input inputmode="numeric" autocomplete="off" maxlength="4" dir="ltr" placeholder="اكتب الرقم" aria-label="رقم الغرفة، 4 أرقام"><p class="ptNote" role="status">${esc(note)}</p>`);note||api.voice('pt-door');note=''
+  end();if(room)api.onRoom?.(null);room=null;gain=null;wave.clear();waved.clear();top.hidden=say.hidden=true;api.table.close();const g=game(wants);api.title('العب مع ربعك 👫');
+  paint('door',`<div class="ptNear" hidden></div>${g?`<span class="ptArt">${g.art}</span><h3>${g.name}</h3>`:'<span class="ptArt">👫</span>'}${again?btn('again',`🚪 ارجع للغرفة ${again}`,'ptBig',`data-code="${again}"`):btn('open','➕ افتح غرفة')}<p class="ptOr">أو ادخل عند صاحبك</p>${btn('scan','📷 امسح الكود','ptBig alt')}<input inputmode="numeric" autocomplete="off" maxlength="4" dir="ltr" placeholder="اكتب الرقم" aria-label="رقم الغرفة، 4 أرقام"><p class="ptNote" role="status">${esc(note)}</p>`);note||api.voice(near.some(f=>f.room)?'pt-near':'pt-door');note='';drawNear();look()
  }
  const enter=(t,d)=>{tell('نوصلك بالغرفة…');link||(link=makeLink({url:api.url,hello:async()=>({maps:1,...await api.hello()}),heard:news}));link.enter(t,{party:true,...d})};
  const join=code=>{if(/^\d{4}$/.test(code)&&!room)enter('enter',{code:want=code})};
  // بطاقة الغرفة: قبل اللعب وبعد النتيجة.
  function lobby(){
   const r=room,done=r.phase==='result',g=game(r.game),ready=r.players.filter(p=>!p.off).length>1,rows=done?[...r.players].sort((a,b)=>(a.place||9)-(b.place||9)):r.players,first=done&&rows.filter(p=>p.place===1),timed=TIMED[r.game];
-  const line=p=>`<li class="${p.off?'off':''}" style="--c:${COLORS[p.slot]}">${pic(p)}<span>${done&&p.place?`<b>${timed||p.place===1?MEDAL[timed?p.place:1]:''}</b> `:''}${esc(p.nick)}${p.id===r.me?' <small>(أنت)</small>':''}${p.off?'<small>انقطع، ننتظره</small>':''}</span>${done&&p.on&&timed?`<strong>${p.n}</strong>`:''}${host()&&p.id!==r.me?btn('kick','✕','ptKick',`data-id="${p.id}" aria-label="طلّع ${esc(p.nick)}"`):''}</li>`;
+  const line=p=>`<li class="${p.off?'off':''}" style="--c:${COLORS[p.slot]}">${pic(p)}<span>${done&&p.place?`<b>${timed||p.place===1?MEDAL[timed?p.place:1]:''}</b> `:''}${esc(p.nick)}${p.id===r.me?' <small>(أنت)</small>':''}${p.off?'<small>انقطع، ننتظره</small>':''}</span>${done&&p.on&&timed?`<strong>${p.n}</strong>`:''}${host()&&p.id!==r.me?btn('kick','✕','ptKick',`data-id="${p.id}" aria-label="طلّع ${esc(p.nick)}"`):''}${p.acc&&me().acc&&p.id!==r.me&&!p.off?p.pal?'<i class="ptMate" title="من ربعك">💚</i>':btn('pal',waved.has(p.id)?'⏳':'🤝','ptHand'+(wave.has(p.id)?' hot':''),`data-id="${p.id}" aria-label="ضيف ${esc(p.nick)} مع ربعك"`):''}</li>`;
   const title=done?first.length>1?(first.length===r.players.filter(p=>p.on).length?'كفو عليكم! 🎉':'تعادل!'):first[0]?.id===r.me?'أنت الأول! 🏆':first[0]?`الأول: ${esc(first[0].nick)}`:'خلصت الجولة':'';
   api.title(g?`${g.name} 👫`:'غرفتكم 👫');
   paint('lobby',`${done?`<h3>${title}</h3>`:`<div class="ptDoor">${btn('big','','ptQr','aria-label="كبّر الكود"')}<div><small>رقم الغرفة</small><div class="ptCode" dir="ltr">${r.code}</div></div></div>`}
@@ -70,7 +78,7 @@ export function openParty(root,api){
  function news(d){
   if(stopped)return;
   if(d.t==='room'){
-   const was=room;note='';want=null;room=d;if(!d.party){const l=link;link=null;return api.jump(l,d)}
+   const was=room;note='';want=null;room=d;clearTimeout(nearT);api.onRoom?.(d,opened);opened=false;if(!d.party){const l=link;link=null;return api.jump(l,d)}
    if(naming!==undefined&&me().nick===naming){api.onNick(naming);naming=undefined;card=''}
    if(!was){round=paid=-1;late=0;if(d.phase==='result')paid=d.round;if(d.phase==='lobby')api.voice('pt-number')}
    if(was&&d.players.length>was.players.length){api.tone(660);if(card==='big')card=''}
@@ -85,9 +93,12 @@ export function openParty(root,api){
    end();api.table.close();top.hidden=true;if(was?.phase==='lobby'&&(card==='name'||card==='big'||card==='out'||card==='pick'&&was.game===d.game&&host()))return;if(was&&was.game!==d.game&&d.game)api.voice(game(d.game).say);return lobby()
   }
   if(d.t==='tables')return table(d);
-  if(!room&&(d.t==='error'||d.t==='end')){if(d.go&&want){const c=want;want=null;link?.close();link=null;return api.go(d.go,c)}tell(WHY[d.reason]||WHY.net);const i=box.querySelector('input');if(i)i.value='';return}
+  if(!room&&(d.t==='error'||d.t==='end')){if(d.go&&want){const c=want;want=null;link?.close();link=null;return api.go(d.go,c)}opened=false;tell(WHY[d.reason]||WHY.net);const i=box.querySelector('input');if(i)i.value='';look();return}
   if(d.t==='sc'){const p=room.players.find(p=>p.slot===d.i);if(p){p.n=d.n;scores()}return}
   if(d.t==='fx'){splat();return}
+  // 🤝 صاحبي ضغط اليدين: زره عندي ينور. وإذا ضغطنا الاثنين صرنا ربع.
+  if(d.t==='pal'){wave.add(d.id);api.tone(660);if(waved.has(d.id))return void link.put('pal',{id:d.id});api.voice('pt-hand');if(['lobby','pick'].includes(card))lobby();return}
+  if(d.t==='pals'){wave.delete(d.id);waved.delete(d.id);if(d.ok){api.sound('win');api.voice('pt-pals');api.flash('صرتوا ربع! 💚');api.onPals?.()}else{api.flash('لازم الاثنين يفعّلون «ربعي» من حسابهم')}if(!d.ok&&card==='lobby')lobby();return}
   if(d.t==='quick'){bubble(d.id,EMOJI[d.n]);api.tone(760);return}
   if(d.t==='lost'){tell('نرجّع الاتصال…');api.flash('نرجّع الاتصال…');return}
   if(d.t==='end'){const c=['expired','net'].includes(d.reason)?room.code:'';note=WHY[d.reason]||WHY.net;return door(c)}
@@ -97,7 +108,9 @@ export function openParty(root,api){
  function splat(){if(!room||room.phase!=='race'||waiting())return;for(let i=0;i<3;i++){const s=document.createElement('i');s.className='ptSplat';s.style.cssText=`left:${8+Math.random()*64}%;top:${22+Math.random()*50}%;--c:${COLORS[i]};--s:${90+Math.random()*60}px`;root.append(s);setTimeout(()=>s.remove(),1500)}api.sound('mix')}
  function bubble(id,e){const at=api.table.on?api.table.seat(id):root.querySelector(`${top.hidden?'.ptCard':'.ptWho'} canvas[data-face="${id}"]`)?.parentElement;if(!at)return;const b=document.createElement('i');b.className='ptPop';b.textContent=e;at.append(b);setTimeout(()=>b.remove(),1900)}
  const DO={
-  open(){enter('open',wants?{game:wants}:{})},again(b){join(b.dataset.code)},scan(){api.scan(join)},
+  hop(b){enter('enter',{code:want=b.dataset.code})},
+  async pal(b){const id=b.dataset.id;if(waved.has(id))return;if(!await api.friend())return;if(!room?.players.some(p=>p.id===id))return;waved.add(id);link.put('pal',{id});if(card==='lobby')lobby();setTimeout(()=>{if(waved.delete(id)&&room&&card==='lobby')lobby()},20000)},
+  open(){opened=true;enter('open',wants?{game:wants}:{})},again(b){join(b.dataset.code)},scan(){api.scan(join)},
   go(){tell('');const pair=bots&&room.game==='ludo'&&room.players.filter(p=>!p.off).length===2;link.put('go',{bots,n:pair?6:undefined,lv:0})},bots(){bots=!bots;lobby()},pick(){picker()},back(){lobby()},game(b){link.put('game',{g:b.dataset.g});if(room.game===b.dataset.g)lobby()},hear(){api.voice(game(room.game).say)},
   age(b){api.setBand(+b.dataset.n);lobby()},say(b){link.put('quick',{n:+b.dataset.n})},
   fx(b){if(performance.now()-splash<8000||waiting())return;splash=performance.now();if(link.put('fx')){b.disabled=true;setTimeout(()=>b.isConnected&&(b.disabled=false),8000)}},
@@ -114,8 +127,8 @@ export function openParty(root,api){
  root.addEventListener('click',click);root.addEventListener('input',type);
  const eye=()=>link?.look(!document.hidden),hide=()=>link?.look(false);document.addEventListener('visibilitychange',eye);addEventListener('pagehide',hide);
  door();
- return{join(c){join(c)},start(g){wants=g;level=1;door()},adopt(l,r){link=l;l.listen(news);box.innerHTML='';round=paid=r.round;room=r;top.hidden=true;lobby()},
+ return{join(c){join(c)},start(g){wants=g;level=1;door()},adopt(l,r){link=l;l.listen(news);box.innerHTML='';round=paid=r.round;room=r;clearTimeout(nearT);api.onRoom?.(r);top.hidden=true;lobby()},
   // زر الرجوع: من الغرفة يسأل أول.
   back(){if(!room)return false;if(card==='out')DO.stay();else if(['pick','big','name'].includes(card))lobby();else ask();return true},
-  close(keep){stopped=true;end();api.table.close();if(!keep)link?.close();document.removeEventListener('visibilitychange',eye);removeEventListener('pagehide',hide);root.removeEventListener('click',click);root.removeEventListener('input',type);root.innerHTML=''},get room(){return room}}
+  close(keep){stopped=true;clearTimeout(nearT);end();api.table.close();if(!keep){link?.close();if(room)api.onRoom?.(null)}document.removeEventListener('visibilitychange',eye);removeEventListener('pagehide',hide);root.removeEventListener('click',click);root.removeEventListener('input',type);root.innerHTML=''},get room(){return room}}
 }

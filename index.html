@@ -608,6 +608,10 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
 @media(max-width:359px){#arcade .gems{display:none}.trTiles b{font-size:13px}.trTiles small{font-size:11px}#hub .fastLane button{font-size:16px;min-height:78px}}
 #ownerAsks{display:block;max-width:560px;margin:10px auto 0;width:calc(100% - 28px);text-align:center;padding:11px;border-radius:16px;background:#38205e;border:1px solid #ffd97a;color:#ffe9b0;font-weight:800;text-decoration:none}#ownerAsks[hidden]{display:none}#ownerAsks.hot{background:#ffd23f;color:#2b1240}
 /* غرفة الربع */
+.ringSlot:empty,#plaza:not(:has(.pgList)) .ringSlot{display:none}.ringSlot{display:flex;gap:8px;align-items:center;width:calc(100% - 24px);max-width:560px;margin:10px auto}:is(#plaza,#hub) .ringIn{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:82px;padding:6px 12px 6px 14px;border-radius:24px;background:linear-gradient(120deg,#7dffcf,#ffe26a);color:#241039;box-shadow:0 5px #22113d,0 0 0 4px #ffffff59;text-align:start}.ringIn canvas{width:66px;height:66px;flex:none;border-radius:50%;background:#ffffff8c}.ringIn span{display:grid;flex:1;min-width:0}.ringIn b{font-size:23px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}:is(#plaza,#hub) .ringIn :is(small,b){color:#241039}.ringIn small{font-size:16px;font-weight:800}.ringIn i{font-style:normal;font-size:38px}:is(#plaza,#hub) .ringNo{flex:none;width:44px;height:44px;border-radius:50%;background:#4b2f7d;color:#fff;font-weight:800;font-size:18px}
+@media(prefers-reduced-motion:no-preference){.ringIn,.ptPal.on,.ptHand.hot{animation:ringGlow 1.1s ease-in-out infinite alternate}@keyframes ringGlow{to{transform:scale(1.025);filter:brightness(1.08)}}}
+.ptNear{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;width:100%}.ptPal{position:relative;display:grid;justify-items:center;align-content:start;width:92px;padding:5px 3px 7px;border-radius:20px;background:#27143f;border:3px solid #5b437f;opacity:.6}.ptPal canvas{width:66px;height:66px}.ptPal b{max-width:100%;font-size:15px;line-height:1.2;overflow-wrap:anywhere}.ptPal.here{opacity:1}.ptPal.here::after{content:'';position:absolute;top:8px;inset-inline-end:8px;width:13px;height:13px;border-radius:50%;background:#5ef08f;border:2px solid #190d34}.ptPal.on{opacity:1;width:132px;background:linear-gradient(140deg,#7dffcf,#ffe26a);border-color:#fff;color:#241039;box-shadow:0 5px #12082a}.ptPal.on canvas{width:88px;height:88px}.ptPal.on b{font-size:19px;font-weight:800}.ptPal em{position:absolute;top:6px;inset-inline-end:8px;font-style:normal;font-size:27px}.ptPal u{text-decoration:none;font-size:27px;line-height:1.2}
+.ptHand{min-width:52px;min-height:44px;margin-top:3px;border-radius:15px;background:#4b2f7d;border:2px solid #8a68c4;font-size:25px;line-height:1}.ptHand.hot{background:#7dffcf;border-color:#fff}.ptMate{font-style:normal;font-size:18px;line-height:1}.palRow canvas{width:58px;height:58px;flex:none}.palRow b{flex:1}.palRow .big{min-height:52px;font-size:17px;width:auto;padding:0 14px}
 .duo{display:grid;grid-template-rows:1fr auto}#pgPanel .duo>button.with{display:grid;place-items:center;height:44px;min-height:44px!important;padding:0;border-radius:0 0 19px 19px;background:#ffd23f;box-shadow:0 4px #a4660f;font-size:25px;line-height:1}#pgPanel .duo>button:not(.with){grid-column:auto!important;height:100%;border-radius:19px 19px 0 0;box-shadow:inset 0 1px #ffffff85}
 #pgPanel .duo:is(.wide,.today,[data-k="6"],[data-k="7"],[data-k="8"]){grid-template:auto/1fr 76px}#pgPanel .duo:is(.wide,.today,[data-k="6"],[data-k="7"],[data-k="8"])>button.with{height:100%;border-radius:19px 0 0 19px;font-size:36px}#pgPanel .duo:is(.wide,.today,[data-k="6"],[data-k="7"],[data-k="8"])>button:not(.with){border-radius:0 19px 19px 0;box-shadow:0 4px #22113d,inset 0 1px #ffffff85}
 :is(#pgPanel,.scr) button.palsTop{width:100%;display:flex;align-items:center;justify-content:center;gap:14px;min-height:92px;padding:10px 14px;border-radius:24px;color:#241039;background:linear-gradient(120deg,#ffd23f,#ff9ecb);box-shadow:0 5px #22113d,inset 0 2px #ffffff90}.palsTop i{font-style:normal;font-size:50px;line-height:1}.palsTop span{display:grid;text-align:start}.palsTop b{font-size:clamp(20px,6vw,26px);line-height:1.2}:is(#pgPanel,.scr) .palsTop small{font-size:15px;font-weight:700;color:#4a1f5c}
@@ -964,6 +968,7 @@ button[data-phone-guide]{display:block;margin:0 auto;color:#aaeedf;font-size:15p
 <section id="world" class="scr"><header class="bar"><button id="worldBack" class="back" data-isle="back" aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2 id="worldTitle"></h2><button class="gems" data-gems data-tr="open-pay"></button><button class="coins" data-coins data-tr="open-pay"></button></header><div id="worldBody"></div></section>
 <section id="hub" class="scr">
   <header class="bar"><div class="brand">سلايم العمالقة</div><button class="mechip" data-go="me"><i id="meDot" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.6"/><path d="M3 22Q3 14 12 14T21 22Z"/></svg></i><span><small>حسابي</small><b id="meName"></b></span></button><claude-people></claude-people><claude-share></claude-share><button id="fresh" aria-label="حدّث اللعبة" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.900M20 3v5h-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="gems" data-gems data-tr="open-pay">0</button><button class="coins" data-coins data-tr="open-pay">0</button></header>
+  <div class="ringSlot"></div>
   <button id="syncHub" hidden data-sync-now data-sync-status></button>
   <a id="ownerAsks" href="/admin#asks" hidden></a>
 <section class="launchPad" aria-label="الرئيسية">
@@ -1054,6 +1059,7 @@ button[data-phone-guide]{display:block;margin:0 auto;color:#aaeedf;font-size:15p
     <div class="sqRow"><button id="sqSaveAlias" class="primary">حفظ اللقب</button><button id="sqAuto">لقب تلقائي</button></div>
    </div>
   </div>
+  <div class="ringSlot"></div>
   <div id="sqEntry"></div>
   <section id="sqLive" hidden>
    <div id="sqInvite"></div>
@@ -1360,7 +1366,7 @@ function show(n){
  $('#toCity').hidden=!cityFrom||n==='play'||n==='factory'||n==='party';
  cur=n;document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===n));
  coinsUI();
- if(n==='plaza'){if(direct)square.soloMenu();else square.start()}else if(n==='world')worldRender();else if(n==='champ')renderChamp();else if(n==='hub')renderHub();else if(n==='shop')renderShop();else if(n==='craft'){if(!CS||CS.ph==='res')newCS();renderCraft()}else if(n==='factory')factoryOpen();else if(n==='coll'){collN=60;renderColl()}else if(n==='myshop'){selSh=-1;renderMyShop()}else if(n==='mp')renderMp();else if(n==='guide')renderGuide();else if(n==='closet'){clTry=null;clEmo='';renderCloset()}else if(n==='me')renderMe();else if(n==='acc')renderAcc();
+ if(n==='plaza'){if(direct){square.soloMenu();ringBar()}else square.start()}else if(n==='world')worldRender();else if(n==='champ')renderChamp();else if(n==='hub')renderHub();else if(n==='shop')renderShop();else if(n==='craft'){if(!CS||CS.ph==='res')newCS();renderCraft()}else if(n==='factory')factoryOpen();else if(n==='coll'){collN=60;renderColl()}else if(n==='myshop'){selSh=-1;renderMyShop()}else if(n==='mp')renderMp();else if(n==='guide')renderGuide();else if(n==='closet'){clTry=null;clEmo='';renderCloset()}else if(n==='me')renderMe();else if(n==='acc')renderAcc();
  if(n==='me'||n==='hub')refreshCloud();
  if(n!=='play')scrollTo(0,0);
 }
@@ -1846,7 +1852,7 @@ function renderHub(){
  const nx=RANKS[ri+1];
  $('#rankBar').style.width=clamp((S.done-RANKS[ri][0])/TIER,0,1)*100+'%';
  $('#rankNext').textContent=nx?`باقي ${nx[0]-S.done} مرحلة وتصير «${nx[1]}»`:S.done>=TOTAL?'خلّصت 200 مرحلة. انت ملك المجرات جميعاً!':`باقي ${TOTAL-S.done} مرحلة لين بيت المجرة الأخير`;
- $('#friendAlert').hidden=true;presence(true);tiles();hubTreasure();
+ $('#friendAlert').hidden=true;ringBar();presence(true);tiles();hubTreasure();
 }
 $('#goBtn').addEventListener('click',()=>launchStage(trailNext()));
 function tiles(){
@@ -5017,7 +5023,7 @@ function obbyMaps(){const id=AID;return S&&id?{get:()=>S.maps,set(v){if(S&&AID==
 function racePals(){
  const id=AID,mine=S&&id;
  return{url:location.origin.replace(/^http/,'ws')+'/api/race',link:code=>roomURL('race',code),draw:(canvas,code,kind='race')=>roomArt(canvas,kind,code),scan:done=>scanRoom('race',done),scanMap:done=>scanRoom('map',done),nick:mine?S.plazaNick||'':'',onNick:v=>{if(S&&AID===id){S.plazaNick=v;save()}},
-  onParty:(link,room)=>partyOpen('','',[link,room]),onPlay:code=>partyOpen('',code),
+  onParty:(link,room)=>partyOpen('','',[link,room]),onPlay:code=>partyOpen('',code),onRoom:roomSeen,
   async hello(){
    const k='sg-square-device-'+(id||'guest');let device=localStorage.getItem(k);
    if(!device){device=Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem(k,device)}
@@ -5122,6 +5128,7 @@ async function partyOpen(id='',code=playInvite,take=null){
  if(cur!=='party'||party){take?.[0].close();return}
  const pals=racePals(),list=partyGames();
  party=mod.openParty(host,{url:pals.url,games:partyOrder.map(k=>list.find(g=>g.id===k)),link:c=>roomURL('play',c),draw:(canvas,c)=>roomArt(canvas,'play',c),scan:done=>scanRoom('play',done),
+  onRoom:roomSeen,friend:askFriends,onPals:()=>presence(true),near:async()=>friendly()?(await socialCall('near',{card:myCard()})).friends?.map(f=>({...f,nick:palName(f)})):[],
   hello:async()=>({look:obbyLook(),face:{...sanLook(S&&AID?S.look:null),col:Math.max(0,COLS.indexOf(S&&AID?myCol():COLS[0]))},...await pals.hello(),nick:S&&AID?S.plazaNick||'':''}),onNick:pals.onNick,
   title:t=>{$('#party h2').textContent=t},ctx:arcCtx,band:myBand,setBand:pickBand,tone:arcTone,sound,voice:playName,flash,play:on=>document.body.classList.toggle('arcOn',on),
   face(c,p){drawKid(c,60,113,104,PI/2,0,false,partyTint(p),sanLook(p.face))},table:square.party,
@@ -5221,7 +5228,7 @@ function arrangeHome(){
 // Published invites use 8 for an island party and 9 for Splash. Keep existing invitations valid.
 const inviteIndex=n=>n===8?9:n===9?8:n;
 const clubGames=['قطار الفواكه','دقّات الرفاق','الغميضة','مين المخرب؟','بدّلها','أكفش','مافيا المدينة','لودو السلايم','ورق الألوان','حفلة الجزيرة'];
-const friendTitle=id=>'نجم '+id.slice(-4);
+const friendTitle=id=>'نجم '+id.slice(-4),palName=f=>f.nick||friendTitle(f.player);
 const clubBtn=(a,t,id='',cl='ghost')=>`<button class="${cl}" data-club="${a}" data-peer="${id}">${t}</button>`;
 async function socialCall(action,data={}){
  const id=AID,secret=secretOf(id);if(!secret)throw Error('local');
@@ -5229,23 +5236,65 @@ async function socialCall(action,data={}){
  if(id!==AID||secret!==secretOf(id))throw Error('changed');
  return result
 }
-let socialPage=null,pulseAt=0;
+let socialPage=null,pulseAt=0,hasPals=false;
+// دخول الغرفة بضغطة: اللي يفتح غرفة تطلع صورته عند ربعه المضافين بس، وتختفي أول ما يسكّرها.
+const friendly=()=>!!(S&&AID&&secretOf(AID)&&S.isle?.social);
+const myCard=()=>({nick:S.plazaNick||'',face:{...sanLook(S.look),col:Math.max(0,COLS.indexOf(myCol()))}});
+let myRoom='',rung='',ringT=0,openRooms=[],ringOff='',ringSaid='';
+function roomSeen(room,fresh){
+ if(fresh)myRoom=room.code;if(!room)myRoom='';
+ if(room&&S&&AID&&!S.plazaNick){const p=room.players.find(p=>p.id===room.me);if(p?.nick){S.plazaNick=p.nick;save()}}
+ const now=room&&room.code===myRoom&&room.players.length<4&&friendly()?room.code+':'+(room.party?room.game:room.city?'town':room.kin?'obby':'race'):'';
+ if(now===rung)return;const off=!now;rung=now;clearTimeout(ringT);ringT=setTimeout(ringNow,off?0:500)
+}
+async function ringNow(){
+ clearTimeout(ringT);const r=rung;if(!friendly())return;
+ try{if(r&&!document.hidden){const [room,game]=r.split(':');await socialCall('ring',{room,game,card:myCard()})}else if(!r)await socialCall('unring')}catch{}
+ if(r&&rung===r){clearTimeout(ringT);ringT=setTimeout(ringNow,100000)}
+}
+// الرئيسية أو قائمة الألعاب. داخل لعبة ما نقاطعه ولا نسأل كل شوي.
+const onMenu=()=>cur==='hub'||cur==='plaza'&&!!$('#plaza .pgList');
+function ringBar(){
+ const f=openRooms.find(f=>f.room+f.player!==ringOff),show=!!f&&onMenu();
+ for(const at of document.querySelectorAll('.ringSlot')){
+  const on=show&&at.closest('.scr').id===cur;if(!on){at.replaceChildren();at.dataset.k='';continue}
+  const k=f.player+f.room+f.game;if(at.dataset.k===k)continue;at.dataset.k=k;
+  const g=partyGames().find(g=>g.id===f.game),art=g?.art||{race:'🏃',town:'🏙️'}[f.game]||'👫';
+  at.innerHTML=`<button class="ringIn" data-hop="${f.room}"><canvas width="120" height="120"></canvas><span><b>${esc(palName(f))}</b><small>فتح غرفة ${art}</small></span><i>▶️</i></button><button class="ringNo" data-nohop aria-label="مو الحين">✕</button>`;
+  palFace(at.querySelector('canvas'),f);if(ringSaid!==k){ringSaid=k;playName('pt-near')}
+ }
+}
+const palFace=(cv,f)=>drawKid(cv.getContext('2d'),60,113,104,PI/2,0,false,partyTint({slot:0,face:f.face||{}}),sanLook(f.face));
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-hop]');if(b){openRooms=[];ringBar();return partyOpen('',b.dataset.hop)}
+ if(e.target.closest('[data-nohop]')){const f=openRooms.find(f=>f.room+f.player!==ringOff);if(f)ringOff=f.room+f.player;ringBar()}
+});
+// 🤝 يحتاج «ربعي» مفعّل. أول مرة نسأل بموافقة ولي الأمر، نفس صفحة ربعي.
+const clubAsk='بموافقة ولي أمرك: ربعك اللي تضيفهم بس يشوفون لقبك وشكلك وبيتك، ومتى أنت موجود، ويدخلون غرفتك لما تفتحها.';
+function askFriends(){
+ if(friendly())return Promise.resolve(true);if(!S||!AID||!secretOf(AID)){flash('سجّل من «حسابي» عشان تضيف ربعك');return Promise.resolve(false)}
+ return new Promise(done=>{
+  govShow(`<h2>🤝 تبي تضيف ربعك؟</h2><p>${clubAsk}</p><button class="big" id="palsYes">👪 أهلي موافقين</button><button class="link" data-close>مو الحين</button>`);
+  const g=$('#gov'),no=e=>{if(e.target.closest('[data-close]')){g.removeEventListener('click',no);done(false)}};g.addEventListener('click',no);
+  $('#palsYes').onclick=async e=>{e.currentTarget.disabled=true;try{const x=await socialCall('on',{home:shopView(),card:myCard()});worldData().social=x.enabled;save();g.classList.remove('on');done(x.enabled)}catch{flash('تأكد من الاتصال وجرّب مرة ثانية');g.classList.remove('on');done(false)}g.removeEventListener('click',no)}
+ })
+}
 async function presence(force=false){
- if(!AID||!secretOf(AID)||document.hidden||!S?.isle?.social||!force&&Date.now()-pulseAt<46000)return;
+ if(!friendly()||document.hidden||!force&&Date.now()-pulseAt<(hasPals&&onMenu()?24000:55000))return;
  pulseAt=Date.now();
  try{
-  const x=await socialCall('pulse',{home:shopView()});
+  const x=await socialCall('pulse',{home:shopView(),card:myCard()});hasPals=!!x.pals;openRooms=x.rooms||[];ringBar();
   $('#friendAlert').textContent=x.n||'';$('#friendAlert').hidden=!x.n;
   if(x.n&&cur==='world'&&islandPage==='friends'&&!$('#friendID')?.value&&!$('#gov').classList.contains('on'))friendsPage();
   if(x.n&&cur==='hub'&&!$('#gov').classList.contains('on'))flash('عندك دعوة في «ربعي»')
  }catch{}
 }
-setInterval(()=>presence(),60000);
+setInterval(()=>presence(),12000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)presence()});
 function leagueHTML(game=9){
  const {wins,friends,id}=socialPage;
  const lines=[id,...friends.filter(f=>f.accepted).map(f=>f.player)].map(player=>({player,n:wins.filter(w=>w.player===player&&(game===9||w.game===game)).reduce((n,w)=>n+w.wins,0)})).sort((a,b)=>b.n-a.n);
- return lines.map((l,i)=>`<div class="socialRow"><b>${i===0&&l.n?'🏆':i+1} · ${l.player===id?'أنت':friendTitle(l.player)}</b><strong>${l.n} فوز</strong></div>`).join('')
+ return lines.map((l,i)=>`<div class="socialRow"><b>${i===0&&l.n?'🏆':i+1} · ${l.player===id?'أنت':esc(palName(friends.find(f=>f.player===l.player)||l))}</b><strong>${l.n} فوز</strong></div>`).join('')
 }
 const playTogether=()=>'<button class="palsTop" data-party="" data-voice="pals"><i>👫</i><span><b>كل الألعاب مع ربعك</b><small>رقم أو 📷</small></span></button><nav class="picks">'+[['data-pal="race"','🏃','سباق','#8fd8ff'],['data-go="plaza"','🎉','الساحات','#ffd45e'],['data-go="mp"','🤝','فريق','#8ff0c0'],['data-club="gather"','🎈','حفلة','#ff9ecb'],['data-isle="week"','🏆','البطولة','#b79bff'],['data-go="champ"','🥇','الأبطال','#ffb98a']].map(([a,i,n,c])=>`<button ${a} style="--c:${c}"><i>${i}</i>${n}</button>`).join('')+'</nav>';
 document.addEventListener('click',e=>{if(e.target.closest('[data-pal=race]'))obbyOpen()});
@@ -5257,22 +5306,24 @@ async function friendsPage(action='list'){
  }
  host.innerHTML='<p>نجهّز قائمة ربعك…</p>';
  try{
-  const x=await socialCall(action,{home:shopView()});if(!current())return;
+  const x=await socialCall(action,{home:shopView(),card:myCard()});if(!current())return;
   socialPage=x;
   if(!!worldData().social!==x.enabled){worldData().social=x.enabled;save()}
   if(!x.enabled){
-   host.innerHTML=playTogether()+wpart('ربعي ودوري الأصدقاء','<p>بموافقة ولي أمرك، شارك رقم اللاعب مع ربعك. بعد قبول الطرفين يقدرون يشوفون إذا كنت نشط بآخر دقيقتين، شكل بيتك ونتائج الأسبوع، ويرسلون لك دعوات وهدايا.</p><small>الاسم الحقيقي والإيميل ما يظهرون. تقدر توقف المشاركة وتحذف الصداقات بأي وقت.</small>'+clubBtn('on','فعّل ربعي','','big'));return
+   host.innerHTML=playTogether()+wpart('ربعي ودوري الأصدقاء',`<p>${clubAsk} وتطلع نتائج أسبوعك بدوري الربع، ويرسلون لك دعوات وهدايا.</p>`+'<small>الاسم الحقيقي والإيميل ما يظهرون. تقدر توقف المشاركة وتحذف الصداقات بأي وقت.</small>'+clubBtn('on','فعّل ربعي','','big'));return
   }
   const {friends,id}=x,yes=friends.filter(f=>f.accepted);
   $('#friendAlert').hidden=true;
-  host.innerHTML=playTogether()+wpart('رقم اللاعب · شاركه مع ربعك فقط',`<div class="socialRow"><bdi dir="ltr">${id}</bdi>${clubBtn('copy','نسخ')}${clubBtn('list','تحديث')}</div>
-   <div class="socialRow"><input class="inp" id="friendID" maxlength="10" aria-label="رقم اللاعب" placeholder="رقم صديقك" dir="ltr">${clubBtn('request','أضف صديق')}</div>`)+
-   clubBtn('inbox','🎁 صندوق الهدايا')+wpart('الدعوات والطلبات',friends.map(f=>f.room?`<div class="friendCard"><b>${friendTitle(f.player)} · ${clubGames[inviteIndex(f.game)]}</b>${clubBtn('join','دخول',f.player,'big')}${clubBtn('dismiss','تجاهل',f.player)}</div>`:f.accepted?'':`<div class="friendCard"><b>${f.player}</b>${f.sender===id?'بانتظار الرد':clubBtn('accept','قبول',f.player,'big')}${clubBtn('drop',f.sender===id?'إلغاء':'رفض',f.player)}</div>`).join('')||'<p>ما عندك طلبات جديدة</p>')+
-   wpart('ربعي · '+yes.length,yes.map(f=>`<article class="friendCard"><div class="socialRow"><b>${friendTitle(f.player)}${f.founder?' <span class="bossTag">👑 مؤسس اللعبة</span>':''}</b><small>${f.online?'🟢 متصل مؤخرًا':'غير متصل'}</small></div>
+  host.innerHTML=playTogether()+((l=>l&&wpart('الدعوات والطلبات',l))(friends.map(f=>f.room?`<div class="friendCard"><b>${esc(palName(f))} · ${clubGames[inviteIndex(f.game)]}</b>${clubBtn('join','دخول',f.player,'big')}${clubBtn('dismiss','تجاهل',f.player)}</div>`:f.accepted?'':`<div class="friendCard"><b>${f.player}</b>${f.sender===id?'بانتظار الرد':clubBtn('accept','قبول',f.player,'big')}${clubBtn('drop',f.sender===id?'إلغاء':'رفض',f.player)}</div>`).join('')))+
+   wpart('ربعي · '+yes.length,yes.map((f,i)=>`<article class="friendCard"><div class="socialRow palRow"><canvas width="120" height="120" data-palface="${i}"></canvas><b>${esc(palName(f))}${f.founder?' <span class="bossTag">👑 مؤسس اللعبة</span>':''}</b>${f.open?`<button class="big" data-hop="${f.open}">▶️ ادخل عنده</button>`:`<small>${f.online?'🟢 موجود':'مو موجود'}</small>`}</div>
     <div class="socialRow">${clubBtn('party','دعوة لعب',f.player,'sm ok')}${clubBtn('visit','زيارة',f.player)}${clubBtn('gift','هدية',f.player)}</div>
-    <details><summary>خيارات الصداقة</summary><bdi>${f.player}</bdi>${clubBtn('drop','حذف',f.player)}${clubBtn('block','حظر',f.player)}</details></article>`).join('')||'<p>اكتب رقم صديقك فوق. تظهر صداقتكم بعد موافقته.</p>')+
+    <details><summary>خيارات الصداقة</summary><bdi>${f.player}</bdi>${clubBtn('drop','حذف',f.player)}${clubBtn('block','حظر',f.player)}</details></article>`).join('')||'<p>👫 العبوا بغرفة وحدة واضغطوا 🤝 الاثنين، وتصيرون ربع. أو اكتب رقم صديقك فوق.</p>')+
+   wpart('رقم اللاعب · شاركه مع ربعك فقط',`<div class="socialRow"><bdi dir="ltr">${id}</bdi>${clubBtn('copy','نسخ')}${clubBtn('list','تحديث')}</div>
+   <div class="socialRow"><input class="inp" id="friendID" maxlength="10" aria-label="رقم اللاعب" placeholder="رقم صديقك" dir="ltr">${clubBtn('request','أضف صديق')}</div>`)+
+   clubBtn('inbox','🎁 صندوق الهدايا')+
    wpart('دوري الربع · أسبوعي',`<select class="inp" id="leagueChoice" aria-label="نتائج اللعبة"><option value="9">كل الألعاب</option>${clubGames.slice(0,9).map((n,i)=>'<option value="'+i+'">'+n+'</option>').join('')}</select><div id="leagueRows">${leagueHTML()}</div><small>فوزك بالساحة مع لاعب آخر يحتسب من الأحد بتوقيت الكويت. اللعب الفردي للتدريب.</small>`)+
    wpart('الخصوصية',x.blocks.map((p,i)=>clubBtn('unblock','فك حظر '+(p.length===10?friendTitle(p):'ضيف '+(i+1)),p)).join('')+clubBtn('off','إيقاف المشاركة وحذف الصداقات'));
+  host.querySelectorAll('[data-palface]').forEach(c=>palFace(c,yes[+c.dataset.palface]));
   $('#leagueChoice').onchange=e=>$('#leagueRows').innerHTML=leagueHTML(+e.target.value)
  }catch{if(current())host.innerHTML=wpart('ما قدرنا نفتح القائمة','<p>تأكد من الاتصال واضغط «زامن الآن» من «حسابي».</p>'+goIsland('me','حسابي')+clubBtn('list','حاول مرة ثانية'))}
 }
@@ -5292,10 +5343,10 @@ document.addEventListener('click',async e=>{
   if(a==='join')return square.invitation(f.room,inviteIndex(f.game));
   if(a.startsWith('pick')){$('#gov').classList.remove('on');return square.invitation('',+a.slice(4),to)}
   if(a==='visit'){
-   govShow(`<h2>بيت ${friendTitle(to)}</h2><canvas width="720" height="458" id="friendHouse"></canvas><p>آخر ديكور شاركه صاحبك</p>${clubBtn('party','ادعه للعب',to)}<button class="ghost" data-close>رجوع</button>`);
+   govShow(`<h2>بيت ${esc(palName(f))}</h2><canvas width="720" height="458" id="friendHouse"></canvas><p>آخر ديكور شاركه صاحبك</p>${clubBtn('party','ادعه للعب',to)}<button class="ghost" data-close>رجوع</button>`);
    const ctx=$('#friendHouse').getContext('2d');ctx.scale(2,2);paintHouse(ctx,f.home,true,0);return
   }
-  if(a==='gift')return govShow(`<h2>هدية لـ ${friendTitle(to)}</h2><p>هدية مجانية وحدة لكل صديق في اليوم، ما تنقص من أغراضك.</p>${['لبس بحّار اللؤلؤ','تاج ورد','سلايم غيمة الفجر'].map((t,i)=>clubBtn('send'+i,t,to)).join('')}<button class="link" data-close>إلغاء</button>`);
+  if(a==='gift')return govShow(`<h2>هدية لـ ${esc(palName(f))}</h2><p>هدية مجانية وحدة لكل صديق في اليوم، ما تنقص من أغراضك.</p>${['لبس بحّار اللؤلؤ','تاج ورد','سلايم غيمة الفجر'].map((t,i)=>clubBtn('send'+i,t,to)).join('')}<button class="link" data-close>إلغاء</button>`);
   if(a.startsWith('send')){
    b.disabled=true;await socialCall('parcel',{to,item:+a.slice(4)});$('#gov').classList.remove('on');return flash('وصلت هديتك لصندوق صاحبك')
   }
@@ -5378,7 +5429,7 @@ function nickname(raw){
   socialCall('list',{home:shopView()}).then(x=>{
    if(!room)return;
    const yes=x.friends?.filter(f=>f.accepted)||[];
-   govShow('<h2>دعوة من ربعي</h2><p>يستلم صاحبك الدعوة في «ربعي» لمدة ١٠ دقايق.</p>'+(yes.map(f=>clubBtn('direct',friendTitle(f.player),f.player)).join('')||'<p>أضف صديق من ربعي أول</p>')+'<button class="link" data-close>رجوع</button>')
+   govShow('<h2>دعوة من ربعي</h2><p>يستلم صاحبك الدعوة في «ربعي» لمدة ١٠ دقايق.</p>'+(yes.map(f=>clubBtn('direct',esc(palName(f)),f.player)).join('')||'<p>أضف صديق من ربعي أول</p>')+'<button class="link" data-close>رجوع</button>')
   }).catch(()=>flash('تعذر تحميل قائمة الأصدقاء'))
  }
  async function sendInvite(to,game=table?.phase==='wait'?table.kind:9){

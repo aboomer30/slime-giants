@@ -110,3 +110,8 @@ CREATE TABLE IF NOT EXISTS founder(
 CREATE TABLE IF NOT EXISTS names(account TEXT PRIMARY KEY REFERENCES game_saves(account) ON DELETE CASCADE, name TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS device_numbers(account TEXT PRIMARY KEY REFERENCES game_saves(account) ON DELETE CASCADE, ticket TEXT NOT NULL UNIQUE, envelope TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS number_tries(minute INTEGER PRIMARY KEY, n INTEGER NOT NULL);
+-- SG-41. What accepted friends see of each other: room nickname, drawn face, and the room that is open right now (it expires by itself).
+CREATE TABLE IF NOT EXISTS cards(
+ player TEXT PRIMARY KEY REFERENCES crew(player) ON DELETE CASCADE,
+ nick TEXT NOT NULL, face TEXT NOT NULL, room TEXT, game TEXT, until INTEGER NOT NULL DEFAULT 0
+);

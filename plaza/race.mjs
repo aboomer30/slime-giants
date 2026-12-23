@@ -21,6 +21,8 @@ export function cleanLook(l){
  return o
 }
 const emit=(s,d)=>{if(!s.off)try{s.ws.send(typeof d==='string'?d:JSON.stringify(d))}catch{}};
+// رقم لاعب بحساب. الضيف يبدأ رقمه بحرف g.
+const PLAYER=/^[0-9A-F]{10}$/;
 export class Race{
  constructor(ctx,env){
   this.ctx=ctx;this.db=env?.GIFTS;this.lab=env?.LAB==='1';this.limit=+env?.RACE_LIMIT||DAY_LIMIT;this.fast=+env?.RACE_FAST||1;this.all=new Map();this.held=new Map();this.rooms=new Map();this.numbers=new Numbers();this.guard=new Guard();this.timers=new Map();this.used=0;this.day=0;
@@ -50,8 +52,8 @@ export class Race{
  cast(code,d,not){const m=JSON.stringify(d);for(const s of this.group(code))if(s!==not)emit(s,m)}
  state(code){
   const c=this.rooms.get(code);if(!c)return;const g=this.group(code),h=g.find(s=>s.v.cfg);if(h){h.v.cfg=c;this.keep(h)}
-  const players=g.map(({v,off})=>({id:v.id,slot:v.slot,nick:v.nick,look:v.look,on:!!v.on,place:v.place||0,ms:v.ms||0,off:!!off||!!v.away,...(c.city?{in:v.in||0}:{}),...(c.party?{face:v.face,n:v.n||0}:{})}));
-  for(const s of g)emit(s,{t:'room',code,me:s.v.id,sid:s.v.sid,host:h?.v.id,phase:c.phase,stage:c.stage,...(c.map?{map:c.map}:{}),round:c.round,...(c.city?{city:true}:{}),...(c.kin?{kin:true}:{}),...(c.party?{party:true,game:c.game,seed:c.seed||0,len:c.len||0}:{}),since:c.phase==='race'?Date.now()-c.at:0,left:c.phase==='race'&&c.end?c.end-Date.now():0,players})
+  const players=g.map(({v,off})=>({id:v.id,slot:v.slot,nick:v.nick,look:v.look,on:!!v.on,place:v.place||0,ms:v.ms||0,off:!!off||!!v.away,...(c.city?{in:v.in||0}:{}),...(c.party?{face:v.face,n:v.n||0}:{}),...(c.kin&&PLAYER.test(v.ref)?{acc:true}:{}),ref:v.ref}));
+  for(const s of g)emit(s,{t:'room',code,me:s.v.id,sid:s.v.sid,host:h?.v.id,phase:c.phase,stage:c.stage,...(c.map?{map:c.map}:{}),round:c.round,...(c.city?{city:true}:{}),...(c.kin?{kin:true}:{}),...(c.party?{party:true,game:c.game,seed:c.seed||0,len:c.len||0}:{}),since:c.phase==='race'?Date.now()-c.at:0,left:c.phase==='race'&&c.end?c.end-Date.now():0,players:players.map(({ref,...p})=>s.v.mates?.includes(ref)?{...p,pal:true}:p)})
  }
  async enter(s,d){
   if(s.busy)return;s.busy=true;const fail=reason=>emit(s,{t:'error',reason}),v=s.v;
@@ -66,7 +68,7 @@ export class Race{
     ref=(await this.db.prepare('UPDATE crew SET pass=NULL WHERE pass=? AND expires>unixepoch() RETURNING player').bind(d.pass).first())?.player;if(!ref)return fail('check')
    }else ref='g'+Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('guest:'+device))).slice(0,12),x=>x.toString(16).padStart(2,'0')).join('');
    // نسخة التجربة ما لها قاعدة بيانات أصلاً. بالمنشورة لازم نتأكد من الحظر.
-   const rows=this.lab?{results:[]}:await this.db.prepare('SELECT peer FROM plaza_blocks WHERE actor=? UNION SELECT actor AS peer FROM plaza_blocks WHERE peer=? UNION SELECT peer FROM plaza_bans WHERE peer=?').bind(ref,ref,ref).all(),avoid=new Set(rows.results.map(x=>x.peer));
+   const rows=!this.db?{results:[]}:await this.db.prepare('SELECT peer FROM plaza_blocks WHERE actor=? UNION SELECT actor AS peer FROM plaza_blocks WHERE peer=? UNION SELECT peer FROM plaza_bans WHERE peer=?').bind(ref,ref,ref).all(),avoid=new Set(rows.results.map(x=>x.peer));
    // بعد الانتظار نتأكد من كل شي مرة ثانية.
    if(!this.all.has(s.ws)||v.room)return;if(avoid.has(ref))return fail('denied');
    let room=code;const c=making?d.party===true?party.fresh(d.game):{phase:'lobby',stage:0,round:0,at:0,out:[],...(d.city===true?{city:true}:{})}:this.rooms.get(code);if(!c)return fail('missing');
@@ -78,8 +80,27 @@ export class Race{
    if(c.map&&!d.maps){if(c.phase==='race')return fail('busy');c.map=''}
    if(making){room=this.numbers.take(n=>this.rooms.has(n));this.rooms.set(room,c)}
    Object.assign(v,{room,ref,device,sid:crypto.randomUUID(),look:cleanLook(d.look),...(kin?{face:party.cleanFace(d.face),kin:true}:{}),maps:!!d.maps,slot:[0,1,2,3].find(i=>!g.some(x=>x.v.slot===i)),on:false});this.name(s,g,nickname(d.nick));
-   if(making)v.cfg=c;this.keep(s);this.state(room);if(c.party)party.emitTables(this,room,emit)
+   if(making)v.cfg=c;this.keep(s);if(c.kin&&g.length)await this.known(s,g);this.state(room);if(c.party)party.emitTables(this,room,emit)
   }catch{fail('check')}finally{s.busy=false}
+ }
+ // منو من الموجودين ربعه من قبل، عشان ما يطلع له زر 🤝.
+ async known(s,g){
+  const me=s.v.ref,there=g.filter(x=>PLAYER.test(x.v.ref));if(!this.db||!PLAYER.test(me)||!there.length)return;
+  const {results}=await this.db.prepare(`SELECT CASE WHEN a=? THEN b ELSE a END AS peer FROM bonds WHERE accepted=1 AND (a=? OR b=?) AND CASE WHEN a=? THEN b ELSE a END IN (${there.map(()=>'?').join()})`).bind(me,me,me,me,...there.map(x=>x.v.ref)).all();
+  for(const {peer} of results)this.mates(s,there.find(x=>x.v.ref===peer))
+ }
+ mates(s,x){for(const [p,q] of [[s,x],[x,s]]){p.v.mates=[...new Set([...(p.v.mates||[]),q.v.ref])].slice(-6);this.keep(p)}}
+ // 🤝 الاثنين يضغطون وهم بنفس الغرفة، وبعدها يصيرون ربع. اللي ما فعّل «ربعي» ما يصير له شي.
+ async pal(s,id){
+  const v=s.v,now=Date.now(),x=this.group(v.room).find(x=>x.v.id===id&&x!==s);if(!x||x.off||!this.db||now-(s.asked||0)<600||v.mates?.includes(x.v.ref))return;s.asked=now;
+  if(!PLAYER.test(v.ref)||!PLAYER.test(x.v.ref))return emit(s,{t:'pals',id,ok:false});
+  v.pal=x.v.ref;this.keep(s);if(x.v.pal!==v.ref)return emit(x,{t:'pal',id:v.id});
+  const [a,b]=[v.ref,x.v.ref].sort();let ok=false;
+  try{ok=!!await this.db.prepare(`INSERT INTO bonds(a,b,sender,accepted) SELECT ?,?,?,1 WHERE (SELECT count(*) FROM crew WHERE player IN(?,?) AND enabled=1)=2
+   AND NOT EXISTS(SELECT 1 FROM plaza_blocks WHERE (actor=? AND peer=?) OR (actor=? AND peer=?)) AND (SELECT count(*) FROM bonds WHERE a=? OR b=?)<50 AND (SELECT count(*) FROM bonds WHERE a=? OR b=?)<50
+   ON CONFLICT(a,b) DO UPDATE SET accepted=1,updated=unixepoch() RETURNING a`).bind(a,b,v.ref,a,b,a,b,b,a,a,a,b,b).first()}catch{}
+  delete v.pal;delete x.v.pal;if(ok)this.mates(s,x);else{this.keep(s);this.keep(x)}
+  emit(s,{t:'pals',id:x.v.id,ok});emit(x,{t:'pals',id:v.id,ok});if(ok)this.state(v.room)
  }
  name(s,g,want){
   const taken=new Set(g.filter(x=>x!==s).map(x=>x.v.nick.toLowerCase())),n=want&&!taken.has(want.toLowerCase())?want:'';
@@ -131,6 +152,7 @@ export class Race{
    s.moved=now;s.node=d.d[5];return this.cast(v.room,{t:'p',i:v.slot,d:d.d},s)
   }
   if(d.t==='bye')return this.drop(s);
+  if(d.t==='pal'&&c.kin)return this.pal(s,d.id);
   if(d.t==='up')return this.sweep(v.room);
   if(d.t==='away'){if(!!d.on===!!v.away)return;v.away=!!d.on;this.keep(s);if(v.away)this.pass(s);this.settle(v.room);return this.state(v.room)}
   if(d.t==='in'){

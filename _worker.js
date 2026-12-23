@@ -250,6 +250,15 @@ async function parentAPI(env,path,d,device){
 
 // SG-15. Friend codes are public player numbers. A one-use pass links a
 // socket to a profile without sending a save key to a room or another player.
+// The room nickname and the drawn face: short words and small numbers only, same rules as the rooms service.
+function cardOf(c){
+ if(!c||typeof c!=='object')return null;const int=(x,n)=>valid(x,n)?x:0,f=c.face||{};
+ let nick=typeof c.nick==='string'&&c.nick.length<37?c.nick.normalize('NFKC').trim().replace(/ +/g,' '):'';
+ if(!/^[a-zA-Zء-غف-ي ]{2,12}$/.test(nick)||/https?|www|سناب|انستا|واتس|إدارة|ادارة|المشرف|admin|moderator/i.test(nick.replaceAll(' ','')))nick='';
+ const face={col:int(f.col,5),sk:int(f.sk,5),hc:int(f.hc,5)};for(const k of ['b','ey','hd','mo','hn','out','hat','acc'])face[k]=typeof f[k]==='string'&&/^[a-z]{1,14}$/.test(f[k])?f[k]:'';
+ return {nick,face:JSON.stringify(face)}
+}
+const ROOMGAMES=['','fruit','tune','hide','spy','swap','tag','city','ludo','cards','run','stack','math','merge','blocks','ice','sort','boss','obby','race','town'];
 async function crewAPI(db,account,d){
  const one=(q,...a)=>db.prepare(q).bind(...a).first(),all=async(q,...a)=>(await db.prepare(q).bind(...a).all()).results;
  const id=(await one('SELECT player FROM player_profiles WHERE account=?',account))?.player;
@@ -263,7 +272,7 @@ async function crewAPI(db,account,d){
  }
  if(action==='off'){
   await db.batch([db.prepare("UPDATE crew SET enabled=0,seen=0,home='{}' WHERE player=?").bind(id),
-   db.prepare('DELETE FROM bonds WHERE a=? OR b=?').bind(id,id),db.prepare('DELETE FROM invites WHERE sender=? OR target=?').bind(id,id)]);
+   db.prepare('DELETE FROM bonds WHERE a=? OR b=?').bind(id,id),db.prepare('DELETE FROM invites WHERE sender=? OR target=?').bind(id,id),db.prepare('DELETE FROM cards WHERE player=?').bind(id)]);
   return reply({id,enabled:false})
  }
  if(action==='on'||me?.enabled&&(action==='pulse'||action==='list')){
@@ -274,17 +283,29 @@ async function crewAPI(db,account,d){
   if(action==='on')await db.prepare('INSERT INTO crew(player,enabled,seen,home) VALUES(?,1,unixepoch(),?) ON CONFLICT(player) DO UPDATE SET enabled=1,seen=unixepoch(),home=excluded.home').bind(id,home).run();
   else await db.prepare('UPDATE crew SET seen=unixepoch(),home=? WHERE player=? AND enabled=1 AND (seen<unixepoch()-45 OR home<>?)').bind(home,id,home).run();
  }else if(!me?.enabled)return reply({id,enabled:false});
+ const card=cardOf(d.card);
+ if(card&&['on','pulse','list','near','ring'].includes(action))await db.prepare('INSERT INTO cards(player,nick,face) VALUES(?,?,?) ON CONFLICT(player) DO UPDATE SET nick=excluded.nick,face=excluded.face WHERE nick<>excluded.nick OR face<>excluded.face').bind(id,card.nick,card.face).run();
+ // An open room shows to accepted friends only, for two minutes. The game keeps it alive while the room is open.
+ if(action==='ring'){
+  if(typeof d.room!=='string'||!/^\d{4}$/.test(d.room)||!ROOMGAMES.includes(d.game))return error(400);
+  return await one('UPDATE cards SET room=?,game=?,until=unixepoch()+130 WHERE player=? RETURNING player',d.room,d.game,id)?reply({ok:true}):error(409)
+ }
+ if(action==='unring'){await db.prepare("UPDATE cards SET room=NULL,game=NULL,until=0 WHERE player=? AND until>0").bind(id).run();return reply({ok:true})}
+ const mates=(more='')=>all(`SELECT c.player,c.seen>unixepoch()-105 AS online,k.nick,k.face,CASE WHEN k.until>unixepoch() THEN k.room END AS room,CASE WHEN k.until>unixepoch() THEN k.game END AS game
+  FROM bonds b JOIN crew c ON c.player=CASE WHEN b.a=? THEN b.b ELSE b.a END LEFT JOIN cards k ON k.player=c.player
+  WHERE (b.a=? OR b.b=?) AND b.accepted=1 AND c.enabled=1 ${more} ORDER BY k.until>unixepoch() DESC,online DESC,c.seen DESC LIMIT 24`,id,id,id).then(r=>r.map(x=>({...x,face:x.face?JSON.parse(x.face):null})));
+ if(action==='near')return reply({id,enabled:true,friends:await mates()});
  if(action==='pulse'){
-  const counts=await one('SELECT (SELECT count(*) FROM invites WHERE target=? AND deadline>unixepoch())+(SELECT count(*) FROM bonds WHERE (a=? OR b=?) AND sender<>? AND accepted=0) AS n',id,id,id,id);
-  return reply(counts)
+  const counts=await one('SELECT (SELECT count(*) FROM invites WHERE target=? AND deadline>unixepoch())+(SELECT count(*) FROM bonds WHERE (a=? OR b=?) AND sender<>? AND accepted=0) AS n,(SELECT count(*) FROM bonds WHERE (a=? OR b=?) AND accepted=1) AS pals',id,id,id,id,id,id);
+  return reply({...counts,rooms:counts.pals?await mates('AND k.until>unixepoch()'):[]})
  }
  if(action==='list'||action==='on'){
-  const rows=await all(`SELECT c.player,c.seen>unixepoch()-105 AS online,c.home,b.accepted,b.sender,i.room,i.game,
+  const rows=await all(`SELECT c.player,c.seen>unixepoch()-105 AS online,c.home,b.accepted,b.sender,i.room,i.game,k.nick,k.face,CASE WHEN k.until>unixepoch() THEN k.room END AS open,
     EXISTS(SELECT 1 FROM founder f JOIN player_profiles p USING(account) WHERE p.player=c.player) AS founder
     FROM bonds b JOIN crew c ON c.player=CASE WHEN b.a=? THEN b.b ELSE b.a END
-    LEFT JOIN invites i ON i.sender=c.player AND i.target=? AND i.deadline>unixepoch()
+    LEFT JOIN invites i ON i.sender=c.player AND i.target=? AND i.deadline>unixepoch() LEFT JOIN cards k ON k.player=c.player
     WHERE (b.a=? OR b.b=?) AND c.enabled=1 ORDER BY b.accepted,online DESC,b.updated DESC LIMIT 60`,id,id,id,id);
-  const friends=rows.map(x=>x.accepted?{...x,home:JSON.parse(x.home)}:{player:x.player,sender:x.sender,accepted:0});
+  const friends=rows.map(x=>x.accepted?{...x,home:JSON.parse(x.home),face:x.face?JSON.parse(x.face):null}:{player:x.player,sender:x.sender,accepted:0});
   const ids=[id,...friends.filter(f=>f.accepted).map(f=>f.player)];
   const wins=await all('SELECT player,game,wins FROM weekly_wins WHERE week=? AND player IN (SELECT value FROM json_each(?))',weekSG(),JSON.stringify(ids));
   const blocks=await all('SELECT peer FROM plaza_blocks WHERE actor=? LIMIT 100',id);
@@ -409,7 +430,8 @@ async function cloudAPI(db,path,data){
 }
 
 async function api(req,db,url,env){
-  if(url.origin!=='https://slime-giants.pages.dev'||req.headers.get('Origin')!==url.origin||
+  // The trial site has its own empty database, so its accounts never touch the players' ones.
+  if(!(url.origin==='https://slime-giants.pages.dev'||env.LAB==='1'&&/^https:\/\/[a-z0-9-]+\.slime-giants\.pages\.dev$/.test(url.origin))||req.headers.get('Origin')!==url.origin||
      req.method!=='POST'||req.headers.get('Content-Type')!=='application/json')return error(403);
   const vault=url.pathname.startsWith('/api/cloud/');
   const limit=vault?601024:url.pathname.startsWith('/api/parent/')?12288:1024;
