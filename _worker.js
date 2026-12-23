@@ -116,6 +116,13 @@ async function watchGold(db,account,rev,prev,now){
   ON CONFLICT(account) DO UPDATE SET revision=excluded.revision,coins=excluded.coins+iif(seen,0,coins),gems=excluded.gems+iif(seen,0,gems),first=iif(seen,0,first),created=unixepoch(),seen=0
   WHERE odd.revision!=excluded.revision`).bind(account,rev,Math.max(0,coins),Math.max(0,gems),+!known).run()
 }
+// SG-26. One founder account. Only an approved owner device chooses it; the linked email is fixed at that moment.
+async function founderAdmin(db,d){
+ if(!playerOK(d.player))return error(400);
+ const r=await db.prepare(`INSERT INTO founder(one,account,guardian) SELECT 1,p.account,l.guardian FROM player_profiles p LEFT JOIN parent_links l USING(account) WHERE p.player=?
+  ON CONFLICT(one) DO UPDATE SET account=excluded.account,guardian=excluded.guardian RETURNING guardian IS NOT NULL AS linked`).bind(d.player).first();
+ return r?reply(r):error(409)
+}
 async function askAdmin(db,d){
  if(d.op==='seen'){
   if(!playerOK(d.player))return error(400);
@@ -153,7 +160,7 @@ async function playerAPI(db,path,account,d){
   const ids=Array.isArray(d.received)?d.received.filter(voucher).slice(-50):[];
   if(ids.length)await db.prepare(`UPDATE inbox SET claimed=unixepoch() WHERE account=? AND claimed IS NULL AND id IN (SELECT value FROM json_each(?)) AND EXISTS (SELECT 1 FROM game_saves WHERE account=? AND revision=?)`).bind(account,JSON.stringify(ids),account,rev).run();
   await watchGold(db,account,rev,row,stats);
-  const who=await db.prepare(`SELECT p.player, l.guardian IS NOT NULL AS linked, r.stars,r.note FROM player_profiles p LEFT JOIN parent_links l USING(account) LEFT JOIN reviews r USING(account) WHERE p.account=?`).bind(account).first();
+  const who=await db.prepare(`SELECT p.player, l.guardian IS NOT NULL AS linked, EXISTS(SELECT 1 FROM founder f WHERE f.account=p.account) AS founder, r.stars,r.note FROM player_profiles p LEFT JOIN parent_links l USING(account) LEFT JOIN reviews r USING(account) WHERE p.account=?`).bind(account).first();
   if(!who)return error(409);
   const events=await activeSG(db,account);
   const gifts=await db.prepare('SELECT id,coins,gems,extras,created FROM inbox WHERE account=? AND claimed IS NULL AND canceled=0 ORDER BY created LIMIT 20').bind(account).all();
@@ -173,7 +180,7 @@ async function dashboard(db,d){
   FROM player_profiles p LEFT JOIN parent_links l USING(account) LEFT JOIN reviews r USING(account)`).first();
  const term=String(d.search||'').trim().replace(/[%_\p{C}]/gu,'').slice(0,20);
  const rows=await db.prepare(`WITH ranked AS (SELECT row_number() OVER (ORDER BY done DESC,made DESC,player) AS rank,* FROM player_profiles)
- SELECT p.rank,p.player,p.done,p.made,p.sold,p.last_seen,p.joined,p.coins,p.gems,p.inventory,a.name,l.guardian IS NOT NULL AS linked,r.stars,r.note FROM ranked p
+ SELECT p.rank,p.player,p.done,p.made,p.sold,p.last_seen,p.joined,p.coins,p.gems,p.inventory,a.name,EXISTS(SELECT 1 FROM founder f WHERE f.account=p.account) AS founder,l.guardian IS NOT NULL AS linked,r.stars,r.note FROM ranked p
  LEFT JOIN asks a USING(account) LEFT JOIN parent_links l USING(account) LEFT JOIN reviews r USING(account)
  WHERE p.player LIKE ?1 OR a.name LIKE ?1 ORDER BY p.rank LIMIT 51 OFFSET ?2`).bind('%'+term+'%',valid(d.offset,1000000)?d.offset:0).all();
  const sent=await db.prepare('SELECT i.coins,i.gems,i.extras,i.created,i.claimed,p.player,a.name FROM inbox i JOIN player_profiles p USING(account) LEFT JOIN asks a USING(account) ORDER BY i.created DESC,i.rowid DESC LIMIT 30').all();
@@ -191,7 +198,7 @@ async function deliver(db,d){
  return reply({ok:true})
 }
 // Firebase checks the ID token. A verified password identity is required for backup and recovery.
-async function parentAPI(env,path,d){
+async function parentAPI(env,path,d,device){
  if(typeof d.token!=='string'||d.token.length>8192||!env.SG_PARENT_WRAP)return error(401);
  const response=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=AIzaSyDXWHATpksTbBXiPQD3gRjQuY7HxAgr7gc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:d.token})});
  if(!response.ok)return error(401);
@@ -202,6 +209,13 @@ async function parentAPI(env,path,d){
  const now=Date.now()/1000;
  if(payload.aud!=='slime-giants'||payload.iss!=='https://securetoken.google.com/slime-giants'||payload.sub!==user.localId||!payload.email_verified||payload.firebase?.sign_in_provider!=='password'||!(payload.exp>now)||!(payload.auth_time>=now-900)||payload.auth_time>now+60||Number(user.validSince)>payload.auth_time)return error(401);
  const db=env.GIFTS,guardian=await hash('sg-parent-v1:'+user.localId);
+ // The founder's verified email approves the browser or installed app it signs in from.
+ if(path==='owner'){
+  if(!device)return error(401);
+  if(!await db.prepare('SELECT 1 FROM founder WHERE guardian=?').bind(guardian).first())return error(409);
+  await db.prepare('INSERT INTO admins(device) VALUES(?) ON CONFLICT(device) DO NOTHING').bind(device).run();
+  return reply({ok:true})
+ }
  if(path==='session'){
   const enc=new TextEncoder();
   const k=await crypto.subtle.importKey('raw',enc.encode(env.SG_PARENT_WRAP),{name:'HMAC',hash:'SHA-256'},false,['sign']);
@@ -262,7 +276,8 @@ async function crewAPI(db,account,d){
   return reply(counts)
  }
  if(action==='list'||action==='on'){
-  const rows=await all(`SELECT c.player,c.seen>unixepoch()-105 AS online,c.home,b.accepted,b.sender,i.room,i.game
+  const rows=await all(`SELECT c.player,c.seen>unixepoch()-105 AS online,c.home,b.accepted,b.sender,i.room,i.game,
+    EXISTS(SELECT 1 FROM founder f JOIN player_profiles p USING(account) WHERE p.player=c.player) AS founder
     FROM bonds b JOIN crew c ON c.player=CASE WHEN b.a=? THEN b.b ELSE b.a END
     LEFT JOIN invites i ON i.sender=c.player AND i.target=? AND i.deadline>unixepoch()
     WHERE (b.a=? OR b.b=?) AND c.enabled=1 ORDER BY b.accepted,online DESC,b.updated DESC LIMIT 60`,id,id,id,id);
@@ -381,7 +396,8 @@ async function api(req,db,url,env){
   const data=await req.json().catch(()=>null);
   if(!data)return error(400);
   const route=url.pathname;
-  if(route.startsWith('/api/parent/'))return parentAPI(env,route.slice('/api/parent/'.length),data);
+  const cookie=(req.headers.get('cookie')||'').match(/(?:^|;\s*)__Host-sgOwner=([a-f0-9]{64})(?:;|$)/);
+  if(route.startsWith('/api/parent/'))return parentAPI(env,route.slice('/api/parent/'.length),data,route==='/api/parent/owner'&&cookie?await hash('device:'+cookie[1]):null);
   if(vault)return cloudAPI(db,route.slice('/api/cloud/'.length),data);
   if(route==='/api/claim'){
     if(!voucher(data.code)||!voucher(data.recipient))return error(400);
@@ -389,13 +405,13 @@ async function api(req,db,url,env){
     const gift=await db.prepare('UPDATE gifts SET claimed=? WHERE code=? AND canceled=0 AND (claimed IS NULL OR claimed=?) RETURNING coins,gems,extras').bind(owner,data.code,owner).first();
     return gift?reply(gift):error(409);
   }
-  const cookie=(req.headers.get('cookie')||'').match(/(?:^|;\s*)__Host-sgOwner=([a-f0-9]{64})(?:;|$)/);
   const secret=cookie?.[1]||random(32),device=await hash('device:'+secret);
   const active=!!(cookie&&await db.prepare('SELECT 1 FROM admins WHERE device=?').bind(device).first());
   if(route==='/api/device')return reply({device,active},200,{'Set-Cookie':'__Host-sgOwner='+secret+'; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=15552000'});
   if(!active)return error(403);
   if(route==='/api/safety')return safetyAdmin(db,data,env);
   if(route==='/api/asks')return askAdmin(db,data);
+  if(route==='/api/founder')return founderAdmin(db,data);
   if(route==='/api/events')return eventAdmin(db,data);
   if(route==='/api/dashboard')return dashboard(db,data);
   if(route==='/api/deliver')return deliver(db,data);

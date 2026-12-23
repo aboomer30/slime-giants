@@ -34,15 +34,17 @@ body button:disabled{opacity:.55}
 #rank .line input{margin:0}
 #updated{color:#ccc2ec;font-size:13px}
 @media(min-width:780px){nav{grid-template-columns:repeat(9,1fr)}#askRows{grid-template-columns:1fr 1fr}#figures{grid-template-columns:repeat(6,1fr)}#players,#flags,#reviews{display:grid;grid-template-columns:1fr 1fr;gap:10px}#players article{margin:8px 0}#choices,#festExtras{display:grid;grid-template-columns:1fr 1fr}#players:empty{display:none}}
+#backGame{display:inline-block;color:#ffe9b0;font-weight:800;padding:8px 0;margin-inline-end:14px;text-decoration:none}
 #asks{border-color:#ffd97a;background:linear-gradient(140deg,#3a2a63,#2a1c4d)}#askRows{display:grid;gap:10px}#askRows article{background:#1d1238;border:1px solid #6a57a0;border-radius:18px;padding:14px;font-size:15px}
 #oddRows article{background:#4a1830;border:2px solid #ff7d95;border-radius:18px;padding:12px;margin:0 0 10px;font-size:15px}#oddRows h3{margin:0;color:#ffc0cb;font-size:19px}#oddRows p{margin:4px 0}#askRows h3{margin:0;font-size:24px;color:#ffe085}#askRows .amounts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}#askRows .amounts input{margin:2px 0 0;padding:9px;font-size:18px;background:#2b1a52;border:1px solid #6a57a0}#askRows .line button{flex:1;min-height:54px;font-size:18px;margin:8px 0 0}#askRows button.no{background:#4b3a74;color:#fff}
 @media(max-width:779px){nav{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav a{flex:none;padding:10px 14px}section,form{scroll-margin-top:72px}body{padding-top:12px}h1{font-size:23px;margin:0}#msg{font-size:13px;margin:0}nav{margin:8px 0}#asks{margin:8px 0 18px;padding:12px}#askRows article{padding:12px}#askRows p{margin:4px 0}}
 @media(max-width:365px){nav a{font-size:12px}section,form{padding:12px}#figures strong{font-size:23px}}
 </style>
-<small>سلايم العمالقة · للإدارة</small><h1>لوحة اللعبة</h1>
+<a href="/" id="backGame">‹ رجوع للعبة</a><small>سلايم العمالقة · للإدارة</small><h1>لوحة اللعبة</h1>
 <p role="status" id="msg">نتأكد من صلاحية الجهاز…</p>
 <section id="pair" hidden><h2>اعتماد هذا المتصفّح</h2>
-<p>انسخ معرّف الجهاز واطلب من مالك المشروع اعتماده. ارجع لنفس المتصفّح واضغط تحديث بعد الاعتماد.</p>
+<p><b>أنت المؤسس؟</b> ارجع للعبة وافتح «صفحتي» ثم «👑 طلبات الشحن»، وأكّد بإيميلك مرة وحدة.</p>
+<p>أو انسخ معرّف الجهاز واطلب من مالك المشروع اعتماده. ارجع لنفس المتصفّح واضغط تحديث بعد الاعتماد.</p>
 <code dir="ltr" id="device"></code><p><button id="copy">انسخ معرّف الجهاز</button><button onclick="location.reload()" class="alt">تحديث</button></p>
 <small>استخدم جهازك الخاص وتجنّب التصفّح الخاص. المعرّف وحده ما يعطي صلاحية.</small></section>
 <main hidden>
@@ -118,6 +120,12 @@ el('checkFlags').onclick=()=>safety();
 const whys=['ترتيب الغرفة','شطارة بالدراسة','حفظ قرآن','مساعدة بالبيت','نوم بدري','مناسبة حلوة'],gemText=n=>n===1?'جوهرة':n===2?'جوهرتين':n+(n>10?' جوهرة':' جواهر'),amount=r=>r.coins?r.coins+' ذهب':gemText(r.gems);
 // Your own labels for player numbers. They stay in this browser and are never sent.
 const tags=()=>{try{return JSON.parse(localStorage.getItem('sg-owner-names')||'{}')||{}}catch{return {}}},known={},calling=(p,n)=>{if(n)known[p]=n;const t=Object.hasOwn(tags(),p)?tags()[p]:known[p];return t?t+' ('+p+')':p},justName=(p,n)=>calling(p,n).replace(' ('+p+')','');
+function bossBtn(p){
+ const b=node('button',p.founder?'👑 حساب المؤسس · حدّث الإيميل':'👑 هذا حسابي','alt');
+ b.onclick=async()=>{if(!confirm('تخلي '+calling(p.player,p.name)+' حساب مؤسس اللعبة؟ يطلع عليه التاج، وإيميله المرتبط يقدر يفتح الطلبات. إذا فيه حساب مؤسس ثاني ينشال منه.'))return;
+  const r=await api('founder',{player:p.player});await dashboard();info(r.linked?'صار حساب المؤسس ✓':'صار حساب المؤسس ✓ اربطه بإيميل من «صفحتي»، وارجع اضغط الزر مرة ثانية.')};
+ return b
+}
 function tagBtn(player,after){
  const b=node('button',Object.hasOwn(tags(),player)?'غيّر الاسم':'✏️ سمّه عندك','alt');
  b.onclick=()=>{const v=prompt('شنو تسمّي اللاعب '+player+'؟ الاسم ينحفظ بهالجهاز بس.',tags()[player]||'');if(v===null)return;const all=tags();if(v.trim())all[player]=v.trim().slice(0,20);else delete all[player];try{localStorage.setItem('sg-owner-names',JSON.stringify(all))}catch{}after()};return b
@@ -164,10 +172,10 @@ async function dashboard(){
  if(!x.players.length)box.append(node('p',q?'ما لقيناه. الاسم يبين بعد أول طلب شحن من اللاعب، أو ابحث برقمه.':'بتظهر بيانات اللاعبين هني بعد تفعيل الحفظ السحابي.'));
  for(const p of x.players){
   const line=node('article',''),title=node('div','','line'),b=node('button','👑 زيد له');
-  b.onclick=()=>selectRecipient(p.player);title.append(node('b','#'+p.rank+' · '+calling(p.player,p.name)),b);line.append(title);
+  b.onclick=()=>selectRecipient(p.player);title.append(node('b',(p.founder?'👑 ':'')+'#'+p.rank+' · '+calling(p.player,p.name)),b);line.append(title);
   line.append(node('p',p.done+' مرحلة · '+p.made+' سلايم · '+p.sold+' مبيعات'),node('p',p.coins+' ذهب · '+p.gems+' جواهر','money'),node('small',(p.linked?'مرتبط بإيميل':'بدون إيميل')+' · آخر مزامنة '+when(p.last_seen)));
   const details=node('details',''),inv=JSON.parse(p.inventory);details.append(node('summary','المقتنيات · '+inv.length),node('p',inv.map(([k,v])=>(Object.hasOwn(items,k)?items[k]:k)+(v>1?' × '+v:'')).join('، ')));
-  details.append(node('small','تاريخ الانضمام '+when(p.joined)));if(p.stars)details.append(node('p','★ '+p.stars+' · '+notes[p.note]));details.append(tagBtn(p.player,()=>{dashboard();asks()}));line.append(details);box.append(line)
+  details.append(node('small','تاريخ الانضمام '+when(p.joined)));if(p.stars)details.append(node('p','★ '+p.stars+' · '+notes[p.note]));details.append(tagBtn(p.player,()=>{dashboard();asks()}),bossBtn(p));line.append(details);box.append(line)
  }
  el('prev').hidden=offset===0;el('next').hidden=!x.more;
  el('reviews').replaceChildren(...x.notes.map(r=>node('article',r.player+' · '+r.stars+' / ٥ · '+notes[r.note]+' · '+when(r.updated))));

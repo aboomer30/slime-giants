@@ -679,6 +679,12 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
 #me .mehero canvas{width:clamp(78px,24vw,104px);height:auto;aspect-ratio:110/126;box-shadow:0 4px 0 #45295c30}
 #me .mehero .row{gap:5px;flex-wrap:wrap}
 #me .mehero .sm{font-size:14px;padding:5px 10px;min-height:40px}
+/* Founder: a gold card, a crown on the name and a way to the requests. */
+#me .mehero.boss{background-color:#ffcf4a!important;background-image:radial-gradient(circle at 5% 0,#fff9 0 12%,transparent 12.5%),linear-gradient(115deg,#fff3c4,#ffd35c 55%,#ffb52e)!important;border:2px solid #fff0b0;box-shadow:0 5px 0 #a8660c,0 0 26px #ffc94566}
+#me .mehero.boss canvas{border:3px solid #ffb21f;box-shadow:0 0 0 3px #fff6d2,0 4px 0 #8a530d55}#me .mehero.boss #meR{display:inline-block;justify-self:start;background:#3a1d5e;color:#ffe28a;border-radius:20px;padding:3px 13px;font-weight:800}
+.bossAsks{display:grid;gap:1px;text-align:center;padding:11px;border-radius:18px;background:linear-gradient(130deg,#4a2f7d,#38205e);border:2px solid #ffd35c;color:#ffe9b0}.bossAsks b{font-size:18px}.bossAsks small{font-size:14px;color:#e4d6ff}.bossAsks.hot{background:#ffd23f;color:#2b1240}.bossAsks.hot small{color:#3a1d5e}
+#hub .mechip.boss{background:linear-gradient(130deg,#ffe79a,#ffbd3e);color:#341442;border-color:#fff0b0}#hub .mechip.boss i{display:none}#hub .mechip.boss::before{content:'👑';font-size:16px}
+.bossTag{display:inline-block;background:linear-gradient(130deg,#ffe79a,#ffbd3e);color:#341442;border-radius:20px;padding:1px 9px;font-size:13px;white-space:nowrap}
 /* Profile: daily things first, the rest inside two folds. */
 #me>.bar h2{font-size:19px}#me .since bdi{font-weight:700}#me .since:empty{display:none}
 #me .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px;max-width:714px}#me .st{padding:8px 4px}#me .st b{font-size:21px}#me .st span{font-size:13px}
@@ -1770,7 +1776,7 @@ function routeHub(){
 function renderHub(){
  if(!settling)ensureBasics();coinsUI();
  const info=routeHub();
- $('#meDot').style.background=myCol();$('#meName').textContent=S.name||'';
+ $('#meDot').style.background=myCol();$('#meName').textContent=S.name||'';$('#hub .mechip').classList.toggle('boss',isBoss());
  if(!settling)shopTick();
  const waiting=S.shop.q.length;$('#dock').innerHTML=PLACES.map(([k,label,tone,pic])=>`<button ${pic?`data-go="${k}"`:`data-isle="${k}"`} style="--c:${tone}">${pic?art(pic,'0 0 64 64'):art(sgIcons[k])}${label}${k==='myshop'&&waiting?`<i aria-label="${waiting} زباين ينتظرونك">${waiting}</i>`:''}</button>`).join('');
  const ri=rankOf(S.done);
@@ -3040,13 +3046,14 @@ $('#accBody').addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.targ
 function renderMe(){
  const a=accOf(AID);if(!a)return entry();
  coinsUI();const col=myCol(),ri=rankOf(S.done),nxt=Math.min(S.done+1,TOTAL);
- $('#meHero').style.background=col;$('#meN').textContent=a.name;$('#meR').textContent=`مستواك: ${RANKS[ri][1]}`;
+ $('#meHero').style.background=col;$('#meN').textContent=a.name;$('#meR').textContent=isBoss()?'👑 مؤسس اللعبة':`مستواك: ${RANKS[ri][1]}`;$('#meHero').classList.toggle('boss',isBoss());
  avatar($('#meAv'),col,S.look);meNumber();
  $('#meStats').innerHTML=[[`${S.done}/${TOTAL}`,'المراحل'],[S.tot,'سلايم سويته'],[S.sold||0,'سلايم بعته']].map(([v,l])=>`<div class="st"><b>${v}</b><span>${l}</span></div>`).join('');
  const cloud=!!secretOf(AID),sl=S.sl.slice(0,6),open=k=>$('#'+k)?.open?' open':'',fold=(id,icon,title,sub,body,o)=>`<details class="meFold" id="${id}"${o||open(id)}><summary><i>${icon}</i><span><b>${title}</b><small>${sub}</small></span></summary><div>${body}</div></details>`;
  const where=cloud?'انتظر علامة الحفظ قبل تبديل الجهاز. الرقم السري خاص بهذا الجهاز.':inClaude&&AID==='main'?'حسابك ينحفظ في حسابك في Claude بعد.':'حسابك محفوظ على هالجهاز.';
  $('#meBody').innerHTML=`${S.done>=TOTAL?'<p class="note">خلّصت كل المراحل! انت ملك المجرات جميعاً.</p>':''}
  <button class="big" data-go="hub">العب الآن</button>
+ ${isBoss()?`<button class="bossAsks" data-boss-asks><b>👑 طلبات الشحن</b><small id="bossNote">${bossNote()}</small></button>`:''}
  ${oldSite?profileActions():''}${!cloud||syncConflicts.has(AID)?cloudPanel():''}
  <div class="mePair"><button class="ghost" id="meEdit">✏️ عدّل بياناتي</button><button class="ghost" id="meSwitch">🔄 بدّل اللاعب</button></div>
  ${oldSite?'':fold('meGifts','🎁','هداياي',`<span id="giftNote">${giftNote()}</span>`,`<div id="giftPanel">${giftHTML()}</div>`,pendingGift||freshGifts()?' open':'')}
@@ -3676,8 +3683,21 @@ function giftHTML(){
  <div class="codeRow"><input class="inp" id="eventCode" dir="ltr" maxlength="16" aria-label="كود المناسبة" placeholder="كود المناسبة"><button class="sm ok" data-isle="code">استلم</button></div>`:''}
  ${profileActions()}${cloudSite?'<button class="link" data-receipts>ما لقيت هديتي</button>':''}`
 }
+// The server says which account is the founder's. The local copy only stops the badge from flickering while offline.
+let bossID=null,bossText='';try{bossID=localStorage.getItem('sg-founder')}catch{}
+const isBoss=()=>!!(cloudSite&&AID&&secretOf(AID))&&(panels.has(AID)?!!panels.get(AID).founder:bossID===AID);
+const bossDevice=()=>{try{return localStorage.getItem('sg-owner')==='1'}catch{return false}};
+const bossNote=()=>bossDevice()?bossText||'وافق أو ارفض من هني':'أكّد بإيميلك مرة وحدة وتنفتح لك';
+function bossCheck(){
+ const now=!!panels.get(AID)?.founder,was=bossID===AID;if(now===was)return;
+ bossID=now?AID:null;try{now?localStorage.setItem('sg-founder',AID):localStorage.removeItem('sg-founder')}catch{}
+ $('#hub .mechip').classList.toggle('boss',now);if(cur==='me')renderMe();ownerAsks()
+}
+const openAsks=()=>bossDevice()?location.assign('/admin#asks'):parentDialog('boss');
+$('#ownerAsks').addEventListener('click',e=>{if(!bossDevice()){e.preventDefault();openAsks()}});
 function meNumber(){const m=panels.get(AID);$('#meSince').innerHTML=cloudSite&&m&&secretOf(AID)?`رقم اللاعب <bdi dir="ltr">${esc(m.player)}</bdi>`:''}
 function refreshPanel(id){
+ if(id===AID)bossCheck();
  const area=$('#portalPanel'),gifts=$('#giftPanel');
  if(area&&id===AID){
   const opened=area.querySelector('details')?.open;area.innerHTML=panelHTML();if(opened&&area.querySelector('details'))area.querySelector('details').open=true;meNumber()
@@ -3800,13 +3820,14 @@ async function firebasePassword(action,params){
  return x
 }
 function parentDialog(bind){
+ const boss=bind==='boss';if(boss)bind=false;
  const id=AID,code=bind&&secretOf(id);
  if(bind&&!code)return flash('فعّل الحفظ السحابي أول');
  const linked=bind&&panels.get(id)?.linked;
- govShow(`<h2>${bind?(linked?'إدارة إيميل الاسترجاع':'اربط حسابك بالإيميل'):'دخول بالإيميل'}</h2>
- <p>${bind?'لوليّ الأمر · '+esc(S.name)+' · بعد تأكيد الإيميل تقدر تسترجع الحساب من أي جهاز. يكفي تربطه مرة وحدة.':'استخدم إيميل ولي الأمر المرتبط بحساب اللعبة. الحسابات الموجودة على هالجهاز تظل محفوظة.'}</p>
+ govShow(`<h2>${bind?(linked?'إدارة إيميل الاسترجاع':'اربط حسابك بالإيميل'):boss?'👑 أكّد إنك المؤسس':'دخول بالإيميل'}</h2>
+ <p>${boss?'اكتب الإيميل المرتبط بحسابك وكلمة مرور اللعبة، مو كلمة مرور بريدك. مرة وحدة لكل جهاز. لا تسويها على أجهزة العيال، لأنها تفتح لوحة الإدارة.':bind?'لوليّ الأمر · '+esc(S.name)+' · بعد تأكيد الإيميل تقدر تسترجع الحساب من أي جهاز. يكفي تربطه مرة وحدة.':'استخدم إيميل ولي الأمر المرتبط بحساب اللعبة. الحسابات الموجودة على هالجهاز تظل محفوظة.'}</p>
  <form id="parentForm"><input class="inp" dir="ltr" id="parentEmail" type="email" placeholder="الإيميل" aria-label="الإيميل" required autocomplete="username">
- <input class="inp" dir="ltr" id="parentPass" type="password" placeholder="كلمة المرور · ٦ خانات على الأقل" aria-label="كلمة المرور" required minlength="6" maxlength="256" autocomplete="current-password">
+ <input class="inp" dir="ltr" id="parentPass" type="password" placeholder="${boss?'كلمة مرور اللعبة':'كلمة المرور · ٦ خانات على الأقل'}" aria-label="كلمة المرور" required minlength="6" maxlength="256" autocomplete="current-password">
  <div class="row"><button type="button" class="link" id="peek">إظهار</button><button type="button" class="link" id="resetMail">نسيت كلمة المرور؟</button></div>
  <button class="big" type="submit" id="signParent">${bind?'دخول ولي الأمر':'دخول'}</button>
  ${bind&&!linked?'<button type="button" class="ghost" id="createParent">تسجيل إيميل جديد</button>':''}</form>
@@ -3835,6 +3856,15 @@ function parentDialog(bind){
    }
    async function complete(){
     if(!valid())return;
+    if(boss){
+     const post=(path,data)=>fetch('/api/'+path,{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+     const first=await post('device',{});if(!first.ok)throw Error('device');
+     const r=await post('parent/owner',{token});
+     if(r.status===409){msg.textContent='هالإيميل مو إيميل حساب المؤسس.';f.hidden=false;return}
+     if(!r.ok)throw Error(String(r.status));
+     try{localStorage.setItem('sg-owner','1')}catch{}
+     msg.textContent='تم ✓ نفتح لك الطلبات…';location.assign('/admin#asks');return
+    }
     const session=await parentCall('session',token);
     if(!valid())return;
     const keys=await vaultKeys('family/v1/'+session.wrap+'|'+u.localId);
@@ -3862,7 +3892,7 @@ function parentDialog(bind){
      const b=document.createElement('button');b.className='big';b.textContent='اللاعب '+item.player+' · '+item.done+' مرحلة';
      b.onclick=async()=>{if(!valid())return;try{
       const same=ACC.list.find(x=>secretOf(x.id)===item.code);
-      if(same){await rememberLogin(same.id,item.code,address);if(!valid())return;$('#gov').classList.remove('on');$('#gov').replaceChildren();openAcc(same.id,'me');flash('تقدر تغيّر الرقم السري من عدّل حسابي');return}
+      if(same){await rememberLogin(same.id,item.code,address);if(!valid())return;$('#gov').classList.remove('on');$('#gov').replaceChildren();openAcc(same.id,'me');flash('تقدر تغيّر الرقم السري من «عدّل بياناتي»');return}
       await loginVault(item.code,b);if(AID&&secretOf(AID)===item.code)await rememberLogin(AID,item.code,address);if(!$('#gov').classList.contains('on'))$('#gov').replaceChildren()
      }catch(e){notice(e)}};choices.append(b)
     }
@@ -3890,6 +3920,7 @@ document.addEventListener('click',e=>{
  if(b.hasAttribute('data-parent-login'))parentDialog(false);
  if(b.hasAttribute('data-parent-bind'))parentDialog(true);
  if(b.hasAttribute('data-inbox'))gameInbox();
+ if(b.hasAttribute('data-boss-asks'))openAsks();
  if(b.hasAttribute('data-rate'))ratingDialog();
  if(b.hasAttribute('data-close')&&$('#parentForm')){$('#parentForm').reset();$('#gov').replaceChildren()}
 });
@@ -4514,6 +4545,7 @@ const canAsk=()=>{const m=panels.get(AID);return !!(m&&secretOf(AID)&&(!m.ask||m
 function askBox(){
  const m=panels.get(AID),a=m?.ask,box=body=>`<section class="askBox"><h3>👑 اطلب شحن</h3>${body}</section>`;
  if(!secretOf(AID))return box('<p>مؤسس اللعبة هو اللي يوافق على الشحن. عشان يوصله طلبك، فعّل الحفظ السحابي من صفحتك مع أهلك.</p><button class="ghost" data-go="me">روح صفحتي</button>');
+ if(isBoss())return box('<p>أنت مؤسس اللعبة، والطلبات توصلك أنت.</p><button class="big" data-boss-asks>افتح طلبات الشحن</button>');
  if(!m)return box('<p>نتأكد من طلبك… إذا طوّلنا تأكد من الاتصال.</p><button class="ghost" data-tr="tab-pay">حدّث</button>');
  const what=a&&packName([a.coins,a.gems]);
  if(a?.state===1&&newGifts().some(g=>g.id===a.id))return box(`<p class="trNews">وافق لك مؤسس اللعبة!</p><button class="big" data-tr="take">استلم ${what}</button>`);
@@ -4555,12 +4587,12 @@ function askTopup(what){
 // Shown only in a browser the dashboard marked as the founder's. The server checks the device on every call.
 let ownerAt=0;try{localStorage.removeItem('sg-parent-code')}catch{}
 async function ownerAsks(){
- let mine=false;try{mine=localStorage.getItem('sg-owner')==='1'}catch{}
+ const mine=bossDevice();if(!mine)$('#ownerAsks').hidden=true;if(cloudSite&&!mine&&isBoss()){const x=$('#ownerAsks');x.textContent='👑 افتح طلبات الشحن';x.classList.remove('hot');x.hidden=false}
  if(!cloudSite||!mine||Date.now()-ownerAt<30000)return;ownerAt=Date.now();
  try{
   const r=await fetch('/api/asks',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',cache:'no-store'});
-  if(r.status===403){localStorage.removeItem('sg-owner');$('#ownerAsks').hidden=true}
-  if(r.ok){const {asks,odd}=await r.json(),n=asks.length,m=odd.length,x=$('#ownerAsks');let tags={};try{tags=JSON.parse(localStorage.getItem('sg-owner-names')||'{}')||{}}catch{}const who=q=>Object.hasOwn(tags,q.player)?tags[q.player]:q.name;x.hidden=false;x.textContent=[n&&(n===1?`👑 جاك طلب باسم ${who(asks[0])}: ${packName([asks[0].coins,asks[0].gems])}`:`👑 جاك ${digits(n)} طلبات: ${asks.slice(0,3).map(who).join('، ')}${n>3?'…':''}`),m&&`⚠️ رصيد غريب: ${m}`].filter(Boolean).join(' · ')||'👑 طلبات الشحن: ما فيه جديد';x.classList.toggle('hot',!!(n||m))}
+  if(r.status===403){localStorage.removeItem('sg-owner');$('#ownerAsks').hidden=!isBoss()}
+  if(r.ok){const {asks,odd}=await r.json(),n=asks.length,m=odd.length,x=$('#ownerAsks');let tags={};try{tags=JSON.parse(localStorage.getItem('sg-owner-names')||'{}')||{}}catch{}const who=q=>Object.hasOwn(tags,q.player)?tags[q.player]:q.name;x.hidden=false;x.textContent=[n&&(n===1?`👑 جاك طلب باسم ${who(asks[0])}: ${packName([asks[0].coins,asks[0].gems])}`:`👑 جاك ${digits(n)} طلبات: ${asks.slice(0,3).map(who).join('، ')}${n>3?'…':''}`),m&&`⚠️ رصيد غريب: ${m}`].filter(Boolean).join(' · ')||'👑 طلبات الشحن: ما فيه جديد';x.classList.toggle('hot',!!(n||m));bossText=n?digits(n)+(n===1?' طلب ينتظرك':' طلبات تنتظرك'):m?'تنبيه رصيد غريب':'ما فيه طلبات جديدة';if($('#bossNote')){$('#bossNote').textContent=bossText;$('#bossNote').parentNode.classList.toggle('hot',!!(n||m))}}
  }catch{}
 }
 function openOrder(){
@@ -4783,7 +4815,7 @@ async function friendsPage(action='list'){
   host.innerHTML=playTogether()+wpart('رقم اللاعب · شاركه مع ربعك فقط',`<div class="socialRow"><bdi dir="ltr">${id}</bdi>${clubBtn('copy','نسخ')}${clubBtn('list','تحديث')}</div>
    <div class="socialRow"><input class="inp" id="friendID" maxlength="10" aria-label="رقم اللاعب" placeholder="رقم صديقك" dir="ltr">${clubBtn('request','أضف صديق')}</div>`)+
    clubBtn('inbox','🎁 صندوق الهدايا')+wpart('الدعوات والطلبات',friends.map(f=>f.room?`<div class="friendCard"><b>${friendTitle(f.player)} · ${clubGames[inviteIndex(f.game)]}</b>${clubBtn('join','دخول',f.player,'big')}${clubBtn('dismiss','تجاهل',f.player)}</div>`:f.accepted?'':`<div class="friendCard"><b>${f.player}</b>${f.sender===id?'بانتظار الرد':clubBtn('accept','قبول',f.player,'big')}${clubBtn('drop',f.sender===id?'إلغاء':'رفض',f.player)}</div>`).join('')||'<p>ما عندك طلبات جديدة</p>')+
-   wpart('ربعي · '+yes.length,yes.map(f=>`<article class="friendCard"><div class="socialRow"><b>${friendTitle(f.player)}</b><small>${f.online?'🟢 متصل مؤخرًا':'غير متصل'}</small></div>
+   wpart('ربعي · '+yes.length,yes.map(f=>`<article class="friendCard"><div class="socialRow"><b>${friendTitle(f.player)}${f.founder?' <span class="bossTag">👑 مؤسس اللعبة</span>':''}</b><small>${f.online?'🟢 متصل مؤخرًا':'غير متصل'}</small></div>
     <div class="socialRow">${clubBtn('party','دعوة لعب',f.player,'sm ok')}${clubBtn('visit','زيارة',f.player)}${clubBtn('gift','هدية',f.player)}</div>
     <details><summary>خيارات الصداقة</summary><bdi>${f.player}</bdi>${clubBtn('drop','حذف',f.player)}${clubBtn('block','حظر',f.player)}</details></article>`).join('')||'<p>اكتب رقم صديقك فوق. تظهر صداقتكم بعد موافقته.</p>')+
    wpart('دوري الربع · أسبوعي',`<select class="inp" id="leagueChoice" aria-label="نتائج اللعبة"><option value="9">كل الألعاب</option>${clubGames.slice(0,9).map((n,i)=>'<option value="'+i+'">'+n+'</option>').join('')}</select><div id="leagueRows">${leagueHTML()}</div><small>فوزك بالساحة مع لاعب آخر يحتسب من الأحد بتوقيت الكويت. اللعب الفردي للتدريب.</small>`)+

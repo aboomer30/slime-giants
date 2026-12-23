@@ -33,8 +33,8 @@ const folds=p=>p.evaluate(()=>document.querySelectorAll('.meFold').forEach(d=>d.
    }
    if(u.startsWith('https://securetoken.googleapis.com/')){verified=true;return route.fulfill({json:{id_token:token()}})}
    if(!u.startsWith(url+'api/'))return route.abort();
-   const post=req.postData();const r=await worker.fetch(new Request(u,{method:'POST',headers:{Origin:url.slice(0,-1),'Content-Type':'application/json','Content-Length':String(Buffer.byteLength(post)),cookie:admin?'__Host-sgOwner='+secret:''},body:post}),env);
-   return route.fulfill({status:r.status,contentType:'application/json',body:await r.text()})
+   const post=req.postData();const r=await worker.fetch(new Request(u,{method:'POST',headers:{Origin:url.slice(0,-1),'Content-Type':'application/json','Content-Length':String(Buffer.byteLength(post)),cookie:(await ctx.cookies(url)).map(c=>c.name+'='+c.value).join('; ')},body:post}),env),jar=r.headers.get('set-cookie');
+   return route.fulfill({status:r.status,contentType:'application/json',headers:jar?{'Set-Cookie':jar}:{},body:await r.text()})
   });
   await p.goto(url+(admin?'admin':''),{waitUntil:'domcontentloaded'});return p
  }
@@ -101,7 +101,7 @@ const folds=p=>p.evaluate(()=>document.querySelectorAll('.meFold').forEach(d=>d.
   assert.equal(await post('asks',{op:'seen',player}),403);await odd.locator('button').click();await odd.waitFor({state:'detached'});await owner.waitForFunction(()=>!document.querySelector('#oddCount').textContent);
   await push(()=>{__sg.S.coins=30;__sg.S.gems-=320});
   // Labels for player numbers stay in the founder's browser
-  await owner.locator('#players article:has-text("'+player+'") details').evaluate(d=>d.open=true);await owner.locator('#players article:has-text("'+player+'") details button').click();
+  await owner.locator('#players article:has-text("'+player+'") details').evaluate(d=>d.open=true);await owner.locator('#players article:has-text("'+player+'") details button:has-text("سمّه عندك")').click();
   await owner.waitForSelector('#players article:has-text("التجربة ('+player+')")');
   // The founder's own browser shows the waiting requests on the home; anyone else loses the mark
   await a.evaluate(()=>localStorage.setItem('sg-owner','1'));await fresh();await a.waitForFunction(()=>!localStorage.getItem('sg-owner'));assert.equal(await a.isVisible('#ownerAsks'),false);
@@ -138,6 +138,17 @@ const folds=p=>p.evaluate(()=>document.querySelectorAll('.meFold').forEach(d=>d.
   assert(!(await a.isChecked('#parentVoice'))&&await a.isChecked('#parentChat'));
   console.log('Parental voice off and text allowed, persisted on verified re-entry OK');
   await a.click('#gov [data-close]');
+  // Founder: chosen from the owner's page, a gold card in the game, and email approves the browser in use
+  assert(!await a.isVisible('.bossAsks')&&!await a.locator('#meHero.boss').count());
+  assert.equal(await a.evaluate(p=>fetch('/api/founder',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({player:p})}).then(r=>r.status),player),403);
+  await owner.fill('#search',player);await owner.click('#find');await card.waitFor();await card.locator('details summary').click();await card.locator('button:has-text("هذا حسابي")').click();
+  await owner.waitForSelector('#msg:has-text("صار حساب المؤسس")');assert.equal(db.prepare('SELECT count(*) AS n FROM founder WHERE guardian IS NOT NULL').get().n,1);
+  await a.waitForTimeout(100);await a.evaluate(()=>document.querySelector('[data-inbox]').click());await a.waitForSelector('#meHero.boss');await a.waitForSelector('#meR:has-text("مؤسس اللعبة")');await a.click('#gov [data-close]');
+  await a.click('#meBody [data-go=hub]');await a.waitForSelector('#hub .mechip.boss');await a.click('#ownerAsks');await a.waitForSelector('#gov:has-text("أكّد إنك المؤسس")');
+  uid='someone-else';await fill(a);await a.click('#signParent');await a.waitForSelector('#mailMsg:has-text("مو إيميل حساب المؤسس")');assert.equal(db.prepare('SELECT count(*) AS n FROM admins').get().n,1);
+  uid='stub-only';await fill(a);await a.click('#signParent');await a.waitForURL('**/admin#asks');await a.waitForSelector('main:not([hidden]) #asks');assert.equal(db.prepare('SELECT count(*) AS n FROM admins').get().n,2);
+  await a.click('#backGame');await a.locator('[data-acc]').first().click();await a.fill('#accPinIn','1234');await a.waitForSelector('#ownerAsks:has-text("ما فيه جديد")');await a.click('#hub .mechip');await a.waitForSelector('#bossNote:has-text("ما فيه طلبات")');
+  assert.equal(await a.evaluate(()=>document.cookie),'');console.log('Founder badge, wrong email refused, own email opens the requests OK');
   await a.click('#meSwitch');await a.click('#haveAcc summary');await a.click('[data-easy]');await a.fill('#easyName','QA@example.invalid');await a.press('#easyName','Enter');await a.fill('#accPinIn','١٢٣٤');await a.click('#hub .mechip');await a.waitForSelector('#meEdit');
   assert.equal(await a.evaluate(()=>JSON.stringify(localStorage).includes('@example.invalid')),false);
   console.log('verified local email and 4 digits OK');

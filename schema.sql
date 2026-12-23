@@ -101,3 +101,8 @@ CREATE TABLE IF NOT EXISTS odd(
  revision INTEGER NOT NULL, coins INTEGER NOT NULL, gems INTEGER NOT NULL, first INTEGER NOT NULL,
  created INTEGER NOT NULL DEFAULT (unixepoch()), seen INTEGER NOT NULL DEFAULT 0
 );
+-- SG-26. The founder's own account: a badge in the game. guardian is the email link at the moment of choosing; it approves new owner devices.
+CREATE TABLE IF NOT EXISTS founder(
+ one INTEGER PRIMARY KEY CHECK(one=1), account TEXT UNIQUE NOT NULL REFERENCES game_saves(account) ON DELETE CASCADE,
+ guardian TEXT, created INTEGER NOT NULL DEFAULT (unixepoch())
+);
