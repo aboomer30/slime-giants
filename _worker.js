@@ -95,11 +95,12 @@ async function islandReport(db){
 
 // Top-ups: a player can only ask, once per Kuwait day. Coins move after an approved owner device says yes.
 const askOf=(db,account)=>db.prepare('SELECT id,coins,gems,why,wish,created,state FROM asks WHERE account=?').bind(account).first();
+const nick=s=>typeof s==='string'&&s.length>0&&s.length<=14&&s===s.trim()&&!/[\p{C}<>]/u.test(s);
 async function askAPI(db,account,d){
- if(!voucher(d.op)||!valid(d.coins,200)||!valid(d.gems,10)||(d.coins>0)===(d.gems>0)||!valid(d.why,5)||typeof d.wish!=='boolean')return error(400);
- await db.prepare(`INSERT INTO asks(account,id,coins,gems,why,wish) SELECT account,?,?,?,?,? FROM player_profiles WHERE account=?
-  ON CONFLICT(account) DO UPDATE SET id=excluded.id,coins=excluded.coins,gems=excluded.gems,why=excluded.why,wish=excluded.wish,created=unixepoch(),state=0,decided=NULL
-  WHERE asks.state!=0 AND (asks.created+10800)/86400<(unixepoch()+10800)/86400`).bind(d.op,d.coins,d.gems,d.why,+d.wish,account).run();
+ if(!voucher(d.op)||!nick(d.name)||!valid(d.coins,200)||!valid(d.gems,10)||(d.coins>0)===(d.gems>0)||!valid(d.why,5)||typeof d.wish!=='boolean')return error(400);
+ await db.prepare(`INSERT INTO asks(account,id,name,coins,gems,why,wish) SELECT account,?,?,?,?,?,? FROM player_profiles WHERE account=?
+  ON CONFLICT(account) DO UPDATE SET id=excluded.id,name=excluded.name,coins=excluded.coins,gems=excluded.gems,why=excluded.why,wish=excluded.wish,created=unixepoch(),state=0,decided=NULL
+  WHERE asks.state!=0 AND (asks.created+10800)/86400<(unixepoch()+10800)/86400`).bind(d.op,d.name,d.coins,d.gems,d.why,+d.wish,account).run();
  const ask=await askOf(db,account);
  return !ask?error(403):ask.id===d.op?reply({ask}):error(409)
 }
@@ -122,14 +123,17 @@ async function askAdmin(db,d){
  }else if(d.op!==undefined){
   if(!voucher(d.id)||!['yes','no'].includes(d.op))return error(400);
   const yes=d.op==='yes';
-  // The request id is the gift id, so a second tap or a lost reply never pays twice.
-  if(yes)await db.prepare(`INSERT INTO inbox(id,account,coins,gems,extras) SELECT id,account,coins,gems,'' FROM asks WHERE id=? AND state=0 ON CONFLICT(id) DO NOTHING`).bind(d.id).run();
-  await db.prepare(`UPDATE asks SET state=?,approved=approved+?,decided=unixepoch() WHERE id=? AND state=0 AND (?=1 OR NOT EXISTS(SELECT 1 FROM inbox WHERE inbox.id=asks.id))`).bind(yes?1:2,+yes,d.id,+yes).run();
-  if((await db.prepare('SELECT state FROM asks WHERE id=?').bind(d.id).first())?.state!==(yes?1:2))return error(409)
+  // The founder may give any amount up to the gift limits. The request id is the gift id, so a second tap never pays twice.
+  if(yes&&(!valid(d.coins,50000)||!valid(d.gems,5000)||!(d.coins||d.gems)))return error(400);
+  if(yes)await db.prepare(`INSERT INTO inbox(id,account,coins,gems,extras) SELECT id,account,?,?,'' FROM asks WHERE id=? AND state=0 ON CONFLICT(id) DO NOTHING`).bind(d.coins,d.gems,d.id).run();
+  if(yes)await db.prepare(`UPDATE asks SET state=1,approved=approved+1,decided=unixepoch(),coins=g.coins,gems=g.gems FROM inbox g WHERE g.id=asks.id AND asks.id=? AND asks.state=0`).bind(d.id).run();
+  else await db.prepare(`UPDATE asks SET state=2,decided=unixepoch() WHERE id=? AND state=0 AND NOT EXISTS(SELECT 1 FROM inbox WHERE inbox.id=asks.id)`).bind(d.id).run();
+  const now=await db.prepare('SELECT state,coins,gems FROM asks WHERE id=?').bind(d.id).first();
+  if(!now||now.state!==(yes?1:2)||yes&&(now.coins!==d.coins||now.gems!==d.gems))return error(409)
  }
- const rows=await db.prepare(`SELECT a.id,a.coins,a.gems,a.why,a.wish,a.created,a.approved,p.player,p.done,p.made,p.coins AS gold,p.gems AS jewels
+ const rows=await db.prepare(`SELECT a.id,a.name,a.coins,a.gems,a.why,a.wish,a.created,a.approved,p.player,p.done,p.made,p.coins AS gold,p.gems AS jewels
   FROM asks a JOIN player_profiles p USING(account) WHERE a.state=0 ORDER BY a.created LIMIT 100`).all();
- const odd=await db.prepare('SELECT o.coins,o.gems,o.first,o.created,p.player,p.coins AS gold,p.gems AS jewels,p.done FROM odd o JOIN player_profiles p USING(account) WHERE o.seen=0 ORDER BY o.created DESC LIMIT 100').all();
+ const odd=await db.prepare('SELECT o.coins,o.gems,o.first,o.created,a.name,p.player,p.coins AS gold,p.gems AS jewels,p.done FROM odd o JOIN player_profiles p USING(account) LEFT JOIN asks a USING(account) WHERE o.seen=0 ORDER BY o.created DESC LIMIT 100').all();
  return reply({asks:rows.results,odd:odd.results})
 }
 async function playerAPI(db,path,account,d){
@@ -167,13 +171,12 @@ async function dashboard(db,d){
  const counts=await db.prepare(`SELECT count(*) AS total,count(l.account) AS registered,count(DISTINCT l.guardian) AS parents,
   count(CASE WHEN last_seen>=unixepoch()-86400 THEN 1 END) AS active,count(r.stars) AS rated,round(avg(r.stars),1) AS average
   FROM player_profiles p LEFT JOIN parent_links l USING(account) LEFT JOIN reviews r USING(account)`).first();
- const term=String(d.search||'').trim().toUpperCase();
- if(term&&!/^[0-9A-F]{1,10}$/.test(term))return error(400);
+ const term=String(d.search||'').trim().replace(/[%_\p{C}]/gu,'').slice(0,20);
  const rows=await db.prepare(`WITH ranked AS (SELECT row_number() OVER (ORDER BY done DESC,made DESC,player) AS rank,* FROM player_profiles)
- SELECT p.rank,p.player,p.done,p.made,p.sold,p.last_seen,p.joined,p.coins,p.gems,p.inventory,l.guardian IS NOT NULL AS linked,r.stars,r.note FROM ranked p
- LEFT JOIN parent_links l USING(account) LEFT JOIN reviews r USING(account)
- WHERE p.player LIKE ? ORDER BY p.rank LIMIT 51 OFFSET ?`).bind('%'+term+'%',valid(d.offset,1000000)?d.offset:0).all();
- const sent=await db.prepare('SELECT i.coins,i.gems,i.extras,i.created,i.claimed,p.player FROM inbox i JOIN player_profiles p USING(account) ORDER BY i.created DESC,i.rowid DESC LIMIT 30').all();
+ SELECT p.rank,p.player,p.done,p.made,p.sold,p.last_seen,p.joined,p.coins,p.gems,p.inventory,a.name,l.guardian IS NOT NULL AS linked,r.stars,r.note FROM ranked p
+ LEFT JOIN asks a USING(account) LEFT JOIN parent_links l USING(account) LEFT JOIN reviews r USING(account)
+ WHERE p.player LIKE ?1 OR a.name LIKE ?1 ORDER BY p.rank LIMIT 51 OFFSET ?2`).bind('%'+term+'%',valid(d.offset,1000000)?d.offset:0).all();
+ const sent=await db.prepare('SELECT i.coins,i.gems,i.extras,i.created,i.claimed,p.player,a.name FROM inbox i JOIN player_profiles p USING(account) LEFT JOIN asks a USING(account) ORDER BY i.created DESC,i.rowid DESC LIMIT 30').all();
  const notes=await db.prepare('SELECT p.player,r.stars,r.note,r.updated FROM reviews r JOIN player_profiles p USING(account) ORDER BY r.updated DESC LIMIT 30').all();
  return reply({island:await islandReport(db),counts,players:rows.results.slice(0,50),more:rows.results.length>50,sent:sent.results,notes:notes.results})
 }

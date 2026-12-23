@@ -4476,7 +4476,7 @@ function traderTab(T,now){
 
 /* شحن الرصيد: هدية داخل اللعبة من الأهل. ما فيه دفع ولا بطاقات حقيقية. */
 const payPacks=[[50,0],[100,0],[200,0],[0,2],[0,5],[0,10]],ASKMAX=[200,10],payWhy=['ترتيب الغرفة','شطارة بالدراسة','حفظ قرآن','مساعدة بالبيت','نوم بدري','مناسبة حلوة'],payFrom=['بابا','ماما','العائلة','مؤسس اللعبة'];
-const packName=([c,g])=>c?digits(c)+' ذهب':g===1?'جوهرة':g===2?'جوهرتين':digits(g)+(g>10?' جوهرة':' جواهر');
+const packName=([c,g])=>[c&&digits(c)+' ذهب',g&&(g===1?'جوهرة':g===2?'جوهرتين':digits(g)+(g>10?' جوهرة':' جواهر'))].filter(Boolean).join(' و');
 // A wish may need a few requests: each one is capped, and the server checks the same cap.
 const wishAsk=w=>{const n=Math.min(w.cost-w.have,ASKMAX[+w.gem]);return n>0&&(w.gem?[0,n]:[n,0])};
 function wishInfo(){const k=S.tr?.wish;if(typeof k!=='string'||!/^[ohae]:[a-z]+$/.test(k)||!itemOf(k)||owns(k))return null;const it=itemOf(k),gem=!!it.gp,cost=it.gp||it.p;return cost?{k,it,gem,cost,have:gem?S.gems:S.coins}:null}
@@ -4511,15 +4511,16 @@ function topupShow(p){
  sound('win');
  govShow(`<div class="payCard drop"><small>شحن من مؤسس اللعبة 👑</small><b class="payBig">+${packName([p.c,p.g])}</b><small>عشان ${payWhy[p.w]||payWhy[5]}</small></div><h2>وصلك شحن!</h2><button class="big" data-close>شكرًا!</button>`)
 }
+const askName=()=>String((accOf(AID)||{}).name||S.name||'').slice(0,14).replace(/[\p{C}<>]/gu,'').trim()||'لاعب';
 function askTopup(what){
  const w=wishInfo(),need=what==='wish'?w&&wishAsk(w):payPacks[what];if(!need||!canAsk())return;
  const id=AID,op=crypto.randomUUID().replaceAll('-','');let why=0;
- govShow(`<h2>تبي ${packName(need)}؟</h2>${what==='wish'?`<p>عشان «${w.it.n}»</p>`:''}<b>شنو سويت عشان تستاهلها؟</b><div class="payChips">${payWhy.map((n,i)=>`<button data-why="${i}" aria-pressed="${!i}">${n}</button>`).join('')}</div><button class="big" id="askSend">أرسل للمؤسس 👑</button><small class="mut">يوصله رقمك باللعبة وطلبك، بدون اسمك.</small><button class="link" data-close>رجوع</button>`);
+ govShow(`<h2>تبي ${packName(need)}؟</h2>${what==='wish'?`<p>عشان «${w.it.n}»</p>`:''}<b>شنو سويت عشان تستاهلها؟</b><div class="payChips">${payWhy.map((n,i)=>`<button data-why="${i}" aria-pressed="${!i}">${n}</button>`).join('')}</div><button class="big" id="askSend">أرسل للمؤسس 👑</button><small class="mut">يوصله اسمك باللعبة «${esc(askName())}» ورقمك وطلبك.</small><button class="link" data-close>رجوع</button>`);
  $('#gov .payChips').onclick=e=>{const b=e.target.closest('[data-why]');if(!b)return;why=+b.dataset.why;$('#gov').querySelectorAll('[data-why]').forEach(x=>x.setAttribute('aria-pressed',x===b))};
  $('#askSend').onclick=async e=>{
   const b=e.currentTarget;b.disabled=true;
   try{
-   const {auth}=await vaultKeys(secretOf(id)),r=await vaultCall('ask',auth,{op,coins:need[0],gems:need[1],why,wish:what==='wish'});
+   const {auth}=await vaultKeys(secretOf(id)),r=await vaultCall('ask',auth,{op,name:askName(),coins:need[0],gems:need[1],why,wish:what==='wish'});
    const m=panels.get(id);if(m)m.ask=r.ask;if(AID!==id)return;
    sound('bell');if(b.isConnected)govShow('<h2>وصل طلبك! 👑</h2><p>أول ما يوافق مؤسس اللعبة يطلع لك زر الاستلام بالرئيسية.</p><button class="big" data-close>تمام</button>');if(cur==='world')worldRender()
   }catch(x){
@@ -4537,7 +4538,7 @@ async function ownerAsks(){
  try{
   const r=await fetch('/api/asks',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',cache:'no-store'});
   if(r.status===403){localStorage.removeItem('sg-owner');$('#ownerAsks').hidden=true}
-  if(r.ok){const {asks,odd}=await r.json(),n=asks.length,m=odd.length,x=$('#ownerAsks');x.hidden=false;x.textContent=[n&&`👑 طلبات شحن تنتظر موافقتك: ${n}`,m&&`⚠️ رصيد غريب: ${m}`].filter(Boolean).join(' · ')||'👑 طلبات الشحن: ما فيه جديد';x.classList.toggle('hot',!!(n||m))}
+  if(r.ok){const {asks,odd}=await r.json(),n=asks.length,m=odd.length,x=$('#ownerAsks');let tags={};try{tags=JSON.parse(localStorage.getItem('sg-owner-names')||'{}')||{}}catch{}const who=q=>Object.hasOwn(tags,q.player)?tags[q.player]:q.name;x.hidden=false;x.textContent=[n&&(n===1?`👑 جاك طلب باسم ${who(asks[0])}: ${packName([asks[0].coins,asks[0].gems])}`:`👑 جاك ${digits(n)} طلبات: ${asks.slice(0,3).map(who).join('، ')}${n>3?'…':''}`),m&&`⚠️ رصيد غريب: ${m}`].filter(Boolean).join(' · ')||'👑 طلبات الشحن: ما فيه جديد';x.classList.toggle('hot',!!(n||m))}
  }catch{}
 }
 function openOrder(){

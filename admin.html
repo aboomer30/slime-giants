@@ -7,7 +7,7 @@
 #figures strong{display:block;font-size:28px;line-height:1.25;color:#ffe085}#figures small{font-size:12px}
 .line{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .line b{direction:ltr;color:#76ffd6;font:bold 16px monospace}article{border-top:1px solid #514074;padding:14px 0;overflow-wrap:anywhere}
-.money,#recipient{color:#ffe285;font-weight:bold}summary{cursor:pointer;color:#abdbff}nav{display:flex;gap:14px;flex-wrap:wrap;margin:18px 0}nav a{color:#a5f9e8}#players button{font-size:14px}#search{direction:ltr;flex:1;min-width:135px;margin:0}
+.money,#recipient{color:#ffe285;font-weight:bold}summary{cursor:pointer;color:#abdbff}nav{display:flex;gap:14px;flex-wrap:wrap;margin:18px 0}nav a{color:#a5f9e8}#players button{font-size:14px}#search{flex:1;min-width:135px;margin:0}
 @media(max-width:360px){#figures{grid-template-columns:1fr 1fr}}
 select{display:block;width:100%;color:white;background:#251441;border:1px solid #8262a9;font:inherit;border-radius:12px;padding:10px}#campaign .line label{flex:1;min-width:100px}#campaign input[type=checkbox]{width:20px}#festExtras label{display:block}#eventRows article button{display:block;margin-top:8px}#campaign{padding:6px}#campaign [hidden]{display:none!important}body{max-width:1060px;background:radial-gradient(circle at 85% 0,#392665,transparent 480px),#15102d;padding:22px clamp(12px,3vw,28px) 90px;line-height:1.58}
 h1{font-size:clamp(26px,4.6vw,38px);letter-spacing:-.6px}
@@ -35,7 +35,7 @@ body button:disabled{opacity:.55}
 #updated{color:#ccc2ec;font-size:13px}
 @media(min-width:780px){nav{grid-template-columns:repeat(9,1fr)}#askRows{grid-template-columns:1fr 1fr}#figures{grid-template-columns:repeat(6,1fr)}#players,#flags,#reviews{display:grid;grid-template-columns:1fr 1fr;gap:10px}#players article{margin:8px 0}#choices,#festExtras{display:grid;grid-template-columns:1fr 1fr}#players:empty{display:none}}
 #asks{border-color:#ffd97a;background:linear-gradient(140deg,#3a2a63,#2a1c4d)}#askRows{display:grid;gap:10px}#askRows article{background:#1d1238;border:1px solid #6a57a0;border-radius:18px;padding:14px;font-size:15px}
-#oddRows article{background:#4a1830;border:2px solid #ff7d95;border-radius:18px;padding:12px;margin:0 0 10px;font-size:15px}#oddRows h3{margin:0;color:#ffc0cb;font-size:19px}#oddRows p{margin:4px 0}#askRows h3{margin:0;font-size:24px;color:#ffe085}#askRows .line button{flex:1;min-height:54px;font-size:18px;margin:8px 0 0}#askRows button.no{background:#4b3a74;color:#fff}
+#oddRows article{background:#4a1830;border:2px solid #ff7d95;border-radius:18px;padding:12px;margin:0 0 10px;font-size:15px}#oddRows h3{margin:0;color:#ffc0cb;font-size:19px}#oddRows p{margin:4px 0}#askRows h3{margin:0;font-size:24px;color:#ffe085}#askRows .amounts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}#askRows .amounts input{margin:2px 0 0;padding:9px;font-size:18px;background:#2b1a52;border:1px solid #6a57a0}#askRows .line button{flex:1;min-height:54px;font-size:18px;margin:8px 0 0}#askRows button.no{background:#4b3a74;color:#fff}
 @media(max-width:779px){nav{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav a{flex:none;padding:10px 14px}section,form{scroll-margin-top:72px}body{padding-top:12px}h1{font-size:23px;margin:0}#msg{font-size:13px;margin:0}nav{margin:8px 0}#asks{margin:8px 0 18px;padding:12px}#askRows article{padding:12px}#askRows p{margin:4px 0}}
 @media(max-width:365px){nav a{font-size:12px}section,form{padding:12px}#figures strong{font-size:23px}}
 </style>
@@ -47,10 +47,10 @@ body button:disabled{opacity:.55}
 <small>استخدم جهازك الخاص وتجنّب التصفّح الخاص. المعرّف وحده ما يعطي صلاحية.</small></section>
 <main hidden>
 <nav aria-label="أقسام الإدارة"><a href="#asks">الطلبات <span id="askCount">—</span><span id="oddCount"></span></a><a href="#figures">الملخص</a><a href="#rank">اللاعبون</a><a href="#giftForm">الهدايا</a><a href="#safety">البلاغات <span id="flagCount">—</span></a><a href="#festivals">المناسبات</a><a href="#insights">النشاط</a><a href="#feedback">التقييمات</a><a href="#links">السجل</a></nav>
-<section id="asks"><div class="line"><h2>👑 طلبات الشحن</h2><button class="alt" id="checkAsks">تحديث</button></div><p id="askNote" role="status"></p><div id="oddRows"></div><div id="askRows"></div><small>ما ينزل ذهب أو جواهر إلا بموافقتك. كل لاعب له طلب واحد باليوم، وأعلاه ٢٠٠ ذهب أو ١٠ جواهر.</small></section>
+<section id="asks"><div class="line"><h2>👑 طلبات الشحن</h2><button class="alt" id="checkAsks">تحديث</button></div><p id="askNote" role="status"></p><div id="oddRows"></div><div id="askRows"></div><small>ما ينزل ذهب أو جواهر إلا بموافقتك. اللاعب يطلب مرة باليوم لين ٢٠٠ ذهب أو ١٠ جواهر، وأنت تغيّر المبلغ مثل ما تبي. وتقدر تزيد أي لاعب بأي وقت من «اللاعبون».</small></section>
 <div id="figures"></div><button class="alt" id="reload">تحديث الكل</button><span id="updated"></span>
 <section id="rank"><h2>ترتيب الحسابات السحابية</h2><small>المراحل أولًا ثم عدد السلايمات. النشاط حسب المزامنة خلال آخر ٢٤ ساعة. الأرصدة من حفظ اللاعب، وقد تختلف عن الترتيب العام الاختياري.</small>
-<div class="line"><input type="search" id="search" placeholder="رقم اللاعب" aria-label="رقم اللاعب" maxlength="10"><button id="find">بحث</button></div>
+<div class="line"><input type="search" id="search" placeholder="اسم أو رقم اللاعب" aria-label="اسم أو رقم اللاعب" maxlength="20"><button id="find">بحث</button></div>
 <div id="players"></div><button class="alt" hidden id="prev">السابق</button><button hidden id="next">التالي</button></section>
 <form id="giftForm"><h2>جهّز هدية</h2><p id="recipient">رابط خاص لأول حساب يستلمه</p><button type="button" id="clearRecipient" class="alt" hidden>ارجع لوضع الرابط</button><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
 <label>ذهبيات<input type="number" min="0" max="50000" value="0" id="coins" required></label>
@@ -82,7 +82,7 @@ let offset=0,target='',operation='',generation=0;
 const when=t=>new Date(t*1000).toLocaleString('ar-KW',{dateStyle:'short',timeStyle:'short'});
 const node=(tag,txt,cl)=>{const x=document.createElement(tag);x.textContent=txt;if(cl)x.className=cl;return x};
 function selectRecipient(player){
- target=player;operation='';el('ready').hidden=true;el('recipient').textContent=target?'هدية خاصة للاعب '+player:'رابط خاص لأول حساب يستلمه';
+ target=player;operation='';el('ready').hidden=true;el('recipient').textContent=target?'هدية خاصة إلى '+calling(player):'رابط خاص لأول حساب يستلمه';
  el('clearRecipient').hidden=!player;el('issue').textContent=player?'أرسل للاعب':'أنشئ رابط هدية';
  el('giftForm').scrollIntoView({behavior:'smooth'})
 }
@@ -117,7 +117,7 @@ async function safety(data={}){
 el('checkFlags').onclick=()=>safety();
 const whys=['ترتيب الغرفة','شطارة بالدراسة','حفظ قرآن','مساعدة بالبيت','نوم بدري','مناسبة حلوة'],gemText=n=>n===1?'جوهرة':n===2?'جوهرتين':n+(n>10?' جوهرة':' جواهر'),amount=r=>r.coins?r.coins+' ذهب':gemText(r.gems);
 // Your own labels for player numbers. They stay in this browser and are never sent.
-const tags=()=>{try{return JSON.parse(localStorage.getItem('sg-owner-names')||'{}')||{}}catch{return {}}},calling=p=>Object.hasOwn(tags(),p)?tags()[p]+' ('+p+')':p;
+const tags=()=>{try{return JSON.parse(localStorage.getItem('sg-owner-names')||'{}')||{}}catch{return {}}},known={},calling=(p,n)=>{if(n)known[p]=n;const t=Object.hasOwn(tags(),p)?tags()[p]:known[p];return t?t+' ('+p+')':p},justName=(p,n)=>calling(p,n).replace(' ('+p+')','');
 function tagBtn(player,after){
  const b=node('button',Object.hasOwn(tags(),player)?'غيّر الاسم':'✏️ سمّه عندك','alt');
  b.onclick=()=>{const v=prompt('شنو تسمّي اللاعب '+player+'؟ الاسم ينحفظ بهالجهاز بس.',tags()[player]||'');if(v===null)return;const all=tags();if(v.trim())all[player]=v.trim().slice(0,20);else delete all[player];try{localStorage.setItem('sg-owner-names',JSON.stringify(all))}catch{}after()};return b
@@ -125,30 +125,33 @@ function tagBtn(player,after){
 async function asks(data={}){
  const host=el('askRows');
  try{
-  const all=await api('asks',data),rows=all.asks;host.replaceChildren();el('oddCount').textContent=all.odd.length?' ⚠️'+all.odd.length:'';
+  const all=await api('asks',data),rows=all.asks;host.replaceChildren();delete host.dataset.edited;el('oddCount').textContent=all.odd.length?' ⚠️'+all.odd.length:'';
   el('oddRows').replaceChildren(...all.odd.map(r=>{
    const card=node('article',''),ok=node('button','شفته','alt'),up=[r.coins&&r.coins+' ذهب',r.gems&&gemText(r.gems)].filter(Boolean).join(' و');
    ok.onclick=()=>{ok.disabled=true;asks({player:r.player,op:'seen'})};
-   card.append(node('h3','⚠️ رصيد غريب'),node('p','اللاعب '+calling(r.player)+(r.first?' دخل السحابة أول مرة ومعاه '+up:' زاد رصيده '+up+' أسرع من اللعب العادي')),node('p','عنده الحين '+r.gold+' ذهب و'+r.jewels+' جواهر · '+r.done+' مرحلة · '+when(r.created),'money'),node('small','ممكن السبب رابط هدية منك، أو شحن الأهل القديم، أو تعديل على الجهاز. اسأل قبل ما تحكم.'),node('div',''),ok);return card
+   card.append(node('h3','⚠️ رصيد غريب'),node('p','اللاعب '+calling(r.player,r.name)+(r.first?' دخل السحابة أول مرة ومعاه '+up:' زاد رصيده '+up+' أسرع من اللعب العادي')),node('p','عنده الحين '+r.gold+' ذهب و'+r.jewels+' جواهر · '+r.done+' مرحلة · '+when(r.created),'money'),node('small','ممكن السبب رابط هدية منك، أو شحن الأهل القديم، أو تعديل على الجهاز. اسأل قبل ما تحكم.'),node('div',''),ok);return card
   }));el('askCount').textContent=rows.length;document.title=(rows.length+all.odd.length?'('+(rows.length+all.odd.length)+') ':'')+'إدارة سلايم العمالقة';
   if(!rows.length)host.append(node('p','ما فيه طلبات تنتظرك.'));
   for(const r of rows){
    const card=node('article',''),act=node('div','','line');
-   card.append(node('h3','يبي '+amount(r)),node('p','اللاعب '+calling(r.player)+' · عشان: '+whys[r.why]+(r.wish?' · يكمّل فيها أمنيته من الخزانة':'')),node('p','عنده الحين '+r.gold+' ذهب و'+r.jewels+' جواهر','money'),node('small',r.done+' مرحلة · '+r.made+' سلايم · وافقت له قبل '+r.approved+' · '+when(r.created)));
-   for(const [op,text,cls] of [['yes','✓ وافق',''],['no','لا، مو الحين','no']]){
-    const btn=node('button',text,cls);btn.onclick=async()=>{for(const x of act.children)x.disabled=true;if(await asks({id:r.id,op}))el('askNote').textContent=op==='yes'?'تم! وصل '+amount(r)+' للاعب '+calling(r.player)+' ✓':'بلّغنا اللاعب '+calling(r.player)+' إنه مو هالمرة.'};act.append(btn)
-   }
-   card.append(act,tagBtn(r.player,()=>asks()));host.append(card)
+   const gold=document.createElement('input'),gems=document.createElement('input'),boxes=node('div','','amounts');
+   for(const [box,txt,v,max] of [[gold,'ذهب',r.coins,50000],[gems,'جواهر',r.gems,5000]]){box.type='number';box.min=0;box.max=max;box.value=v;box.inputMode='numeric';const l=node('label',txt);l.append(box);boxes.append(l)}
+   const sum=()=>({coins:Math.floor(+gold.value),gems:Math.floor(+gems.value)}),good=x=>x.coins>=0&&x.gems>=0&&x.coins<=50000&&x.gems<=5000&&x.coins+x.gems>0,text=x=>[x.coins&&x.coins+' ذهب',x.gems&&gemText(x.gems)].filter(Boolean).join(' و');
+   card.append(node('h3','👑 '+justName(r.player,r.name)+' · '+amount(r)),node('p','عشان: '+whys[r.why]+(r.wish?' · لأمنيته من الخزانة':'')),node('p','عنده الحين '+r.gold+' ذهب و'+gemText(r.jewels),'money'),node('small',(r.approved?'وافقت له قبل '+r.approved:'أول طلب له')+' · '+r.done+' مرحلة · رقمه '+r.player+' · '+when(r.created)),boxes);
+   const yes=node('button',''),no=node('button','لا، مو الحين','no'),label=()=>{const x=sum();yes.disabled=!good(x);yes.textContent=good(x)?'✓ وافق · '+text(x):'اكتب مبلغ'};label();
+   boxes.oninput=()=>{host.dataset.edited=1;label()};
+   const send=async(op,x)=>{for(const b of [yes,no,gold,gems])b.disabled=true;if(await asks({id:r.id,op,...x}))el('askNote').textContent=op==='yes'?'تم! أرسلت '+text(x)+' إلى '+justName(r.player)+' ✓':'بلّغنا '+justName(r.player)+' إنه مو هالمرة.'};
+   yes.onclick=()=>{const x=sum();if((x.coins>1000||x.gems>50)&&!confirm('ترسل '+text(x)+' إلى '+justName(r.player)+'؟'))return;send('yes',x)};no.onclick=()=>send('no');
+   act.append(yes,no);card.append(act,tagBtn(r.player,()=>asks()));host.append(card)
   }
   return true
  }catch{el('askCount').textContent='—';el('askNote').textContent='تعذّر تحميل الطلبات. اضغط تحديث وتأكد قبل ما تعيد.';for(const x of host.querySelectorAll('button'))x.disabled=true}
 }
 el('checkAsks').onclick=()=>{el('askNote').textContent='';asks()};
-const askTick=()=>{if(!document.hidden&&!document.querySelector('main').hidden&&!document.querySelector('#askRows button:disabled'))asks()};
+const askTick=()=>{if(!document.hidden&&!document.querySelector('main').hidden&&!document.querySelector('#askRows button:disabled')&&!el('askRows').dataset.edited)asks()};
 for(const a of document.querySelectorAll('nav a'))a.onclick=()=>{for(const link of document.querySelectorAll('nav a'))link.classList.toggle('chosen',link===a)};
 async function dashboard(){
- const seq=++generation,q=el('search').value.trim().toUpperCase();
- if(q&&!/^[0-9A-F]{1,10}$/.test(q)){info('تأكد من رقم اللاعب');return}
+ const seq=++generation,typed=el('search').value.trim(),q=(typed&&Object.entries(tags()).find(([,n])=>n.includes(typed))?.[0])||typed;
  const x=await api('dashboard',{offset,search:q});if(seq!==generation)return;
  el("updated").textContent="آخر تحديث "+new Date().toLocaleTimeString("ar-KW");safety();asks();
  if(x.island)renderReport(x.island);
@@ -158,10 +161,10 @@ async function dashboard(){
   const cell=node('div','');cell.append(node('strong',n),node('small',t));el('figures').append(cell)
  }
  const box=el('players');box.replaceChildren();
- if(!x.players.length)box.append(node('p',q?'ما لقينا لاعب بهذا الرقم.':'بتظهر بيانات اللاعبين هني بعد تفعيل الحفظ السحابي.'));
+ if(!x.players.length)box.append(node('p',q?'ما لقيناه. الاسم يبين بعد أول طلب شحن من اللاعب، أو ابحث برقمه.':'بتظهر بيانات اللاعبين هني بعد تفعيل الحفظ السحابي.'));
  for(const p of x.players){
-  const line=node('article',''),title=node('div','','line'),b=node('button','أرسل هدية');
-  b.onclick=()=>selectRecipient(p.player);title.append(node('b','#'+p.rank+' · '+calling(p.player)),b);line.append(title);
+  const line=node('article',''),title=node('div','','line'),b=node('button','👑 زيد له');
+  b.onclick=()=>selectRecipient(p.player);title.append(node('b','#'+p.rank+' · '+calling(p.player,p.name)),b);line.append(title);
   line.append(node('p',p.done+' مرحلة · '+p.made+' سلايم · '+p.sold+' مبيعات'),node('p',p.coins+' ذهب · '+p.gems+' جواهر','money'),node('small',(p.linked?'مرتبط بإيميل':'بدون إيميل')+' · آخر مزامنة '+when(p.last_seen)));
   const details=node('details',''),inv=JSON.parse(p.inventory);details.append(node('summary','المقتنيات · '+inv.length),node('p',inv.map(([k,v])=>(Object.hasOwn(items,k)?items[k]:k)+(v>1?' × '+v:'')).join('، ')));
   details.append(node('small','تاريخ الانضمام '+when(p.joined)));if(p.stars)details.append(node('p','★ '+p.stars+' · '+notes[p.note]));details.append(tagBtn(p.player,()=>{dashboard();asks()}));line.append(details);box.append(line)
@@ -169,7 +172,7 @@ async function dashboard(){
  el('prev').hidden=offset===0;el('next').hidden=!x.more;
  el('reviews').replaceChildren(...x.notes.map(r=>node('article',r.player+' · '+r.stars+' / ٥ · '+notes[r.note]+' · '+when(r.updated))));
  if(!x.notes.length)el('reviews').textContent='ما وصل تقييم للحين.';
- el('direct').replaceChildren(...x.sent.map(r=>node('article',[r.player,r.coins+' ذهب',r.gems+' جواهر',...r.extras.split(',').filter(Boolean).map(k=>names[k]||({wavelet:'بحار اللؤلؤ',flower:'تاج الورد',jelly:'سلايم غيمة الفجر'})[k]),r.claimed?'مستلمة ✓':'بانتظار الاستلام',when(r.created)].join(' · '))));
+ el('direct').replaceChildren(...x.sent.map(r=>node('article',[calling(r.player,r.name),r.coins+' ذهب',r.gems+' جواهر',...r.extras.split(',').filter(Boolean).map(k=>names[k]||({wavelet:'بحار اللؤلؤ',flower:'تاج الورد',jelly:'سلايم غيمة الفجر'})[k]),r.claimed?'مستلمة ✓':'بانتظار الاستلام',when(r.created)].join(' · '))));
  if(!x.sent.length)el('direct').textContent='ما فيه هدايا مباشرة للحين.';
 }
 el('clearRecipient').onclick=()=>selectRecipient('');
@@ -249,10 +252,10 @@ function renderReport(x){
  el('issued').textContent='';
  if(target){
   const player=target;
-  if(!confirm('ترسل للاعب '+player+'؟ '+[gift.coins+' ذهب',gift.gems+' جواهر',...gift.extras.map(k=>names[k])].join(' · ')))return;
+  if(!confirm('ترسل إلى '+calling(player)+'؟ '+[gift.coins+' ذهب',gift.gems+' جواهر',...gift.extras.map(k=>names[k])].join(' · ')))return;
   if(!operation)operation=crypto.randomUUID().replaceAll('-','');
   await api('deliver',{...gift,player,op:operation});
-  el('issued').textContent='وصلت لصندوق اللاعب '+player+' ✓';info('تم إرسال الهدية');
+  el('issued').textContent='وصلت لصندوق '+calling(player)+' ✓';info('تم إرسال الهدية');
   await dashboard();return
  }
  const r=await api('issue',gift);
