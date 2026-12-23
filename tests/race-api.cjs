@@ -13,7 +13,7 @@ const room=w=>w.last.room,me=w=>room(w).players.find(p=>p.id===room(w).me);
  const [a,b,c,d,e]=await Promise.all(Array.from({length:5},()=>connect()));
  // غرفة برقم، لين ٤، بدون قائمة عامة.
  a.put('open',{nick:'نورة',look:{skin:'#ffcc99',cloth:'#12ab34',head:'<img>',hood:true,evil:'x',pet:'red'}});await check(()=>room(a));const code=room(a).code;
- assert.match(code,/^\d{4}$/);assert.deepEqual(me(a).look,{skin:'#ffcc99',cloth:'#12ab34',hood:true});assert.equal(me(a).nick,'نورة');
+ assert.match(code,/^\d{4}$/);assert.deepEqual(me(a).look,{skin:'#ffcc99',cloth:'#12ab34',hood:true,grow:0});assert.equal(me(a).nick,'نورة');
  b.put('enter',{code,nick:'نورة'});c.put('enter',{code,nick:'0555 رقمي'});d.put('enter',{code});await check(()=>room(d)?.players.length===4&&room(a).players.length===4);
  const names=room(a).players.map(p=>p.nick);assert.equal(new Set(names).size,4);assert(names.every(n=>/^[ء-ي ]{2,12}$/.test(n)));assert.equal(new Set(room(a).players.map(p=>p.slot)).size,4);
  e.put('enter',{code});await check(()=>e.last.error?.reason==='full');assert(!('device' in me(a))&&!('ref' in me(a)));

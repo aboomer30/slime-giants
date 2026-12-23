@@ -1,4 +1,4 @@
-# نسخة التجربة: غرف السباق بس، بدون قاعدة بيانات وبدون الساحات. منفصلة عن المنشورة.
+# نسخة التجربة: غرف السباق بس، بقاعدة بيانات تجربة بروحها وبدون الساحات. منفصلة عن المنشورة.
 name = "slime-giants-lab"
 main = "lab.mjs"
 compatibility_date = "2026-10-01"
@@ -16,3 +16,8 @@ class_name = "Race"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Race"]
+
+[[d1_databases]]
+binding = "GIFTS"
+database_name = "slime-giants-lab"
+database_id = "d4d6e75e-e416-4575-ba70-f96c72c67878"

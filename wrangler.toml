@@ -16,7 +16,7 @@ name = "RACE"
 class_name = "Race"
 script_name = "slime-giants-plaza"
 
-# روابط التجربة: بدون قاعدة بيانات اللاعبين، وغرفها بخدمة منفصلة.
+# روابط التجربة: قاعدة بيانات بروحها (مو قاعدة اللاعبين)، وغرفها بخدمة منفصلة.
 [env.preview]
 vars = { LAB = "1" }
 
@@ -24,3 +24,8 @@ vars = { LAB = "1" }
 name = "RACE"
 class_name = "Race"
 script_name = "slime-giants-lab"
+
+[[env.preview.d1_databases]]
+binding = "GIFTS"
+database_name = "slime-giants-lab"
+database_id = "d4d6e75e-e416-4575-ba70-f96c72c67878"

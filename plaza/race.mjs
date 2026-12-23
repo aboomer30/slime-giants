@@ -67,7 +67,7 @@ export class Race{
     if(typeof d.pass!=='string'||!/^[a-f0-9]{32}$/.test(d.pass))return fail('check');
     ref=(await this.db.prepare('UPDATE crew SET pass=NULL WHERE pass=? AND expires>unixepoch() RETURNING player').bind(d.pass).first())?.player;if(!ref)return fail('check')
    }else ref='g'+Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('guest:'+device))).slice(0,12),x=>x.toString(16).padStart(2,'0')).join('');
-   // نسخة التجربة ما لها قاعدة بيانات أصلاً. بالمنشورة لازم نتأكد من الحظر.
+   // مع قاعدة البيانات لازم نتأكد من الحظر.
    const rows=!this.db?{results:[]}:await this.db.prepare('SELECT peer FROM plaza_blocks WHERE actor=? UNION SELECT actor AS peer FROM plaza_blocks WHERE peer=? UNION SELECT peer FROM plaza_bans WHERE peer=?').bind(ref,ref,ref).all(),avoid=new Set(rows.results.map(x=>x.peer));
    // بعد الانتظار نتأكد من كل شي مرة ثانية.
    if(!this.all.has(s.ws)||v.room)return;if(avoid.has(ref))return fail('denied');

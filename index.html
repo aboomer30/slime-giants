@@ -2999,7 +2999,7 @@ async function renderChamp(more=false){
 $('#refresh').onclick=()=>renderChamp();$('#moreChamp').onclick=()=>renderChamp(true);
 
 /* هدايا وصندوق النجوم */
-const oldSite=location.hostname.endsWith('.github.io'),homeURL='https://slime-giants.pages.dev/';
+const oldSite=location.hostname.endsWith('.github.io'),homeURL=location.hostname==='tajruba.slime-giants.pages.dev'?location.origin+'/':'https://slime-giants.pages.dev/';
 const validGift=s=>/^[a-f0-9]{32}$/.test(s);
 let pendingGift='',claiming=false;
 function readGift(){
@@ -3119,7 +3119,8 @@ document.addEventListener('click',e=>{
 });
 
 /* Cloud saves: account secrets stay outside exports, leaderboards and game state. */
-const cloudSite=location.origin==='https://slime-giants.pages.dev';
+// رابط التجربة له قاعدة بيانات بروحها، فحساباته ما تلمس حسابات اللاعبين.
+const cloudSite=/^https:\/\/(tajruba\.)?slime-giants\.pages\.dev$/.test(location.origin);
 const cloudSlot=id=>'sg-vault-1:'+id;
 const secretOf=id=>{try{return cloudSite&&id&&localStorage.getItem(cloudSlot(id))}catch{return null}};
 const sessionCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('');

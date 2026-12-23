@@ -22,6 +22,8 @@ const folds=p=>p.evaluate(()=>document.querySelectorAll('.meFold').forEach(d=>d.
   const ctx=await b.newContext({viewport:{width,height:844},hasTouch:true});
   if(admin)await ctx.addCookies([{name:'__Host-sgOwner',url,value:secret,secure:true,httpOnly:true,sameSite:'Strict'}]);
   const p=await ctx.newPage();p.setDefaultTimeout(15000);
+  // نافذة «شخصية جديدة» تطلع بروحها على الحسابات المتقدمة، نسكرها ونكمل.
+  await p.addLocatorHandler(p.locator('#gov.on #wearNow'),()=>p.evaluate(()=>document.querySelector('#gov').classList.remove('on')));
   p.on('pageerror',e=>{errors.push(e.name);console.log(e.message.slice(0,100))});
   p.on('request',r=>{if(!admin&&r.url()===url+'api/cloud/save'&&r.postDataJSON().rev===0)auths.add(r.postDataJSON().auth)});
   if(!live)await p.route('**/*',async route=>{
