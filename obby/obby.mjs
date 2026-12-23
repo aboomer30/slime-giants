@@ -250,7 +250,8 @@ export function openObby(root,{look:wear={},stars=()=>'',muted=null,onMute=null,
    if(d.phase==='race'&&mineIn(d).on&&race.round!==d.round){race.round=d.round;race.zero=performance.now()-d.since;startRace(d)}
    else if(d.phase!=='race'&&race.on)endRace();
    else if(!d.city&&d.phase==='lobby'&&was&&(was.phase!=='lobby'||was.stage!==d.stage)||!d.city&&!was){load(d.stage);standing()}
-   if(town){crowd(was);if(mineIn(d).in)link.put('in',{n:0});if(!was&&d.players.length<2)race.open='room';if(!race.away)({room:cityCard,jump:jumpCard})[race.open]?.();return}
+   // أي تغيير بالغرفة: نرسل مكاننا مرة، عشان اللي توه دخل يشوفنا على طول.
+   if(town){sentAs='';crowd(was);if(mineIn(d).in)link.put('in',{n:0});if(!was&&d.players.length<2)race.open='room';if(!race.away)({room:cityCard,jump:jumpCard})[race.open]?.();return}
    if(d.phase==='race'&&!mineIn(d).on)note='السباق شغّال. تدخل معاهم بالسباق الجاي.';
    if(d.left>0&&race.on&&!w.won&&!race.hurry){race.hurry=true;say('وصل أول واحد! باقي لك دقيقة');clearTimeout(hud.t);hud.t=setTimeout(()=>say(''),4000)}
    if(!race.away&&(!race.on||race.ended))roomCard();if(race.on)dots();return}
@@ -357,8 +358,8 @@ export function openObby(root,{look:wear={},stars=()=>'',muted=null,onMute=null,
   filled=i<0||!armed?0:filled+dt/1.1;place.fill(i,filled);if(filled>=1){filled=0;armed=false;place.fill(-1,0);say('');openDoor(i)}
   if(w.p.ground===w.path.length-1&&!topped){topped=true;SFX.win();tell('وصلت فوق المدينة!');for(let k=0;k<3;k++)burst(w.p.x+k-1,w.p.y+1.5,w.p.z,14,['#ffd23f','#ff4fa3','#5ef0bf','#8fe3ff'],{up:6,spread:4,size:.13,life:1.4,g:7})}
  }
- // مكاني لربعي: وأنا أمشي ٧ مرات بالثانية، وواقف مرة كل ٨ ثواني.
- function stroll(){const now=performance.now();if(now-sentAt<140||mineIn(race.room).in)return;const m=pack(w),s=m.slice(1).join();if((s!==sentAs||now-sentAt>8000)&&link.put('p',{d:m})){sentAs=s;sentAt=now}}
+ // مكاني لربعي: وأنا أمشي ٧ مرات بالثانية، وواقف مرة كل ٢٥ ثانية.
+ function stroll(){const now=performance.now();if(now-sentAt<140||mineIn(race.room).in)return;const m=pack(w),s=m.slice(1).join();if((s!==sentAs||now-sentAt>25000)&&link.put('p',{d:m})){sentAs=s;sentAt=now}}
 
  // بعد الفوز الكاميرا تلف حولك، ومع الربع تتمايل قدامكم بس عشان يبينون كلهم.
  const wonSpin=()=>race?PI+Math.sin((time-wonAt)*.5)*.3:(time-wonAt)*.5;
