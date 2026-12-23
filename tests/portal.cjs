@@ -93,7 +93,7 @@ const folds=p=>p.evaluate(()=>document.querySelectorAll('.meFold').forEach(d=>d.
   const again=(op2,coins=100)=>owner.evaluate(async([id,op,coins])=>(await fetch('/api/asks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,op,coins,gems:0})})).status,[id,op2,coins]);
   assert.equal(await again('yes',50001),400);assert.equal(await again('yes',900),409);
   assert.equal(await again('yes'),200);assert.equal(await again('no'),409);assert.equal(db.prepare('SELECT count(*) AS n FROM inbox WHERE id=?').get(id).n,1);
-  await fresh();await a.click('[data-tr=gifts]');await a.click('#giftList button');await a.waitForSelector('#gov:has-text("مؤسس اللعبة")');await a.click('#gov [data-close]');await a.waitForFunction(n=>__sg.S.coins===n&&!__sg.S._sync.dirty,start+100);
+  await fresh();await a.click('#tiles [data-tr=open-eggs]');await a.locator('.ready [data-tr=gifts]').dispatchEvent('click');await a.click('#giftList button');await a.waitForSelector('#gov:has-text("مؤسس اللعبة")');await a.click('#gov [data-close]');await a.waitForFunction(n=>__sg.S.coins===n&&!__sg.S._sync.dirty,start+100);
   await a.waitForFunction(()=>!document.querySelector('[data-tr=gifts]'));await pay();await a.waitForSelector('.askBox:has-text("وافق لك اليوم")');assert.equal(await a.locator('[data-tr^=ask-]').count(),0);
   // Next day: a wish asks only for what is missing, and a refusal adds nothing
   db.exec('UPDATE asks SET created=created-86400');await fresh();const want=await a.evaluate(()=>{const s=__sg.S;s.coins=30;s.tr.wish='o:dragon';delete s.own['o:dragon'];__sg.show('me');return s.coins});await keep();
@@ -131,10 +131,10 @@ const folds=p=>p.evaluate(()=>document.querySelectorAll('.meFold').forEach(d=>d.
   await folds(a);await a.fill('#eventCode','sgtest');await a.click('[data-isle=code]');await a.waitForSelector('#giftList button');await a.click('#giftList button');
   await a.waitForFunction(()=>__sg.S.coins===356&&!__sg.S._sync.dirty);await a.click('#gov [data-close]');
   await owner.click('#eventRows article button:has-text("إيقاف")');await owner.waitForSelector('#eventRows article:has-text("موقوفة")');
-  await folds(a);await a.click('#portalPanel summary');await a.click('[data-isle=metrics]');await a.click('#meBody [data-go=hub]');await a.click('#hub [data-isle=week]');await a.click('[data-isle=race]');await a.click('#ov [data-a=start]');await a.waitForFunction(()=>__sg.LV.ticket&&!__sg.LV.paused);
+  await folds(a);await a.click('#portalPanel summary');await a.click('[data-isle=metrics]');await a.click('#meBody [data-go=hub]');await a.click('#tiles [data-club=open]');await a.click('.picks [data-isle=week]');await a.click('[data-isle=race]');await a.click('#ov [data-a=start]');await a.waitForFunction(()=>__sg.LV.ticket&&!__sg.LV.paused);
   db.exec('UPDATE island_race SET start_ms=start_ms-8000');
   await a.evaluate(()=>{const l=__sg.LV;l.gs=[];l.key=null;l.sp.forEach(s=>s.s=2);l.p.x=l.m.ex[0]+.5;l.p.y=l.m.ex[1]+.5});
-  await a.waitForSelector('#raceStatus:has-text("أفضل وقت")');await a.click('#ov [data-a=hub]');await a.click('#hub [data-isle=week]');await a.waitForSelector('#weekList:has-text("ترتيبك")');await a.click('#worldBack');
+  await a.waitForSelector('#raceStatus:has-text("أفضل وقت")');await a.click('#ov [data-a=hub]');await a.click('#tiles [data-club=open]');await a.click('.picks [data-isle=week]');await a.waitForSelector('#weekList:has-text("ترتيبك")');await a.click('#worldBack');await a.waitForSelector('.picks');await a.click('#worldBack');
   await a.click('#goBtn');await a.click('#ov [data-a=start]');await a.evaluate(()=>__sg.LV.activeSeconds=35);await a.click('#quit');await a.click('#ov [data-a=hub]');
   await owner.click('#reload');await owner.waitForSelector('#timeReport:has-text("جولة")');await a.click('.mechip');await folds(a);await a.click('#portalPanel summary');await a.click('[data-isle=metrics]');
   await a.waitForFunction(()=>!Object.keys(localStorage).some(k=>k.includes('island-stats')&&localStorage[k]==='yes'));

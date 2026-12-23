@@ -56,13 +56,13 @@ const folds=p=>p.evaluate(()=>document.querySelectorAll('.meFold').forEach(d=>d.
   const admin=await page(true);await admin.waitForSelector('#flags article');await shot(admin,'admin');await admin.click('a[href="#safety"]');await admin.click('#flags article button.alt');
   await admin.waitForSelector('#flags:has-text("ما فيه بلاغات")');await admin.close();
   await a.click('#sqBack');await a.click('#sqBack');await a.waitForSelector('#hub.on');if(process.env.SHOTS)await a.waitForSelector('#gtoast.show',{state:'detached'});await shot(a,'hub');
-  await a.click('.fastLane [data-isle=town]');await shot(a,'town');await a.click('[data-isle=expand]');await a.click('[data-gate=home]');await a.click('[data-isle=furn-0]');await a.click('[data-isle=place-0]');
+  await a.click('#tiles [data-go=closet]');await a.click('[data-lookt=home]');await shot(a,'home');await a.click('[data-isle=expand]');await a.click('[data-isle=furn-0]');await a.click('[data-isle=place-0]');
   await a.locator('#scene').tap({position:{x:95,y:140}});await a.waitForFunction(()=>__sg.S.isle.layout?.[0]>0);
-  await a.click('#worldBack');await a.click('#hub [data-isle=town]');await a.click('#world [data-isle=season]');
+  await a.click('#worldBack');await a.click('#lookBack');await a.click('#tiles [data-tr=open-eggs]');await a.locator('.ready [data-isle=season]').dispatchEvent('click');
   for(let i=0;i<5;i++)await a.click('[data-isle=find-'+i+']');
   const before=await a.evaluate(()=>__sg.S.gems);await a.click('[data-isle=seasonGift]');assert.equal(await a.evaluate(()=>__sg.S.gems),before+1);
-  assert(await a.isDisabled('[data-isle=seasonGift]'));await a.click('#worldBack');
-  await a.click('#medal');await a.waitForSelector('#vipList');await a.click('#worldBack');await a.click('#dock [data-isle=pets]');await a.click('[data-isle=care]');assert(await a.isDisabled('[data-isle=care]'));
+  assert(await a.isDisabled('[data-isle=seasonGift]'));await a.click('#worldBack');assert.equal(await a.locator('.ready [data-isle=season]').count(),0);await a.click('#worldBack');
+  await a.click('#hub .mechip');await a.click('#medal');await a.waitForSelector('#vipList');await a.click('#worldBack');await a.waitForSelector('#me.on');await a.click('#me [data-go=hub]');await a.click('#tiles [data-go=closet]');await a.click('[data-lookt=pets]');await a.click('[data-isle=care]');assert(await a.isDisabled('[data-isle=care]'));
   assert.deepEqual(errors,[]);console.log('Report inbox, admin review, island upgrades, movement, furniture, pets, VIP and seasonal reward OK')
  }catch(e){console.log(e.message);for(const p of [a,b])if(p&&!p.isClosed())console.log((await p.locator('body').innerText()).slice(0,300));throw e}
  finally{await browser.close()}

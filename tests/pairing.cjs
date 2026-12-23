@@ -74,9 +74,9 @@ const folds=p=>p.evaluate(()=>document.querySelectorAll('.meFold').forEach(d=>d.
   assert.equal(await d.evaluate(()=>__sg.S.done),29);
   assert.deepEqual(await d.evaluate(()=>[__sg.S.pend,...__sg.S.materials]),[{L:28,ready:true},{L:29,ready:false}]);
   console.log('automatic pairing, balances, inventory, reload, replay protection verified');
-  await d.waitForSelector('#hub.on');await d.click('#hub [data-isle=week]');
+  await d.waitForSelector('#hub.on');await d.click('#tiles [data-club=open]');await d.click('.picks [data-isle=week]');
   await d.waitForFunction(()=>/منو بيكون|نجم/.test(document.querySelector('#weekList')?.innerText||''));
-  await d.click('#worldBack');await d.click('#hub [data-isle=town]');await d.click('[data-gate=home]');await d.click('[data-isle=furn-1]');await d.click('#worldBack');await d.click('.mechip');await ready(d);
+  await d.click('#worldBack');await d.click('#worldBack');await d.click('#tiles [data-go=closet]');await d.click('[data-lookt=home]');await d.click('[data-isle=furn-1]');await d.click('#worldBack');await d.click('#lookBack');await d.click('#hub .mechip');await ready(d);
   await d.click('#meEdit');await d.fill('#edName','QR-second');await d.click('#edSave');await ready(d);
   await a.click('#gov [data-close]');await folds(a);await a.click('#me [data-sync-now]');await a.waitForFunction(()=>__sg.S.name==='QR-second');
   if(!live){

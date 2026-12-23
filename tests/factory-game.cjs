@@ -11,7 +11,7 @@ const sizes=[[320,568],[390,844],[820,1180],[1180,820],[844,390]].filter(s=>!pro
   await p.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin!==new URL(url).origin||u.pathname.startsWith('/api/'))return r.abort();const f=path.join(root,u.pathname==='/'?'index.html':u.pathname);if(u.pathname.includes('/say/'))clips.add(path.basename(f,'.mp3'));return fs.existsSync(f)?r.fulfill({contentType:mime[f.split('.').pop()]||'application/octet-stream',body:fs.readFileSync(f)}):r.fulfill({status:404,body:''})});
   const tag=`${w}x${h}`,S=f=>p.evaluate(f),tap=q=>p.locator(q).first().dispatchEvent('click');
   // كل زر ظاهر لازم يكون داخل الشاشة وكبير للإصبع.
-  const fits=async(q,what)=>{for(const b of await p.locator(q).all()){const r=await b.boundingBox();assert(r&&r.x>=-1&&r.x+r.width<=w+1&&r.y>=-1&&r.y+r.height<=h+1,`${tag} ${what} خارج الشاشة ${JSON.stringify(r)}`);assert(r.width>=43&&r.height>=43,`${tag} ${what} صغير ${JSON.stringify(r)}`)}};
+  const fits=async(q,what)=>{for(const b of await p.locator(q).all()){const r=await b.boundingBox()||await b.boundingBox();/* الصفحة تجدد نفسها كل شوي */assert(r&&r.x>=-1&&r.x+r.width<=w+1&&r.y>=-1&&r.y+r.height<=h+1,`${tag} ${what} خارج الشاشة ${JSON.stringify(r)}`);assert(r.width>=43&&r.height>=43,`${tag} ${what} صغير ${JSON.stringify(r)}`)}};
   await p.goto(url);await p.tap('[data-isle=quick]');await p.waitForSelector('#hub.on');
   // الرئيسية: زر لعب واحد وست صور، والمكرر راح.
   assert.equal(await p.locator('#tiles button').count(),6);assert.equal(await p.locator('#hub .newHero').count(),1);

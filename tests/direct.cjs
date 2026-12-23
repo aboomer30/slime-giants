@@ -61,13 +61,13 @@ const live=process.argv.includes('--live-test'),url='https://slime-giants.pages.
   }
   assert.equal(await p.evaluate(()=>localStorage.getItem('slime-giants-accounts')),null);
   console.log('Direct link, all nine games, fruit and Mafia results without profile OK');
-  await p.tap('#sqBack');await p.tap('[data-isle=quick]');await p.waitForSelector('#hub .gameShelf');
+  await p.tap('#sqBack');await p.tap('[data-isle=quick]');await p.waitForSelector('#tiles [data-go=games]');
   const save=()=>p.evaluate(()=>localStorage.getItem('slime-giants-v1:main'));
   const before=await save();assert(before);await shot('map');
-  assert((await p.locator('#hub .gameShelf').boundingBox()).y<320);assert((await p.locator('#goBtn').count())&&!(await p.locator('#villageTitle').isVisible()));
-  await p.tap('#hub .gameShelf');await menu();await p.tap('[data-pg=make][data-val="5"]');await p.waitForSelector('.pgChase');
+  {const r=await p.locator('#tiles [data-go=games]').boundingBox();assert(r.y+r.height<852,'games tile on the first screen')}assert((await p.locator('#goBtn').count())&&!(await p.locator('#villageTitle').isVisible()));
+  await p.tap('#tiles [data-go=games]');await menu();await p.tap('[data-pg=make][data-val="5"]');await p.waitForSelector('.pgChase');
   await p.tap('[data-pg=leave]');await menu();await p.tap('#sqBack');assert.equal(await save(),before);
-  await p.tap('#hub .mechip');await p.tap('#meBody [data-go=hub]');await p.tap('#hub .gameShelf');await menu();
+  await p.tap('#hub .mechip');await p.tap('#meBody [data-go=hub]');await p.tap('#tiles [data-go=games]');await menu();
   await p.setViewportSize({width:820,height:970});await shot('tablet');
   assert.deepEqual(sockets,[]);assert.deepEqual(errors,[]);console.log('Profile, map, back, no room sockets, no save changes OK')
  }finally{await b.close()}
