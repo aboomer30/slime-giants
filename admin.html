@@ -64,7 +64,7 @@ body button:disabled{opacity:.55}
 <section id="festivals"><h2>المناسبات وهدايا الجميع</h2>
 <form id="campaign">
 <label>المناسبة<select id="occasion"><option value="stars">مهرجان النجوم</option><option value="spring">ربيع الجزيرة</option><option value="friends">يوم الأصدقاء</option><option value="feast">هدية العيد</option><option value="rainbow">كرنفال الألوان</option></select></label>
-<label>طريقة التوزيع<select id="audience"><option value="code">بكود يكتبه اللاعب في صفحتي</option><option value="all">كل حساب سحابي يزامن أثناء المناسبة</option></select></label>
+<label>طريقة التوزيع<select id="audience"><option value="code">بكود يكتبه اللاعب في «حسابي»</option><option value="all">كل حساب سحابي يزامن أثناء المناسبة</option></select></label>
 <label id="codeLabel">الكود · من ٤ إلى ١٦ حرف إنجليزي أو رقم<input id="promo" dir="ltr" pattern="[A-Za-z0-9]{4,16}" maxlength="16" required></label>
 <div class="line"><label>بعد كم ساعة؟<input id="eventWait" type="number" min="0" max="720" value="0" required></label><label>مدة المناسبة بالساعات<input id="eventDuration" type="number" min="1" max="720" value="24" required></label></div>
 <div class="line"><label>ذهب<input type="number" min="0" max="50000" value="0" id="goldAll" required></label><label>جواهر<input type="number" min="0" max="5000" value="0" id="gemsAll" required></label></div>
@@ -123,7 +123,7 @@ const tags=()=>{try{return JSON.parse(localStorage.getItem('sg-owner-names')||'{
 function bossBtn(p){
  const b=node('button',p.founder?'👑 حساب المؤسس · حدّث الإيميل':'👑 هذا حسابي','alt');
  b.onclick=async()=>{if(!confirm('تخلي '+calling(p.player,p.name)+' حساب مؤسس اللعبة؟ يطلع عليه التاج، وإيميله المرتبط يقدر يفتح الطلبات. إذا فيه حساب مؤسس ثاني ينشال منه.'))return;
-  const r=await api('founder',{player:p.player});await dashboard();info(r.linked?'صار حساب المؤسس ✓':'صار حساب المؤسس ✓ اربطه بإيميل من «صفحتي»، وارجع اضغط الزر مرة ثانية.')};
+  const r=await api('founder',{player:p.player});await dashboard();info(r.linked?'صار حساب المؤسس ✓':'صار حساب المؤسس ✓ اربطه بإيميل من «حسابي»، وارجع اضغط الزر مرة ثانية.')};
  return b
 }
 function tagBtn(player,after){

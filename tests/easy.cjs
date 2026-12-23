@@ -1,7 +1,7 @@
 // Entry and home on phones and tablets: players first, one tap in, every place shown once.
 const {chromium}=require('playwright'),{existsSync,readFileSync}=require('fs'),assert=require('assert/strict');
 (async()=>{const b=await chromium.launch(existsSync('/usr/bin/google-chrome')?{executablePath:'/usr/bin/google-chrome'}:{}),errors=[];
- try{for(const [width,height,row] of [[320,660,4],[390,844,4],[820,1180,8],[1180,820,8]]){
+ try{for(const [width,height,row] of [[320,660,4],[390,844,4],[820,1180,4],[1180,820,4]]){
   const p=await b.newPage({viewport:{width,height},isMobile:true,hasTouch:true});p.setDefaultTimeout(12000);p.on('pageerror',e=>errors.push(e.message));
   await p.route('**/*',r=>new URL(r.request().url()).pathname==='/'?r.fulfill({contentType:'text/html',body:readFileSync('index.html','utf8')}):r.fulfill({status:404,json:{}}));
   const on=id=>p.waitForSelector('#'+id+'.on'),fits=async()=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),width+' overflow');
@@ -9,6 +9,10 @@ const {chromium}=require('playwright'),{existsSync,readFileSync}=require('fs'),a
   await p.goto('https://slime-giants.pages.dev/');await inView('#quickStart .big');assert(!await p.isVisible('[data-parent-login]')&&await p.isVisible('#accName'));await fits();
   await p.click('[data-isle=quick]');await on('hub');await p.reload();await on('hub');await fits();
   assert(await p.evaluate(()=>document.documentElement.scrollHeight)<height*2.6);
+  assert.match(await p.innerText('#hub .mechip'),/^حسابي\s/);
+  for(const k of ['gems','coins']){await p.tap('#hub .'+k);await on('world');await p.waitForSelector('.askBox');assert.equal(await p.getAttribute('[data-tr=tab-pay]','aria-selected'),'true');await fits();await p.click('#worldBack');await on('hub')}
+  for(const id of ['me','shop','craft','coll','myshop','closet','hub']){assert(await p.evaluate(id=>{__sg.S.coins=12450;__sg.S.gems=620;__sg.show(id);const bar=document.querySelector('#'+id+' .bar'),t=bar.querySelector('h2')||bar.querySelector('#meName'),r=document.createRange();r.selectNodeContents(t);const a=r.getBoundingClientRect(),g=bar.querySelector('.gems').getBoundingClientRect();return a.left>=g.right-1&&bar.querySelector('.coins').getBoundingClientRect().left>=0},id),id+' title covered '+width)}
+  if(width>=760)assert(await p.evaluate(()=>{const a=document.querySelector('#hubMore').getBoundingClientRect(),m=document.querySelector('#trailZone').getBoundingClientRect(),h=document.querySelector('#hub .htxt').getBoundingClientRect();return Math.abs(a.bottom-m.bottom)<90&&a.top-h.bottom<40&&h.top-m.top<40}),width+' gap beside the map');
   const places=await p.locator('#dock button').evaluateAll(a=>a.map(x=>x.dataset.go||x.dataset.isle));assert.equal(new Set(places).size,8);
   const tops=await p.locator('#dock button').evaluateAll(a=>a.map(x=>Math.round(x.getBoundingClientRect().top)));assert.equal(tops.filter(y=>y===tops[0]).length,row);
   for(const id of places){await p.click(`#dock [data-go=${id}],#dock [data-isle=${id}]`);assert(!await p.isVisible('#hub'),id);await p.evaluate(()=>__sg.show('hub'));await on('hub')}
