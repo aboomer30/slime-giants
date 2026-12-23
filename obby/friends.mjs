@@ -7,7 +7,7 @@ export function makeLink({url,hello,heard,Socket=WebSocket}){
  let ws=null,sid='',want=null,off=false,tries=0,beat=0,last=0,again=0,late=0,looking=true;
  const now=()=>performance.now(),put=(t,d)=>{if(ws?.readyState!==1)return false;ws.send(JSON.stringify({t,...d}));return true};
  const drop=()=>{const w=ws;ws=null;clearTimeout(late);if(w){w.onclose=w.onmessage=w.onerror=null;try{w.close()}catch{}}};
- const over=(reason,t='error')=>{sid='';want=null;clearTimeout(again);drop();heard({t,reason})};
+ const over=(reason,t='error',go)=>{sid='';want=null;clearTimeout(again);drop();heard(go?{t,reason,go}:{t,reason})};
  const retry=()=>{drop();if(off)return;if(!sid)return over('net');if(++tries>9)return over('net','end');heard({t:'lost'});clearTimeout(again);again=setTimeout(join,Math.min(5000,350*2**(tries-1)))};
  function join(){
   if(off)return;drop();let w;try{w=ws=new Socket(url)}catch{return retry()}last=now();late=setTimeout(retry,9000);
@@ -17,7 +17,7 @@ export function makeLink({url,hello,heard,Socket=WebSocket}){
    if(d.t==='hi')return put(sid?'resume':want?.t,sid?{sid}:want?.d);
    if(d.t==='room'){clearTimeout(late);tries=0;sid=d.sid;want=null;if(!looking)put('away',{on:true});return heard(d)}
    if(d.t==='end')return over(d.reason,'end');
-   if(d.t==='error'&&!sid)return over(d.reason);
+   if(d.t==='error'&&!sid)return over(d.reason,'error',d.go);
    heard(d)
   }
  }

@@ -3,6 +3,7 @@
 import {aliases,nickname,Numbers,Guard} from './names.mjs';
 import {STAGES,World} from '../obby/world.mjs';
 import {isMade,split,quickest} from '../obby/maker.mjs';
+import * as party from './party.mjs';
 const NODES=STAGES.map((_,i)=>new World(i).path.length),MAX=4,HOLD=60000,LAST=60000,LONG=600000,STALE=35000;
 // الباقة المجانية ١٠٠ ألف طلب باليوم وكل ٢٠ رسالة طلب. نوقف الغرف الجديدة بدري ونخلي باقي للساحات.
 export const DAY_LIMIT=1300000;
@@ -22,11 +23,11 @@ export function cleanLook(l){
 const emit=(s,d)=>{if(!s.off)try{s.ws.send(typeof d==='string'?d:JSON.stringify(d))}catch{}};
 export class Race{
  constructor(ctx,env){
-  this.ctx=ctx;this.db=env?.GIFTS;this.lab=env?.LAB==='1';this.limit=+env?.RACE_LIMIT||DAY_LIMIT;this.all=new Map();this.held=new Map();this.rooms=new Map();this.numbers=new Numbers();this.guard=new Guard();this.timers=new Map();this.used=0;this.day=0;
+  this.ctx=ctx;this.db=env?.GIFTS;this.lab=env?.LAB==='1';this.limit=+env?.RACE_LIMIT||DAY_LIMIT;this.fast=+env?.RACE_FAST||1;this.all=new Map();this.held=new Map();this.rooms=new Map();this.numbers=new Numbers();this.guard=new Guard();this.timers=new Map();this.used=0;this.day=0;
   // نبضة الاتصال يرد عليها النظام بدون ما تصحى الخدمة.
   ctx.setWebSocketAutoResponse?.(new WebSocketRequestResponsePair('ping','pong'));
   for(const ws of ctx.getWebSockets()){const v=ws.deserializeAttachment();if(v&&ws.readyState===1)this.all.set(ws,{ws,v})}
-  for(const s of this.all.values())if(s.v.cfg){this.rooms.set(s.v.room,s.v.cfg);if(s.v.cfg.phase==='race')this.clock(s.v.room,LAST)}
+  for(const s of this.all.values())if(s.v.cfg){this.rooms.set(s.v.room,s.v.cfg);if(s.v.cfg.phase==='race')this.clock(s.v.room,s.v.cfg.party?Math.max(0,s.v.cfg.end+party.GRACE-Date.now()):LAST)}
   ctx.blockConcurrencyWhile(async()=>{const x=await ctx.storage.get('use');if(x){this.day=x.day;this.used=x.n}})
  }
  count(){
@@ -49,8 +50,8 @@ export class Race{
  cast(code,d,not){const m=JSON.stringify(d);for(const s of this.group(code))if(s!==not)emit(s,m)}
  state(code){
   const c=this.rooms.get(code);if(!c)return;const g=this.group(code),h=g.find(s=>s.v.cfg);if(h){h.v.cfg=c;this.keep(h)}
-  const players=g.map(({v,off})=>({id:v.id,slot:v.slot,nick:v.nick,look:v.look,on:!!v.on,place:v.place||0,ms:v.ms||0,off:!!off||!!v.away,...(c.city?{in:v.in||0}:{})}));
-  for(const s of g)emit(s,{t:'room',code,me:s.v.id,sid:s.v.sid,host:h?.v.id,phase:c.phase,stage:c.stage,...(c.map?{map:c.map}:{}),round:c.round,...(c.city?{city:true}:{}),since:c.phase==='race'?Date.now()-c.at:0,left:c.phase==='race'&&c.end?c.end-Date.now():0,players})
+  const players=g.map(({v,off})=>({id:v.id,slot:v.slot,nick:v.nick,look:v.look,on:!!v.on,place:v.place||0,ms:v.ms||0,off:!!off||!!v.away,...(c.city?{in:v.in||0}:{}),...(c.party?{face:v.face,n:v.n||0}:{})}));
+  for(const s of g)emit(s,{t:'room',code,me:s.v.id,sid:s.v.sid,host:h?.v.id,phase:c.phase,stage:c.stage,...(c.map?{map:c.map}:{}),round:c.round,...(c.city?{city:true}:{}),...(c.kin?{kin:true}:{}),...(c.party?{party:true,game:c.game,seed:c.seed||0,len:c.len||0}:{}),since:c.phase==='race'?Date.now()-c.at:0,left:c.phase==='race'&&c.end?c.end-Date.now():0,players})
  }
  async enter(s,d){
   if(s.busy)return;s.busy=true;const fail=reason=>emit(s,{t:'error',reason}),v=s.v;
@@ -68,14 +69,16 @@ export class Race{
    const rows=this.lab?{results:[]}:await this.db.prepare('SELECT peer FROM plaza_blocks WHERE actor=? UNION SELECT actor AS peer FROM plaza_blocks WHERE peer=? UNION SELECT peer FROM plaza_bans WHERE peer=?').bind(ref,ref,ref).all(),avoid=new Set(rows.results.map(x=>x.peer));
    // بعد الانتظار نتأكد من كل شي مرة ثانية.
    if(!this.all.has(s.ws)||v.room)return;if(avoid.has(ref))return fail('denied');
-   let room=code;const c=making?{phase:'lobby',stage:0,round:0,at:0,out:[],...(d.city===true?{city:true}:{})}:this.rooms.get(code);if(!c)return fail('missing');
+   let room=code;const c=making?d.party===true?party.fresh(d.game):{phase:'lobby',stage:0,round:0,at:0,out:[],...(d.city===true?{city:true}:{})}:this.rooms.get(code);if(!c)return fail('missing');
+   // رقم صحيح بس لغرفة من نوع ثاني: نقول للعبة وين توديه. اللعبة القديمة تشوفها «ما لقينا غرفة».
+   const kin=d.party===true||d.kin===1;if(!making&&(c.kin?!kin||c.party&&!d.party:d.party===true))return emit(s,{t:'error',reason:'missing',go:c.kin?'play':c.city?'city':'race'});
    const g=making?[]:this.group(code);
    if(c.out.includes(device)||g.some(x=>avoid.has(x.v.ref)))return fail('denied');if(g.length>=MAX)return fail('full');
    // لعبة قديمة ما تعرف مراحل الأطفال: ترجع الغرفة لمرحلة جاهزة، وبنص السباق ينتظر.
    if(c.map&&!d.maps){if(c.phase==='race')return fail('busy');c.map=''}
    if(making){room=this.numbers.take(n=>this.rooms.has(n));this.rooms.set(room,c)}
-   Object.assign(v,{room,ref,device,sid:crypto.randomUUID(),look:cleanLook(d.look),maps:!!d.maps,slot:[0,1,2,3].find(i=>!g.some(x=>x.v.slot===i)),on:false});this.name(s,g,nickname(d.nick));
-   if(making)v.cfg=c;this.keep(s);this.state(room)
+   Object.assign(v,{room,ref,device,sid:crypto.randomUUID(),look:cleanLook(d.look),...(kin?{face:party.cleanFace(d.face),kin:true}:{}),maps:!!d.maps,slot:[0,1,2,3].find(i=>!g.some(x=>x.v.slot===i)),on:false});this.name(s,g,nickname(d.nick));
+   if(making)v.cfg=c;this.keep(s);this.state(room);if(c.party)party.emitTables(this,room,emit)
   }catch{fail('check')}finally{s.busy=false}
  }
  name(s,g,want){
@@ -85,22 +88,23 @@ export class Race{
  resume(s,sid){
   const old=this.held.get(sid)||[...this.all.values()].find(x=>x!==s&&x.v.sid===sid);if(typeof sid!=='string'||!old?.v.room)return emit(s,{t:'end',reason:'expired'});
   clearTimeout(old.timer);this.held.delete(sid);if(this.all.delete(old.ws))try{old.ws.close(1000)}catch{}
-  s.v={...old.v,sid:crypto.randomUUID(),away:false};s.node=old.node;this.keep(s);this.state(s.v.room)
+  s.v={...old.v,sid:crypto.randomUUID(),away:false};s.node=old.node;this.keep(s);this.state(s.v.room);if(this.rooms.get(s.v.room)?.party)party.emitTables(this,s.v.room,emit)
  }
+ still(code){clearTimeout(this.timers.get(code));this.timers.delete(code)}
  clock(code,ms){clearTimeout(this.timers.get(code));this.timers.set(code,setTimeout(()=>this.finish(code),ms))}
  finish(code){
-  const c=this.rooms.get(code);if(c?.phase!=='race')return;clearTimeout(this.timers.get(code));this.timers.delete(code);c.phase='result';this.ctx.storage.put('use',{day:this.day,n:this.used});
+  const c=this.rooms.get(code);if(c?.phase!=='race')return;clearTimeout(this.timers.get(code));this.timers.delete(code);c.phase='result';if(c.party)party.rank(this.group(code));this.ctx.storage.put('use',{day:this.day,n:this.used});
   this.state(code)
  }
  // كلهم وصلوا أو طلعوا: خلص السباق.
- settle(code){const c=this.rooms.get(code);if(c?.phase!=='race')return;const g=this.group(code).filter(s=>s.v.on);if(!g.length||g.every(s=>s.v.place||s.off||s.v.away))this.finish(code)}
+ settle(code){const c=this.rooms.get(code);if(c?.phase!=='race')return;const g=this.group(code).filter(s=>s.v.on);if(!g.length||g.every(s=>(c.party?s.v.fin:s.v.place)||s.off||s.v.away))this.finish(code)}
  drop(s,reason){
   clearTimeout(s.timer);this.held.delete(s.v.sid);const here=this.all.delete(s.ws),code=s.v.room;
   if(reason&&here)emit(s,{t:'end',reason});if(here)try{s.ws.close(1000)}catch{}
   if(!code)return;const c=this.rooms.get(code),g=this.group(code);
   if(!g.length){clearTimeout(this.timers.get(code));this.timers.delete(code);this.rooms.delete(code);this.numbers.done(code);return}
   if(s.v.cfg){const h=g.find(x=>!x.off)||g[0];h.v.cfg=c;this.keep(h)}
-  this.settle(code);this.state(code)
+  if(c.party)party.left(this,s,code,emit);this.settle(code);this.state(code)
  }
  lost(s){
   if(!this.all.has(s.ws))return;if(!s.v.room)return void this.all.delete(s.ws);
@@ -120,6 +124,7 @@ export class Race{
   let d;try{d=JSON.parse(msg)}catch{return}if(!d||typeof d.t!=='string')return;s.beat=now;
   if(!v.room){if(d.t==='open'||d.t==='enter')return this.enter(s,d);if(d.t==='resume')return this.resume(s,d.sid);return}
   const c=this.rooms.get(v.room);if(!c)return;
+  if(c.party&&['sc','fx','pg','game','go','stop','remove'].includes(d.t))return party.message(this,s,c,d,now,emit);if(c.party&&['p','in','done','stage','games'].includes(d.t))return;
   if(d.t==='p'){
    // مكان اللاعب: [وقت، x، y، z، اتجاه، منصة، حالة] أرقام صحيحة، وما ينرسل إلا وقت السباق أو وهو يتمشى بالمدينة.
    if(!(c.phase==='race'&&v.on&&(!c.city||v.in===RACING)||c.city&&!v.in)||now-s.moved<85||!Array.isArray(d.d)||d.d.length!==7||!d.d.every(n=>Number.isInteger(n)&&Math.abs(n)<100000))return;
@@ -151,6 +156,9 @@ export class Race{
    this.clock(v.room,LONG);return this.state(v.room)
   }
   if(d.t==='stop'&&c.phase==='race')return this.finish(v.room);
-  if(d.t==='remove'){const x=this.group(v.room).find(x=>x.v.id===d.id&&x!==s);if(x){c.out=[...c.out.slice(-11),x.v.device];this.drop(x,'removed')}}
+  if(d.t==='remove')return this.kick(s,c,d.id);
+  // غرفة ربع كانت بتحدي القفز ورجعت تختار لعبة ثانية.
+  if(d.t==='games'&&c.kin){this.still(v.room);for(const x of this.group(v.room)){x.v.on=false;x.v.place=x.v.n=0;this.keep(x)}Object.assign(c,{party:true,phase:'lobby',game:'',map:''});return this.state(v.room)}
  }
+ kick(s,c,id){const x=this.group(s.v.room).find(x=>x.v.id===id&&x!==s);if(x){c.out=[...c.out.slice(-11),x.v.device];this.drop(x,'removed')}}
 }

@@ -217,7 +217,7 @@ export function openObby(root,{look:wear={},stars=()=>'',muted=null,onMute=null,
  function connect(t,d){
   if(held){clearTimeout(held.late);held.link.close();held=null}note='نوصلك بالغرفة…';face(note);link||(link=makeLink({url:friends.url,hello:async()=>({look:wear,maps:1,...await friends.hello(),nick:myNick}),heard:news}));link.enter(t,d)
  }
- const join=code=>{if(/^\d{4}$/.test(code)&&!race)connect('enter',{code})};
+ let asked='';const join=code=>{if(/^\d{4}$/.test(code)&&!race)connect('enter',{code:asked=code})};
  on(root,'input',e=>{if(!e.target.matches('.obCard input[inputmode=numeric]'))return;const v=e.target.value=digits(e.target.value);if(v.length===4){e.target.blur();join(v)}});
  // باركود الغرفة: ينرسم مرة لكل رقم.
  function qr(){const box=$('.obQr'),code=race?.room.code;if(!box||!friends.draw)return;if(race.qr?.code===code){box.append(race.qr.art);return}const art=document.createElement('canvas'),r=race;friends.draw(art,code).then(()=>{r.qr={code,art};if(race===r&&$('.obQr'))$('.obQr').append(art)}).catch(()=>{})}
@@ -229,7 +229,7 @@ export function openObby(root,{look:wear={},stars=()=>'',muted=null,onMute=null,
   // الكود كبير عشان تلفون صاحبك يمسحه من بعيد.
   big(){race.away='big';card(`<h2>خلّ ربعك يمسحونه</h2><div class="obQr big"></div><div class="obCode">${race.room.code}</div><p>من «العب مع ربعك» يضغطون «امسح الكود».</p><button class="obBig" data-ob="back">تم</button>`,true);qr()},
   share(){const text=`تعال نلعب ${race.room.city?'بمدينة السلايم':'تحدي القفز'} بسلايم العمالقة. رقم الغرفة: ${race.room.code}`,url=friends.link?.(race.room.code);(navigator.share?navigator.share(url?{text,url}:{text}):navigator.clipboard.writeText(url?text+'\n'+url:text).then(()=>face('نسخنا الدعوة، أرسلها لربعك.'))).catch(()=>{})},
-  pick(b,n){link.put('stage',{n})},my(b,n){link.put('stage',{map:saved()[n]})},begin(){link.put('go')},finish(){link.put('stop');card('')},
+  pick(b,n){link.put('stage',{n})},my(b,n){link.put('stage',{map:saved()[n]})},begin(){link.put('go')},games(){link.put('games')},finish(){link.put('stop');card('')},
   kick(b){if(b.dataset.sure)return link.put('remove',{id:b.dataset.id});b.dataset.sure=1;b.textContent='متأكد؟'},
   name(){card(`<h2>لقبك</h2><p>يشوفه ربعك بالغرفة. لا تكتب اسمك الكامل.</p><input maxlength="12" autocomplete="off" aria-label="لقبك" value="${esc(mineIn(race.room).nick)}"><button class="obBig" data-ob="named">حفظ</button><p class="obNote"></p><button class="obLess" data-ob="back">رجوع</button>`,true);race.away=true},
   named(){const v=$('.obCard input').value.trim();race.naming=v;link.put('nick',{nick:v})},
@@ -245,12 +245,15 @@ export function openObby(root,{look:wear={},stars=()=>'',muted=null,onMute=null,
   const row=p=>`<li class="${p.off?'off':''}"><i style="background:${COLORS[p.slot]}"></i><span>${done&&p.place?p.place+'. ':''}${esc(p.nick)}${p.id===r.me?' (أنت)':''}${p.off?'<small>انقطع، ننتظره</small>':done&&p.on?`<small>${p.place?timed(p.ms):r.phase==='race'?'للحين يركض':'ما كمّل'}</small>`:p.id===r.host?'<small>صاحب الغرفة</small>':''}</span>${host&&!race.on&&p.id!==r.me?`<button data-ob="kick" data-id="${p.id}">طلّعه</button>`:''}</li>`;
   const first=done&&rows[0]?.place?rows[0]:null,title=race.on?'وصلت!':first?(first.id===r.me?'أنت الأول!':`الأول: ${esc(first.nick)}`):done?'خلص السباق':'غرفتكم';
   card(`<h2>${title}</h2>${done?'':`<div class="obDoor">${friends.draw?'<button class="obQr" data-ob="big" aria-label="كبّر الكود"></button>':''}<div><small>رقم الغرفة</small><div class="obCode">${r.code}</div></div></div>`}<ul class="obCrew ${done?'done':''}">${rows.map(row).join('')}${done?'':'<li class="empty">مكان فاضي</li>'.repeat(4-r.players.length)}</ul><p class="obNote"></p>${r.city?`${race.gain?.length?`<p class="obGain">${race.gain.map(esc).join('\n')}</p>`:''}${race.on?'':`<button class="obBig obPal" data-ob="begin" ${ready?'':'disabled'}>سباق ثاني</button>`}<button class="obBig" data-ob="city">ارجع للمدينة</button>`:race.on?'':`${done&&race.gain?.length?`<p class="obGain">${race.gain.map(esc).join('\n')}</p>`:''}
-   ${host?`${pick()}<button class="obBig" data-ob="begin" style="margin-top:12px" ${ready?'':'disabled'}>${ready?done?'سباق ثاني':'ابدأ السباق':'ننتظر ربعك'}</button>`:`${r.map?`<div class="obPick obOne"><div class="obMap">${mapArt(r.map)}</div></div>`:''}<p>المرحلة: ${r.map?'🔨 بناها واحد منكم':STAGES[r.stage].name}<br>صاحب الغرفة يبدأ السباق.</p>`}
+   ${host?`${pick()}<button class="obBig" data-ob="begin" style="margin-top:12px" ${ready?'':'disabled'}>${ready?done?'سباق ثاني':'ابدأ السباق':'ننتظر ربعك'}</button>${r.kin?'<button class="obBig obPal" data-ob="games">🎮 لعبة ثانية</button>':''}`:`${r.map?`<div class="obPick obOne"><div class="obMap">${mapArt(r.map)}</div></div>`:''}<p>المرحلة: ${r.map?'🔨 بناها واحد منكم':STAGES[r.stage].name}<br>صاحب الغرفة يبدأ السباق.</p>`}
    ${done?`<p>رقم الغرفة <b dir="ltr">${r.code}</b></p>`:''}<div class="obTwo">${done?'':'<button class="obLess" data-ob="share">أرسل الدعوة</button>'}<button class="obLess" data-ob="name">غيّر لقبك</button><button class="obLess" data-ob="out">اطلع</button></div>`}`,!race.on);
   face(note);qr()
  }
  function news(d){
   if(stop.signal.aborted)return;
+  // غرفة ربع: صاحبها رجع يختار لعبة ثانية، أو الرقم أصلاً لغرفة ألعاب.
+  if(d.t==='room'&&d.party&&friends.onParty){const l=link;link=null;return friends.onParty(l,d)}
+  if(!race&&d.t==='error'&&d.go==='play'&&friends.onPlay)return friends.onPlay(asked);
   if(d.t==='room'){const was=race?.room;note='';if(!isMade(d.map))d.map='';if(race?.lost){race.lost=false;say('')}if(!race)race={on:false};race.room=d;root.classList.add('race');crewList(d);if(want){link.put('stage',{map:want});want=''}
    if(race.naming!==undefined&&mineIn(d).nick===race.naming){myNick=race.naming;friends.onNick?.(myNick);delete race.naming;race.away=false}
    if(race.away==='big'&&was&&d.players.length>was.players.length)race.away=false;
@@ -507,6 +510,6 @@ export function openObby(root,{look:wear={},stars=()=>'',muted=null,onMute=null,
  }
  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();cancelAnimationFrame(raf);card('<h2>وقفت الصورة</h2><p>سكّر الصفحة وافتحها مرة ثانية.</p>')},{signal:stop.signal});
  sound();size();if(city?.open)enterCity(lastDoor);else menu();raf=requestAnimationFrame(loop);
- return{join(code){PAL.pals();join(code)},visit(code){if(isMade(code))visit(code)},close(){link?.close();cancelAnimationFrame(raf);stop.abort();clearTimeout(hud.t);ac?.close().catch(()=>{});gl.dispose();gl.forceContextLoss();root.innerHTML='';root.className=''},
+ return{join(code){PAL.pals();join(code)},adopt(l,r){PAL.pals();link=l;l.listen(news);news(r)},visit(code){if(isMade(code))visit(code)},close(){link?.close();cancelAnimationFrame(raf);stop.abort();clearTimeout(hud.t);ac?.close().catch(()=>{});gl.dispose();gl.forceContextLoss();root.innerHTML='';root.className=''},
   test:{get world(){return w},get maker(){return mk},build(n){build(n)},get memory(){return{...gl.info.memory}},get race(){return race},get link(){return link},get pals(){return pals},get town(){return town},get held(){return held},get yaw(){return yaw},get near(){return near},door(i){openDoor(i)},aim(a){yaw=a;seat=null},play(n,pilot){load(n);card('');auto=pilot||null},pilot(p){auto=p},get info(){return{dpr,calls:gl.info.render.calls,triangles:gl.info.render.triangles,ms:slow*1000}},feet(){V.set(w.p.x,w.p.y,w.p.z).project(cam);return(1-V.y)/2*root.clientHeight},frame(sec){for(let i=0;i<sec/DT;i++){step(DT);if(i%3===0)draw(DT*3)}}}}
 }

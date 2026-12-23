@@ -1,0 +1,50 @@
+// غرفة الربع لكل الألعاب. يحتاج: wrangler dev tests/plaza-worker.mjs على 8784 مع --var RACE_FAST:20. ما يلمس الموقع المنشور.
+const assert=require('node:assert/strict'),WS=require('ws'),all=[],sleep=n=>new Promise(r=>setTimeout(r,n)),lab='party'+Date.now();
+async function check(f,ms=5000){const end=Date.now()+ms;while(Date.now()<end){if(f())return;await sleep(20)}throw Error('Timeout '+f)}
+async function connect(){const w=new WS(`ws://127.0.0.1:8784/api/race?lab=${lab}&from=home`);all.push(w);w.last={};w.log=[];w.put=(t,d={})=>w.send(JSON.stringify({t,...d}));w.on('message',m=>{const d=JSON.parse(String(m));w.last[d.t]=d;w.log.push(d)});await check(()=>w.last.hi);return w}
+const room=w=>w.last.room,me=w=>room(w).players.find(p=>p.id===room(w).me),table=w=>w.last.tables?.game,FACE={col:2,sk:9,hc:1,hd:'cat',out:'<b>'};
+const party=async(n,game)=>{const ws=await Promise.all(Array.from({length:n},connect));ws[0].put('open',{party:true,game,face:FACE});await check(()=>room(ws[0]));for(const w of ws.slice(1)){w.put('enter',{code:room(ws[0]).code,party:true,face:FACE});await check(()=>room(w))}await check(()=>ws.every(w=>room(w).players.length===n));return ws};
+const parts={
+ async timed(){
+  const [a,b,c]=await party(3,'merge');assert.equal(room(a).game,'merge');assert.deepEqual(me(a).face,{col:2,sk:0,hc:1,b:'',ey:'',hd:'cat',mo:'',hn:'',out:'',hat:'',acc:''});
+  // الضيف ما يختار ولا يبدأ، والاسم الغلط ما يمر.
+  b.put('game',{g:'run'});b.put('go');a.put('game',{g:'__proto__'});a.put('game',{g:'toString'});a.put('game',{g:7});await sleep(200);assert.equal(room(a).game,'merge');assert.equal(room(a).phase,'lobby');
+  a.put('go');await check(()=>[a,b,c].every(w=>room(w).phase==='race'));assert(room(a).seed>0&&room(a).seed===room(b).seed);assert.equal(room(a).len,4.5);
+  b.put('sc',{n:50});await sleep(150);assert(!a.last.sc,'score before the start');await sleep(3450);
+  b.put('sc',{n:50});await check(()=>a.last.sc?.n===50&&a.last.sc.i===me(b).slot);await sleep(380);b.put('sc',{n:20});await sleep(150);assert.equal(a.last.sc.n,50,'score went down');
+  b.put('fx');b.put('fx');await check(()=>c.last.fx);await sleep(100);assert.equal(c.log.filter(d=>d.t==='fx').length,1);for(const n of [-4,1.5,'9',1e9]){await sleep(360);c.put('sc',{n})}await sleep(150);assert(a.log.filter(d=>d.t==='sc'&&d.i===me(c).slot).every(d=>d.n===0));
+  a.put('sc',{n:70,f:true});await sleep(100);assert.equal(room(a).phase,'race','finished too early');
+  await sleep(1500);for(const [w,n] of [[a,90],[b,120],[c,90]])w.put('sc',{n,f:true});await check(()=>room(a).phase==='result',4000);assert.deepEqual([a,b,c].map(w=>[me(w).place,me(w).n]),[[2,90],[1,120],[2,90]]);
+  // جولة ثانية نظيفة، وواحد ما يرد: تخلص بالوقت.
+  a.put('go');await check(()=>room(b).phase==='race'&&me(b).n===0&&me(b).place===0);c.terminate();await sleep(3600);a.put('sc',{n:5});b.put('sc',{n:9});await check(()=>room(a).phase==='result',9000);assert.deepEqual([me(a).place,me(b).place],[2,1]);console.log('Timed game: same start, live scores, places, second round, silent player OK')
+ },
+ async tables(){
+  const [a,b]=await party(2,'ludo');a.put('go');await check(()=>table(a)?.kind===7&&table(b)?.kind===7);assert.equal(table(a).players.length,2);assert.equal(room(a).phase,'table');
+  const turn=()=>[a,b].find(w=>table(w).turn===table(w).i);let n=0;while(room(a).phase==='table'&&n++<30){const w=turn(),g=table(w),step=g.steps;w.put('pg',{op:'play',n:g.options.length?g.options[0]:4,turn:step});await check(()=>[a,b].every(x=>table(x).steps>step)||room(a).phase!=='table');await sleep(60)}
+  // حركة مو بدورك ما تمر، والمتأخر ينتظر.
+  const other=[a,b].find(w=>w!==turn()),steps=table(a).steps;other.put('pg',{op:'play',n:4,turn:steps});await sleep(120);assert.equal(table(a).steps,steps);
+  const late=await connect();late.put('enter',{code:room(a).code,party:true});await check(()=>late.last.tables);assert.equal(table(late),null);assert.equal(me(late).on,false);
+  // واحد طلع: لودو يكمل عنه بوت.
+  b.put('bye');await check(()=>room(a).players.length===2);await sleep(150);assert.equal(room(a).phase,'table');assert.equal(table(a).phase,'play');
+  // صاحب الغرفة يغير اللعبة وهم يلعبون: الورق مع المتأخر.
+  a.put('game',{g:'cards'});await check(()=>room(late).game==='cards'&&room(late).phase==='lobby');a.put('go',{bots:true,lv:0});await check(()=>table(late)?.kind===8);assert.equal(table(late).players.length,4);assert.equal(table(late).hand.length,5);assert(!JSON.stringify(table(late)).includes('"hand":'+JSON.stringify(table(a).hand)));
+  late.put('bye');await check(()=>room(a).phase==='lobby'&&room(a).players.length===1);a.put('go');await check(()=>a.last.error?.reason==='alone');console.log('Ludo with turns, late friend, a bot for who left, cards with bots OK');
+  // كل ألعاب الطاولة تبدأ من نفس الغرفة.
+  const [c,d]=await party(2,'');for(const [g,k,size] of [['fruit',0,2],['tune',1,2],['hide',2,2],['spy',3,3],['swap',4,2],['tag',5,2],['city',6,6]]){c.put('game',{g});await check(()=>room(d).game===g);d.last.tables=null;c.put('go');await check(()=>table(d)?.kind===k);assert.equal(table(d).players.length,size,g);c.put('stop');await check(()=>room(d).phase==='lobby');await sleep(200)}
+  // لعبة تخلص: النتيجة توصل للاثنين.
+  c.put('game',{g:'fruit'});c.put('go');await check(()=>table(c)?.kind===0&&table(c).phase==='play'&&table(d)?.phase==='play');for(const w of [c,d])for(let i=0;i<6;i++){await check(()=>table(w).players[table(w).i].score===i);w.put('pg',{op:'play',n:table(w).fruit,turn:i});await sleep(60)}
+  await check(()=>room(d).phase==='result'&&me(c).place===1&&me(d).place===1);c.put('go');await check(()=>room(d).phase==='table'&&table(d).phase==='play');console.log('All nine table games start, finish and restart in one room OK')
+ },
+ async routes(){
+  // رقم من نوع ثاني: الخدمة تقول وين.
+  const [a,b]=await party(2,'run'),jump=await connect(),city=await connect(),old=await connect(),p=await connect();jump.put('open',{maps:1});city.put('open',{city:true});await check(()=>room(jump)&&room(city));
+  for(const [w,go] of [[jump,'race'],[city,'city']]){p.last.error=null;p.put('enter',{code:room(w).code,party:true});await check(()=>p.last.error);assert.equal(p.last.error.go,go)}old.put('enter',{code:room(a).code});await check(()=>old.last.error);assert.deepEqual([old.last.error.reason,old.last.error.go],['missing','play']);
+  // من غرفة الربع لتحدي القفز وراجعين.
+  a.put('game',{g:'obby'});await check(()=>!room(b).party&&room(b).kin);old.last.error=null;old.put('enter',{code:room(a).code});await check(()=>old.last.error);const k=await connect();k.put('enter',{code:room(a).code,party:true,maps:1});await check(()=>room(k)?.players.length===3);
+  a.put('stage',{n:1});await check(()=>room(k).stage===1);a.put('go');await check(()=>room(k).phase==='race');b.put('games');await sleep(100);assert.equal(room(k).phase,'race');a.put('games');await check(()=>room(k).party&&room(k).phase==='lobby'&&room(k).game==='');
+  a.put('game',{g:'stack'});a.put('go');await check(()=>room(k).phase==='race'&&room(k).game==='stack');
+  // انقطع ورجع بنص اللعب، وصاحب الغرفة يطلّع واحد.
+  const sid=room(k).sid;k.terminate();await check(()=>room(a).players.some(x=>x.off));const back=await connect();back.put('resume',{sid});await check(()=>room(back)?.phase==='race'&&me(back).on);a.put('remove',{id:room(back).me});await check(()=>back.last.end?.reason==='removed');console.log('Numbers of other rooms are routed, jump game and back, reconnect and removal OK')
+ }
+};
+(async()=>{const names=process.argv[2]?[process.argv[2]]:Object.keys(parts);await Promise.all(names.map(n=>parts[n]()));all.forEach(w=>w.terminate());process.exit(0)})().catch(e=>{console.error(e.message.slice(0,500));process.exit(1)});

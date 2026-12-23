@@ -47,7 +47,7 @@ const live=process.argv.includes('--live-test'),base='https://slime-giants.pages
   await p.waitForSelector('.pgEnd');await p.tap(level(0));await p.tap(start(2));await p.waitForSelector('.paintHand');
   assert.match(await p.innerText('.botBadge'),/سهل/);
   await p.tap('#sqBack');await p.waitForSelector('.pgList');await shot(p,'menu');
-  assert.equal(await p.locator('.pgList button').count(),9);
+  assert.equal(await p.locator('.pgList [data-pg=make]').count(),9);
   console.log('Solo link, game, replay, game menu, small phone OK, turns',steps);
   await p.goto(base+'#colors');await p.reload();await p.waitForSelector('.botMenu');assert.equal(await p.getAttribute(level(0),'aria-pressed'),'true');
   await p.close();
