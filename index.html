@@ -586,6 +586,7 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
 .arcQ{display:flex;justify-content:center;gap:12px;font-size:clamp(40px,13vw,62px);font-weight:800;line-height:1.3;background:#2b1650;border-radius:24px;padding:14px 6px}.arcA{display:grid;grid-template-columns:1fr 1fr;gap:11px}.arcA button{min-height:86px;border-radius:22px;background:var(--c);color:#24103d;font-size:36px;font-weight:800;box-shadow:0 5px #12082a}
 .arcA .ok{outline:5px solid #fff}.arcA .no{opacity:.35}.arcCheer{min-height:28px;font-weight:800;color:#ffe26a}.pgWith{margin-top:6px}
 @media(max-width:359px){#arcade .gems{display:none}.trTiles b{font-size:13px}.trTiles small{font-size:11px}#hub .fastLane button{font-size:16px;min-height:78px}}
+#ownerAsks{display:block;max-width:560px;margin:10px auto 0;width:calc(100% - 28px);text-align:center;padding:11px;border-radius:16px;background:#38205e;border:1px solid #ffd97a;color:#ffe9b0;font-weight:800;text-decoration:none}#ownerAsks[hidden]{display:none}#ownerAsks.hot{background:#ffd23f;color:#2b1240}
 /* One small board of places on the home; the same eight on phones and tablets */
 #hubMore{max-width:985px;margin:14px auto 0;padding:0 14px;display:grid;gap:12px}
 #hubMore h2{font-size:21px;color:var(--sun)}
@@ -886,6 +887,7 @@ button[data-phone-guide]{display:block;margin:0 auto;color:#aaeedf;font-size:15p
 <section id="hub" class="scr">
   <header class="bar"><div class="brand">سلايم العمالقة</div><button class="mechip" data-go="me" aria-label="صفحتي"><i id="meDot"></i><span id="meName"></span></button><claude-people></claude-people><claude-share></claude-share><div class="gems" data-gems>0</div><div class="coins" data-coins>0</div></header>
   <button id="syncHub" hidden data-sync-now data-sync-status></button>
+  <a id="ownerAsks" href="/admin#asks" hidden></a>
 <section class="launchPad" aria-label="الرئيسية">
  <div class="newHero"><svg class="dashArt" aria-hidden="true" viewBox="0 0 222 170" fill="none" xmlns="http://www.w3.org/2000/svg">
  <defs><linearGradient id="mintHub" x2="0" y2="1"><stop stop-color="#9dffe4"/><stop offset=".65" stop-color="#37e3ba"/><stop offset="1" stop-color="#16abbd"/></linearGradient><linearGradient id="capHub" x2="0" y2="1"><stop stop-color="#fff386"/><stop offset="1" stop-color="#ff982f"/></linearGradient></defs>
@@ -3663,6 +3665,8 @@ function refreshPanel(id){
   const next=area.querySelector('#eventCode');if(next&&value)next.value=value;
   if(focused)next?.focus({preventScroll:true});if(opened&&area.querySelector('details'))area.querySelector('details').open=true
  }
+ if(id===AID&&cur==='hub')treasureLine();
+ if(id===AID&&cur==='world'&&islandPage==='treasure'&&trTab==='pay')worldRender()
 }
 async function loadPanel(id,force=false){
  const code=secretOf(id),st=loadSave(id);
@@ -3726,22 +3730,26 @@ function receiptRoute(){
  else if(location.hash==='#login'){history.replaceState(null,'',location.pathname);easyDialog()}
  else if(location.hash==='#email'){history.replaceState(null,'',location.pathname);parentDialog(false)}
 }
+function takeGift(id,g){
+ if(!g)return;
+ if(AID!==id||S.delivered?.includes(g.id)||!secretOf(id)||syncLabel(id)!==syncedText)return flash('ثواني يخلص الحفظ وجرّب مرة ثانية');
+ const st=JSON.parse(JSON.stringify(S)),ask=panels.get(id)?.ask,paid=ask?.id===g.id&&{d:Date.now(),f:3,w:ask.why,c:g.coins,g:g.gems};
+ st.delivered=[...(Array.isArray(st.delivered)?st.delivered:[]),g.id];
+ const parts=addGiftContents(st,g);if(paid&&st.tr)st.tr.pu=[paid,...(Array.isArray(st.tr.pu)?st.tr.pu:[])].slice(0,20);
+ try{persistReward(st)}catch{return flash('تعذّر الحفظ، حدّث الصفحة وجرّب مرة ثانية')}
+ if(cur==='hub')treasureLine();if(cur==='world')worldRender();
+ if(paid)return topupShow(paid);
+ sound('win');govShow('<h2>وصلت هديتك!</h2><p>'+esc(parts.join(' · '))+'</p><button class="big" data-close>حلو!</button>')
+}
 async function gameInbox(){
- const id=AID;await loadPanel(id,true);if(AID!==id||cur!=='me')return;
+ const id=AID,from=cur;await loadPanel(id,true);if(AID!==id||cur!==from)return;
  const inbox=panels.get(id)?.gifts;
  const list=inbox?.filter(g=>!S.delivered?.includes(g.id))||[];
  govShow(`<h2>صندوق الهدايا</h2><p>${list.length?'هداياك الخاصة · '+esc(S.name):inbox?'ما عندك هدايا جديدة.':'تأكد من المزامنة والاتصال وجرب مرة ثانية.'}</p><div id="giftList"></div><button class="ghost" data-close>تم</button>`);
  const titles={wavelet:'لبس بحّار اللؤلؤ',flower:'تاج ورد',jelly:'سلايم غيمة الفجر',shoes:'حذاء القطوة',drill:'الحفارة',royal:'طقم الأميرة',galaxy:'طقم المجرة',moves:'كل الحركات'};
  for(const g of list){
   const b=document.createElement('button');b.className='big';b.textContent='استلم · '+[g.coins&&g.coins+' ذهب',g.gems&&g.gems+' جواهر',...g.extras.split(',').map(k=>titles[k])].filter(Boolean).join(' · ');
-  b.onclick=()=>{
-   if(AID!==id||S.delivered?.includes(g.id)||!secretOf(id)||syncLabel(id)!==syncedText)return flash('زامن الحساب أول');
-   const st=JSON.parse(JSON.stringify(S));
-   st.delivered=[...(Array.isArray(st.delivered)?st.delivered:[]),g.id];
-   const parts=addGiftContents(st,g);
-   try{persistReward(st)}catch{return flash('تعذّر الحفظ، حدّث الصفحة وجرّب مرة ثانية')}
-   sound('win');govShow('<h2>وصلت هديتك!</h2><p>'+esc(parts.join(' · '))+'</p><button class="big" data-close>حلو!</button>')
-  };
+  b.onclick=()=>takeGift(id,g);
   $('#giftList').append(b)
  }
 }
@@ -3908,7 +3916,6 @@ function sceneLoop(cv,draw){
 const TR=(()=>{
  const MIN=6e4,HOUR=36e5,DAY=864e5,BAG=30;
  const day=t=>Math.floor((t+3*HOUR)/DAY),week=t=>Math.floor((day(t)+4)/7),weekend=t=>(day(t)+4)%7>4;
- const payWeek=t=>Math.floor((day(t)-1)/7),nextPay=t=>((payWeek(t)+1)*7+1)*DAY-3*HOUR;
  const season=t=>Math.floor((week(t)-1)/4),look=s=>(s+3)%4,theme=t=>look(season(t)),seasonEnd=t=>((season(t)+1)*28+3)*DAY-3*HOUR;
  const SLOT=4*HOUR,slot=t=>Math.floor((t+3*HOUR)/SLOT),slotEnd=t=>(slot(t)+1)*SLOT-3*HOUR;
  const starSlot=t=>Math.floor((t+3*HOUR)/(3*HOUR)),starEnd=t=>starSlot(t)*3*HOUR;
@@ -3941,7 +3948,8 @@ const TR=(()=>{
   for(const q of T.in)if(q.at-now>eggs[q.k].ms)q.at=now+eggs[q.k].ms; // the device clock moved back
   T.cr=beasts.map((_,i)=>n0(T.cr?.[i],2));
   if(!(Number.isInteger(T.bud)&&T.cr[T.bud]))T.bud=-1;
-  for(const k of ['ad','we','sc','mb','arc','pa'])if(!T[k]||typeof T[k]!=='object'||Array.isArray(T[k]))T[k]={};
+  delete T.pa;delete T.pf;delete T.pinNew; // the old allowance and parent code are gone
+  for(const k of ['ad','we','sc','mb','arc'])if(!T[k]||typeof T[k]!=='object'||Array.isArray(T[k]))T[k]={};
   T.pu=(Array.isArray(T.pu)?T.pu:[]).slice(0,20);
   const s=season(now);T.late=Array.isArray(T.late)?T.late:[];
   if(T.sn!==s){ // unclaimed prizes of the finished season are kept for the player
@@ -4004,7 +4012,7 @@ const TR=(()=>{
   let bonus=null;if(id===daily(now)&&T.dc!==d&&(levels.includes(id)?fresh:stars>=2)){T.dc=d;bonus={c:30,g:1,e:0};a.p+=act(T,'daily',now).p}
   return {...a,c,best,fresh,bonus}
  }
- return {MIN,HOUR,day,week,weekend,payWeek,nextPay,season,theme,seasonEnd,slot,slotEnd,starSlot,starEnd,eggs,beasts,wear,themes,road,STEP,STEPS,stamps,clean,act,stageEgg,nest,hatch,star,orders,order,offers,daily,arcade,levels,games,EVERY}
+ return {MIN,HOUR,day,week,weekend,season,theme,seasonEnd,slot,slotEnd,starSlot,starEnd,eggs,beasts,wear,themes,road,STEP,STEPS,stamps,clean,act,stageEgg,nest,hatch,star,orders,order,offers,daily,arcade,levels,games,EVERY}
 })();
 /* treasure-rules:end */
 
@@ -4402,7 +4410,7 @@ function treasureLine(){
  const prize=T.got<TR.STEPS&&T.pts>=(T.got+1)*TR.STEP||T.late.length,stamp=T.sc.d!==TR.day(now),due=TR.orders(T,S.done),star=T.fs!==TR.starSlot(now);
  const jobs=tasksNow().filter(t=>!t.taken&&t.n>=t.goal).length;
  const tile=(tab,icon,title,sub,hot)=>`<button data-tr="open-${tab}" class="${hot?'hot':''}">${icon}<b>${title}</b><small>${sub}</small></button>`;
- box.innerHTML=(due?`<button class="orderLine" data-tr="order"><canvas id="orderPic"></canvas><span><b>${TR.order(T).who} ${due>1?'وغيره ينتظرون':'ينتظر'} سلايم ${TYPES[TR.order(T).t]}</b><small>50 ذهب + جوهرتين + بيضة زرقاء</small></span><i>سوّه</i></button>`:'')+
+ box.innerHTML=(newGifts().length?'<button class="fallStar" data-tr="gifts">🎁 وصلتك هدية! استلمها</button>':'')+(due?`<button class="orderLine" data-tr="order"><canvas id="orderPic"></canvas><span><b>${TR.order(T).who} ${due>1?'وغيره ينتظرون':'ينتظر'} سلايم ${TYPES[TR.order(T).t]}</b><small>50 ذهب + جوهرتين + بيضة زرقاء</small></span><i>سوّه</i></button>`:'')+
   `<div class="trTiles">${tile('eggs','<canvas id="eggPic"></canvas>',ready?'افقس بيضتك!':'البيض',ready?'جاهزة الحين':next?until(next.at):T.eg.length?'عندك '+digits(T.eg.length):'اكسب بيضة',ready||T.eg.length&&T.in.length<3)}${
   tile('road','<i class="trI">🏆</i>',prize?'جائزة تنتظرك':'درب الجوائز',digits(Math.min(TR.STEPS,Math.floor(T.pts/TR.STEP)))+' من '+digits(TR.STEPS),prize||stamp)}${
   tile('trader','<i class="trI">🛍️</i>','التاجر',until(TR.slotEnd(now)))}<button data-isle="quests" id="questBadge" class="${jobs?'hot':''}"><i class="trI">${jobs?'🎁':'✅'}</i><b>${jobs?'مكافآتك':'مهماتي'}</b><small>${jobs?digits(jobs)+' جاهزة':'اليوم'}</small></button></div>`+
@@ -4412,8 +4420,8 @@ function treasureLine(){
 }
 const orderSample=t=>({t,c:PVD.map(k=>IT[k].c)[RCP.findIndex(r=>r.t===t)%6]||'#5ef0bf',g:[],a:t==='clear'?.62:1,seed:7,w:0,gl:1});
 function hubTreasure(){
- const T=trData(),pay=settling?null:payday();treasureLine();if(settling)return;
- if(pay&&!$('#gov').classList.contains('on'))return topupShow(pay);
+ const T=trData();treasureLine();ownerAsks();if(settling)return;
+ if(panels.get(AID)?.ask?.state===0)loadPanel(AID);
  if(T.late.length&&!$('#gov').classList.contains('on')){const got=T.late.splice(0).flatMap(give);save();coinsUI();govShow(`<h2>موسم جديد بدا!</h2><p>جوائزك اللي ما استلمتها من الموسم اللي راح انحفظت لك:</p><p class="trNews">${got.join('<br>')}</p><button class="big" data-close>حلو!</button>`)}
 }
 
@@ -4467,7 +4475,7 @@ function traderTab(T,now){
 }
 
 /* شحن الرصيد: هدية داخل اللعبة من الأهل. ما فيه دفع ولا بطاقات حقيقية. */
-const payPacks=[[100,0],[300,0],[1000,0],[0,5],[0,15],[0,40]],payWhy=['ترتيب الغرفة','شطارة بالدراسة','حفظ قرآن','مساعدة بالبيت','نوم بدري','هدية حب'],payFrom=['بابا','ماما','العائلة'];
+const payPacks=[[100,0],[300,0],[1000,0],[0,5],[0,15],[0,40]],payWhy=['ترتيب الغرفة','شطارة بالدراسة','حفظ قرآن','مساعدة بالبيت','نوم بدري','مناسبة حلوة'],payFrom=['بابا','ماما','العائلة','مؤسس اللعبة'];
 const packName=([c,g])=>c?digits(c)+' ذهب':digits(g)+(g>10?' جوهرة':' جواهر');
 function wishInfo(){const k=S.tr?.wish;if(typeof k!=='string'||!/^[ohae]:[a-z]+$/.test(k)||!itemOf(k)||owns(k))return null;const it=itemOf(k),gem=!!it.gp,cost=it.gp||it.p;return cost?{k,it,gem,cost,have:gem?S.gems:S.coins}:null}
 function makeWish(k){
@@ -4475,73 +4483,60 @@ function makeWish(k){
  if(cur==='closet')renderCloset();else if(cur==='world')worldRender();
  flash(S.tr.wish?'حطيناها أمنيتك! تلقاها في كنوزي · الشحن':'شلنا الأمنية')
 }
-function payTab(T){
- const w=wishInfo(),a=T.pa;
- return `<section class="payCard"><small>رصيد اللعب</small><b>${esc(S.name||'')}</b><div><span>🪙 ${digits(S.coins)}</span><span>💎 ${digits(S.gems)}</span></div><small>عملات لعب فقط، ما تنشرى بفلوس حقيقية</small></section>
- ${w?`<section class="wish"><h3>♥ أمنيتي</h3><canvas data-pic="${picOf(w.k)}"></canvas><b>${w.it.n}</b><progress max="${w.cost}" value="${Math.min(w.have,w.cost)}"></progress><small>${w.have>=w.cost?'رصيدك يكفي! اشترها من الخزانة':`معاك ${digits(w.have)} من ${digits(w.cost)} ${w.gem?'جوهرة':'ذهب'}`}</small>${w.have>=w.cost?goIsland('closet','روح الخزانة'):'<button class="big" data-tr="ask-wish">اطلبها من أهلك</button>'}</section>`:`<section><h3>♡ شنو تتمنى؟</h3><p>إذا عجبك لبس بالخزانة وما يكفي رصيدك، اضغط «أبيها». نحسب لك كم باقي، وتقدر تطلبها من أهلك.</p>${goIsland('closet','اختار من الخزانة')}</section>`}
- <section><h3>اطلب شحن</h3><small>اختار كم تبي، وأهلك يوافقون برمزهم على هالجهاز. أو أرسل لهم الطلب.</small><div class="packs">${payPacks.map((p,i)=>`<button data-tr="ask-${i}"><b>${packName(p)}</b></button>`).join('')}</div></section>
- <section><h3>المصروف الأسبوعي</h3><p>${a.c||a.g?`كل يوم جمعة ينزل لك ${[a.c&&digits(a.c)+' ذهب',a.g&&digits(a.g)+' جواهر'].filter(Boolean).join(' و')} من ${esc(payFrom[a.f]||'العائلة')}. الجاي بعد ${until(TR.nextPay(Date.now()))}`:'أهلك يقدرون يحددون لك مصروف لعب ينزل كل يوم جمعة.'}</p></section>
- <section><h3>للأهل</h3><p>اشحنوا الرصيد مكافأة على شي حلو سواه الطفل، أو اشتروا أمنيته، أو حددوا مصروف أسبوعي. كلها مجانية داخل اللعبة.</p><button class="ghost" data-tr="parent">🔒 افتح قسم الأهل</button></section>
- ${T.pu.length?`<section><h3>آخر الشحنات</h3>${T.pu.slice(0,8).map(p=>`<p class="lineup"><b>${p.k&&itemOf(String(p.k))?itemOf(p.k).n:packName([num(p.c),num(p.g)])}</b><small>${esc(payFrom[p.f]||'العائلة')} · ${esc(payWhy[p.w]||'مصروف الأسبوع')} · ${fmtD(p.d)}</small></p>`).join('')}</section>`:''}`
+// Nobody can add coins on this device: the player asks, and only the founder's dashboard can approve.
+const newGifts=()=>(panels.get(AID)?.gifts||[]).filter(g=>!S.delivered?.includes(g.id));
+const askDay=a=>TR.day(a.created*1000);
+const canAsk=()=>{const m=panels.get(AID);return !!(m&&secretOf(AID)&&(!m.ask||m.ask.state&&askDay(m.ask)<TR.day(Date.now())))};
+function askBox(){
+ const m=panels.get(AID),a=m?.ask,box=body=>`<section class="askBox"><h3>👑 اطلب شحن</h3>${body}</section>`;
+ if(!secretOf(AID))return box('<p>مؤسس اللعبة هو اللي يوافق على الشحن. عشان يوصله طلبك، فعّل الحفظ السحابي من صفحتك مع أهلك.</p><button class="ghost" data-go="me">روح صفحتي</button>');
+ if(!m)return box('<p>نتأكد من طلبك… إذا طوّلنا تأكد من الاتصال.</p><button class="ghost" data-tr="tab-pay">حدّث</button>');
+ const what=a&&packName([a.coins,a.gems]);
+ if(a?.state===1&&newGifts().some(g=>g.id===a.id))return box(`<p class="trNews">وافق لك مؤسس اللعبة!</p><button class="big" data-tr="take">استلم ${what}</button>`);
+ if(a&&!a.state)return box(`<p class="trNews">⏳ طلبك وصل: ${what}</p><p>ننتظر موافقة مؤسس اللعبة. أول ما يوافق يطلع لك زر الاستلام بالرئيسية.</p><small>رقمك باللعبة: <b dir="ltr">${esc(m.player)}</b></small><button class="ghost" data-tr="tab-pay">شوف وصل الرد؟</button>`);
+ if(!canAsk())return box(`<p>${a.state===1?`وافق لك اليوم على ${what} 🎉`:'مو هالمرة. لا تزعل، جمّع من البيض والدرب والنجوم.'}</p><small>تقدر تطلب مرة ثانية بعد ${until((TR.day(Date.now())+1)*864e5-3*TR.HOUR)}</small>`);
+ return box(`<small>اختار كم تبي، والطلب يوصل لمؤسس اللعبة. طلب واحد باليوم.</small><div class="packs">${payPacks.map((p,i)=>`<button data-tr="ask-${i}"><b>${packName(p)}</b></button>`).join('')}</div>`)
 }
-function payday(){
- const T=trData(),a=T.pa,w=TR.payWeek(Date.now());if(!(a.c||a.g)||!(w>num(a.w)))return null;
- a.w=w;const p={c:num(a.c,1000),g:num(a.g,50),f:num(a.f,2),w:-1,d:Date.now()};S.coins+=p.c;S.gems+=p.g;T.pu.unshift(p);T.pu.length=Math.min(20,T.pu.length);save();coinsUI();return p
+function payTab(T){
+ const w=wishInfo();
+ return `<section class="payCard"><small>رصيد اللعب</small><b>${esc(S.name||'')}</b><div><span>🪙 ${digits(S.coins)}</span><span>💎 ${digits(S.gems)}</span></div><small>عملات لعب فقط، ما تنشرى بفلوس حقيقية</small></section>
+ ${askBox()}
+ ${w?`<section class="wish"><h3>♥ أمنيتي</h3><canvas data-pic="${picOf(w.k)}"></canvas><b>${w.it.n}</b><progress max="${w.cost}" value="${Math.min(w.have,w.cost)}"></progress><small>${w.have>=w.cost?'رصيدك يكفي! اشترها من الخزانة':`معاك ${digits(w.have)} من ${digits(w.cost)} ${w.gem?'جوهرة':'ذهب'}`}</small>${w.have>=w.cost?goIsland('closet','روح الخزانة'):canAsk()?'<button class="big" data-tr="ask-wish">اطلب الباقي من المؤسس</button>':''}</section>`:`<section><h3>♡ شنو تتمنى؟</h3><p>إذا عجبك لبس بالخزانة وما يكفي رصيدك، اضغط «أبيها». نحسب لك كم باقي، وتقدر تطلب الباقي.</p>${goIsland('closet','اختار من الخزانة')}</section>`}
+ <section><h3>شلون أجمع بروحي؟</h3><p>العب المراحل وألعاب النجوم، افقس البيض، اختم كل يوم، وافتح صندوق النجوم المجاني.</p><button class="ghost" data-tr="tab-road">شوف درب الجوائز</button></section>
+ ${T.pu.length?`<section><h3>آخر الشحنات</h3>${T.pu.slice(0,8).map(p=>`<p class="lineup"><b>${p.k&&itemOf(String(p.k))?itemOf(p.k).n:packName([num(p.c),num(p.g)])}</b><small>${esc(payFrom[p.f]||'العائلة')} · ${esc(payWhy[p.w]||'مصروف الأسبوع')} · ${fmtD(p.d)}</small></p>`).join('')}</section>`:''}`
 }
 function topupShow(p){
  sound('win');
- govShow(`<div class="payCard drop"><small>${p.w<0?'مصروف الأسبوع':'شحن رصيد'} من ${payFrom[p.f]}</small>${p.k?`<canvas id="payPic"></canvas><b>${itemOf(p.k).n}</b>`:`<b class="payBig">+${packName([p.c,p.g])}</b>`}${p.c&&p.g?`<b>+${packName([0,p.g])}</b>`:''}<small>${p.w<0?'يوم الجمعة صار أحلى':'عشان '+payWhy[p.w]}</small></div><h2>${p.k?payFrom[p.f]+' '+(p.f===0?'اشترى':'اشترت')+' لك أمنيتك!':'وصلك شحن!'}</h2><button class="big" ${p.k?'data-go="closet"':'data-close'}>${p.k?'روح البسها':'شكرًا!'}</button>`);
- if(p.k)avatar($('#payPic'),myCol(),p.k[0]==='e'?S.look:lookWith(p.k))
-}
-/* Parent code: stays on this device as a salted hash. It protects play coins only. */
-const PKEY='sg-parent-code';
-const codeHash=async(salt,pin)=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('slime-parent:'+salt+':'+pin))),b=>b.toString(16).padStart(2,'0')).join('');
-let pinTry=0,pinHold=0;
-function parentGate(then,reset=false){
- let saved=null;try{saved=JSON.parse(localStorage.getItem(PKEY)||'null')}catch{}
- if(saved?.h&&!reset){
-  govShow(`<h2>🔒 رمز الأهل</h2><p>هذا القسم لولي الأمر.</p>${pinIn('parPin')}<p id="parMsg" role="status"></p><button class="big" id="parGo">افتح</button><button class="link" id="parLost">نسيت الرمز</button><button class="ghost" data-close>رجوع</button>`);
-  $('#parLost').onclick=()=>parentGate(then,true);
-  $('#parGo').onclick=async()=>{
-   if(Date.now()<pinHold)return $('#parMsg').textContent='انتظر دقيقة وجرّب مرة ثانية';
-   if(await codeHash(saved.s,latinDigits($('#parPin').value))===saved.h){pinTry=0;return then()}
-   $('#parPin').value='';if(++pinTry>=5){pinTry=0;pinHold=Date.now()+60000}$('#parMsg').textContent='الرمز مو صحيح'
-  };return
- }
- const x=13+Math.floor(Math.random()*7),y=6+Math.floor(Math.random()*4);
- govShow(`<h2>${reset?'رمز جديد للأهل':'رمز الأهل لأول مرة'}</h2><p>للكبار فقط: كم ناتج ${digits(x)} × ${digits(y)}؟</p><input class="inp" id="parSum" inputmode="numeric" maxlength="4" autocomplete="off" dir="ltr" style="text-align:center"><p>اختاروا رمز من 4 أرقام غير رقم الطفل السري</p>${pinIn('parNew')}<p id="parMsg" role="status"></p><button class="big" id="parSave">احفظ الرمز وافتح</button><button class="ghost" data-close>رجوع</button><small class="mut">الرمز ينحفظ على هالجهاز بس.</small>`);
- $('#parSave').onclick=async()=>{
-  const pin=latinDigits($('#parNew').value);
-  if(+latinDigits($('#parSum').value)!==x*y)return $('#parMsg').textContent='الناتج مو صحيح';
-  if(!/^\d{4}$/.test(pin))return $('#parMsg').textContent='الرمز لازم يكون 4 أرقام';
-  const s=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,'0')).join('');
-  try{localStorage.setItem(PKEY,JSON.stringify({s,h:await codeHash(s,pin)}))}catch{return $('#parMsg').textContent='ما قدرنا نحفظ الرمز على هالجهاز'}
-  if(reset){trData();S.tr.pinNew=Date.now();save()}then()
- }
-}
-function parentPanel(ask=-1){
- const T=trData(),w=wishInfo(),id=AID,st={f:num(T.pf,2),w:0,p:ask>=0?ask:1};if(ask==='wish'&&w)st.p='wish';
- const draw=()=>{
-  const chips=(key,list,cur)=>`<div class="payChips">${list.map((n,i)=>`<button data-pay="${key}-${i}" aria-pressed="${i===cur}">${n}</button>`).join('')}</div>`;
-  govShow(`<h2>قسم الأهل · ${esc(S.name||'')}</h2><p class="mut">شحن داخل اللعبة، بدون أي فلوس حقيقية.</p>${T.pinNew?`<p class="mut">آخر تغيير للرمز: ${fmtD(T.pinNew)}</p>`:''}<b>منو يشحن؟</b>${chips('f',payFrom,st.f)}<b>عشان شنو؟</b>${chips('w',payWhy,st.w)}<b>كم؟</b><div class="packs">${w?`<button data-pay="p-wish" aria-pressed="${st.p==='wish'}" class="wide">♥ ${w.it.n}</button>`:''}${payPacks.map((p,i)=>`<button data-pay="p-${i}" aria-pressed="${st.p===i}">${packName(p)}</button>`).join('')}</div>
-  <button class="big" id="payGo">${st.p==='wish'?'اشتروا الأمنية':'اشحن '+packName(payPacks[st.p])}</button>
-  <label class="mut">مصروف كل جمعة <select class="inp" id="payWeek">${[[0,0],[50,0],[100,2],[200,5]].map(([c,g])=>`<option value="${c}-${g}" ${num(T.pa.c)===c?'selected':''}>${c?digits(c)+' ذهب'+(g?' + '+digits(g)+' جواهر':''):'بدون'}</option>`).join('')}</select></label><button class="ghost" data-close>تم</button>`);
-  $('#gov .card').onclick=e=>{const b=e.target.closest('[data-pay]');if(!b)return;const [k,v]=b.dataset.pay.split('-');st[k]=v==='wish'?v:+v;const y=$('#gov').scrollTop;draw();$('#gov').scrollTop=y};
-  $('#payWeek').onchange=e=>{if(AID!==id)return;const [c,g]=e.target.value.split('-').map(Number);trData().pa={c,g,f:st.f,w:TR.payWeek(Date.now())};save();flash(c?'تم! ينزل كل يوم جمعة':'وقفنا المصروف');if(cur==='world')worldRender()};
-  $('#payGo').onclick=()=>{
-   if(AID!==id)return;const D=trData(),p={d:Date.now(),f:st.f,w:st.w,c:0,g:0};D.pf=st.f;
-   if(st.p==='wish'){const q=wishInfo();if(!q)return flash('الأمنية موجودة عنده');S.own[q.k]=1;D.wish='';p.k=q.k}
-   else{[p.c,p.g]=payPacks[st.p];S.coins+=p.c;S.gems+=p.g}
-   D.pu.unshift(p);D.pu.length=Math.min(20,D.pu.length);save();coinsUI();if(cur==='world')worldRender();topupShow(p)
-  }
- };draw()
+ govShow(`<div class="payCard drop"><small>شحن من مؤسس اللعبة 👑</small><b class="payBig">+${packName([p.c,p.g])}</b><small>عشان ${payWhy[p.w]||payWhy[5]}</small></div><h2>وصلك شحن!</h2><button class="big" data-close>شكرًا!</button>`)
 }
 function askTopup(what){
- const w=wishInfo(),thing=what==='wish'?w?.it.n:packName(payPacks[what]);if(!thing)return;
- const player=panels.get(AID)?.player,text=`ممكن تشحنون لي ${thing} في سلايم العمالقة؟ 🎮`+(player?` رقمي باللعبة ${player}`:'');
- govShow(`<h2>طلبك: ${thing}</h2><p>نادِ أحد من أهلك عشان يوافق برمزه، أو أرسل له الطلب.</p><button class="big" id="askNow">أهلي معاي الحين</button><button class="ghost" id="askSend">أرسل الطلب</button><button class="link" data-close>رجوع</button>`);
- $('#askNow').onclick=()=>parentGate(()=>parentPanel(what));
- $('#askSend').onclick=async()=>{try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);flash('نسخنا الطلب، الصقه لأهلك')}}catch(e){if(e?.name!=='AbortError')flash('ما قدرنا نرسل الطلب، نادِ أهلك')}}
+ const w=wishInfo(),left=w?w.cost-w.have:0,need=what==='wish'?left>0&&(w.gem?[0,left]:[left,0]):payPacks[what];if(!need||!canAsk())return;
+ const id=AID,op=crypto.randomUUID().replaceAll('-','');let why=0;
+ govShow(`<h2>تبي ${packName(need)}؟</h2>${what==='wish'?`<p>عشان تكمّل «${w.it.n}»</p>`:''}<b>شنو سويت عشان تستاهلها؟</b><div class="payChips">${payWhy.map((n,i)=>`<button data-why="${i}" aria-pressed="${!i}">${n}</button>`).join('')}</div><button class="big" id="askSend">أرسل للمؤسس 👑</button><small class="mut">يوصله رقمك باللعبة وطلبك، بدون اسمك.</small><button class="link" data-close>رجوع</button>`);
+ $('#gov .payChips').onclick=e=>{const b=e.target.closest('[data-why]');if(!b)return;why=+b.dataset.why;$('#gov').querySelectorAll('[data-why]').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+ $('#askSend').onclick=async e=>{
+  const b=e.currentTarget;b.disabled=true;
+  try{
+   const {auth}=await vaultKeys(secretOf(id)),r=await vaultCall('ask',auth,{op,coins:need[0],gems:need[1],why,wish:what==='wish'});
+   const m=panels.get(id);if(m)m.ask=r.ask;if(AID!==id)return;
+   sound('bell');if(b.isConnected)govShow('<h2>وصل طلبك! 👑</h2><p>أول ما يوافق مؤسس اللعبة يطلع لك زر الاستلام بالرئيسية.</p><button class="big" data-close>تمام</button>');if(cur==='world')worldRender()
+  }catch(x){
+   if(AID!==id)return;b.disabled=false;
+   if(x?.message==='409'){$('#gov').classList.remove('on');loadPanel(id,true);return flash('عندك طلب اليوم')}
+   flash('ما وصل الطلب، تأكد من الاتصال وجرّب مرة ثانية')
+  }
+ }
+}
+// Shown only in a browser the dashboard marked as the founder's. The server checks the device on every call.
+let ownerAt=0;try{localStorage.removeItem('sg-parent-code')}catch{}
+async function ownerAsks(){
+ let mine=false;try{mine=localStorage.getItem('sg-owner')==='1'}catch{}
+ if(!cloudSite||!mine||Date.now()-ownerAt<30000)return;ownerAt=Date.now();
+ try{
+  const r=await fetch('/api/asks',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',cache:'no-store'});
+  if(r.status===403){localStorage.removeItem('sg-owner');$('#ownerAsks').hidden=true}
+  if(r.ok){const n=(await r.json()).asks.length;$('#ownerAsks').hidden=false;$('#ownerAsks').textContent=n?`👑 طلبات شحن تنتظر موافقتك: ${n}`:'👑 طلبات الشحن: ما فيه جديد';$('#ownerAsks').classList.toggle('hot',!!n)}
+ }catch{}
 }
 function openOrder(){
  const o=TR.order(trData()),i=RCP.findIndex(r=>r.t===o.t),rc=RCP[i],ing=rc.r.map(rcPick),miss=ing.filter(x=>!x.own),cost=miss.reduce((a,x)=>a+IT[x.id].p,0);
@@ -4566,10 +4561,10 @@ function hatchShow(h){
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-tr]');if(!b||b.disabled||!S||!AID)return;
  const [k,v]=b.dataset.tr.split('-'),n=+v,T=trData(),now=Date.now();
- if(k==='open'){trTab=v;return islandOpen('treasure')}
- if(k==='tab'){trTab=v;return worldRender()}
+ if(k==='open'||k==='tab'){trTab=v;if(v==='pay')loadPanel(AID,true);return k==='open'?islandOpen('treasure'):worldRender()}
  if(k==='order')return openOrder();
- if(k==='parent')return parentGate(()=>parentPanel());
+ if(k==='take')return takeGift(AID,newGifts().find(g=>g.id===panels.get(AID)?.ask?.id));
+ if(k==='gifts')return gameInbox();
  if(k==='ask')return askTopup(v==='wish'?v:n);
  if(k==='star'){
   if(T.fs===TR.starSlot(now))return;T.fs=TR.starSlot(now);const got=give(TR.star());save();coinsUI();sound('bell');treasureLine();

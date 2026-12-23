@@ -35,8 +35,8 @@ const live=process.argv[2]==='--live-test',url='https://slime-giants.pages.dev/'
  await d.evaluate(()=>__sg.show('shop'));await d.click('#boxInfo');await d.click('#openBox');await d.click('#gov [data-close]');await ready(d,2);
  const saved=p=>p.evaluate(()=>JSON.parse(localStorage.getItem('slime-giants-v1:'+JSON.parse(localStorage.getItem('slime-giants-accounts')).last)));
  await a.reload({waitUntil:'domcontentloaded'});await a.waitForSelector('#hub.on');await ready(a,2);assert.deepEqual(await saved(a),await saved(d));console.log('opens on the home, other device reward retrieved');
- // The first device returns after a while: customers and pocket money are due, but a newer save is in the cloud.
- await a.evaluate(()=>{const k='slime-giants-v1:'+JSON.parse(localStorage.getItem('slime-giants-accounts')).last,s=JSON.parse(localStorage.getItem(k));s.shop.next=1;s.tr={...s.tr,pa:{c:100,g:1,f:0,w:0}};localStorage.setItem(k,JSON.stringify(s))});
+ // The first device returns after a while: customers are due, but a newer save is in the cloud.
+ await a.evaluate(()=>{const k='slime-giants-v1:'+JSON.parse(localStorage.getItem('slime-giants-accounts')).last,s=JSON.parse(localStorage.getItem(k));s.shop.next=1;localStorage.setItem(k,JSON.stringify(s))});
  await d.evaluate(()=>{__sg.S.coins=4321;__sg.show('me')});await edit(d,'test-qa');await ready(d,3);
  await a.route('**/api/cloud/*',async r=>{await new Promise(k=>setTimeout(k,900));return r.fallback()});
  await a.reload({waitUntil:'domcontentloaded'});await a.waitForSelector('#hub.on');await a.waitForTimeout(300);

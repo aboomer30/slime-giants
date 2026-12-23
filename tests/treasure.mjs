@@ -7,7 +7,6 @@ const shuffle=(a,r)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1)
 const at=s=>Date.parse(s+'+03:00'),{MIN,HOUR}=TR;
 // Kuwait calendar
 assert(!TR.weekend(at('2026-12-24T23:59:59'))&&TR.weekend(at('2026-12-25T00:00:00'))&&TR.weekend(at('2026-12-26T23:59:59'))&&!TR.weekend(at('2026-12-27T00:00:00')));
-assert.equal(TR.nextPay(at('2026-12-22T10:00:00')),at('2026-12-25T00:00:00'));assert.equal(TR.nextPay(at('2026-12-25T00:00:00')),at('2027-01-01T00:00:00'));
 for(let t=at('2026-12-01T05:00:00'),i=0;i<400;i++,t+=7*HOUR){
  for(const [k,end] of [['season','seasonEnd'],['slot','slotEnd'],['starSlot','starEnd']]){const e=TR[end](t);assert(e>t,k);assert.equal(TR[k](e-1),TR[k](t));assert.equal(TR[k](e),TR[k](t)+1)}
 }

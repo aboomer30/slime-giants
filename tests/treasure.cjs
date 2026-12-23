@@ -33,21 +33,13 @@ const HOUR=36e5,at=s=>Date.parse(s+'+03:00');
  async family(){
   const p=await open(at('2026-12-22T10:00:00'));await p.click('[data-isle=quick]:visible');await close(p);await set(p,{coins:0,gems:0});
   await p.click('#hub [data-go=closet]:visible');await p.click('[data-clt=out]');await p.locator('[data-wish]:visible').first().click();let s=await S(p);const wish=s.tr.wish;assert(wish);
-  await p.evaluate(()=>__sg.show('hub'));await p.click(tr('open-eggs'));await p.click(tr('tab-pay'));await p.click(tr('ask-wish'));await p.click('#askSend');const copied=await p.evaluate(()=>window.copied);assert(copied.includes('ممكن تشحنون'));
-  // first time: adult sum and a new code, a wrong sum does not open it
-  await p.click('#askNow');const sum=(await p.locator('#gov p').first().textContent()).match(/\d+/g).map(Number);
-  await p.fill('#parNew','2468');await p.fill('#parSum','5');await p.click('#parSave');assert.equal(await p.locator('#payGo').count(),0);
-  await p.fill('#parSum',String(sum[0]*sum[1]));await p.click('#parSave');await p.waitForSelector('#payGo');
-  await p.click('#payGo');await p.waitForSelector('#payPic');s=await S(p);assert.equal(s.own[wish],1);assert.equal(s.tr.wish,'');assert.equal(s.coins,0);
-  const saved=await p.evaluate(()=>localStorage.getItem('sg-parent-code'));assert(!saved.includes('2468')&&!JSON.stringify(s).includes('2468'));
-  // later: the code is asked again, wrong codes lock
-  await p.evaluate(()=>{document.querySelector('#gov').classList.remove('on');__sg.show('hub')});await p.click(tr('open-eggs'));await p.click(tr('tab-pay'));await p.click(tr('parent'));
-  await p.fill('#parPin','1111');await p.click('#parGo');await p.waitForFunction(()=>document.querySelector('#parMsg').textContent);assert.equal(await p.locator('#payGo').count(),0);
-  await p.fill('#parPin','2468');await p.click('#parGo');await p.waitForSelector('#payGo');await p.click('[data-pay=f-1]');await p.click('[data-pay=w-2]');await p.click('[data-pay=p-2]');await p.selectOption('#payWeek','100-2');await p.click('#payGo');
-  assert((await p.locator('#gov').textContent()).includes('ماما'));s=await S(p);assert.equal(s.coins,1000);assert.equal(s.tr.pu.length,2);await close(p);
-  // allowance lands once on Friday
-  await p.clock.fastForward(3*24*HOUR);await p.evaluate(()=>__sg.show('hub'));s=await S(p);assert.equal(s.coins,1100);assert.equal(s.gems,2);await close(p);await p.evaluate(()=>__sg.show('hub'));assert.equal((await S(p)).coins,1100);
-  console.log('wish, parent code, top-up and allowance OK')
+  await p.evaluate(()=>__sg.show('hub'));await p.click(tr('open-eggs'));await p.click(tr('tab-pay'));s=await S(p);
+  // A local account cannot reach the founder, and nothing on this device adds coins
+  assert.equal(await p.locator('[data-tr^=ask],[data-tr=parent],[data-tr=take]').count(),0);assert(wish&&(await p.locator('.askBox').textContent()).includes('مؤسس اللعبة'));
+  // An allowance saved by the earlier version no longer pays
+  await p.evaluate(()=>{__sg.S.tr.pa={c:100,g:2,f:1,w:0};__sg.S.tr.pinNew=5});await p.clock.fastForward(8*24*HOUR);await p.evaluate(()=>__sg.show('hub'));s=await S(p);
+  assert.equal(s.coins,0);assert.equal(s.gems,0);assert(!('pa' in s.tr)&&!('pinNew' in s.tr));assert.equal(await p.isVisible('#ownerAsks'),false);
+  console.log('wish and founder-only top-ups: no coins from the device OK')
  },
  async orders(){
   const p=await open();await p.click('[data-isle=quick]:visible');await close(p);

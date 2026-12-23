@@ -93,6 +93,29 @@ async function islandReport(db){
  return {events:events.results,totals,stages:stages.results}
 }
 
+// Top-ups: a player can only ask, once per Kuwait day. Coins move after an approved owner device says yes.
+const askOf=(db,account)=>db.prepare('SELECT id,coins,gems,why,wish,created,state FROM asks WHERE account=?').bind(account).first();
+async function askAPI(db,account,d){
+ if(!voucher(d.op)||!valid(d.coins,1000)||!valid(d.gems,40)||(d.coins>0)===(d.gems>0)||!valid(d.why,5)||typeof d.wish!=='boolean')return error(400);
+ await db.prepare(`INSERT INTO asks(account,id,coins,gems,why,wish) SELECT account,?,?,?,?,? FROM player_profiles WHERE account=?
+  ON CONFLICT(account) DO UPDATE SET id=excluded.id,coins=excluded.coins,gems=excluded.gems,why=excluded.why,wish=excluded.wish,created=unixepoch(),state=0,decided=NULL
+  WHERE asks.state!=0 AND (asks.created+10800)/86400<(unixepoch()+10800)/86400`).bind(d.op,d.coins,d.gems,d.why,+d.wish,account).run();
+ const ask=await askOf(db,account);
+ return !ask?error(403):ask.id===d.op?reply({ask}):error(409)
+}
+async function askAdmin(db,d){
+ if(d.op!==undefined){
+  if(!voucher(d.id)||!['yes','no'].includes(d.op))return error(400);
+  const yes=d.op==='yes';
+  // The request id is the gift id, so a second tap or a lost reply never pays twice.
+  if(yes)await db.prepare(`INSERT INTO inbox(id,account,coins,gems,extras) SELECT id,account,coins,gems,'' FROM asks WHERE id=? AND state=0 ON CONFLICT(id) DO NOTHING`).bind(d.id).run();
+  await db.prepare(`UPDATE asks SET state=?,approved=approved+?,decided=unixepoch() WHERE id=? AND state=0 AND (?=1 OR NOT EXISTS(SELECT 1 FROM inbox WHERE inbox.id=asks.id))`).bind(yes?1:2,+yes,d.id,+yes).run();
+  if((await db.prepare('SELECT state FROM asks WHERE id=?').bind(d.id).first())?.state!==(yes?1:2))return error(409)
+ }
+ const rows=await db.prepare(`SELECT a.id,a.coins,a.gems,a.why,a.wish,a.created,a.approved,p.player,p.done,p.made,p.coins AS gold,p.gems AS jewels
+  FROM asks a JOIN player_profiles p USING(account) WHERE a.state=0 ORDER BY a.created LIMIT 100`).all();
+ return reply({asks:rows.results})
+}
 async function playerAPI(db,path,account,d){
  const {rev,stats}=d;
  if(path==='panel'){
@@ -113,7 +136,7 @@ async function playerAPI(db,path,account,d){
   if(!who)return error(409);
   const events=await activeSG(db,account);
   const gifts=await db.prepare('SELECT id,coins,gems,extras,created FROM inbox WHERE account=? AND claimed IS NULL AND canceled=0 ORDER BY created LIMIT 20').bind(account).all();
-  return reply({...who,events,gifts:gifts.results})
+  return reply({...who,events,gifts:gifts.results,ask:await askOf(db,account)})
  }
  if(path==='rate'){
   if(!valid(d.stars,5)||d.stars===0||!['fun','more','hard','easy','bug','shop','friends',''].includes(d.note))return error(400);
@@ -278,6 +301,7 @@ async function cloudAPI(db,path,data){
   // Only an opaque, short-lived envelope crosses devices. Redemption is atomic.
   if(path==='crew')return crewAPI(db,account,data);
   if(path==='island')return islandAPI(db,account,data);
+  if(path==='ask')return askAPI(db,account,data);
   if(path==='panel'||path==='rate')return playerAPI(db,path,account,data);
   if(path==='pair-take'){
     const ticket=await hash('sg-link-v1:'+data.auth);
@@ -351,6 +375,7 @@ async function api(req,db,url,env){
   if(route==='/api/device')return reply({device,active},200,{'Set-Cookie':'__Host-sgOwner='+secret+'; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=15552000'});
   if(!active)return error(403);
   if(route==='/api/safety')return safetyAdmin(db,data,env);
+  if(route==='/api/asks')return askAdmin(db,data);
   if(route==='/api/events')return eventAdmin(db,data);
   if(route==='/api/dashboard')return dashboard(db,data);
   if(route==='/api/deliver')return deliver(db,data);
