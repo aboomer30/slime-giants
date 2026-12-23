@@ -51,6 +51,13 @@ const room=w=>w.last.room,me=w=>room(w).players.find(p=>p.id===room(w).me);
  host.put('go');await check(()=>room(host).phase==='race'&&room(host).round===2);assert(room(host).players.every(p=>!p.place&&p.on));host.put('stop');await check(()=>room(host).phase==='result');
  for(const w of [b,c,d,back])if(w.readyState===1)w.put('bye');await sleep(200);const h=await connect();h.put('enter',{code});await check(()=>h.last.error?.reason==='missing');
  console.log('Removal, second round and closed empty room OK');
+ // غرفة المدينة: يشوفون بعض يمشون، واللي داخل لعبة ما يرسل ولا ينسحب للسباق، وأي واحد يبدأ.
+ const [t,u,v]=await Promise.all([1,2,3].map(()=>connect('town')));t.put('open',{city:true});await check(()=>room(t)?.city===true);const cc=room(t).code;for(const w of [u,v])w.put('enter',{code:cc});await check(()=>[t,u,v].every(w=>room(w)?.players.length===3));assert.equal(me(u).in,0);
+ u.put('p',{d:[1,200,0,300,0,0,0]});await check(()=>t.last.p&&v.last.p);v.put('in',{n:5});await check(()=>room(t).players.find(p=>p.id===room(v).me).in===5);const heard=t.seen.p;v.put('p',{d:[2,1,0,1,0,0,0]});await sleep(150);assert.equal(t.seen.p,heard,'moved while inside a game');
+ v.put('go');await sleep(150);assert.equal(room(t).phase,'lobby','started from inside a game');u.put('stage',{n:2});await check(()=>room(t).stage===2);u.put('go');await check(()=>room(t).phase==='race');assert(me(t).on&&me(u).on&&!me(v).on&&me(t).in===99);
+ v.put('in',{n:0});await check(()=>me(v).in===0);v.put('p',{d:[3,1,0,1,0,0,0]});await check(()=>t.seen.p===heard+1);u.put('stop');await sleep(120);assert.equal(room(t).phase,'race','only the host stops it');
+ u.put('in',{n:0});await check(()=>!me(u).on&&room(t).phase==='race');t.put('in',{n:0});await check(()=>room(u).phase==='result');for(const w of [t,u,v])w.put('bye');
+ console.log('City room: walking, inside a game, anyone starts, back to the city OK');
  // تخمين الأرقام ينوقف، وما يوقف الناس من جهة ثانية.
  const x=await connect('bad');for(let i=0;i<9;i++){x.put('enter',{code:'0'+(100+i)});await sleep(60)}await check(()=>x.last.error?.reason==='slow');
  const y=await connect('good');y.put('open');await check(()=>room(y));const z=await connect('bad');z.put('enter',{code:room(y).code});await check(()=>z.last.error?.reason==='slow');const q=await connect('good');q.put('enter',{code:room(y).code});await check(()=>room(q)?.players.length===2);

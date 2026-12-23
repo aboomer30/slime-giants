@@ -1,0 +1,71 @@
+// مدينة السلايم: ساحة مفتوحة، وكل بيت فيها باب للعبة. المكان والرسم هني، والحركة بـworld.mjs.
+const PI=Math.PI,TAU=PI*2,EDGE=19.5,RING=15.6,PAD=RING-3.9;
+const disc=(x,y,z,r,o)=>({kind:'disc',x,y,z,r,w:r*2,d:r*2,...o}),spot=(a,r)=>({x:Math.sin(a)*r,z:Math.cos(a)*r});
+// أول باب قدام اللاعب، والباقي يمين ويسار. مكان الباب الناقص هو مدخل المدينة.
+export const DOORS=[
+ ['jump','تحدي القفز',0,'#ff7fbe','#fff0f7'],['arcade','صالة الألعاب',1,'#7b6bff','#efeaff'],['giants','بيت العمالقة',-1,'#99ce61','#f3e2cf'],['wear','محل اللبس',2,'#ff5d73','#ffeee6'],
+ ['lab','مختبر السلايم',-2,'#2fd0a5','#e6fff6'],['trader','التاجر',3,'#ffb52e','#fff6dc'],['ludo','اللودو',-3,'#3fa9ff','#e8f5ff']
+].map(([id,name,k,c,wall])=>{const a=PI-k*.84;return{id,name,c,wall,a:a+PI,...spot(a,RING),pad:spot(a,PAD)}});
+const TREES=[.42,-.42,1.26,-1.26,2.1,-2.1,2.86,-2.86].map((k,i)=>({...spot(PI-k,i<6?16.4:17.4),s:1+(i%3)*.16}));
+// نطاطة بالنص، ودرج جزر يطلع لفوق المدينة.
+const STEPS=[0,1,2,3,4].map(i=>{const p=spot(PI*.75-i*1.05,4.5);return disc(p.x,3.3+i*.95,p.z,1.45)});
+export const CITY={name:'مدينة السلايم',sky:'day',free:true,spawn:[0,0,9.6],path:[disc(0,0,0,EDGE,{island:1,bare:1,color:'#6fd39a'}),disc(0,.35,0,2.1,{spring:1}),...STEPS,disc(0,8.6,0,1.9,{color:'#ffd23f'})],
+ solids:[...DOORS.map(d=>({x:d.x,z:d.z,a:d.a,w:5.2,d:3.8,h:4})),...TREES.map(t=>({x:t.x,z:t.z,a:0,w:.7,d:.7,h:3}))]};
+export const doorAt=p=>p.y>.6?-1:DOORS.findIndex(d=>Math.hypot(p.x-d.pad.x,p.z-d.pad.z)<1.35);
+
+export function buildCity(T,{mesh,lined,toon,flat,slab,puck,ball,small,tube,cone,geo,paint,steps,stripes,swirl,giant},to){
+ const shops=[],moving=[],group=(p,x=0,y=0,z=0)=>{const g=new T.Group();g.position.set(x,y,z);p.add(g);return g},M=new T.Matrix4(),Q=new T.Quaternion(),V=new T.Vector3(),W=new T.Vector3(),two=f=>[-1,1].map(f);
+ const many=(g,m,list)=>{const o=new T.InstancedMesh(g,m,list.length);list.forEach(([x,y,z,sx,sy,sz],i)=>{M.compose(V.set(x,y,z),Q.identity(),W.set(sx,sy??sx,sz??sx));o.setMatrixAt(i,M)});to.add(o);return o};
+ // الأرض مرسومة بصورة وحدة: عشب، وساحة، وطريق لكل باب.
+ const floor=paint('cityFloor',1024,1024,(c,S)=>{
+  const at=v=>(v/EDGE+1)/2*S,len=v=>v/EDGE/2*S,dot=(x,z,r,f)=>{c.fillStyle=f;c.beginPath();c.arc(at(x),at(z),len(r),0,TAU);c.fill()};
+  c.fillStyle='#7fdca6';c.fillRect(0,0,S,S);for(let i=0;i<46;i++){const a=i*2.4,r=4+i*.33;dot(Math.sin(a)*r,Math.cos(a)*r,.7+(i%4)*.35,'#8ce6b2')}
+  const road=(w,f)=>{c.strokeStyle=f;c.lineWidth=len(w);c.lineCap='round';for(const p of [...DOORS.map(d=>d.pad),{x:0,z:13}]){c.beginPath();c.moveTo(S/2,S/2);c.lineTo(at(p.x),at(p.z));c.stroke()}};
+  road(2.9,'#e7c58f');dot(0,0,6.9,'#e7c58f');road(2.4,'#fff0d2');dot(0,0,6.6,'#fff0d2');c.strokeStyle='#f3d9ab';c.lineWidth=len(.14);for(const r of [3.2,4.9]){c.beginPath();c.arc(S/2,S/2,len(r),0,TAU);c.stroke()}
+  for(const d of DOORS){dot(d.pad.x,d.pad.z,1.75,'#241038');dot(d.pad.x,d.pad.z,1.62,d.c);dot(d.pad.x,d.pad.z,1.3,'#ffffff')}
+  for(let i=0;i<90;i++){const a=i*2.399,r=7.8+(i*7%43)/4,x=Math.sin(a)*r,z=Math.cos(a)*r;if(r<18.6&&DOORS.every(d=>Math.abs(Math.sin(a-Math.atan2(d.x,d.z))*r)>1.9||Math.cos(a-Math.atan2(d.x,d.z))<0)&&(Math.abs(x)>1.9||z<0)){for(let k=0;k<5;k++)dot(x+Math.cos(k*1.257)*.13,z+Math.sin(k*1.257)*.13,.09,['#ff9ecb','#fff6cf','#c9a8ff'][i%3]);dot(x,z,.08,'#ffd23f')}}
+ });
+ mesh(geo('cityTop',()=>new T.CircleGeometry(EDGE-.25,72).rotateX(-PI/2)),geo('cityTopMat',()=>{floor.anisotropy=8;return new T.MeshToonMaterial({map:floor,gradientMap:steps,polygonOffset:true,polygonOffsetFactor:-2})}),to,0,.01,0);
+ // أشجار سلايم بشبكتين.
+ many(tube,toon('#a9683a'),TREES.map(t=>[t.x,1*t.s,t.z,.2,2*t.s,.2]));const tops=TREES.flatMap((t,i)=>[[0,2.7,0,1.15],[.7,2.2,.25,.75],[-.65,2.25,-.2,.8]].map(([x,y,z,r])=>[t.x+x*t.s,y*t.s,t.z+z*t.s,r*t.s]));
+ const puff=geo('puff',()=>new T.SphereGeometry(1,16,12));many(puff,flat('#241038',{side:T.BackSide}),tops.map(([x,y,z,r])=>[x,y,z,r+.05]));const leaf=many(puff,geo('leafMat',()=>new T.MeshToonMaterial({gradientMap:steps})),tops),col=new T.Color();tops.forEach((_,i)=>leaf.setColorAt(i,col.set(['#ff8fc4','#5ef0bf','#b79bff'][Math.floor(i/3)%3])));
+ // أشكال مشتركة.
+ const arch=geo('arch',()=>{const s=new T.Shape();s.moveTo(-1,0);s.lineTo(1,0);s.lineTo(1,1.25);s.absarc(0,1.25,1,0,PI);s.lineTo(-1,0);return new T.ExtrudeGeometry(s,{depth:.16,bevelEnabled:false,curveSegments:16})}),round=geo('round',()=>new T.CircleGeometry(1,30)),pads=geo('padRing',()=>new T.RingGeometry(1.36,1.62,36).rotateX(-PI/2));
+ const star=geo('bigStar',()=>{const s=new T.Shape();for(let k=0;k<10;k++){const a=k/10*TAU+PI/2,q=k%2?.45:1;s[k?'lineTo':'moveTo'](Math.cos(a)*q,Math.sin(a)*q)}return new T.ExtrudeGeometry(s,{depth:.24,bevelThickness:.1,bevelSize:.1,bevelSegments:2}).translate(0,0,-.12)});
+ const sign=(text,c)=>geo('sign'+text,()=>{const t=paint('signArt'+text,512,120,x=>{x.fillStyle='#241038';x.beginPath();x.roundRect?.(2,2,508,116,44);x.fill();x.fillStyle=c;x.beginPath();x.roundRect?.(12,12,488,96,36);x.fill();x.font="800 66px 'Baloo Bhaijaan 2',system-ui,sans-serif";x.direction='rtl';x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=14;x.strokeStyle='#241038';x.strokeText(text,256,64);x.fillStyle='#ffffff';x.fillText(text,256,64)});return new T.MeshBasicMaterial({map:t,transparent:true})});
+ // فوق كل بيت علامة لعبته.
+ const TOP={
+  jump(t){[['#ffd23f',-1.5,.35],['#5ef0bf',-.1,.95],['#8fe3ff',1.3,1.55]].forEach(([c,x,y])=>{lined(puck(.85,.5),toon(c),t,x,y,0,1,1,1,.05)});const s=lined(star,toon('#ffd23f',{emissive:'#8a5a00'}),t,1.3,2.6,0,.62,.62,.62,.05);moving.push(k=>{s.rotation.y=k*1.6;s.position.y=2.6+Math.sin(k*2.4)*.14})},
+  arcade(t){lined(puck(1.35,.5),toon('#ffd23f'),t,0,.5,0,1,1,1,.05);const g=group(t,-.25,.5);lined(tube,toon('#fff6fb'),g,0,.75,0,.14,1.5,.14);lined(ball,toon('#ff4f6d'),g,0,1.75,0,.58);mesh(ball,toon('#5ef0bf'),t,.75,.55,.5,.24,.14,.24);mesh(ball,toon('#8fe3ff'),t,.95,.55,-.1,.24,.14,.24);moving.push(k=>{g.rotation.z=Math.sin(k*1.9)*.32;g.rotation.x=Math.cos(k*1.3)*.2})},
+  giants(t){giant('mud',t,.58).position.set(0,-1.5,-1.1)},
+  wear(t){const s=geo('shirt',()=>{const s=new T.Shape();[[-.4,.9],[-1.25,.5],[-.95,-.12],[-.62,.05],[-.62,-.95],[.62,-.95],[.62,.05],[.95,-.12],[1.25,.5],[.4,.9]].forEach(([x,y],i)=>s[i?'lineTo':'moveTo'](x,y));s.quadraticCurveTo(0,.5,-.4,.9);return new T.ExtrudeGeometry(s,{depth:.3,bevelThickness:.1,bevelSize:.08,bevelSegments:2}).translate(0,0,-.15)}),g=group(t,0,1.6);lined(s,toon('#8fe3ff'),g,0,0,0,1.25,1.25,1.25,.06);for(const z of [-.34,.34])mesh(star,toon('#ffd23f'),g,0,-.05,z,.36,.36,.3);moving.push(k=>{g.rotation.y=Math.sin(k*.9)*.7;g.position.y=1.6+Math.sin(k*2)*.1})},
+  lab(t){lined(cone,toon('#2fd0a5'),t,0,.95,0,1.35,1.9,1.35,.06);lined(tube,toon('#eafff8'),t,0,1.85,0,.42,1,.42);lined(tube,toon('#eafff8'),t,0,2.35,0,.56,.16,.56);const b=[0,1,2].map(i=>mesh(small,toon(['#5ef0bf','#ffd23f','#ff9ecb'][i]),t,0,2,0,.2));moving.push(k=>b.forEach((m,i)=>{const p=(k*.4+i/3)%1;m.position.set(Math.sin(k*2+i*2)*.3,2.4+p*1.9,0);m.scale.setScalar(.24*Math.sin(p*PI)+.001)}))},
+  trader(t){const m=geo('tentMat',()=>{const x=stripes.clone();x.repeat.set(6,1);x.needsUpdate=true;return new T.MeshToonMaterial({map:x,gradientMap:steps})});mesh(cone,flat('#241038',{side:T.BackSide}),t,0,.95,0,3.12,2.1,2.5);mesh(cone,m,t,0,.95,0,3,2,2.4);const g=lined(geo('gem',()=>new T.OctahedronGeometry(1)),toon('#7ef3ff',{emissive:'#17607a'}),t,0,2.75,0,.6,.75,.6,.06);moving.push(k=>{g.rotation.y=k*1.4;g.position.y=2.75+Math.sin(k*2)*.12})},
+  ludo(t){const g=group(t,0,1.5),q=.36;lined(slab(1.8,1.8,1.8,.34,.2),toon('#fffaf2'),g,0,.9,0,1,1,1,.04);const pips=[[0,.91,0],[q,.0,.91],[-q,0,.91],[.91,q,q],[.91,0,0],[.91,-q,-q],[-.91,q,q],[-.91,q,-q],[-.91,-q,q],[-.91,-q,-q],[q,q,-.91],[-q,-q,-.91],[0,0,-.91]];for(const [x,y,z] of pips)mesh(small,toon(Math.abs(y)>.9?'#ff4f6d':'#241038'),g,x,y,z,.15);moving.push(k=>{g.rotation.set(Math.sin(k*.7)*.35,k*.6,Math.cos(k*.8)*.3);g.position.y=1.5+Math.abs(Math.sin(k*1.5))*.3})}
+ };
+ DOORS.forEach((d,i)=>{
+  const g=group(to,d.x,0,d.z),b=group(g);g.rotation.y=d.a;
+  lined(slab(5.2,3.8,3.2,.7,.22),toon(d.wall),b,0,3.2,0,1,1,1,.018);lined(slab(5.9,4.5,.62,.95,.26),toon(d.c),b,0,3.75,0,1,1,1,.014);
+  const n=11,drip=new T.InstancedMesh(small,toon(d.c),n);for(let k=0;k<n;k++){const l=.2+(k*37%10)*.035;M.compose(V.set(-2.6+k*.52,3.2-l,2.08),Q.identity(),W.set(.19,l+.12,.17));drip.setMatrixAt(k,M)}b.add(drip);
+  mesh(arch,flat('#241038'),b,0,0,1.86,1.3,1.16,1);mesh(arch,toon(d.c),b,0,0,1.9,1.22,1.12,1);mesh(arch,flat('#3a1468'),b,0,0,1.96);
+  const whirl=mesh(round,geo('whirl',()=>new T.MeshBasicMaterial({map:swirl})),b,0,1.12,2.14,.82);moving.push(t=>whirl.rotation.z=-t*1.5);
+  two(s=>{mesh(round,flat('#241038'),b,s*1.92,1.75,1.92,.5);mesh(round,flat('#fff3b0'),b,s*1.92,1.75,1.94,.41)});
+  mesh(geo('signFace',()=>new T.PlaneGeometry(4.3,1.01)),sign(d.name,d.c),b,0,3.28,2.36);
+  TOP[d.id](group(b,0,3.75));
+  const ring=mesh(pads,flat(d.c),to,d.pad.x,.02,d.pad.z);moving.push(t=>{const k=(t*.6+i*.13)%1;ring.position.y=.03+k*.5;ring.scale.setScalar(1-k*.25)});
+  shops.push({b,x:d.x,z:d.z,low:0})
+ });
+ // سلايمات المدينة تتمشى حوالين الساحة.
+ ['#ff9ecb','#ffd23f','#8fe3ff','#b79bff','#ff9f45'].forEach((c,i)=>{const g=group(to);lined(ball,toon(c),g,0,.28,0,.36,.29,.35,.03);two(s=>mesh(small,flat('#241038'),g,s*.12,.33,.31,.04,.055,.025));const r=8.1+(i%3)*.8,v=(i%2?-1:1)*(.1+i*.012);
+  moving.push(t=>{const a=i*1.26+t*v,h=Math.abs(Math.sin(t*4+i));g.position.set(Math.sin(a)*r,h*.3,Math.cos(a)*r);g.scale.set(1.08-h*.12,.88+h*.16,1.08-h*.12);g.rotation.y=a+(v>0?PI/2:-PI/2)})});
+ const crown=lined(star,toon('#ffd23f',{emissive:'#8a5a00'}),to,0,10.9,0,.8,.8,.8,.06);moving.push(t=>{crown.rotation.y=t*1.5;crown.position.y=10.9+Math.sin(t*2)*.15});
+ const load=mesh(round.clone().rotateX(-PI/2),new T.MeshBasicMaterial({color:'#5ef0bf',transparent:true,opacity:.9,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3}),to,0,.025,0);load.visible=false;
+ return{
+  fill(i,k){load.visible=i>=0&&k>0;if(load.visible){load.position.x=DOORS[i].pad.x;load.position.z=DOORS[i].pad.z;load.scale.setScalar(1.3*Math.min(1,k))}},
+  // البيت اللي بين الكاميرا واللاعب ينبسط مثل السلايم، ويرجع أول ما يبتعد.
+  tick(t,dt,p,cam){
+   for(const f of moving)f(t);const dx=p.x-cam.x,dz=p.z-cam.z,l=dx*dx+dz*dz||1;
+   for(const s of shops){const k=Math.max(0,Math.min(1,((s.x-cam.x)*dx+(s.z-cam.z)*dz)/l)),near=Math.hypot(cam.x+dx*k-s.x,cam.z+dz*k-s.z)<3.5&&Math.hypot(cam.x-s.x,cam.z-s.z)<Math.sqrt(l)+3;s.low+=((near?1:0)-s.low)*(1-Math.exp(-12*dt));s.b.scale.y=1-s.low*.95;s.b.visible=s.low<.8}
+  }
+ }
+}

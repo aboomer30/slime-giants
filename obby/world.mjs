@@ -42,24 +42,25 @@ export function fistAt(shift,t){
 }
 export class World{
  constructor(n){
-  this.stage=STAGES[n];this.path=this.stage.path;this.t=0;this.events=[];this.falls=0;this.got=0;this.node=0;this.save=0;this.won=false;this.clock=0;
+  this.stage=STAGES[n]||n;this.path=this.stage.path;this.t=0;this.events=[];this.falls=0;this.got=0;this.node=0;this.save=0;this.won=false;this.clock=0;
   this.tiles=this.path.map(()=>({gone:0,left:0}));this.coins=[];
   this.path.forEach((o,i)=>{for(let k=0;k<(o.coins||0);k++){
    const s=o.coins===1?0:(k/(o.coins-1)-.5)*.72,along=o.spin?1.9:0,a=o.spin?k*Math.PI:0,long=o.d>=o.w;
    this.coins.push({on:i,dx:o.spin?Math.cos(a)*along:long?0:s*o.w,dz:o.spin?Math.sin(a)*along:long?s*o.d:0,got:false})
   }});
-  this.p={x:0,y:0,z:1.2,vx:0,vy:0,vz:0,face:Math.PI,ground:0,air:0,buffer:0,boost:true,stun:0,dead:0};
+  // المدينة مكان مفتوح: لها نقطة بداية، وبيوتها ما تنمشي داخلها.
+  const [x,y,z]=this.stage.spawn||[0,0,1.2];this.p={x,y,z,vx:0,vy:0,vz:0,face:Math.PI,ground:0,air:0,buffer:0,boost:true,stun:0,dead:0};
  }
  // وقت مشترك بين اللاعبين: المنصة تاخذ اللي عليها معاها.
  sync(t){const p=this.p,o=this.path[p.ground];if(o&&!p.dead){const a=at(o,this.t),b=at(o,t);p.x+=b.x-a.x;p.y+=b.y-a.y;p.z+=b.z-a.z}this.t=t}
  say(name,o){this.events.push({name,...o})}
- heading(){const a=this.path[this.node],b=this.path[Math.min(this.node+1,this.path.length-1)];return a===b?null:Math.atan2(b.x-a.x,b.z-a.z)}
+ heading(){if(this.stage.free)return null;const a=this.path[this.node],b=this.path[Math.min(this.node+1,this.path.length-1)];return a===b?null:Math.atan2(b.x-a.x,b.z-a.z)}
  inside(o,q,x,z,r){return o.kind==='disc'?Math.hypot(x-q.x,z-q.z)<o.r+r:Math.abs(x-q.x)<o.w/2+r&&Math.abs(z-q.z)<o.d/2+r}
  // أعلى سطح تحت نقطة، لظل اللاعب.
  floor(x,y,z){let best=null;this.path.forEach((o,i)=>{if(this.tiles[i].gone>0)return;const q=at(o,this.t);if(q.y<=y+.3&&this.inside(o,q,x,z,.1)&&(best===null||q.y>best))best=q.y});return best}
  lose(why){if(this.p.dead)return;this.p.dead=.75;this.falls++;this.say(why,{x:this.p.x,y:this.p.y,z:this.p.z})}
  back(){
-  const o=this.path[this.save],p=this.p;Object.assign(p,{x:o.x,y:o.y,z:o.z,vx:0,vy:0,vz:0,ground:this.save,air:0,buffer:0,boost:true,stun:0,dead:0});
+  const o=this.path[this.save],p=this.p,[x,y,z]=this.stage.spawn||[o.x,o.y,o.z];Object.assign(p,{x,y,z,vx:0,vy:0,vz:0,ground:this.save,air:0,buffer:0,boost:true,stun:0,dead:0});
   this.node=this.save;this.tiles.forEach(s=>{s.gone=s.left=0});this.say('back',p)
  }
  step(dt,mx,mz,jump){
@@ -90,6 +91,10 @@ export class World{
    if(o.kind==='disc'){const a=Math.atan2(p.z-q.z,p.x-q.x),r=o.r+R*.8;p.x=q.x+Math.cos(a)*r;p.z=q.z+Math.sin(a)*r}
    else{const ax=o.w/2+R*.8-Math.abs(p.x-q.x),az=o.d/2+R*.8-Math.abs(p.z-q.z);if(ax<az)p.x+=Math.sign(p.x-q.x)*ax;else p.z+=Math.sign(p.z-q.z)*az}
   });
+  for(const s of this.stage.solids||[]){
+   if(p.y>=s.h)continue;const dx=p.x-s.x,dz=p.z-s.z,c=Math.cos(s.a),n=Math.sin(s.a),u=dx*c-dz*n,v=dx*n+dz*c,ax=s.w/2+R-Math.abs(u),az=s.d/2+R-Math.abs(v);if(ax<=0||az<=0)continue;
+   if(ax<az){const k=Math.sign(u)*ax;p.x+=k*c;p.z-=k*n}else{const k=Math.sign(v)*az;p.x+=k*n;p.z+=k*c}
+  }
   // عمودي.
   const from=p.y;p.vy=Math.max(-24,p.vy-GRAV*dt);p.y+=p.vy*dt;let on=-1,top=-1e9;
   if(p.vy<=0)this.path.forEach((o,i)=>{

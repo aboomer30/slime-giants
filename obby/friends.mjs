@@ -22,7 +22,7 @@ export function makeLink({url,hello,heard,Socket=WebSocket}){
   }
  }
  const pulse=setInterval(()=>{if(!sid||ws?.readyState!==1)return;if(now()-last>23000)return retry();try{++beat%3?ws.send('ping'):put('up')}catch{}},10000);
- return{put,
+ return{put,listen(f){heard=f},
   async enter(t,d){if(want||sid)return;const mine=want={t,d};let me;try{me=await hello()}catch{if(want===mine){want=null;heard({t:'error',reason:'check'})}return}if(off||want!==mine)return;mine.d={...me,...d};tries=0;join()},
   leave(){put('bye');sid='';want=null;clearTimeout(again);drop()},
   // التلفون انقفل أو رجع: نتأكد إن الاتصال للحين حي.
