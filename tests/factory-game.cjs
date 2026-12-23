@@ -12,6 +12,8 @@ const sizes=[[320,568],[390,844],[820,1180],[1180,820],[844,390]].filter(s=>!pro
   const tag=`${w}x${h}`,S=f=>p.evaluate(f),tap=q=>p.locator(q).first().dispatchEvent('click');
   // كل زر ظاهر لازم يكون داخل الشاشة وكبير للإصبع.
   const fits=async(q,what)=>{for(const b of await p.locator(q).all()){const r=await b.boundingBox()||await b.boundingBox();/* الصفحة تجدد نفسها كل شوي */assert(r&&r.x>=-1&&r.x+r.width<=w+1&&r.y>=-1&&r.y+r.height<=h+1,`${tag} ${what} خارج الشاشة ${JSON.stringify(r)}`);assert(r.width>=43&&r.height>=43,`${tag} ${what} صغير ${JSON.stringify(r)}`)}};
+  // نعد الأصوات اللي اشتغلت فعلاً ومو صامتة.
+  await p.addInitScript(()=>{window.spoken=0;const start=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(...a){if(this.buffer?.duration>.6&&this.context.state==='running'&&this.buffer.getChannelData(0).some(n=>Math.abs(n)>.05))window.spoken++;return start.apply(this,a)}});
   await p.goto(url);await p.tap('[data-isle=quick]');await p.waitForSelector('#hub.on');
   // الرئيسية: زر لعب واحد وست صور، والمكرر راح.
   assert.equal(await p.locator('#tiles button').count(),6);assert.equal(await p.locator('#hub .newHero').count(),1);
@@ -52,6 +54,10 @@ const sizes=[[320,568],[390,844],[820,1180],[1180,820],[844,390]].filter(s=>!pro
   await tap('[data-room=book]');await p.waitForSelector('.fShelf');assert.equal(await p.locator('[data-try]').count(),12);assert.equal(await p.locator('[data-secret]').count(),8);
   assert.equal(await S(()=>document.documentElement.scrollWidth),w,'بدون سحب بالعرض');
   await S(()=>new Promise(r=>setTimeout(r,300)));
+  assert(await S(()=>window.spoken)>=3,'الأصوات ما اشتغلت');
+  // زر الصورة بالرئيسية ينطق اسمه بلمسة حقيقية، وكتم الصوت يسكته.
+  await tap('.fBack');await p.waitForSelector('#hub.on');let said=await S(()=>window.spoken);await p.tap('#tiles [data-go=closet]');await p.waitForFunction(n=>window.spoken>n,said);assert(clips.has('look'));await tap('#lookBack');
+  await p.waitForSelector('#hub.on');await tap('#sound');await p.waitForTimeout(150);said=await S(()=>window.spoken);await p.tap('#tiles [data-go=closet]');await p.waitForTimeout(500);assert.equal(await S(()=>window.spoken),said,'مكتوم');await tap('#lookBack');await tap('#sound');await tap('#tiles [data-go=factory]');await p.waitForSelector('.fNav');
   assert(clips.has('f-kind')&&clips.has('f-stir'),'الأصوات انطلبت: '+[...clips]);
   // هداياي: كل الجاهز بمكان واحد، والنقطة بالرئيسية تنقص.
   await tap('.fBack');await p.waitForSelector('#hub.on');const dot=+await p.locator('#giftDot').textContent();assert(dot>=2,'نقطة الهدايا');

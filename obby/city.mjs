@@ -4,7 +4,7 @@ const disc=(x,y,z,r,o)=>({kind:'disc',x,y,z,r,w:r*2,d:r*2,...o}),spot=(a,r)=>({x
 // أول باب قدام اللاعب، والباقي يمين ويسار. مكان الباب الناقص هو مدخل المدينة.
 export const DOORS=[
  ['jump','تحدي القفز',0,'#ff7fbe','#fff0f7'],['arcade','صالة الألعاب',1,'#7b6bff','#efeaff'],['giants','بيت العمالقة',-1,'#99ce61','#f3e2cf'],['wear','محل اللبس',2,'#ff5d73','#ffeee6'],
- ['lab','مختبر السلايم',-2,'#2fd0a5','#e6fff6'],['trader','التاجر',3,'#ffb52e','#fff6dc'],['ludo','اللودو',-3,'#3fa9ff','#e8f5ff']
+ ['lab','مصنع السلايم',-2,'#2fd0a5','#e6fff6'],['trader','التاجر',3,'#ffb52e','#fff6dc'],['ludo','اللودو',-3,'#3fa9ff','#e8f5ff']
 ].map(([id,name,k,c,wall])=>{const a=PI-k*.84;return{id,name,c,wall,a:a+PI,...spot(a,RING),pad:spot(a,PAD)}});
 const TREES=[.42,-.42,1.26,-1.26,2.1,-2.1,2.86,-2.86].map((k,i)=>({...spot(PI-k,i<6?16.4:17.4),s:1+(i%3)*.16}));
 // نطاطة بالنص، ودرج جزر يطلع لفوق المدينة.
