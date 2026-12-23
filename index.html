@@ -1320,7 +1320,7 @@ function show(n){
  const direct=n==='games';if(direct)n='plaza';
  if((n==='me'||n==='hub')&&S&&AID&&square.invited())n='plaza';
  if((n==='me'||n==='hub')&&S&&AID&&cityWait)setTimeout(()=>{if(cityWait&&S&&AID)cityOpen()});
- if((n==='me'||n==='hub')&&S&&AID&&raceInvite)setTimeout(()=>{if(raceInvite&&S&&AID)obbyOpen()});
+ if((n==='me'||n==='hub')&&S&&AID&&(raceInvite||mapInvite))setTimeout(()=>{if((raceInvite||mapInvite)&&S&&AID)obbyOpen()});
  if(cur==='plaza'&&n!=='plaza')square.stop();
  if(cur==='arcade'&&n!=='arcade')arcadeStop();
  if(cur==='factory'&&n!=='factory')factoryStop();
@@ -3713,13 +3713,13 @@ let scanLive=null,scanTask=null;
 const pairTask={find:pairLink,take:t=>takePair(t),wrong:'هذا مو باركود ربط الحساب. اعرضه من «ربط جهاز ثاني».'};
 const scanBits=`<div id="scanBox" hidden><video id="scanCam" playsinline muted autoplay></video></div><button class="big" id="scanGo">📷 امسح الباركود</button><p id="scanNote" role="status"></p><label id="scanPhoto" class="big" hidden>📸 صوّر الباركود<input type="file" id="scanFile" accept="image/*" capture="environment"></label>`;
 // دعوة غرفة: رابط اللعبة ومعاه ٤ أرقام.
-const roomURL=(kind,code)=>location.origin+'/#'+kind+'='+code,roomLink=(kind,t)=>{const m=/^https:\/\/(?:[a-z0-9-]+\.)?slime-giants\.pages\.dev\/#(race|square)=(\d{4})$/.exec(String(t).trim());return m?.[1]===kind?m[2]:''};
+const roomURL=(kind,code)=>location.origin+'/#'+kind+'='+code,roomLink=(kind,t)=>{const m=/^https:\/\/(?:[a-z0-9-]+\.)?slime-giants\.pages\.dev\/#(?:(race|square)=(\d{4})|(map)=([dsn](?:[a-h][1-9]){3,15}))$/.exec(String(t).trim());return m&&(m[1]||m[3])===kind?m[2]||m[4]:''};
 async function roomArt(canvas,kind,code){
  const {toCanvas}=await import('/qr.js');await toCanvas(canvas,roomURL(kind,code),{errorCorrectionLevel:'M',margin:2,scale:8,color:{dark:'#190e35',light:'#ffffff'}});canvas.removeAttribute('style');canvas.setAttribute('aria-label','كود الغرفة')
 }
 function scanRoom(kind,done){
- scanStop();scanTask={find:t=>roomLink(kind,t),take(code){scanStop();$('#gov').classList.remove('on');done(code)},wrong:kind==='race'?'هذا مو كود غرفة تحدي القفز. خلّ صاحبك يفتح غرفته ويوريك الكود.':'هذا مو كود ساحة. خلّ صاحبك يفتح ساحته ويضغط «كود الدخول».'};
- govShow('<h2>امسح كود صاحبك</h2>'+scanBits+'<button class="ghost" data-close>رجوع، بكتب الرقم</button>');openScan()
+ scanStop();scanTask={map:kind==='map',find:t=>roomLink(kind,t),take(code){scanStop();$('#gov').classList.remove('on');done(code)},wrong:kind==='map'?'هذا مو كود مرحلة. خلّ صاحبك يفتح مرحلته ويضغط 👫.':kind==='race'?'هذا مو كود غرفة تحدي القفز. خلّ صاحبك يفتح غرفته ويوريك الكود.':'هذا مو كود ساحة. خلّ صاحبك يفتح ساحته ويضغط «كود الدخول».'};
+ govShow('<h2>امسح كود صاحبك</h2>'+scanBits+'<button class="ghost" data-close>'+(kind==='map'?'رجوع':'رجوع، بكتب الرقم')+'</button>');openScan()
 }
 function scanStop(){const live=scanLive;scanLive=null;live?.stream?.getTracks().forEach(t=>t.stop());const box=$('#scanBox');if(box)box.hidden=true}
 function scanPixels(src,w,h,side){
@@ -3747,7 +3747,7 @@ async function openScan(){
   scanStop();$('#scanGo').hidden=false;$('#scanPhoto').hidden=false;
   note.textContent=e.name==='NotAllowedError'?(/iPhone|iPad/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1?'الجهاز مانع الكاميرا عن اللعبة. سكّر اللعبة كامل وافتحها، واضغط «سماح» إذا سألك. إذا ما سألك: الإعدادات ← التطبيقات ← Safari ← الكاميرا ← «اسأل».':'المتصفح مانع الكاميرا عن اللعبة. اسمح لها من إعدادات الموقع وجرّب مرة ثانية.')
    :e.name==='NotReadableError'||e.name==='AbortError'?'الكاميرا مشغولة. سكّر أي تطبيق ثاني يستخدمها وجرّب مرة ثانية.':'الكاميرا ما طلّعت صورة. جرّب مرة ثانية.';
-  note.append(' أو صوّر الباركود، أو اكتب الرقم.');const code=document.createElement('small');code.textContent=e.name;note.append(code);return
+  note.append(task.map?' أو صوّر الكود.':' أو صوّر الباركود، أو اكتب الرقم.');const code=document.createElement('small');code.textContent=e.name;note.append(code);return
  }
  note.textContent='خلّ الباركود كله داخل المربع.';
  let read;try{({read}=await reader)}catch{if(live===scanLive){scanStop();$('#scanGo').hidden=false;note.textContent='ما قدرنا نجهّز القارئ. تأكد من الإنترنت، أو اكتب الرقم.'}return}
@@ -4967,11 +4967,11 @@ async function obbyOpen(city=false){
  try{mod=await import('./obby/obby.mjs')}catch{if(cur==='arcade'&&arcadeNow==='obby'){host.innerHTML='<p>ما تحمّلت اللعبة. تأكد من الاتصال.</p><button class="big" id="arcGo">جرّب مرة ثانية</button>';$('#arcGo').onclick=()=>obbyTry++?location.reload():obbyOpen(city)}return}
  if(cur!=='arcade'||arcadeNow!=='obby'||arcadeRun)return;
  const root=document.createElement('div');document.body.append(root);document.body.classList.add('arcOn');if(!city)playName('g-obby');
- const game=mod.openObby(root,{look:obbyLook(),stars:()=>String(arcOf('obby').st||''),muted:quiet,onMute:v=>{if(v!==quiet)$('#sound').click()},onHome:()=>show(city&&S&&AID?'hub':'games'),onFinish:obbyEnd,friends:racePals(),city:{open:city,games:arcadeGames.map(g=>g.slice(0,3)),onDoor:cityDoor}});
- if(raceInvite&&game.join){const code=raceInvite;raceInvite='';game.join(code)}
+ const game=mod.openObby(root,{look:obbyLook(),stars:()=>String(arcOf('obby').st||''),muted:quiet,onMute:v=>{if(v!==quiet)$('#sound').click()},onHome:()=>show(city&&S&&AID?'hub':'games'),onFinish:obbyEnd,friends:racePals(),maps:obbyMaps(),voice:k=>k&&playName(k),city:{open:city,games:arcadeGames.map(g=>g.slice(0,3)),onDoor:cityDoor}});
+ if(raceInvite&&game.join){const code=raceInvite;raceInvite='';game.join(code)}else if(mapInvite&&game.visit){const code=mapInvite;mapInvite='';game.visit(code)}
  arcadeRun={game,stop(){game.close();root.remove()}}
 }
-let obbyTry=0,raceInvite='',cityFrom=false,cityWait=false;
+let obbyTry=0,raceInvite='',mapInvite='',cityFrom=false,cityWait=false;
 // مدينة السلايم: كل باب يفتح لعبته، وزر «ارجع للمدينة» يبقى لين يرجع.
 const cityOpen=()=>{cityWait=false;return obbyOpen(true)};
 const cityHash=()=>{if(location.hash!=='#city')return false;history.replaceState(null,'',location.pathname+location.search);return cityWait=true};
@@ -4982,12 +4982,14 @@ function cityDoor(id){
 }
 $('#toCity').onclick=cityOpen;document.addEventListener('click',e=>{if(e.target.closest('[data-city]'))cityOpen()});
 // رابط أو كود غرفة: يفتح السباق على طول، ومن عنده حساب يدخل حسابه أول.
-const raceHash=()=>{const m=/^#race=(\d{4})$/.exec(location.hash);if(!m)return false;raceInvite=m[1];history.replaceState(null,'',location.pathname+location.search);return true};
-window.addEventListener('hashchange',()=>{if(cityHash()){if(S&&AID&&cur!=='play'&&!MP)cityOpen()}else if(raceHash()){if(cur==='play'||MP||cur==='arcade'){raceInvite='';flash('ارجع للرئيسية وافتح الرابط مرة ثانية')}else if(S&&AID||!ACC.list.length)obbyOpen()}});
+const raceHash=()=>{const m=/^#(race)=(\d{4})$/.exec(location.hash)||/^#(map)=([a-z0-9]{7,31})$/.exec(location.hash);if(!m)return false;if(m[1]==='map')mapInvite=m[2];else raceInvite=m[2];history.replaceState(null,'',location.pathname+location.search);return true};
+window.addEventListener('hashchange',()=>{if(cityHash()){if(S&&AID&&cur!=='play'&&!MP)cityOpen()}else if(raceHash()){if(cur==='play'||MP||cur==='arcade'){raceInvite=mapInvite='';flash('ارجع للرئيسية وافتح الرابط مرة ثانية')}else if(S&&AID||!ACC.list.length)obbyOpen()}});
+// مراحل الطفل اللي بناها: مع حفظ حسابه. الضيف تنحفظ له على جهازه بس.
+function obbyMaps(){const id=AID;return S&&id?{get:()=>S.maps,set(v){if(S&&AID===id){S.maps=v;save()}}}:null}
 // اللعب مع الربع: نفس لقب ساحات السلايم، والدخول برقم الغرفة بس.
 function racePals(){
  const id=AID,mine=S&&id;
- return{url:location.origin.replace(/^http/,'ws')+'/api/race',link:code=>roomURL('race',code),draw:(canvas,code)=>roomArt(canvas,'race',code),scan:done=>scanRoom('race',done),nick:mine?S.plazaNick||'':'',onNick:v=>{if(S&&AID===id){S.plazaNick=v;save()}},
+ return{url:location.origin.replace(/^http/,'ws')+'/api/race',link:code=>roomURL('race',code),draw:(canvas,code,kind='race')=>roomArt(canvas,kind,code),scan:done=>scanRoom('race',done),scanMap:done=>scanRoom('map',done),nick:mine?S.plazaNick||'':'',onNick:v=>{if(S&&AID===id){S.plazaNick=v;save()}},
   async hello(){
    const k='sg-square-device-'+(id||'guest');let device=localStorage.getItem(k);
    if(!device){device=Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem(k,device)}

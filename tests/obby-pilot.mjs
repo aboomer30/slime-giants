@@ -11,6 +11,8 @@ export function pilot(w,{boost=true,slip=0,rand=Math.random}={}){
   const gap=Math.hypot(n.x-p.x,n.z-p.z),q={...at(n,w.t+Math.min(.7,gap/RUN))};
   // تحت القبضة خطر، فالنزول على أول الجسر.
   if(n.fists&&p.ground!==i+1){if(n.d>n.w)q.z+=n.d/2-1.4;else q.x-=n.w/2-1.4}
+  // على شي طويل: امش لآخره أول، وبعدها لف للمنصة الجاية.
+  if(p.ground===i&&o.kind==='box'&&o.d>o.w*1.8&&n.z<here.z-o.d/2&&p.z>here.z-o.d/2+.8){q.x=here.x;q.z=here.z-o.d/2+.3}
   const dx=q.x-p.x,dz=q.z-p.z,d=Math.hypot(dx,dz)||1,ux=dx/d,uz=dz/d;
   if(p.ground<0){
    // بالجو: امش للمنصة، ونطة السلايم إذا بتنزل قبلها.

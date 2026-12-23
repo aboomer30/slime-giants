@@ -2,11 +2,14 @@
 // ما ينحفظ شي عن اللعب: الغرفة بذاكرة الاتصال، والتخزين فيه عداد رسايل اليوم بس.
 import {aliases,nickname,Numbers,Guard} from './names.mjs';
 import {STAGES,World} from '../obby/world.mjs';
+import {isMade,split,quickest} from '../obby/maker.mjs';
 const NODES=STAGES.map((_,i)=>new World(i).path.length),MAX=4,HOLD=60000,LAST=60000,LONG=600000,STALE=35000;
 // الباقة المجانية ١٠٠ ألف طلب باليوم وكل ٢٠ رسالة طلب. نوقف الغرف الجديدة بدري ونخلي باقي للساحات.
 export const DAY_LIMIT=1300000;
 // وين اللاعب بغرفة المدينة: صفر يتمشى، ٩٩ بالسباق، وغيره رقم الباب اللي دخله.
 const RACING=99;
+// آخر منصة بالمرحلة، وأقل وقت معقول لها. مرحلة الطفل فيها البداية وقطعه وخط النهاية.
+const last=c=>c.map?split(c.map).length+1:NODES[c.stage]-1,least=c=>c.map?quickest(c.map):6000;
 const int=(n,max,min=0)=>Number.isInteger(n)&&n>=min&&n<=max?n:min;
 const HEX=/^#[0-9a-f]{6}$/i,colors=['skin','hair','cloth','earc','trim','belly','cape','pet'],words=['head','ear','pat','hat','acc','eyes'],flags=['hood','long','helmet','spikes','mask','ant'];
 export function cleanLook(l){
@@ -47,7 +50,7 @@ export class Race{
  state(code){
   const c=this.rooms.get(code);if(!c)return;const g=this.group(code),h=g.find(s=>s.v.cfg);if(h){h.v.cfg=c;this.keep(h)}
   const players=g.map(({v,off})=>({id:v.id,slot:v.slot,nick:v.nick,look:v.look,on:!!v.on,place:v.place||0,ms:v.ms||0,off:!!off||!!v.away,...(c.city?{in:v.in||0}:{})}));
-  for(const s of g)emit(s,{t:'room',code,me:s.v.id,sid:s.v.sid,host:h?.v.id,phase:c.phase,stage:c.stage,round:c.round,...(c.city?{city:true}:{}),since:c.phase==='race'?Date.now()-c.at:0,left:c.phase==='race'&&c.end?c.end-Date.now():0,players})
+  for(const s of g)emit(s,{t:'room',code,me:s.v.id,sid:s.v.sid,host:h?.v.id,phase:c.phase,stage:c.stage,...(c.map?{map:c.map}:{}),round:c.round,...(c.city?{city:true}:{}),since:c.phase==='race'?Date.now()-c.at:0,left:c.phase==='race'&&c.end?c.end-Date.now():0,players})
  }
  async enter(s,d){
   if(s.busy)return;s.busy=true;const fail=reason=>emit(s,{t:'error',reason}),v=s.v;
@@ -68,8 +71,10 @@ export class Race{
    let room=code;const c=making?{phase:'lobby',stage:0,round:0,at:0,out:[],...(d.city===true?{city:true}:{})}:this.rooms.get(code);if(!c)return fail('missing');
    const g=making?[]:this.group(code);
    if(c.out.includes(device)||g.some(x=>avoid.has(x.v.ref)))return fail('denied');if(g.length>=MAX)return fail('full');
+   // لعبة قديمة ما تعرف مراحل الأطفال: ترجع الغرفة لمرحلة جاهزة، وبنص السباق ينتظر.
+   if(c.map&&!d.maps){if(c.phase==='race')return fail('busy');c.map=''}
    if(making){room=this.numbers.take(n=>this.rooms.has(n));this.rooms.set(room,c)}
-   Object.assign(v,{room,ref,device,sid:crypto.randomUUID(),look:cleanLook(d.look),slot:[0,1,2,3].find(i=>!g.some(x=>x.v.slot===i)),on:false});this.name(s,g,nickname(d.nick));
+   Object.assign(v,{room,ref,device,sid:crypto.randomUUID(),look:cleanLook(d.look),maps:!!d.maps,slot:[0,1,2,3].find(i=>!g.some(x=>x.v.slot===i)),on:false});this.name(s,g,nickname(d.nick));
    if(making)v.cfg=c;this.keep(s);this.state(room)
   }catch{fail('check')}finally{s.busy=false}
  }
@@ -130,14 +135,17 @@ export class Race{
   if(d.t==='quick'){if(now-s.said<900)return;s.said=now;return this.cast(v.room,{t:'quick',id:v.id,n:int(d.n,7)})}
   if(d.t==='nick'){if(now-s.named<900)return;s.named=now;const n=nickname(d.nick);if(!n)return emit(s,{t:'error',reason:'badNick'});if(!this.name(s,this.group(v.room),n))emit(s,{t:'error',reason:'taken'});this.keep(s);return this.state(v.room)}
   if(d.t==='done'){
-   // أسرع من ٦ ثواني أو قبل ما يوصل آخر منصة ما ينحسب.
-   if(c.phase!=='race'||!v.on||v.place||now-c.at<6000||s.node!==NODES[c.stage]-1)return;
+   // أسرع من المعقول أو قبل ما يوصل آخر منصة ما ينحسب.
+   if(c.phase!=='race'||!v.on||v.place||now-c.at<least(c)||s.node!==last(c))return;
    const g=this.group(v.room);v.place=1+g.filter(x=>x.v.place).length;v.ms=now-c.at;this.keep(s);if(v.place===1){c.end=now+LAST;this.clock(v.room,LAST)}
    this.state(v.room);return this.settle(v.room)
   }
   // بالمدينة أي واحد يقدر يبدأ السباق. بغرفة السباق صاحبها بس.
   if(!v.cfg&&!(c.city&&(d.t==='stage'||d.t==='go')))return;
-  if(d.t==='stage'&&c.phase!=='race'){c.stage=int(d.n,STAGES.length-1);c.phase='lobby';return this.state(v.room)}
+  if(d.t==='stage'&&c.phase!=='race'){
+   // مرحلة بناها طفل: نص قصير نفحصه بنفس قواعد اللعبة، وما ينحفظ بعد الغرفة.
+   if(d.map!==undefined&&!isMade(d.map))return;if(d.map&&this.group(v.room).some(x=>!x.v.maps))return emit(s,{t:'error',reason:'old'});
+   c.map=d.map||'';c.stage=int(d.n,STAGES.length-1);c.phase='lobby';return this.state(v.room)}
   if(d.t==='go'&&c.phase!=='race'){
    const g=this.group(v.room).filter(x=>!x.off&&(!c.city||!x.v.away&&(!x.v.in||x.v.in===RACING)));if(!g.includes(s))return;c.phase='race';c.round++;c.at=now+3500;c.end=0;for(const x of this.group(v.room)){x.v.on=g.includes(x);if(c.city&&x.v.on)x.v.in=RACING;x.v.place=x.v.ms=0;x.node=0;this.keep(x)}
    this.clock(v.room,LONG);return this.state(v.room)
