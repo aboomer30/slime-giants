@@ -679,6 +679,10 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
 #me .mehero canvas{width:clamp(78px,24vw,104px);height:auto;aspect-ratio:110/126;box-shadow:0 4px 0 #45295c30}
 #me .mehero .row{gap:5px;flex-wrap:wrap}
 #me .mehero .sm{font-size:14px;padding:5px 10px;min-height:40px}
+/* Google button: white with the mark, as Google asks. The email form folds under it. */
+.googleGo{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;background:#fff;color:#1f1f1f;border:1px solid #747775;border-radius:16px;font-weight:700;font-size:18px;margin:8px 0}
+#mailWay{margin:4px 0}#mailWay summary{min-height:44px;display:flex;align-items:center;justify-content:center;color:#cdbbf5;cursor:pointer;list-style:none;font-size:15px}#mailWay summary::-webkit-details-marker{display:none}
+#gov:has(#parentForm[hidden]) :is(#googleGo,#mailWay){display:none}
 /* Founder: a gold card, a crown on the name and a way to the requests. */
 #me .mehero.boss{background-color:#ffcf4a!important;background-image:radial-gradient(circle at 5% 0,#fff9 0 12%,transparent 12.5%),linear-gradient(115deg,#fff3c4,#ffd35c 55%,#ffb52e)!important;border:2px solid #fff0b0;box-shadow:0 5px 0 #a8660c,0 0 26px #ffc94566}
 #me .mehero.boss canvas{border:3px solid #ffb21f;box-shadow:0 0 0 3px #fff6d2,0 4px 0 #8a530d55}#me .mehero.boss #meR{display:inline-block;justify-self:start;background:#3a1d5e;color:#ffe28a;border-radius:20px;padding:3px 13px;font-weight:800}
@@ -2946,6 +2950,7 @@ function openAcc(id,to='hub'){
  if(S.done!==oldDone&&!secretOf(id))try{localStorage.setItem(skey(id),JSON.stringify(S))}catch{}
  settling=secretOf(id)?id:'';if(settling)setTimeout(()=>settleHome(id),4000);
  dref=null;arrival=null;newCS();resumeMix();show(pendingGift?'me':to);cloud();queueScore();
+ if(googleBack){if(googleBack.mode!=='login'&&googleBack.id!==id)googleBack=null;else setTimeout(resumeGoogle)}
 }
 function entry(){
  AID=null;
@@ -3658,7 +3663,7 @@ const panels=new Map(),profileChecks=new Map();
 const commentChoices={'':'بدون ملاحظة',fun:'اللعبة ممتعة',more:'أبي مراحل أكثر',hard:'المراحل صعبة',easy:'المراحل سهلة',bug:'واجهت مشكلة',shop:'أبي أغراض أكثر بالمتجر',friends:'أبي ألعاب أكثر مع ربعي'};
 const latinDigits=v=>String(v).replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)&15));
 const cleanName=v=>String(v).normalize('NFKC').trim().toLowerCase();
-const lookupLogin=()=>`<div class="row"><button class="ghost" data-easy>دخول سريع · ٤ أرقام</button><button class="ghost" data-parent-login>دخول بالإيميل</button></div>`;
+const lookupLogin=()=>`<div class="row"><button class="ghost" data-easy>دخول سريع · ٤ أرقام</button><button class="ghost" data-parent-login>${googleClient?'دخول بحساب Google أو الإيميل':'دخول بالإيميل'}</button></div>`;
 function saveStats(s){
  const items=[];
  for(const [key,n] of Object.entries(s.inv||{}))if(hasK(IT,key)&&num(n))items.push([key,num(n)]);
@@ -3671,7 +3676,7 @@ function saveStats(s){
 function panelHTML(){
  if(!cloudSite||!AID)return '';
  const m=panels.get(AID);
- return secretOf(AID)?`<button class="ghost" data-parent-bind>${m?.linked?'تحكم ولي الأمر · الإيميل مربوط ✓':'اربط إيميل للاسترجاع'}</button>${metricsControl()}`:''
+ return secretOf(AID)?`<button class="ghost" data-parent-bind>${m?.linked?'تحكم ولي الأمر · الإيميل مربوط ✓':googleClient?'اربط حساب Google أو إيميل':'اربط إيميل للاسترجاع'}</button>${metricsControl()}`:''
 }
 // Gifts, event codes and lost gifts live in one fold on the profile.
 const freshGifts=()=>panels.get(AID)?.gifts?.filter(g=>!S.delivered?.includes(g.id)).length||0;
@@ -3687,13 +3692,20 @@ function giftHTML(){
 let bossID=null,bossText='';try{bossID=localStorage.getItem('sg-founder')}catch{}
 const isBoss=()=>!!(cloudSite&&AID&&secretOf(AID))&&(panels.has(AID)?!!panels.get(AID).founder:bossID===AID);
 const bossDevice=()=>{try{return localStorage.getItem('sg-owner')==='1'}catch{return false}};
-const bossNote=()=>bossDevice()?bossText||'وافق أو ارفض من هني':'أكّد بإيميلك مرة وحدة وتنفتح لك';
+const bossNote=()=>bossDevice()?bossText||'وافق أو ارفض من هني':'اعتمد هالجهاز مرة وحدة وتنفتح لك';
 function bossCheck(){
  const now=!!panels.get(AID)?.founder,was=bossID===AID;if(now===was)return;
  bossID=now?AID:null;try{now?localStorage.setItem('sg-founder',AID):localStorage.removeItem('sg-founder')}catch{}
  $('#hub .mechip').classList.toggle('boss',now);if(cur==='me')renderMe();ownerAsks()
 }
-const openAsks=()=>bossDevice()?location.assign('/admin#asks'):parentDialog('boss');
+// The email way works only for an email that is already linked, so the device way comes first and always works.
+function openAsks(){
+ if(bossDevice())return location.assign('/admin#asks');
+ const linked=panels.get(AID)?.linked;
+ govShow(`<h2>👑 افتح طلبات الشحن</h2><p>هالجهاز يحتاج اعتماد مرة وحدة، وبعدها الزر يفتح الطلبات على طول.</p><button class="big" id="bossPair">اعتمد هالجهاز</button><p class="mut">يطلع لك معرّف الجهاز. انسخه وأرسله للي يدير معاك اللعبة. لا تعتمد أجهزة العيال، لأن الاعتماد يفتح لوحة الإدارة.</p>${linked?'<button class="ghost" id="bossMail">أكّد بإيميلي المربوط</button>':''}<button class="ghost" data-close>رجوع</button>`);
+ $('#bossPair').onclick=()=>location.assign('/admin');
+ if(linked)$('#bossMail').onclick=()=>parentDialog('boss')
+}
 $('#ownerAsks').addEventListener('click',e=>{if(!bossDevice()){e.preventDefault();openAsks()}});
 function meNumber(){const m=panels.get(AID);$('#meSince').innerHTML=cloudSite&&m&&secretOf(AID)?`رقم اللاعب <bdi dir="ltr">${esc(m.player)}</bdi>`:''}
 function refreshPanel(id){
@@ -3810,6 +3822,33 @@ function ratingDialog(){
   }catch{flash('تأكد من الاتصال والمزامنة');b.disabled=false}
  }
 }
+// Google sign-in for the parent or founder: a full-page trip to Google and back, no outside script in the game.
+// The web client id is public. While it is empty every Google button stays hidden.
+const googleClient='';
+const googleMark='<svg aria-hidden="true" width="22" height="22" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.2l8 6.2C12.400 13.700 17.700 9.500 24 9.500z"/><path fill="#4285F4" d="M46.980 24.550c0-1.570-.150-3.090-.380-4.550H24v9.020h12.940c-.580 2.960-2.260 5.480-4.780 7.180l7.730 6c4.510-4.180 7.090-10.360 7.090-17.650z"/><path fill="#FBBC05" d="M10.530 28.590c-.480-1.450-.760-2.990-.760-4.590s.270-3.140.760-4.590l-7.980-6.190C.920 16.460 0 20.120 0 24c0 3.880.920 7.540 2.560 10.780l7.970-6.190z"/><path fill="#34A853" d="M24 48c6.480 0 11.930-2.130 15.890-5.810l-7.730-6c-2.150 1.450-4.920 2.300-8.160 2.300-6.260 0-11.570-4.220-13.470-9.910l-7.980 6.190C6.510 42.620 14.620 48 24 48z"/></svg>';
+let googleBack=null;
+const hexOf=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
+async function startGoogle(mode){
+ const raw=hexOf(crypto.getRandomValues(new Uint8Array(32))),state=hexOf(crypto.getRandomValues(new Uint8Array(16))),nonce=hexOf(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw)));
+ try{localStorage.setItem('sg-google',JSON.stringify({raw,nonce,state,mode,id:AID,at:Date.now()}))}catch{return flash('مساحة الجهاز ممتلئة')}
+ location.assign('https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:googleClient,redirect_uri:homeURL,response_type:'id_token',scope:'openid email',nonce,state,prompt:'select_account'}))
+}
+function googleRoute(){
+ if(!cloudSite)return;
+ const q=new URLSearchParams(location.hash.slice(1)),token=q.get('id_token'),state=q.get('state');
+ if(!state||!(token||q.get('error')))return;
+ history.replaceState(null,'',location.pathname);
+ let f=null;try{f=JSON.parse(localStorage.getItem('sg-google'));localStorage.removeItem('sg-google')}catch{}
+ let claims={};try{claims=JSON.parse(atob(token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))}catch{}
+ if(!token||!f||f.state!==state||claims.nonce!==f.nonce||claims.aud!==googleClient||Date.now()-f.at>6e5)return setTimeout(()=>flash('ما اكتمل دخول Google، جرّب مرة ثانية'),300);
+ googleBack={token,raw:f.raw,mode:f.mode,id:f.id}
+}
+// Linking needs its own player open first, with the PIN when there is one.
+function resumeGoogle(){
+ const g=googleBack;if(!g)return;
+ if(g.mode!=='login'&&AID!==g.id){if(accOf(g.id))return loginByID(g.id,'me');googleBack=null;return}
+ googleBack=null;parentDialog(g.mode==='login'?false:g.mode==='boss'?'boss':true,g)
+}
 async function parentCall(path,token,data={}){
  const r=await fetch('/api/parent/'+path,{method:'POST',credentials:'omit',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,...data})});
  if(!r.ok)throw Error(String(r.status));return r.json()
@@ -3819,34 +3858,37 @@ async function firebasePassword(action,params){
  const x=await r.json();if(!r.ok)throw Error(x.error?.message?.split(' ')[0]||'firebase');
  return x
 }
-function parentDialog(bind){
+function parentDialog(bind,back){
  const boss=bind==='boss';if(boss)bind=false;
+ const mailWay=googleClient?'<button class="googleGo" id="googleGo">'+googleMark+'المتابعة بحساب Google</button><details id="mailWay"><summary>أو بالإيميل وكلمة المرور</summary>':'';
  const id=AID,code=bind&&secretOf(id);
  if(bind&&!code)return flash('فعّل الحفظ السحابي أول');
  const linked=bind&&panels.get(id)?.linked;
  govShow(`<h2>${bind?(linked?'إدارة إيميل الاسترجاع':'اربط حسابك بالإيميل'):boss?'👑 أكّد إنك المؤسس':'دخول بالإيميل'}</h2>
  <p>${boss?'اكتب الإيميل المرتبط بحسابك وكلمة مرور اللعبة، مو كلمة مرور بريدك. مرة وحدة لكل جهاز. لا تسويها على أجهزة العيال، لأنها تفتح لوحة الإدارة.':bind?'لوليّ الأمر · '+esc(S.name)+' · بعد تأكيد الإيميل تقدر تسترجع الحساب من أي جهاز. يكفي تربطه مرة وحدة.':'استخدم إيميل ولي الأمر المرتبط بحساب اللعبة. الحسابات الموجودة على هالجهاز تظل محفوظة.'}</p>
- <form id="parentForm"><input class="inp" dir="ltr" id="parentEmail" type="email" placeholder="الإيميل" aria-label="الإيميل" required autocomplete="username">
+ ${mailWay}<form id="parentForm"><input class="inp" dir="ltr" id="parentEmail" type="email" placeholder="الإيميل" aria-label="الإيميل" required autocomplete="username">
  <input class="inp" dir="ltr" id="parentPass" type="password" placeholder="${boss?'كلمة مرور اللعبة':'كلمة المرور · ٦ خانات على الأقل'}" aria-label="كلمة المرور" required minlength="6" maxlength="256" autocomplete="current-password">
  <div class="row"><button type="button" class="link" id="peek">إظهار</button><button type="button" class="link" id="resetMail">نسيت كلمة المرور؟</button></div>
  <button class="big" type="submit" id="signParent">${bind?'دخول ولي الأمر':'دخول'}</button>
- ${bind&&!linked?'<button type="button" class="ghost" id="createParent">تسجيل إيميل جديد</button>':''}</form>
+ ${bind&&!linked?'<button type="button" class="ghost" id="createParent">تسجيل إيميل جديد</button>':''}</form>${mailWay&&'</details>'}
  <p role="status" id="mailMsg"></p><div id="parentProfiles"></div><button class="ghost" data-close>رجوع</button>`);
  const f=$('#parentForm'),pass=$('#parentPass'),email=$('#parentEmail'),msg=$('#mailMsg'),choices=$('#parentProfiles');
  const valid=()=>f.isConnected&&$('#gov').classList.contains('on')&&AID===id;
- const notice=err=>{msg.textContent=({EMAIL_EXISTS:'الإيميل مسجل. اختر دخول ولي الأمر.',INVALID_EMAIL:'تأكد من الإيميل.',INVALID_LOGIN_CREDENTIALS:'تأكد من الإيميل وكلمة المرور.',INVALID_PASSWORD:'تأكد من الإيميل وكلمة المرور.',EMAIL_NOT_FOUND:'تأكد من الإيميل وكلمة المرور.',WEAK_PASSWORD:'اختار كلمة مرور أقوى من ٦ خانات أو أكثر.',TOO_MANY_ATTEMPTS_TRY_LATER:'انتظر شوي وجرّب مرة ثانية.',403:'أكد الإيميل من الرسالة، وارجع اضغط دخول.',409:'الحساب مربوط بإيميل ثاني.'})[err.message]||'ما اكتملت العملية، تأكد من الاتصال وحاول مرة ثانية.'};
+ const notice=err=>{msg.textContent=({EMAIL_EXISTS:'الإيميل مسجل. اختر دخول ولي الأمر.',INVALID_EMAIL:'تأكد من الإيميل.',INVALID_LOGIN_CREDENTIALS:'تأكد من الإيميل وكلمة المرور.'+($('#createParent')?' إذا أول مرة تسجل هالإيميل باللعبة، اضغط «تسجيل إيميل جديد».':''),INVALID_PASSWORD:'تأكد من الإيميل وكلمة المرور.',EMAIL_NOT_FOUND:'تأكد من الإيميل وكلمة المرور.',WEAK_PASSWORD:'اختار كلمة مرور أقوى من ٦ خانات أو أكثر.',TOO_MANY_ATTEMPTS_TRY_LATER:'انتظر شوي وجرّب مرة ثانية.',403:'أكد الإيميل من الرسالة، وارجع اضغط دخول.',409:'الحساب مربوط بإيميل ثاني.'})[err.message]||'ما اكتملت العملية، تأكد من الاتصال وحاول مرة ثانية.'};
  $('#peek').onclick=e=>{pass.type=pass.type==='password'?'text':'password';e.target.textContent=pass.type==='text'?'إخفاء':'إظهار'};
  async function submit(mode){
-  if(!email.reportValidity()||(mode!=='reset'&&!pass.reportValidity()))return;
+  const google=mode==='google';
+  if(!google&&(!email.reportValidity()||(mode!=='reset'&&!pass.reportValidity())))return;
   if(!valid())return;
-  const address=email.value.trim(),password=pass.value,buttons=f.querySelectorAll('button');
+  let address=email.value.trim();const password=pass.value,buttons=f.querySelectorAll('button');
   buttons.forEach(b=>b.disabled=true);msg.textContent='لحظة…';choices.replaceChildren();
   try{
    if(mode==='reset'){
     try{await firebasePassword('sendOobCode',{requestType:'PASSWORD_RESET',email:address})}catch(e){if(e.message!=='EMAIL_NOT_FOUND')throw e}
     msg.textContent='إذا الإيميل مسجّل، راجع بريدك لإعادة تعيين كلمة المرور.';return
    }
-   const u=await firebasePassword(mode==='create'?'signUp':'signInWithPassword',{email:address,password,returnSecureToken:true});
+   const u=google?await firebasePassword('signInWithIdp',{requestUri:homeURL,postBody:new URLSearchParams({id_token:back.token,providerId:'google.com',nonce:back.raw}).toString(),returnSecureToken:true,returnIdpCredential:false}):await firebasePassword(mode==='create'?'signUp':'signInWithPassword',{email:address,password,returnSecureToken:true});
+   if(google){if(!u.idToken||!u.email)throw Error('google');address=u.email}
    if(!valid())return;
    pass.value='';pass.type='password';$('#peek').textContent='إظهار';
    let token=u.idToken;
@@ -3879,7 +3921,10 @@ function parentDialog(bind){
       if(!valid()||secretOf(id)!==code)return;
       await parentCall('link',token,{auth,envelope:await seal(keys.key,{code})});
       await rememberLogin(id,code,address);msg.textContent='تم ربط الحساب بالإيميل ✓ تقدر تدخل من أي جهاز.';
-      await loadPanel(id,true);await familyControls(choices,token,auth);return
+      await loadPanel(id,true);
+      // On an approved device the founder's fresh link also becomes the founder's email.
+      if(isBoss()&&bossDevice())await fetch('/api/founder',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({player:panels.get(id).player})}).catch(()=>{});
+      await familyControls(choices,token,auth);return
      }
      await rememberLogin(id,code,address);msg.textContent='الإيميل مرتبط بهذا الحساب ✓';
      await familyControls(choices,token,auth);
@@ -3910,6 +3955,8 @@ function parentDialog(bind){
   }catch(e){f.hidden=false;notice(e)}
   finally{buttons.forEach(b=>b.disabled=false)}
  }
+ if($('#googleGo'))$('#googleGo').onclick=e=>{const b=e.currentTarget;b.disabled=true;setTimeout(()=>b.disabled=false,4000);startGoogle(boss?'boss':bind?'bind':'login')};
+ if(back){f.hidden=true;submit('google')}
  f.onsubmit=e=>{e.preventDefault();submit('login')};$('#resetMail').onclick=()=>submit('reset');if($('#createParent'))$('#createParent').onclick=()=>submit('create')
 }
 document.addEventListener('click',e=>{
@@ -6140,13 +6187,13 @@ function setupPhoneGuide(){
  if(plainGameEntry&&!pendingGift&&!seen)openGuide()
 }
 function boot(d){
- loadAcc();if(visitRoute())return;
+ loadAcc();googleRoute();if(visitRoute())return;
  if(location.hash==='#colors'||location.hash==='#uno'){history.replaceState(null,'',location.pathname+location.search);show('games');return square.splash()}
  if(location.hash==='#ludo'){history.replaceState(null,'',location.pathname+location.search);show('games');return square.ludo()}
  if(location.hash==='#games'){history.replaceState(null,'',location.pathname+location.search);return show('games')}
  if(readPair())return;
  if(d&&d.aid&&d.S&&d.S.v===1&&accOf(d.aid)){AID=d.aid;S=JSON.parse(JSON.stringify(d.S));norm();show('me');cloud();return}
- entry();receiptRoute();
+ entry();receiptRoute();resumeGoogle();
 }
 if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data||{});
 setupPhoneGuide();

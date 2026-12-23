@@ -197,17 +197,18 @@ async function deliver(db,d){
  }
  return reply({ok:true})
 }
-// Firebase checks the ID token. A verified password identity is required for backup and recovery.
+// Firebase checks the ID token. A verified email, by password or by Google, is required for backup and recovery.
+const identity=['password','google.com'];
 async function parentAPI(env,path,d,device){
  if(typeof d.token!=='string'||d.token.length>8192||!env.SG_PARENT_WRAP)return error(401);
  const response=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=AIzaSyDXWHATpksTbBXiPQD3gRjQuY7HxAgr7gc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:d.token})});
  if(!response.ok)return error(401);
  const user=(await response.json()).users?.[0];
- if(!user||user.disabled||!user.emailVerified||!user.providerUserInfo?.some(x=>x.providerId==='password'))return error(403);
+ if(!user||user.disabled||!user.emailVerified||!user.providerUserInfo?.some(x=>identity.includes(x.providerId)))return error(403);
  let payload;
  try{payload=JSON.parse(atob(d.token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))}catch{return error(401)}
  const now=Date.now()/1000;
- if(payload.aud!=='slime-giants'||payload.iss!=='https://securetoken.google.com/slime-giants'||payload.sub!==user.localId||!payload.email_verified||payload.firebase?.sign_in_provider!=='password'||!(payload.exp>now)||!(payload.auth_time>=now-900)||payload.auth_time>now+60||Number(user.validSince)>payload.auth_time)return error(401);
+ if(payload.aud!=='slime-giants'||payload.iss!=='https://securetoken.google.com/slime-giants'||payload.sub!==user.localId||!payload.email_verified||!identity.includes(payload.firebase?.sign_in_provider)||!(payload.exp>now)||!(payload.auth_time>=now-900)||payload.auth_time>now+60||Number(user.validSince)>payload.auth_time)return error(401);
  const db=env.GIFTS,guardian=await hash('sg-parent-v1:'+user.localId);
  // The founder's verified email approves the browser or installed app it signs in from.
  if(path==='owner'){

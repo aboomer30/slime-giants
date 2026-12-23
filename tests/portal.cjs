@@ -12,11 +12,11 @@ const folds=p=>p.evaluate(()=>document.querySelectorAll('.meFold').forEach(d=>d.
  const sha=x=>crypto.createHash('sha256').update(x).digest('hex');
  db.prepare('INSERT INTO admins(device) VALUES(?)').run(sha('device:'+secret));
  const b=await (process.env.ENGINE==='webkit'?webkit:chromium).launch(),errors=[],auths=new Set();
- let verified=false,sent=[],uid='stub-only';
- const token=()=>['test',Buffer.from(JSON.stringify({aud:'slime-giants',iss:'https://securetoken.google.com/slime-giants',sub:uid,exp:Date.now()/1000+3600,auth_time:Math.floor(Date.now()/1000),email_verified:verified,firebase:{sign_in_provider:'password'}})).toString('base64url'),'stub'].join('.');
+ let verified=false,sent=[],uid='stub-only',provider='password',idp=null;
+ const token=()=>['test',Buffer.from(JSON.stringify({aud:'slime-giants',iss:'https://securetoken.google.com/slime-giants',sub:uid,exp:Date.now()/1000+3600,auth_time:Math.floor(Date.now()/1000),email_verified:verified,firebase:{sign_in_provider:provider}})).toString('base64url'),'stub'].join('.');
  if(!live)global.fetch=async input=>{
   assert.ok(String(input).startsWith('https://identitytoolkit.googleapis.com/v1/accounts:lookup'));
-  return Response.json({users:[{localId:uid,emailVerified:verified,providerUserInfo:[{providerId:'password'}]}]})
+  return Response.json({users:[{localId:uid,emailVerified:verified,providerUserInfo:[{providerId:provider}]}]})
  };
  async function page(admin=false,width=390){
   const ctx=await b.newContext({viewport:{width,height:844},hasTouch:true});
@@ -29,7 +29,8 @@ const folds=p=>p.evaluate(()=>document.querySelectorAll('.meFold').forEach(d=>d.
    if(u===url||u===url+'admin')return route.fulfill({path:u===url?'index.html':'admin.html',contentType:'text/html'});
    if(u.startsWith('https://identitytoolkit.googleapis.com/')){
     if(req.postDataJSON().requestType)sent.push(req.postDataJSON().requestType);
-    return route.fulfill({json:{localId:uid,idToken:token(),refreshToken:'stub'}})
+    if(u.includes(':signInWithIdp'))idp=new URLSearchParams(req.postDataJSON().postBody);
+    return route.fulfill({json:{localId:uid,email:'qa@example.invalid',idToken:token(),refreshToken:'stub'}})
    }
    if(u.startsWith('https://securetoken.googleapis.com/')){verified=true;return route.fulfill({json:{id_token:token()}})}
    if(!u.startsWith(url+'api/'))return route.abort();
@@ -144,7 +145,7 @@ const folds=p=>p.evaluate(()=>document.querySelectorAll('.meFold').forEach(d=>d.
   await owner.fill('#search',player);await owner.click('#find');await card.waitFor();await card.locator('details summary').click();await card.locator('button:has-text("هذا حسابي")').click();
   await owner.waitForSelector('#msg:has-text("صار حساب المؤسس")');assert.equal(db.prepare('SELECT count(*) AS n FROM founder WHERE guardian IS NOT NULL').get().n,1);
   await a.waitForTimeout(100);await a.evaluate(()=>document.querySelector('[data-inbox]').click());await a.waitForSelector('#meHero.boss');await a.waitForSelector('#meR:has-text("مؤسس اللعبة")');await a.click('#gov [data-close]');
-  await a.click('#meBody [data-go=hub]');await a.waitForSelector('#hub .mechip.boss');await a.click('#ownerAsks');await a.waitForSelector('#gov:has-text("أكّد إنك المؤسس")');
+  await a.click('#meBody [data-go=hub]');await a.waitForSelector('#hub .mechip.boss');await a.click('#ownerAsks');await a.click('#bossMail');await a.waitForSelector('#gov:has-text("أكّد إنك المؤسس")');
   uid='someone-else';await fill(a);await a.click('#signParent');await a.waitForSelector('#mailMsg:has-text("مو إيميل حساب المؤسس")');assert.equal(db.prepare('SELECT count(*) AS n FROM admins').get().n,1);
   uid='stub-only';await fill(a);await a.click('#signParent');await a.waitForURL('**/admin#asks');await a.waitForSelector('main:not([hidden]) #asks');assert.equal(db.prepare('SELECT count(*) AS n FROM admins').get().n,2);
   await a.click('#backGame');await a.locator('[data-acc]').first().click();await a.fill('#accPinIn','1234');await a.waitForSelector('#ownerAsks:has-text("ما فيه جديد")');await a.click('#hub .mechip');await a.waitForSelector('#bossNote:has-text("ما فيه طلبات")');
@@ -153,6 +154,25 @@ const folds=p=>p.evaluate(()=>document.querySelectorAll('.meFold').forEach(d=>d.
   assert.equal(await a.evaluate(()=>JSON.stringify(localStorage).includes('@example.invalid')),false);
   console.log('verified local email and 4 digits OK');
   const d=await page(false,810);await d.click('#haveAcc summary');await d.click('[data-parent-login]');await fill(d);await d.click('#resetMail');await d.waitForSelector('#mailMsg:has-text("راجع")');await d.click('#signParent');await d.waitForSelector('#meEdit');assert.equal(await d.evaluate(()=>__sg.S.coins),356);
+  // A founder without a linked email approves the device itself and never meets the email form
+  const f=await page(false,320);await f.click('#nameAcc summary');await f.fill('#accName','founder-two');await f.click('#accMake');await f.click('#avSave');await f.click('#linkCloud');await f.click('#createCloud');await f.waitForSelector('#meSince bdi');
+  db.prepare("INSERT INTO founder(one,account) SELECT 1,account FROM player_profiles WHERE player=? ON CONFLICT(one) DO UPDATE SET account=excluded.account,guardian=NULL").run(await f.innerText('#meSince bdi'));
+  await f.click('#gov [data-close]');await f.evaluate(()=>document.querySelector('[data-inbox]').click());await f.waitForSelector('#meHero.boss');await f.click('#gov [data-close]');
+  await f.click('.bossAsks');assert(!await f.locator('#bossMail').count());await f.click('#bossPair');await f.waitForURL('**/admin');await f.waitForSelector('#pair:not([hidden])');
+  const code=await f.innerText('#device');assert.match(code,/^[0-9a-f]{64}$/);db.prepare('INSERT INTO admins(device) VALUES(?)').run(code);await f.click('#pair button.alt');await f.waitForSelector('main:not([hidden]) #asks');
+  await f.click('#backGame');await f.waitForSelector('#ownerAsks:has-text("ما فيه جديد")');await f.click('#ownerAsks');await f.waitForURL('**/admin#asks');console.log('Founder device approval without email OK');
+  // Google: a trip out and back, the PIN first when linking, then one tap on a new device. No password and no mail
+  uid='google-user';provider='google.com';let asked=null;
+  const google=async p=>{await p.route(u=>u.origin+'/'===url&&u.pathname==='/',r=>r.fulfill({contentType:'text/html',body:fs.readFileSync('index.html','utf8').replace("const googleClient='';","const googleClient='qa.apps.googleusercontent.com';")}));
+   await p.route('https://accounts.google.com/**',r=>{asked=new URL(r.request().url()).searchParams;const jwt=['h',Buffer.from(JSON.stringify({nonce:asked.get('nonce'),aud:asked.get('client_id')})).toString('base64url'),'s'].join('.');
+    return r.fulfill({contentType:'text/html',body:'<script>location.replace('+JSON.stringify(asked.get('redirect_uri')+'#state='+asked.get('state')+'&id_token='+jwt)+')</script>'})});await p.reload({waitUntil:'domcontentloaded'})};
+  const g=await page(false,320);await google(g);await g.click('#nameAcc summary');await g.fill('#accName','google-kid');await g.fill('#accPin','1234');await g.click('#accMake');await g.click('#avSave');
+  await g.click('#linkCloud');await g.click('#createCloud');await g.waitForSelector('#meSince bdi');const kid=await g.innerText('#meSince bdi');await g.click('#gov [data-close]');
+  await folds(g);await g.click('[data-parent-bind]');assert(!await g.isVisible('#parentEmail'));await g.click('#googleGo');await g.locator('[data-acc]').first().click({timeout:3000}).catch(()=>{});await g.fill('#accPinIn','1234');await g.waitForSelector('#mailMsg:has-text("تم ربط")');
+  assert.equal(asked.get('response_type'),'id_token');assert.equal(asked.get('scope'),'openid email');assert.equal(sha(idp.get('nonce')),asked.get('nonce'));assert.equal(idp.get('providerId'),'google.com');
+  assert.equal(db.prepare('SELECT count(*) AS n FROM parent_links l JOIN player_profiles p USING(account) WHERE p.player=?').get(kid).n,1);assert(!g.url().includes('id_token')&&!await g.evaluate(()=>JSON.stringify(localStorage).includes('id_token')||localStorage.getItem('sg-google')));
+  const h=await page(false,820);await google(h);await h.click('#haveAcc summary');await h.click('[data-parent-login]');await h.click('#googleGo');await h.waitForSelector('#meSince:has-text("'+kid+'")');
+  await h.goto(url+'#state=forged&id_token=a.b.c');await h.reload();await h.waitForSelector('#gtoast.show:has-text("Google")');assert(!await h.isVisible('#parentForm'));console.log('Google link with PIN, one tap on a new device and forged return refused OK');
   assert.deepEqual(sent,['VERIFY_EMAIL','PASSWORD_RESET']);console.log('simulated verification, password reset request and recovery on a fresh browser OK')
  }
  assert.deepEqual(errors,[])
