@@ -5,6 +5,15 @@ async function connect(){const w=new WS(`ws://127.0.0.1:8784/api/race?lab=${lab}
 const room=w=>w.last.room,me=w=>room(w).players.find(p=>p.id===room(w).me),table=w=>w.last.tables?.game,FACE={col:2,sk:9,hc:1,hd:'cat',out:'<b>'};
 const party=async(n,game)=>{const ws=await Promise.all(Array.from({length:n},connect));ws[0].put('open',{party:true,game,face:FACE});await check(()=>room(ws[0]));for(const w of ws.slice(1)){w.put('enter',{code:room(ws[0]).code,party:true,face:FACE});await check(()=>room(w))}await check(()=>ws.every(w=>room(w).players.length===n));return ws};
 const parts={
+ // العملاق: ضرباتهم تنجمع، ويفوزون كلهم أول ما تخلص صحته أو يخسرون كلهم بالوقت.
+ async giant(){
+  const ws=await party(3,'boss'),[a,b,c]=ws,places=()=>ws.map(w=>me(w).place);a.put('go');await check(()=>ws.every(w=>room(w).phase==='race'));assert.equal(room(a).len,3.75);await sleep(3600);
+  a.put('sc',{n:100});b.put('sc',{n:100});await sleep(380);assert.equal(room(a).phase,'race');a.put('sc',{n:120});await sleep(120);assert.equal(room(a).phase,'race');
+  const t=Date.now();b.put('sc',{n:200});await check(()=>ws.every(w=>room(w).phase==='result'),700);assert(Date.now()-t<700);assert.deepEqual(places(),[1,1,1],'الكل يفوز، حتى اللي ما ضرب');
+  a.put('go');await check(()=>room(b).phase==='race'&&me(b).n===0);await sleep(3600);a.put('sc',{n:300});await check(()=>ws.every(w=>room(w).phase==='result'),9000);assert.deepEqual(places(),[2,2,2]);
+  // واحد قفل تلفونه: العملاق يصير على قد اللي باقين.
+  a.put('go');await check(()=>room(b).phase==='race');c.put('away',{on:true});await sleep(3600);a.put('sc',{n:205});await sleep(150);assert.equal(room(a).phase,'race');b.put('sc',{n:10});await check(()=>room(a).phase==='result',700);assert.equal(me(a).place,1);console.log('Giant: one shared health, all win or all lose, fits who is really there OK')
+ },
  async timed(){
   const [a,b,c]=await party(3,'merge');assert.equal(room(a).game,'merge');assert.deepEqual(me(a).face,{col:2,sk:0,hc:1,b:'',ey:'',hd:'cat',mo:'',hn:'',out:'',hat:'',acc:''});
   // الضيف ما يختار ولا يبدأ، والاسم الغلط ما يمر.

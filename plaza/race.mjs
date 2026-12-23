@@ -114,7 +114,7 @@ export class Race{
  still(code){clearTimeout(this.timers.get(code));this.timers.delete(code)}
  clock(code,ms){clearTimeout(this.timers.get(code));this.timers.set(code,setTimeout(()=>this.finish(code),ms))}
  finish(code){
-  const c=this.rooms.get(code);if(c?.phase!=='race')return;clearTimeout(this.timers.get(code));this.timers.delete(code);c.phase='result';if(c.party)party.rank(this.group(code));this.ctx.storage.put('use',{day:this.day,n:this.used});
+  const c=this.rooms.get(code);if(c?.phase!=='race')return;clearTimeout(this.timers.get(code));this.timers.delete(code);c.phase='result';if(c.party)party.rank(this.group(code),c);this.ctx.storage.put('use',{day:this.day,n:this.used});
   this.state(code)
  }
  // كلهم وصلوا أو طلعوا: خلص السباق.

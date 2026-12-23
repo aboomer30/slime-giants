@@ -5064,6 +5064,7 @@ document.addEventListener('click',e=>{
 
 /* ---------- ألعاب التحدي الفردية ---------- */
 const arcadeGames=[
+ ['boss','👹','اغلبوا العملاق','6+','حرّك إصبعك تحت العملاق وارمِ عليه السلايم. ابتعد عن الدواير الحمرا، ومع ربعك تغلبونه أسرع.'],
  ['run','🏃','نطّة السلايم','6+','اضغط عشان تنط، واضغط بالهوا نطة ثانية. اجمع النجوم وتفادى الصناديق.'],
  ['merge','🫧','دمج السلايم','6+','نزّل سلايمين نفس الشكل فوق بعض يصيرون أكبر. لا تخلي الحوض يمتلي.'],
  ['stack','🎂','برج الكيك','6+','اضغط لما تصير الطبقة فوق البرج بالضبط. كل ما ضبطت أكثر يكبر برجك.'],
@@ -5191,14 +5192,14 @@ async function arcadeStart(id,level){
  try{arcadeMod??=await import('./play/arcade.mjs')}catch{arcadeMod=null;if(cur==='arcade'){host.innerHTML='<p>ما تحمّلت اللعبة. تأكد من الاتصال.</p><button class="big" id="arcGo">جرّب مرة ثانية</button>';$('#arcGo').onclick=()=>arcadeStart(id,level)}return}
  if(cur!=='arcade'||arcadeNow!==id)return;
  arcadeStop();level=Math.min(level,arcMax(id));document.body.classList.add('arcOn');
- arcadeRun=arcadeMod.mount($('#arcBox'),id,arcCtx({level,best:num(arcOf(id).b),done(r){if(cur==='arcade'&&arcadeNow===id)arcadeEnd(id,{level,...r})}}))
+ arcadeRun=arcadeMod.mount($('#arcBox'),id,arcCtx({level,wins:num(arcOf('boss').w,1e6),best:num(arcOf(id).b),done(r){if(cur==='arcade'&&arcadeNow===id)arcadeEnd(id,{level,...r})}}))
 }
 let guestBand=0;const myBand=()=>S&&AID?num(S.tr?.band,2):guestBand;
 function arcCtx(more){
  const look=S&&AID?S.look:DEF_LOOK,col=S&&AID?myCol():ACOLS[0];
  return{band:myBand(),reduce:reduceWorld.matches,sound,latin:pref('latin-digits'),setLatin(v){try{localStorage.setItem('sg-latin-digits',v?'yes':'no')}catch{}},
   tone:arcTone,
-  kid(c,x,y,z,t,run){drawKid(c,x,y,z,PI/2,run?t*3:t,run,col,look)},
+  kid(c,x,y,z,t,run){drawKid(c,x,y,z,PI/2,run?t*3:t,run,more.col||col,look)},
   pickBand,...more}
 }
 function pickBand(b){if(S&&AID){trData().band=b;save()}else guestBand=b}
@@ -5207,7 +5208,7 @@ let party=null;
 // اللي ما غيّر شكله يلبس لون مكانه بالغرفة، عشان ما يتشابهون.
 const partyTint=p=>{const l=sanLook(p.face);return !p.face?.col&&l.hd==='cat'&&l.out==='hoodie'?['#ffd23f','#5ef0bf','#ff9ecb','#8fe3ff'][p.slot]:COLS[p.face?.col]||COLS[0]};
 const partyGames=()=>[...arcadeGames.map(([id,art,name])=>({id,art,name,say:'g-'+id})),...['fruit','tune','hide','spy','swap','tag','city','ludo','cards'].map((id,i)=>({id,art:square.games[i][0],name:square.games[i][1],say:'g-'+i})),{id:'obby',art:'🏝️',name:'تحدي القفز',say:'g-obby'}];
-const partyOrder=['cards','ludo','obby','run','merge','stack','fruit','tune','tag','hide','swap','spy','blocks','sort','ice','math','city'];
+const partyOrder=['boss','cards','ludo','obby','run','merge','stack','fruit','tune','tag','hide','swap','spy','blocks','sort','ice','math','city'];
 async function partyOpen(id='',code=playInvite,take=null){
  playInvite='';partyStop();show('party');$('#party h2').textContent='العب مع ربعك 👫';const host=$('#ptHost');host.innerHTML='<p>نجهّز الغرفة…</p>';let mod;
  try{mod=await import('./play/party.mjs')}catch{take?.[0].close();if(cur==='party')host.innerHTML='<p>ما تحمّلت الصفحة. تأكد من الاتصال.</p><button class="big" data-party="'+id+'">جرّب مرة ثانية</button>';return}
@@ -5216,11 +5217,11 @@ async function partyOpen(id='',code=playInvite,take=null){
  party=mod.openParty(host,{url:pals.url,games:partyOrder.map(k=>list.find(g=>g.id===k)),link:c=>roomURL('play',c),draw:(canvas,c)=>roomArt(canvas,'play',c),scan:done=>scanRoom('play',done),
   onRoom:roomSeen,friend:askFriends,onPals:()=>presence(true),near:async()=>friendly()?(await socialCall('near',{card:myCard()})).friends?.map(f=>({...f,nick:palName(f)})):[],
   hello:async()=>({look:obbyLook(),face:{...sanLook(S&&AID?S.look:null),col:Math.max(0,COLS.indexOf(S&&AID?myCol():COLS[0]))},...await pals.hello(),nick:S&&AID?S.plazaNick||'':''}),onNick:pals.onNick,
-  title:t=>{$('#party h2').textContent=t},ctx:arcCtx,band:myBand,setBand:pickBand,tone:arcTone,sound,voice:playName,flash,play:on=>document.body.classList.toggle('arcOn',on),
+  tint:partyTint,title:t=>{$('#party h2').textContent=t},ctx:arcCtx,band:myBand,setBand:pickBand,tone:arcTone,sound,voice:playName,flash,play:on=>document.body.classList.toggle('arcOn',on),
   face(c,p){drawKid(c,60,113,104,PI/2,0,false,partyTint(p),sanLook(p.face))},table:square.party,
-  gain({place,played}){
+  gain({place,played,game}){
    if(!S||!AID)return['سوّ حسابك من الرئيسية عشان تكسب جوائز'];
-   const a=TR.arcade(trData(),'party',{score:0,stars:!played?0:place===1?3:2},Date.now()),got=give({c:a.c});if(a.p)got.push('+'+digits(a.p)+' نجمة لدرب الجوائز');if(a.egg>=0)got.push('كنز نهاية الأسبوع: '+TR.eggs[a.egg].n);save();coinsUI();return got
+   const a=TR.arcade(trData(),'party',{score:0,stars:!played?0:place===1?3:2},Date.now()),got=give({c:a.c});if(a.p)got.push('+'+digits(a.p)+' نجمة لدرب الجوائز');if(a.egg>=0)got.push('كنز نهاية الأسبوع: '+TR.eggs[a.egg].n);if(game==='boss'&&place===1)bossWin();save();coinsUI();return got
   },
   jump(link,room){partyStop(true);obbyOpen(false,[link,room])},go(kind,c){if(kind==='play')return partyOpen('',c);raceInvite=c;obbyOpen()}
  });
@@ -5231,16 +5232,18 @@ $('#ptBack').onclick=()=>{if(!party?.back())show('games')};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-party]');if(!b)return;if(b.dataset.party==='obby'){palsFirst=true;return obbyOpen()}partyOpen(b.dataset.party)});
 const withPals=(id,name)=>`<button class="with" data-party="${id}" aria-label="${name} مع ربعك">👫</button>`,palsBig=id=>`<button class="big palsBig" data-party="${id}" data-voice="pals">👫 مع ربعك</button>`;
 function arcadeStop(){arcadeRun?.stop();arcadeRun=null;document.body.classList.remove('arcOn')}
+// كم عملاق غلبت، بروحك أو مع ربعك: يفتح شخصية «صيّاد العمالقة».
+function bossWin(){const A=trData().arc,b=A.boss&&typeof A.boss==='object'?A.boss:A.boss={};b.w=num(b.w,1e6)+1}
 function arcadeEnd(id,r){
  arcadeStop();const lv=TR.levels.includes(id),stars=r.stars??arcadeMod.starsFor(id,r.score);let gain='',best=false;
  if(S&&AID){
   const a=TR.arcade(trData(),id,{score:num(r.score),level:r.level,stars},Date.now());best=a.best&&stars>0;const list=give({c:a.c});
-  if(a.p)list.push('+'+digits(a.p)+' نجمة لدرب الجوائز');if(a.egg>=0)list.push('كنز نهاية الأسبوع: '+TR.eggs[a.egg].n);if(a.bonus)list.push('🎁 تحدي اليوم: '+give(a.bonus).join(' · '));
+  if(r.won)bossWin();if(a.p)list.push('+'+digits(a.p)+' نجمة لدرب الجوائز');if(a.egg>=0)list.push('كنز نهاية الأسبوع: '+TR.eggs[a.egg].n);if(a.bonus)list.push('🎁 تحدي اليوم: '+give(a.bonus).join(' · '));
   save();coinsUI();gain=list.length?`<p class="trNews">${list.join('<br>')}</p>`:stars?'<p class="mut">أخذت كل ذهب ألعاب التحدي لليوم. كمّل للمتعة ورقمك ينحفظ.</p>':'<p class="mut">جيب نجمة وحدة على الأقل عشان تكسب ذهب.</p>'
  }else gain='<p class="mut">سوّ حسابك من الرئيسية عشان تنحفظ نتيجتك وتكسب جوائز.</p>';
  if(stars>1||best)sound('win');
  const next=lv&&r.level<arcMax(id);
- $('#arcHost').innerHTML=`<div class="arcCard end"><div class="arcStars">${[1,2,3].map(n=>`<i class="${n<=stars?'on':''}" style="--d:${n*.14}s">★</i>`).join('')}</div><h3>${lv?'خلّصت المرحلة '+digits(r.level)+'!':digits(r.score)}</h3>${best?'<p class="arcNew">رقم جديد لك!</p>':''}${gain}${next?'<button class="big" id="arcNext">المرحلة الجاية</button>':''}<button class="${next?'ghost':'big'}" id="arcAgain">مرة ثانية</button>${palsBig(id)}<button class="ghost" data-go="games">لعبة ثانية</button>${champions(id)}</div>`;
+ $('#arcHost').innerHTML=`<div class="arcCard end"><div class="arcStars">${[1,2,3].map(n=>`<i class="${n<=stars?'on':''}" style="--d:${n*.14}s">★</i>`).join('')}</div><h3>${lv?'خلّصت المرحلة '+digits(r.level)+'!':id==='boss'?r.won?'غلبت العملاق! 🎉':'قرّبت! مرة ثانية 💪':digits(r.score)}</h3>${best?'<p class="arcNew">رقم جديد لك!</p>':''}${gain}${next?'<button class="big" id="arcNext">المرحلة الجاية</button>':''}<button class="${next?'ghost':'big'}" id="arcAgain">مرة ثانية</button>${palsBig(id)}<button class="ghost" data-go="games">لعبة ثانية</button>${champions(id)}</div>`;
  if(next)$('#arcNext').onclick=()=>arcadeStart(id,r.level+1);$('#arcAgain').onclick=()=>arcadeStart(id,r.level);scrollTo(0,0);
  const host=$('#arcHost');host.inert=true;setTimeout(()=>host.inert=false,500) // the last tap of the game must not press a button here
 }

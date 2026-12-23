@@ -1,6 +1,6 @@
 // Rules of the solo challenge games, played by simple bots. No browser needed.
 import assert from 'node:assert/strict';
-import {Blocks,Merge,Runner,Stack,SHAPES,STARS,seeded,starsFor,makeSort,solveSort,pour,solvedSort,CAP,makeIce,routeIce,slide,sum} from '../play/arcade.mjs';
+import {Blocks,Merge,Runner,Stack,SHAPES,STARS,seeded,starsFor,makeSort,solveSort,pour,solvedSort,CAP,makeIce,routeIce,slide,sum,Boss} from '../play/arcade.mjs';import {TIMED,GIANT} from '../plaza/games.mjs';
 const mid=a=>a.sort((x,y)=>x-y)[Math.floor(a.length/2)],report=(n,a)=>console.log(n,'low',Math.min(...a),'middle',mid(a),'high',Math.max(...a),'stars',STARS[n].join('/'));
 
 // Blocks: a random player and one that prefers completed lines. Every new hand must be playable.
@@ -81,3 +81,25 @@ for(const band of [0,1,2])for(let i=0;i<4000;i++){
  assert.equal(v,q.v);assert.equal(new Set(q.choices).size,4);assert(q.choices.includes(v)&&q.choices.every(n=>Number.isInteger(n)&&n>=0));if(!band)assert(v<=20)
 }
 console.log('12000 sums OK')
+// «اغلبوا العملاق»: لاعب واقف، وطفل يتأخر شوي، ولاعب شاطر. الصحة لازم تكون تنغلب بوقتها.
+{
+ const play=(seed,kind,W=360,H=520)=>{
+  const r=seeded(seed),g=new Boss(seeded(seed+500),W,H);let past=[],at=0,hurt=0;
+  for(let t=0;t<TIMED.boss;t+=1/60){
+   past.push(g.gx+(kind==='good'?g.wx:0));const lag=kind==='good'?6:26;
+   if(kind!=='still'){
+    let x=past[Math.max(0,past.length-1-lag)];
+    const near=g.goo.find(q=>q.t<1.15&&q.t>(kind==='good'?.15:.4)&&Math.abs(q.x-x)<44&&(kind==='good'||Math.floor(q.x)%3));if(near)x=near.x+(near.x>x&&near.x>60||near.x>W-60?-50:50);
+    if(kind==='good'&&g.gift&&g.gift.y>g.floor-170&&!g.goo.length)x=g.gift.x;
+    if(Math.abs(x-g.to)>(kind==='good'?3:16))g.aim(x+(kind==='kid'?(r()-.5)*34:0))
+   }
+   g.rage=g.score>GIANT*.65;const was=g.score;g.step(1/60,k=>{if(k==='hurt')hurt++});
+   assert(g.score>=was);assert(g.px>=20&&g.px<=W-20&&Number.isFinite(g.gx)&&g.gx>40&&g.gx<W-40);if(!at&&g.score>=GIANT)at=t
+  }
+  assert(g.shots.length<40&&g.goo.length<9);return{score:g.score,at,hurt}
+ };
+ const say=(n,l)=>{const s=l.map(q=>q.score).sort((a,b)=>a-b),w=l.filter(q=>q.at);console.log('giant',n,'low',s[0],'middle',s[s.length>>1],'high',s.at(-1),'beat',w.length+'/'+l.length,'in',Math.round(w.reduce((n,q)=>n+q.at,0)/Math.max(1,w.length))+'s','hurt',(l.reduce((n,q)=>n+q.hurt,0)/l.length).toFixed(1));return w.length/l.length};
+ const many=(k,...z)=>Array.from({length:40},(_,i)=>play(i+1,k,...z));
+ const still=say('still',many('still')),kid=say('kid',many('kid')),good=say('good',many('good')),kidW=say('kid wide',many('kid',640,372)),goodW=say('good wide',many('good',640,372));
+ assert(still<.5,'الوقوف ما يكفي');assert(kid>.85&&kidW>.8,'الطفل يغلبه أغلب المرات');assert(good===1&&goodW===1)
+}
