@@ -5108,7 +5108,7 @@ function napOpen(){
  napPad('👪 رمز الكبار',c=>{const m=napTry(c);if(m)return m;if(own){if(S.pt.f){delete S.pt.f;save()}napMenu()}else{napStore('sg-nap',null);$('#gov').classList.remove('on');napOff()}},own?'<button class="link" data-nap="forgot">نسيت الرمز؟</button>':'')
 }
 const napPick=now=>`<div class="napPick">${[30,45,60,90,120].map(m=>`<button data-nap="m${m}" aria-pressed="${m===now}">${napName(m)}</button>`).join('')}<button data-nap="m0" aria-pressed="${now===0}">بدون حد</button></div>`;
-function napChoose(){govShow(`<h2>⏰ وقت اللعب كل يوم</h2><p>يخلص الوقت، السلايم ينام ويقول «باجر نكمل». الجولة اللي بدت تخلص أول.</p>${napPick(-1)}<button class="link" data-close>رجوع</button>`)}
+function napChoose(){govShow(`<h2>⏰ كم يلعب طفلك باليوم؟</h2><p>إذا خلص وقته، اللعبة توقف لين باجر.</p>${napPick(-1)}<button class="link" data-close>رجوع</button>`)}
 function napMenu(){
  const d=napDay(),x=S.pt.x.d===d?S.pt.x.n:0;
  govShow(`<h2>⏰ وقت اللعب</h2>${S.pt.m?`<p><b>اليوم بس</b>${x>=1440?' · مفتوح':x?` · زدتوا ${x} دقيقة`:''}</p><div class="napPick"><button data-nap="x15"><b dir="ltr">+15</b> دقيقة</button><button data-nap="x30"><b dir="ltr">+30</b> دقيقة</button><button data-nap="x1440">مفتوح</button></div>`:''}<p><b>كل يوم</b></p>${napPick(S.pt.m)}<button class="link" data-nap="code">غيّر الرمز</button><button class="link" data-close>تم</button>`)
