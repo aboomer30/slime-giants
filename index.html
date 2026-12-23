@@ -4475,8 +4475,10 @@ function traderTab(T,now){
 }
 
 /* شحن الرصيد: هدية داخل اللعبة من الأهل. ما فيه دفع ولا بطاقات حقيقية. */
-const payPacks=[[100,0],[300,0],[1000,0],[0,5],[0,15],[0,40]],payWhy=['ترتيب الغرفة','شطارة بالدراسة','حفظ قرآن','مساعدة بالبيت','نوم بدري','مناسبة حلوة'],payFrom=['بابا','ماما','العائلة','مؤسس اللعبة'];
-const packName=([c,g])=>c?digits(c)+' ذهب':digits(g)+(g>10?' جوهرة':' جواهر');
+const payPacks=[[50,0],[100,0],[200,0],[0,2],[0,5],[0,10]],ASKMAX=[200,10],payWhy=['ترتيب الغرفة','شطارة بالدراسة','حفظ قرآن','مساعدة بالبيت','نوم بدري','مناسبة حلوة'],payFrom=['بابا','ماما','العائلة','مؤسس اللعبة'];
+const packName=([c,g])=>c?digits(c)+' ذهب':g===1?'جوهرة':g===2?'جوهرتين':digits(g)+(g>10?' جوهرة':' جواهر');
+// A wish may need a few requests: each one is capped, and the server checks the same cap.
+const wishAsk=w=>{const n=Math.min(w.cost-w.have,ASKMAX[+w.gem]);return n>0&&(w.gem?[0,n]:[n,0])};
 function wishInfo(){const k=S.tr?.wish;if(typeof k!=='string'||!/^[ohae]:[a-z]+$/.test(k)||!itemOf(k)||owns(k))return null;const it=itemOf(k),gem=!!it.gp,cost=it.gp||it.p;return cost?{k,it,gem,cost,have:gem?S.gems:S.coins}:null}
 function makeWish(k){
  trData();S.tr.wish=S.tr.wish===k?'':k;save();
@@ -4501,7 +4503,7 @@ function payTab(T){
  const w=wishInfo();
  return `<section class="payCard"><small>رصيد اللعب</small><b>${esc(S.name||'')}</b><div><span>🪙 ${digits(S.coins)}</span><span>💎 ${digits(S.gems)}</span></div><small>عملات لعب فقط، ما تنشرى بفلوس حقيقية</small></section>
  ${askBox()}
- ${w?`<section class="wish"><h3>♥ أمنيتي</h3><canvas data-pic="${picOf(w.k)}"></canvas><b>${w.it.n}</b><progress max="${w.cost}" value="${Math.min(w.have,w.cost)}"></progress><small>${w.have>=w.cost?'رصيدك يكفي! اشترها من الخزانة':`معاك ${digits(w.have)} من ${digits(w.cost)} ${w.gem?'جوهرة':'ذهب'}`}</small>${w.have>=w.cost?goIsland('closet','روح الخزانة'):canAsk()?'<button class="big" data-tr="ask-wish">اطلب الباقي من المؤسس</button>':''}</section>`:`<section><h3>♡ شنو تتمنى؟</h3><p>إذا عجبك لبس بالخزانة وما يكفي رصيدك، اضغط «أبيها». نحسب لك كم باقي، وتقدر تطلب الباقي.</p>${goIsland('closet','اختار من الخزانة')}</section>`}
+ ${w?`<section class="wish"><h3>♥ أمنيتي</h3><canvas data-pic="${picOf(w.k)}"></canvas><b>${w.it.n}</b><progress max="${w.cost}" value="${Math.min(w.have,w.cost)}"></progress><small>${w.have>=w.cost?'رصيدك يكفي! اشترها من الخزانة':`معاك ${digits(w.have)} من ${digits(w.cost)} ${w.gem?'جوهرة':'ذهب'}`}</small>${w.have>=w.cost?goIsland('closet','روح الخزانة'):canAsk()?`<button class="big" data-tr="ask-wish">اطلب ${packName(wishAsk(w))} من المؤسس</button>`:''}</section>`:`<section><h3>♡ شنو تتمنى؟</h3><p>إذا عجبك لبس بالخزانة وما يكفي رصيدك، اضغط «أبيها». نحسب لك كم باقي، وتقدر تطلب الباقي.</p>${goIsland('closet','اختار من الخزانة')}</section>`}
  <section><h3>شلون أجمع بروحي؟</h3><p>العب المراحل وألعاب النجوم، افقس البيض، اختم كل يوم، وافتح صندوق النجوم المجاني.</p><button class="ghost" data-tr="tab-road">شوف درب الجوائز</button></section>
  ${T.pu.length?`<section><h3>آخر الشحنات</h3>${T.pu.slice(0,8).map(p=>`<p class="lineup"><b>${p.k&&itemOf(String(p.k))?itemOf(p.k).n:packName([num(p.c),num(p.g)])}</b><small>${esc(payFrom[p.f]||'العائلة')} · ${esc(payWhy[p.w]||'مصروف الأسبوع')} · ${fmtD(p.d)}</small></p>`).join('')}</section>`:''}`
 }
@@ -4510,9 +4512,9 @@ function topupShow(p){
  govShow(`<div class="payCard drop"><small>شحن من مؤسس اللعبة 👑</small><b class="payBig">+${packName([p.c,p.g])}</b><small>عشان ${payWhy[p.w]||payWhy[5]}</small></div><h2>وصلك شحن!</h2><button class="big" data-close>شكرًا!</button>`)
 }
 function askTopup(what){
- const w=wishInfo(),left=w?w.cost-w.have:0,need=what==='wish'?left>0&&(w.gem?[0,left]:[left,0]):payPacks[what];if(!need||!canAsk())return;
+ const w=wishInfo(),need=what==='wish'?w&&wishAsk(w):payPacks[what];if(!need||!canAsk())return;
  const id=AID,op=crypto.randomUUID().replaceAll('-','');let why=0;
- govShow(`<h2>تبي ${packName(need)}؟</h2>${what==='wish'?`<p>عشان تكمّل «${w.it.n}»</p>`:''}<b>شنو سويت عشان تستاهلها؟</b><div class="payChips">${payWhy.map((n,i)=>`<button data-why="${i}" aria-pressed="${!i}">${n}</button>`).join('')}</div><button class="big" id="askSend">أرسل للمؤسس 👑</button><small class="mut">يوصله رقمك باللعبة وطلبك، بدون اسمك.</small><button class="link" data-close>رجوع</button>`);
+ govShow(`<h2>تبي ${packName(need)}؟</h2>${what==='wish'?`<p>عشان «${w.it.n}»</p>`:''}<b>شنو سويت عشان تستاهلها؟</b><div class="payChips">${payWhy.map((n,i)=>`<button data-why="${i}" aria-pressed="${!i}">${n}</button>`).join('')}</div><button class="big" id="askSend">أرسل للمؤسس 👑</button><small class="mut">يوصله رقمك باللعبة وطلبك، بدون اسمك.</small><button class="link" data-close>رجوع</button>`);
  $('#gov .payChips').onclick=e=>{const b=e.target.closest('[data-why]');if(!b)return;why=+b.dataset.why;$('#gov').querySelectorAll('[data-why]').forEach(x=>x.setAttribute('aria-pressed',x===b))};
  $('#askSend').onclick=async e=>{
   const b=e.currentTarget;b.disabled=true;
@@ -4535,7 +4537,7 @@ async function ownerAsks(){
  try{
   const r=await fetch('/api/asks',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',cache:'no-store'});
   if(r.status===403){localStorage.removeItem('sg-owner');$('#ownerAsks').hidden=true}
-  if(r.ok){const n=(await r.json()).asks.length;$('#ownerAsks').hidden=false;$('#ownerAsks').textContent=n?`👑 طلبات شحن تنتظر موافقتك: ${n}`:'👑 طلبات الشحن: ما فيه جديد';$('#ownerAsks').classList.toggle('hot',!!n)}
+  if(r.ok){const {asks,odd}=await r.json(),n=asks.length,m=odd.length,x=$('#ownerAsks');x.hidden=false;x.textContent=[n&&`👑 طلبات شحن تنتظر موافقتك: ${n}`,m&&`⚠️ رصيد غريب: ${m}`].filter(Boolean).join(' · ')||'👑 طلبات الشحن: ما فيه جديد';x.classList.toggle('hot',!!(n||m))}
  }catch{}
 }
 function openOrder(){

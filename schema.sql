@@ -94,3 +94,9 @@ CREATE TABLE IF NOT EXISTS asks(
  created INTEGER NOT NULL DEFAULT (unixepoch()), state INTEGER NOT NULL DEFAULT 0, decided INTEGER, approved INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS asks_waiting ON asks(state,created);
+-- One balance alert per account: a rise faster than play, sales and delivered gifts explain. first=1 is the first sync.
+CREATE TABLE IF NOT EXISTS odd(
+ account TEXT PRIMARY KEY REFERENCES game_saves(account) ON DELETE CASCADE,
+ revision INTEGER NOT NULL, coins INTEGER NOT NULL, gems INTEGER NOT NULL, first INTEGER NOT NULL,
+ created INTEGER NOT NULL DEFAULT (unixepoch()), seen INTEGER NOT NULL DEFAULT 0
+);

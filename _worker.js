@@ -96,15 +96,30 @@ async function islandReport(db){
 // Top-ups: a player can only ask, once per Kuwait day. Coins move after an approved owner device says yes.
 const askOf=(db,account)=>db.prepare('SELECT id,coins,gems,why,wish,created,state FROM asks WHERE account=?').bind(account).first();
 async function askAPI(db,account,d){
- if(!voucher(d.op)||!valid(d.coins,1000)||!valid(d.gems,40)||(d.coins>0)===(d.gems>0)||!valid(d.why,5)||typeof d.wish!=='boolean')return error(400);
+ if(!voucher(d.op)||!valid(d.coins,200)||!valid(d.gems,10)||(d.coins>0)===(d.gems>0)||!valid(d.why,5)||typeof d.wish!=='boolean')return error(400);
  await db.prepare(`INSERT INTO asks(account,id,coins,gems,why,wish) SELECT account,?,?,?,?,? FROM player_profiles WHERE account=?
   ON CONFLICT(account) DO UPDATE SET id=excluded.id,coins=excluded.coins,gems=excluded.gems,why=excluded.why,wish=excluded.wish,created=unixepoch(),state=0,decided=NULL
   WHERE asks.state!=0 AND (asks.created+10800)/86400<(unixepoch()+10800)/86400`).bind(d.op,d.coins,d.gems,d.why,+d.wish,account).run();
  const ask=await askOf(db,account);
  return !ask?error(403):ask.id===d.op?reply({ask}):error(409)
 }
+// The balance lives on the player's device, so this is a hint for the founder and never blocks anyone.
+// Best cases in the game: about 70 gold and 1 gem a mix, 145 gold and 5 gems a sale. The rest covers daily prizes, the road and orders.
+async function watchGold(db,account,rev,prev,now){
+ const known=!!prev.player,was=k=>known?prev[k]:0,coins=now.coins-was('coins'),gems=now.gems-was('gems'),base=known?[800,40]:[1500,80];
+ if(coins<=base[0]&&gems<=base[1])return;
+ const got=await db.prepare('SELECT coalesce(sum(coins),0) AS c,coalesce(sum(gems),0) AS g FROM inbox WHERE account=? AND claimed>=?').bind(account,was('last_seen')).first();
+ const made=Math.max(0,now.made-was('made')),sold=Math.max(0,now.sold-was('sold')),days=known?Math.min(30,Math.max(0,(Date.now()/1000-prev.last_seen)/86400)):0;
+ if(coins<=base[0]+400*days+72*made+145*sold+got.c&&gems<=base[1]+10*days+3*made+5*sold+got.g)return;
+ await db.prepare(`INSERT INTO odd(account,revision,coins,gems,first) VALUES(?,?,?,?,?)
+  ON CONFLICT(account) DO UPDATE SET revision=excluded.revision,coins=excluded.coins+iif(seen,0,coins),gems=excluded.gems+iif(seen,0,gems),first=iif(seen,0,first),created=unixepoch(),seen=0
+  WHERE odd.revision!=excluded.revision`).bind(account,rev,Math.max(0,coins),Math.max(0,gems),+!known).run()
+}
 async function askAdmin(db,d){
- if(d.op!==undefined){
+ if(d.op==='seen'){
+  if(!playerOK(d.player))return error(400);
+  await db.prepare('UPDATE odd SET seen=1 WHERE account=(SELECT account FROM player_profiles WHERE player=?)').bind(d.player).run()
+ }else if(d.op!==undefined){
   if(!voucher(d.id)||!['yes','no'].includes(d.op))return error(400);
   const yes=d.op==='yes';
   // The request id is the gift id, so a second tap or a lost reply never pays twice.
@@ -114,7 +129,8 @@ async function askAdmin(db,d){
  }
  const rows=await db.prepare(`SELECT a.id,a.coins,a.gems,a.why,a.wish,a.created,a.approved,p.player,p.done,p.made,p.coins AS gold,p.gems AS jewels
   FROM asks a JOIN player_profiles p USING(account) WHERE a.state=0 ORDER BY a.created LIMIT 100`).all();
- return reply({asks:rows.results})
+ const odd=await db.prepare('SELECT o.coins,o.gems,o.first,o.created,p.player,p.coins AS gold,p.gems AS jewels,p.done FROM odd o JOIN player_profiles p USING(account) WHERE o.seen=0 ORDER BY o.created DESC LIMIT 100').all();
+ return reply({asks:rows.results,odd:odd.results})
 }
 async function playerAPI(db,path,account,d){
  const {rev,stats}=d;
@@ -122,7 +138,7 @@ async function playerAPI(db,path,account,d){
   if(!valid(rev,2147483647)||!stats||!valid(stats.done,200)||![stats.made,stats.sold,stats.coins,stats.gems].every(v=>valid(v,1000000000)))return error(400);
   const inventory=stats.items;
   if(!Array.isArray(inventory)||inventory.length>240||inventory.some(v=>!Array.isArray(v)||v.length!==2||typeof v[0]!=='string'||!/^[a-z0-9_:]{1,32}$/i.test(v[0])||!valid(v[1],1000000000)))return error(400);
-  const row=await db.prepare(`SELECT p.player,g.revision FROM game_saves g LEFT JOIN player_profiles p ON p.account=g.account WHERE g.account=?`).bind(account).first();
+  const row=await db.prepare(`SELECT p.player,p.coins,p.gems,p.made,p.sold,p.last_seen,g.revision FROM game_saves g LEFT JOIN player_profiles p ON p.account=g.account WHERE g.account=?`).bind(account).first();
   if(!row||row.revision!==rev)return error(409);
   const player=row.player||random(5).toUpperCase();
   await db.prepare(`INSERT INTO player_profiles(account,player,done,made,sold,coins,gems,inventory)
@@ -132,6 +148,7 @@ async function playerAPI(db,path,account,d){
    .bind(player,stats.done,stats.made,stats.sold,stats.coins,stats.gems,JSON.stringify(inventory),account,rev).run();
   const ids=Array.isArray(d.received)?d.received.filter(voucher).slice(-50):[];
   if(ids.length)await db.prepare(`UPDATE inbox SET claimed=unixepoch() WHERE account=? AND claimed IS NULL AND id IN (SELECT value FROM json_each(?)) AND EXISTS (SELECT 1 FROM game_saves WHERE account=? AND revision=?)`).bind(account,JSON.stringify(ids),account,rev).run();
+  await watchGold(db,account,rev,row,stats);
   const who=await db.prepare(`SELECT p.player, l.guardian IS NOT NULL AS linked, r.stars,r.note FROM player_profiles p LEFT JOIN parent_links l USING(account) LEFT JOIN reviews r USING(account) WHERE p.account=?`).bind(account).first();
   if(!who)return error(409);
   const events=await activeSG(db,account);

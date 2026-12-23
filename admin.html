@@ -35,7 +35,7 @@ body button:disabled{opacity:.55}
 #updated{color:#ccc2ec;font-size:13px}
 @media(min-width:780px){nav{grid-template-columns:repeat(9,1fr)}#askRows{grid-template-columns:1fr 1fr}#figures{grid-template-columns:repeat(6,1fr)}#players,#flags,#reviews{display:grid;grid-template-columns:1fr 1fr;gap:10px}#players article{margin:8px 0}#choices,#festExtras{display:grid;grid-template-columns:1fr 1fr}#players:empty{display:none}}
 #asks{border-color:#ffd97a;background:linear-gradient(140deg,#3a2a63,#2a1c4d)}#askRows{display:grid;gap:10px}#askRows article{background:#1d1238;border:1px solid #6a57a0;border-radius:18px;padding:14px;font-size:15px}
-#askRows h3{margin:0;font-size:24px;color:#ffe085}#askRows .line button{flex:1;min-height:54px;font-size:18px;margin:8px 0 0}#askRows button.no{background:#4b3a74;color:#fff}
+#oddRows article{background:#4a1830;border:2px solid #ff7d95;border-radius:18px;padding:12px;margin:0 0 10px;font-size:15px}#oddRows h3{margin:0;color:#ffc0cb;font-size:19px}#oddRows p{margin:4px 0}#askRows h3{margin:0;font-size:24px;color:#ffe085}#askRows .line button{flex:1;min-height:54px;font-size:18px;margin:8px 0 0}#askRows button.no{background:#4b3a74;color:#fff}
 @media(max-width:779px){nav{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav a{flex:none;padding:10px 14px}section,form{scroll-margin-top:72px}body{padding-top:12px}h1{font-size:23px;margin:0}#msg{font-size:13px;margin:0}nav{margin:8px 0}#asks{margin:8px 0 18px;padding:12px}#askRows article{padding:12px}#askRows p{margin:4px 0}}
 @media(max-width:365px){nav a{font-size:12px}section,form{padding:12px}#figures strong{font-size:23px}}
 </style>
@@ -46,8 +46,8 @@ body button:disabled{opacity:.55}
 <code dir="ltr" id="device"></code><p><button id="copy">انسخ معرّف الجهاز</button><button onclick="location.reload()" class="alt">تحديث</button></p>
 <small>استخدم جهازك الخاص وتجنّب التصفّح الخاص. المعرّف وحده ما يعطي صلاحية.</small></section>
 <main hidden>
-<nav aria-label="أقسام الإدارة"><a href="#asks">الطلبات <span id="askCount">—</span></a><a href="#figures">الملخص</a><a href="#rank">اللاعبون</a><a href="#giftForm">الهدايا</a><a href="#safety">البلاغات <span id="flagCount">—</span></a><a href="#festivals">المناسبات</a><a href="#insights">النشاط</a><a href="#feedback">التقييمات</a><a href="#links">السجل</a></nav>
-<section id="asks"><div class="line"><h2>👑 طلبات الشحن</h2><button class="alt" id="checkAsks">تحديث</button></div><p id="askNote" role="status"></p><div id="askRows"></div><small>ما ينزل ذهب أو جواهر إلا بموافقتك. كل لاعب له طلب واحد باليوم.</small></section>
+<nav aria-label="أقسام الإدارة"><a href="#asks">الطلبات <span id="askCount">—</span><span id="oddCount"></span></a><a href="#figures">الملخص</a><a href="#rank">اللاعبون</a><a href="#giftForm">الهدايا</a><a href="#safety">البلاغات <span id="flagCount">—</span></a><a href="#festivals">المناسبات</a><a href="#insights">النشاط</a><a href="#feedback">التقييمات</a><a href="#links">السجل</a></nav>
+<section id="asks"><div class="line"><h2>👑 طلبات الشحن</h2><button class="alt" id="checkAsks">تحديث</button></div><p id="askNote" role="status"></p><div id="oddRows"></div><div id="askRows"></div><small>ما ينزل ذهب أو جواهر إلا بموافقتك. كل لاعب له طلب واحد باليوم، وأعلاه ٢٠٠ ذهب أو ١٠ جواهر.</small></section>
 <div id="figures"></div><button class="alt" id="reload">تحديث الكل</button><span id="updated"></span>
 <section id="rank"><h2>ترتيب الحسابات السحابية</h2><small>المراحل أولًا ثم عدد السلايمات. النشاط حسب المزامنة خلال آخر ٢٤ ساعة. الأرصدة من حفظ اللاعب، وقد تختلف عن الترتيب العام الاختياري.</small>
 <div class="line"><input type="search" id="search" placeholder="رقم اللاعب" aria-label="رقم اللاعب" maxlength="10"><button id="find">بحث</button></div>
@@ -115,7 +115,7 @@ async function safety(data={}){
  }catch{el('flagCount').textContent='—';host.textContent='تعذّر تحميل البلاغات. حدّث القائمة للمحاولة مرة ثانية.'}
 }
 el('checkFlags').onclick=()=>safety();
-const whys=['ترتيب الغرفة','شطارة بالدراسة','حفظ قرآن','مساعدة بالبيت','نوم بدري','مناسبة حلوة'],amount=r=>r.coins?r.coins+' ذهب':r.gems+' جواهر';
+const whys=['ترتيب الغرفة','شطارة بالدراسة','حفظ قرآن','مساعدة بالبيت','نوم بدري','مناسبة حلوة'],gemText=n=>n===1?'جوهرة':n===2?'جوهرتين':n+(n>10?' جوهرة':' جواهر'),amount=r=>r.coins?r.coins+' ذهب':gemText(r.gems);
 // Your own labels for player numbers. They stay in this browser and are never sent.
 const tags=()=>{try{return JSON.parse(localStorage.getItem('sg-owner-names')||'{}')||{}}catch{return {}}},calling=p=>Object.hasOwn(tags(),p)?tags()[p]+' ('+p+')':p;
 function tagBtn(player,after){
@@ -125,7 +125,12 @@ function tagBtn(player,after){
 async function asks(data={}){
  const host=el('askRows');
  try{
-  const rows=(await api('asks',data)).asks;host.replaceChildren();el('askCount').textContent=rows.length;document.title=(rows.length?'('+rows.length+') ':'')+'إدارة سلايم العمالقة';
+  const all=await api('asks',data),rows=all.asks;host.replaceChildren();el('oddCount').textContent=all.odd.length?' ⚠️'+all.odd.length:'';
+  el('oddRows').replaceChildren(...all.odd.map(r=>{
+   const card=node('article',''),ok=node('button','شفته','alt'),up=[r.coins&&r.coins+' ذهب',r.gems&&gemText(r.gems)].filter(Boolean).join(' و');
+   ok.onclick=()=>{ok.disabled=true;asks({player:r.player,op:'seen'})};
+   card.append(node('h3','⚠️ رصيد غريب'),node('p','اللاعب '+calling(r.player)+(r.first?' دخل السحابة أول مرة ومعاه '+up:' زاد رصيده '+up+' أسرع من اللعب العادي')),node('p','عنده الحين '+r.gold+' ذهب و'+r.jewels+' جواهر · '+r.done+' مرحلة · '+when(r.created),'money'),node('small','ممكن السبب رابط هدية منك، أو شحن الأهل القديم، أو تعديل على الجهاز. اسأل قبل ما تحكم.'),node('div',''),ok);return card
+  }));el('askCount').textContent=rows.length;document.title=(rows.length+all.odd.length?'('+(rows.length+all.odd.length)+') ':'')+'إدارة سلايم العمالقة';
   if(!rows.length)host.append(node('p','ما فيه طلبات تنتظرك.'));
   for(const r of rows){
    const card=node('article',''),act=node('div','','line');
