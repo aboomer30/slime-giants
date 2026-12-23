@@ -1,0 +1,18 @@
+# نسخة التجربة: غرف السباق بس، بدون قاعدة بيانات وبدون الساحات. منفصلة عن المنشورة.
+name = "slime-giants-lab"
+main = "lab.mjs"
+compatibility_date = "2026-10-01"
+workers_dev = false
+preview_urls = false
+
+[vars]
+LAB = "1"
+RACE_LIMIT = "400000"
+
+[[durable_objects.bindings]]
+name = "RACE"
+class_name = "Race"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Race"]
