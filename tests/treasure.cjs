@@ -25,14 +25,14 @@ const HOUR=36e5,at=s=>Date.parse(s+'+03:00');
   // road: only reached steps, in order, once each
   await p.click(tr('tab-road'));await p.click(tr('claim'));await p.click(tr('claim'));s=await S(p);assert.equal(s.tr.got,2);assert.equal(await p.locator(tr('claim')).count(),0);
   // merchant: rare clothes, a discount and a listed bundle
-  await p.click(tr('tab-trader'));const own=Object.keys((await S(p)).own).length;for(const k of ['rare','plain','pack'])await p.click(tr('buy-'+k));s=await S(p);assert.equal(Object.keys(s.own).length,own+2);assert(s.coins<2000&&s.coins>=0);assert.equal(await p.locator(tr('buy-pack')).count(),0);
+  await p.click(tr('tab-trader'));const own=Object.keys((await S(p)).own).length;for(const k of ['rare','plain','pack']){await p.click(tr('buy-'+k));if(k!=='pack'){await p.waitForSelector('#wearNow');await p.click('#gov [data-close]')}}s=await S(p);assert.equal(Object.keys(s.own).length,own+2);assert(s.coins<2000&&s.coins>=0);assert.equal(await p.locator(tr('buy-pack')).count(),0);
   const first=await p.locator('.offers b').allTextContents();await p.clock.fastForward(4*HOUR);assert.notDeepEqual(await p.locator('.offers b').allTextContents(),first);
   await p.click('#worldBack');await p.waitForSelector(tr('star'));
   console.log('star, stamp, egg, companion, road and merchant OK')
  },
  async family(){
   const p=await open(at('2026-12-22T10:00:00'));await p.click('[data-isle=quick]:visible');await close(p);await set(p,{coins:0,gems:0});
-  await p.click('#hub [data-go=closet]:visible');await p.click('[data-clt=out]');await p.locator('[data-wish]:visible').first().click();let s=await S(p);const wish=s.tr.wish;assert(wish);
+  await p.click('#hub [data-go=closet]:visible');await p.click('#lookTabs [data-lookt=new]');await p.click('[data-clt=out]');await p.locator('[data-wish]:visible').first().click();let s=await S(p);const wish=s.tr.wish;assert(wish);
   await p.evaluate(()=>__sg.show('hub'));await p.click(tr('open-eggs'));await p.click(tr('tab-pay'));s=await S(p);
   // A local account cannot reach the founder, and nothing on this device adds coins
   assert.equal(await p.locator('[data-tr^=ask],[data-tr=parent],[data-tr=take]').count(),0);assert(wish&&(await p.locator('.askBox').textContent()).includes('مؤسس اللعبة'));

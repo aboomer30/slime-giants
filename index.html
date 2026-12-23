@@ -201,9 +201,19 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
 .pulse{animation:pls 1s ease-in-out infinite}
 @keyframes pls{50%{transform:scale(1.04)}}
 @media(prefers-reduced-motion:reduce){.pulse{animation:none}}
-.avwrap{background:var(--bg2);display:flex;flex-direction:column;align-items:center;padding:8px 16px 12px;margin-bottom:12px}
-.avwrap canvas{width:min(100%,260px);height:230px}
-.avwrap p{color:var(--mut);font-size:14px;text-align:center}
+.lookTop{position:sticky;top:calc(64px + env(safe-area-inset-top));z-index:4;background:var(--bg2);display:flex;flex-direction:column;align-items:center;padding:6px 14px 10px;margin-bottom:10px;border-radius:0 0 22px 22px;box-shadow:0 8px 14px -8px #0008}
+.lookTop canvas{width:min(100%,260px);height:clamp(128px,25dvh,230px)}
+.lookTop p{color:var(--mut);font-size:15px;text-align:center;min-height:1.5em}
+.lookTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:520px;margin-top:6px}
+.lookTabs button{min-height:50px;border-radius:16px;background:var(--card);font-weight:800;font-size:clamp(14px,4.2vw,18px);padding:2px 4px;line-height:1.25}
+.lookTabs button.on{background:var(--pink);color:var(--dark)}
+.lookSec{padding:4px 16px 14px;max-width:900px;margin:0 auto}.lookSec h3{margin-bottom:8px}.lookSec .opts{padding:0}
+.lookSec .sw{display:grid;grid-template-columns:repeat(6,minmax(0,54px));gap:8px}.lookSec .sw button{width:100%;height:auto;aspect-ratio:1}
+.lookSec .opt{position:relative}.opt i{position:absolute;inset-block-start:5px;inset-inline-start:5px;width:24px;height:24px;border-radius:50%;background:var(--mint);color:var(--dark);font-style:normal;font-weight:800;line-height:24px;text-align:center}
+.item .pic{padding:0;background:none;border-radius:14px}.item .pic canvas{display:block;width:100%;height:110px}.item .pic[aria-pressed=true]{box-shadow:0 0 0 3px var(--mint)}
+#lookBody .grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;padding-inline:14px}#lookBody .item{padding:10px 8px;text-align:center}#lookBody .item .row{flex-wrap:nowrap}#lookBody .item .sm{flex:1;padding-inline:4px;font-size:clamp(14px,3.9vw,16px);line-height:1.2}@media(min-width:700px){#lookBody .opts{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:12px}#lookBody .opt{font-size:16px}#lookBody .opt canvas{width:104px;height:118px}#lookBody .grid{grid-template-columns:repeat(auto-fill,minmax(158px,1fr))}#lookBody .item .pic canvas{height:140px}}
+.lookDone{position:sticky;bottom:0;z-index:4;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--bg)}.lookDone .big{width:100%;max-width:520px;margin:0 auto;display:flex}.lookDone[hidden]{display:none}
+@media(orientation:landscape) and (min-width:560px){.lookPage{display:grid;grid-template-columns:minmax(230px,36%) minmax(0,1fr);align-items:start;max-width:1240px;margin:0 auto}.lookTop{border-radius:0 0 22px 0}.lookTop canvas{height:clamp(110px,40dvh,380px)}#lookBody{padding-top:10px}.lookTabs button{font-size:14px}}
 .opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:8px;padding:0 16px 16px;max-width:900px;margin:0 auto}
 .opt{background:var(--card);border-radius:16px;padding:6px;border:3px solid transparent;display:flex;flex-direction:column;align-items:center;font-size:13px;font-weight:600}
 .opt canvas{width:72px;height:82px}
@@ -706,7 +716,7 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
 .meFold>summary::after{content:'▾';margin-inline-start:auto;font-size:20px;color:#cdbbf5}.meFold[open]>summary::after{transform:rotate(180deg)}
 .meFold summary i{font-style:normal;font-size:25px}.meFold summary span{display:grid;line-height:1.35}.meFold summary small,.meFold summary small span{color:#cdbbf5;font-size:14px;display:inline}
 .meFold>div{padding:2px 14px 14px;display:grid;gap:9px}.meFold>div .ghost,.meFold>div .big{width:100%}#portalPanel,#giftPanel{display:grid;gap:9px}#portalPanel details{margin:0;background:#27143f55;border-radius:14px;padding:0 12px}#portalPanel details summary{min-height:44px;padding:0;color:#cdbbf5;justify-content:center;font-size:15px}#portalPanel details[open]{padding-bottom:12px}
-#me .mehero>div{flex:1}#me .mehero .row{display:grid;grid-template-columns:1fr 1fr;max-width:300px}#me .mehero .sm{padding-inline:3px;min-width:0}
+#me .mehero>div{flex:1}#me .mehero .row{display:grid;max-width:230px}#me #meLook{min-height:48px;font-size:18px}
 @media(max-width:400px){.bar{gap:7px;padding-inline:max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-left))}.bar .coins,.bar .gems{font-size:14px;padding:4px 8px;gap:5px}.bar .coins::before{width:16px;height:16px}.bar .back{padding-inline:10px;font-size:16px}.bar h2,#world>.bar h2{font-size:17px;line-height:1.25;min-width:0}}@media(min-width:700px){#meAccount>div,#portalPanel{grid-template-columns:1fr 1fr}#portalPanel,#meAccount p{grid-column:1/-1}}
 .codeRow{display:grid;grid-template-columns:1fr auto;gap:8px}.codeRow .inp{margin:0;min-width:0}
 .meSlimes{padding:12px 14px}.meSlimes h3{margin:0 0 6px}.meSlimes>div{display:flex;gap:9px;overflow-x:auto;scrollbar-width:none}.meSlimes figure{margin:0;flex:0 0 112px;background:var(--dark);border-radius:14px;padding:6px;text-align:center}.meSlimes canvas{width:100%;height:62px}.meSlimes figcaption{font-size:13px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.meSlimes figcaption small{display:block;color:#cdbbf5}
@@ -908,7 +918,7 @@ button[data-phone-guide]{display:block;margin:0 auto;color:#aaeedf;font-size:15p
 
 <section id="me" class="scr">
   <header class="bar"><button class="back" data-go="hub">رجوع</button><h2>حسابي</h2><button class="gems" data-gems data-tr="open-pay">0</button><button class="coins" data-coins data-tr="open-pay">0</button></header>
-  <div class="mehero" id="meHero"><canvas id="meAv"></canvas><div><h1 id="meN"></h1><p id="meR"></p><p class="since" id="meSince"></p><div class="row" style="margin-top:8px"><button class="sm" id="meLook" style="background:var(--dark);color:#fff">عدّل شكلي</button><button class="sm" data-go="closet" style="background:var(--dark);color:#fff">الخزانة</button></div></div></div>
+  <div class="mehero" id="meHero"><canvas id="meAv"></canvas><div><h1 id="meN"></h1><p id="meR"></p><p class="since" id="meSince"></p><div class="row" style="margin-top:8px"><button class="sm" id="meLook" style="background:var(--dark);color:#fff">👕 غيّر شكلي</button></div></div></div>
   <div class="stats" id="meStats"></div>
   <div class="cb" id="meBody"></div>
   <button data-phone-guide hidden>شلون أحط اللعبة على شاشة التلفون؟</button>
@@ -961,7 +971,7 @@ button[data-phone-guide]{display:block;margin:0 auto;color:#aaeedf;font-size:15p
     <canvas id="heroCv" aria-label="رسمة البيت والعملاق"></canvas>
     <div class="htxt">
       <button id="goBtn" class="big">ادخل المرحلة</button>
-      <div class="trailActions"><button class="ghost" id="toLab" data-go="craft">المختبر</button><button class="ghost" data-go="closet">خزانة اللبس</button></div>
+      <div class="trailActions"><button class="ghost" id="toLab" data-go="craft">المختبر</button><button class="ghost" data-go="closet">👕 شكلي ولبسي</button></div>
       <div id="trailMaterial"></div>
     </div>
   <section id="hubMore" aria-labelledby="placesTitle"><h2 id="placesTitle">وين تبي تروح؟</h2>
@@ -1042,19 +1052,13 @@ button[data-phone-guide]{display:block;margin:0 auto;color:#aaeedf;font-size:15p
   <div class="cb" id="guideBody"></div>
 </section>
 
-<section id="avatar" class="scr">
-  <header class="bar"><button class="back" id="avBack">رجوع</button><h2>صمّم شخصيتك</h2></header>
-  <div class="avwrap"><canvas id="avPrev"></canvas></div>
-  <nav class="tabs" id="avTabs"></nav>
-  <div class="opts" id="avOpts"></div>
-  <div class="cb"><button class="big" id="avSave">احفظ شكلي</button></div>
-</section>
-
 <section id="closet" class="scr">
-  <header class="bar"><button class="back" data-go="me">رجوع</button><h2>الخزانة</h2><button class="gems" data-gems data-tr="open-pay">0</button><button class="coins" data-coins data-tr="open-pay">0</button></header>
-  <div class="avwrap"><canvas id="clPrev"></canvas><p id="clInfo"></p></div>
-  <nav class="tabs" id="clTabs"></nav>
-  <div class="grid" id="clItems"></div>
+  <header class="bar"><button class="back" id="lookBack">رجوع</button><h2>شكلي</h2><button class="gems" data-gems data-tr="open-pay">0</button><button class="coins" data-coins data-tr="open-pay">0</button></header>
+  <div class="lookPage">
+   <div class="lookTop"><canvas id="clPrev"></canvas><p id="clInfo" role="status"></p><nav class="lookTabs" id="lookTabs"></nav></div>
+   <div id="lookBody"></div>
+  </div>
+  <div class="lookDone" id="lookDone" hidden><button class="big" id="avSave">تمام، يلا نلعب!</button></div>
 </section>
 
 <section class="scr" id="atlas"><header class="bar"><button class="back" data-go="hub">رجوع</button><h2>دليل العمالقة</h2></header><div class="cb" id="atlasGrid"></div></section>
@@ -1307,9 +1311,11 @@ function show(n){
  if(n!==cur){stopGuide();if(cur==='hub')stopTrail()}
  if(cur==='craft'&&n!=='craft')cancelAnimationFrame(craftRaf);
  if(cur==='play'&&n!=='play'){endStats(LV,false);stopLoop();}
+ if(n==='closet'&&cur!=='closet'){lookFrom=['hub','world'].includes(cur)?cur:'me';lookTab=lookNext||'mine';$('#lookDone').hidden=true}
+ if(n==='closet')lookNext='';
  cur=n;document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===n));
  coinsUI();
- if(n==='plaza'){if(direct)square.soloMenu();else square.start()}else if(n==='world')worldRender();else if(n==='champ')renderChamp();else if(n==='hub')renderHub();else if(n==='shop')renderShop();else if(n==='craft'){if(!CS||CS.ph==='res')newCS();renderCraft()}else if(n==='coll'){collN=60;renderColl()}else if(n==='myshop'){selSh=-1;renderMyShop()}else if(n==='mp')renderMp();else if(n==='guide')renderGuide();else if(n==='avatar')renderAvatar();else if(n==='closet'){clTry=null;clEmo='';renderCloset()}else if(n==='me')renderMe();else if(n==='acc')renderAcc();
+ if(n==='plaza'){if(direct)square.soloMenu();else square.start()}else if(n==='world')worldRender();else if(n==='champ')renderChamp();else if(n==='hub')renderHub();else if(n==='shop')renderShop();else if(n==='craft'){if(!CS||CS.ph==='res')newCS();renderCraft()}else if(n==='coll'){collN=60;renderColl()}else if(n==='myshop'){selSh=-1;renderMyShop()}else if(n==='mp')renderMp();else if(n==='guide')renderGuide();else if(n==='closet'){clTry=null;clEmo='';renderCloset()}else if(n==='me')renderMe();else if(n==='acc')renderAcc();
  if(n==='me'||n==='hub')refreshCloud();
  if(n!=='play')scrollTo(0,0);
 }
@@ -2890,8 +2896,8 @@ $('#mpBody').addEventListener('input',e=>{if(e.target.id==='mpLevel'&&MP){const 
 $('#mpBack').addEventListener('click',()=>{mpLeave();MPERR='';show('hub')});
 addEventListener('pagehide',()=>mpLeave());
 
-/* ---------- مصمم الشخصية والخزانة ---------- */
-let AV=null,avTab='b',avFrom='me',avRaf=0,clTab='set',clTry=null,clEmo='',clEt=0,CL=[];
+/* ---------- شكلي: صفحة وحدة للون واللبس والوجه ---------- */
+let lookTab='mine',lookNext='',lookFrom='me',avTab='b',avRaf=0,clTab='out',clTry=null,clEmo='',clEt=0,CL=[];
 const owns=k=>k==='o:hoodie'||k==='e:wave'||!!(S.own&&S.own[k]);
 function prevLoop(sel,scr,getL){cancelAnimationFrame(avRaf);const[c,w,h]=fitCanvas($(sel));let t=0,last=0;
  const f=ts=>{if(cur!==scr)return;avRaf=requestAnimationFrame(f);const dt=Math.min(.05,(ts-(last||ts))/1000);last=ts;t+=dt;if(clEmo){clEt+=dt;if(clEt>2.4){clEmo='';clEt=0}}
@@ -2899,52 +2905,78 @@ function prevLoop(sel,scr,getL){cancelAnimationFrame(avRaf);const[c,w,h]=fitCanv
 const AVT=[['b','الجسم'],['sk','البشرة'],['ey','العيون'],['hd','الراس والشعر'],['hc','لون الشعر'],['mo','الفم'],['hn','الإيدين']];
 const avOpts=k=>k==='sk'?SKINS.map((_,i)=>i):k==='hc'?HAIRC.map((_,i)=>i):Object.keys({b:BODY,ey:EYES,hd:HEADS,mo:MOUTHS,hn:HANDS}[k]);
 const avName=(k,v)=>k==='b'?BODY[v][0]:k==='ey'?EYES[v]:k==='hd'?HEADS[v]:k==='mo'?MOUTHS[v]:k==='hn'?HANDS[v]:'';
-function openAvatar(from){AV={...sanLook(S.look)};avTab='b';avFrom=from||'me';show('avatar')}
-function renderAvatar(){
- if(!S)return entry();if(!AV)AV={...sanLook(S.look)};
- $('#avTabs').innerHTML=AVT.map(([k,n])=>`<button class="tab${k===avTab?' on':''}" data-avt="${k}">${n}</button>`).join('');
- const o=avOpts(avTab),sw=avTab==='sk'||avTab==='hc';
- $('#avOpts').innerHTML=sw?`<div class="sw" style="grid-column:1/-1;justify-content:center">${o.map(i=>`<button data-avo="${i}" class="${AV[avTab]===i?'on':''}" style="background:${(avTab==='sk'?SKINS:HAIRC)[i]};width:58px;height:58px" aria-label="لون"></button>`).join('')}</div>`:o.map(v=>`<button class="opt${AV[avTab]===v?' on':''}" data-avo="${v}"><canvas data-v="${v}"></canvas><span>${avName(avTab,v)}</span></button>`).join('');
- $('#avOpts').querySelectorAll('canvas[data-v]').forEach(cv=>avatar(cv,myCol(),{...AV,[avTab]:cv.dataset.v}));
- prevLoop('#avPrev','avatar',()=>AV);
-}
-$('#avTabs').addEventListener('click',e=>{const b=e.target.closest('[data-avt]');if(!b)return;avTab=b.dataset.avt;renderAvatar()});
-$('#avOpts').addEventListener('click',e=>{const b=e.target.closest('[data-avo]');if(!b)return;const v=b.dataset.avo;AV[avTab]=avTab==='sk'||avTab==='hc'?+v:v;AV=sanLook(AV);renderAvatar()});
-$('#avSave').addEventListener('click',()=>{S.look=sanLook({...S.look,b:AV.b,sk:AV.sk,ey:AV.ey,hd:AV.hd,hc:AV.hc,mo:AV.mo,hn:AV.hn});save();flash('انحفظ شكلك!');AV=null;show(avFrom)});
-$('#avBack').addEventListener('click',()=>{AV=null;show(avFrom)});
-$('#meLook').addEventListener('click',()=>openAvatar('me'));
-const CAT={o:OUTS,h:HATS,a:ACCS,e:EMOS},CLT=[['set','أطقم'],['out','لبس'],['hat','قبعات'],['acc','إكسسوارات'],['emo','حركات']];
+const CAT={o:OUTS,h:HATS,a:ACCS,e:EMOS},PART={o:'out',h:'hat',a:'acc'},CLT=[['out','لبس'],['set','أطقم'],['hat','قبعات'],['acc','إكسسوارات'],['emo','حركات']];
+const LOOKT=[['mine','👕','لبسي'],['new','🛍️','لبس جديد'],['face','🙂','وجهي']],LOOKSAY={mine:'اضغط القطعة تلبسها، ومرة ثانية تشيلها',new:'اضغط الصورة تجربها عليك',face:'اضغط اللي يعجبك وينحفظ بروحه'};
 const setParts=st=>[['o',st.o],['h',st.h],['a',st.a]].filter(x=>x[1]);
 function setCost(st){let c=0,g=0;setParts(st).forEach(([t,k])=>{if(owns(t+':'+k))return;const it=CAT[t][k];if(it.gp)g+=it.gp;else c+=it.p||0});return{c:Math.ceil(c*.7),g:Math.ceil(g*.7)}}
-const priceTxt=(c,g)=>[c?c+' عملة':'',g?g+' جوهرة':''].filter(Boolean).join(' + ')||'ببلاش';
+const priceTxt=(c,g)=>[c?c+' ذهب':'',g?g+' جوهرة':''].filter(Boolean).join(' + ')||'ببلاش';
 const SRC={road:'من درب الجوائز',trader:'عند التاجر المتجول',box:'من صندوق النجوم'};
+function openLook(tab='mine',kind=''){lookNext=tab;if(kind)clTab=kind;if(cur==='closet'){lookTab=tab;lookNext='';clTry=null;return renderCloset()}show('closet')}
+// Newest first: what a child just bought is the first thing they see.
+const myWear=()=>[...Object.keys(S.own||{}).filter(k=>PART[k[0]]&&k!=='o:hoodie'&&S.own[k]&&hasK(CAT[k[0]],k.slice(2))).reverse(),'o:hoodie'];
+function wearKey(k,toggle=true){const L=sanLook(S.look),t=PART[k[0]],v=k.slice(2);L[t]=toggle&&L[t]===v?(t==='out'?'hoodie':''):v;S.look=L;save()}
+// Every new piece, bought or won, is offered at once and then shown where it lives.
+function wearDialog(key,title,more=''){
+ const move=key[0]==='e';
+ govShow(`<h2>${title}</h2><canvas id="wonWear" style="width:100%;height:170px"></canvas><p class="trNews">${more||itemOf(key).n}</p><button class="big" id="wearNow">${move?'شوف الحركة':'البسه الحين'}</button><button class="ghost" data-close>بعدين</button>`);
+ avatar($('#wonWear'),myCol(),move?sanLook(S.look):lookWith(key));
+ $('#wearNow').onclick=()=>{$('#gov').classList.remove('on');if(!move)wearKey(key,false);openLook();if(move){clEmo=key.slice(2);clEt=0}}
+}
+function newWear(){
+ const L=sanLook(S.look);let list;
+ if(clTab==='set')list=SETS.map(st=>({key:'s:'+st.id,n:st.n,sub:setParts(st).map(([t,k])=>CAT[t][k].n).join(' + ')+' · أرخص 30%',look:{...L,out:st.o,hat:st.h,acc:st.a},own:setParts(st).every(([t,k])=>owns(t+':'+k)),cost:setCost(st)}));
+ else{const t={out:'o',hat:'h',acc:'a',emo:'e'}[clTab];list=Object.entries(CAT[t]).map(([k,it])=>({key:t+':'+k,n:it.n,it,emo:t==='e'?k:'',look:t==='e'?L:{...L,[clTab]:k},own:owns(t+':'+k),cost:{c:it.p||0,g:it.gp||0}}))}
+ list=list.filter(x=>!x.own);for(const x of list){x.can=S.coins>=x.cost.c&&S.gems>=x.cost.g;x.at=x.it?.src?2:x.can?0:1}
+ return list.sort((a,b)=>a.at-b.at)
+}
 function renderCloset(){
  if(!S)return entry();coinsUI();
- $('#clTabs').innerHTML=CLT.map(([k,n])=>`<button class="tab${k===clTab?' on':''}" data-clt="${k}">${n}</button>`).join('');
- const L=sanLook(S.look);
- if(clTab==='set')CL=SETS.map(st=>({key:'s:'+st.id,n:st.n,sub:setParts(st).map(([t,k])=>CAT[t][k].n).join(' + ')+' · أرخص 30%',look:{...L,out:st.o,hat:st.h,acc:st.a},own:setParts(st).every(([t,k])=>owns(t+':'+k)),on:L.out===st.o&&L.hat===st.h&&L.acc===st.a,cost:setCost(st)}));
- else if(clTab==='emo')CL=Object.entries(EMOS).map(([k,it])=>({key:'e:'+k,n:it.n,it,look:L,emo:k,own:owns('e:'+k),cost:{c:it.p||0,g:it.gp||0}}));
- else{const t={out:'o',hat:'h',acc:'a'}[clTab];CL=Object.entries(CAT[t]).map(([k,it])=>({key:t+':'+k,n:it.n,it,look:{...L,[clTab]:k},own:owns(t+':'+k),on:L[clTab]===k,cost:{c:it.p||0,g:it.gp||0}}))}
- $('#clItems').innerHTML=CL.map((x,i)=>{const cs=x.cost,can=S.coins>=cs.c&&S.gems>=cs.g,w=x.key[0];
-  const act=x.own?(x.emo?'<button class="sm ok" disabled>عندك</button>':`<button class="sm ok" data-wear="${i}">${x.on?(w==='o'||w==='s'?'لابسه':'شيله'):'البسه'}</button>`):x.it?.src?`<button class="sm ghost" data-from="${x.it.src}">${SRC[x.it.src]}</button>`:`<button class="sm ${cs.g?'gbuy':'ok'}" data-buy2="${i}" ${can?'':'disabled'}>اشتر · ${priceTxt(cs.c,cs.g)}</button>${can||w==='s'?'':`<button class="sm ghost" data-wish="${x.key}">${S.tr?.wish===x.key?'♥ أمنيتي':'♡ أبيها'}</button>`}`;
-  return`<div class="item"><canvas data-ci="${i}" style="width:100%;height:110px"></canvas><b>${esc(x.n)}</b>${x.it?.r?`<i class="rare r${x.it.r}">${RARE[x.it.r]}</i>`:''}${x.sub?`<small>${esc(x.sub)}</small>`:''}<div class="row" style="margin-top:auto;gap:6px"><button class="sm ghost" data-try="${i}">جرّب</button>${act}</div></div>`}).join('');
- $('#clItems').querySelectorAll('canvas[data-ci]').forEach(cv=>avatar(cv,myCol(),CL[+cv.dataset.ci].look));
- $('#clInfo').textContent=clTry?`تجرّب: ${clTry.n}`:'اضغط «جرّب» عشان تشوفه عليك قبل لا تشتري';
- prevLoop('#clPrev','closet',()=>clTry?clTry.look:sanLook(S.look));
+ const L=sanLook(S.look),tabs=(list,on,attr)=>`<nav class="tabs">${list.map(([k,n])=>`<button class="tab${k===on?' on':''}" data-${attr}="${k}">${n}</button>`).join('')}</nav>`;
+ const side=$('#lookBody .tabs')?.scrollLeft||0;let h='';
+ $('#lookTabs').innerHTML=LOOKT.map(([k,i,n])=>`<button class="${k===lookTab?'on':''}" data-lookt="${k}" aria-pressed="${k===lookTab}">${i}<br>${n}</button>`).join('');
+ if(lookTab==='mine'){
+  CL=myWear().map(k=>({key:k,n:itemOf(k).n,look:lookWith(k),on:L[PART[k[0]]]===k.slice(2)}));
+  h=`<section class="lookSec"><h3>اللون</h3><div class="sw">${ACOLS.map((c,i)=>`<button data-col="${i}" class="${c===myCol()?'on':''}" style="background:${c}" aria-label="لون ${i+1}"></button>`).join('')}</div></section>
+  <section class="lookSec"><h3>أغراضي</h3><div class="opts">${CL.map((x,i)=>`<button class="opt${x.on?' on':''}" data-wear="${i}" aria-pressed="${x.on}">${x.on?'<i>✓</i>':''}<canvas data-ci="${i}"></canvas><span>${esc(x.n)}</span></button>`).join('')}</div>${CL.length<2?'<button class="big" data-lookt="new" style="width:100%;margin-top:12px">🛍️ شوف اللبس الجديد</button>':''}</section>
+  <section class="lookSec"><h3>حركاتي</h3><div class="row">${Object.keys(EMOS).filter(k=>owns('e:'+k)).map(k=>`<button class="sm ghost" data-move="${k}">${EMOS[k].n}</button>`).join('')}</div></section>`
+ }else if(lookTab==='new'){
+  CL=newWear();
+  h=tabs(CLT,clTab,'clt')+(CL.length?'':'<p class="note">عندك كلهم! كفو.</p>')+`<div class="grid">${CL.map((x,i)=>{const cs=x.cost,price=priceTxt(cs.c,cs.g);
+   const act=x.it?.src?`<button class="sm ghost" data-from="${x.it.src}">${SRC[x.it.src]}</button>`:x.can?`<button class="sm ${cs.g?'gbuy':'ok'}" data-buy2="${i}">اشتره · ${price}</button>`:`<small>${price}</small>`+(x.key[0]==='s'?'<button class="sm ghost" disabled>ما يكفي</button>':`<button class="sm ghost" data-wish="${x.key}">${S.tr?.wish===x.key?'♥ أمنيتي':'♡ أبيها'}</button>`);
+   return `<div class="item"><button class="pic" data-try="${i}" aria-label="جرّب ${esc(x.n)}" aria-pressed="${clTry?.key===x.key}"><canvas data-ci="${i}"></canvas></button><b>${esc(x.n)}</b>${x.it?.r?`<i class="rare r${x.it.r}">${RARE[x.it.r]}</i>`:''}${x.sub?`<small>${esc(x.sub)}</small>`:''}<div class="row" style="margin-top:auto;gap:6px">${act}</div></div>`}).join('')}</div>`
+ }else{
+  const o=avOpts(avTab),sw=avTab==='sk'||avTab==='hc';CL=o.map(v=>({look:{...L,[avTab]:v}}));
+  h=tabs(AVT,avTab,'avt')+`<div class="opts" id="avOpts">${sw?`<div class="sw" style="grid-column:1/-1;justify-content:center">${o.map(i=>`<button data-avo="${i}" class="${L[avTab]===i?'on':''}" style="background:${(avTab==='sk'?SKINS:HAIRC)[i]};width:58px;height:58px" aria-label="لون ${i+1}"></button>`).join('')}</div>`:o.map((v,i)=>`<button class="opt${L[avTab]===v?' on':''}" data-avo="${v}"><canvas data-ci="${i}"></canvas><span>${avName(avTab,v)}</span></button>`).join('')}</div>`
+ }
+ $('#lookBody').innerHTML=h;const nav=$('#lookBody .tabs');if(nav)nav.scrollLeft=side;
+ $('#lookBody').querySelectorAll('canvas[data-ci]').forEach(cv=>avatar(cv,myCol(),CL[+cv.dataset.ci].look));
+ $('#clInfo').textContent=clTry?`تجرّب: ${clTry.n}`:LOOKSAY[lookTab];
+ prevLoop('#clPrev','closet',()=>clTry?clTry.look:sanLook(S.look))
 }
-$('#clTabs').addEventListener('click',e=>{const b=e.target.closest('[data-clt]');if(!b)return;clTab=b.dataset.clt;clTry=null;renderCloset()});
-$('#clItems').addEventListener('click',e=>{const t=e.target;
- const fr=t.closest('[data-from]');if(fr){const k=fr.dataset.from;if(k==='box'){show('shop');return boxDialog()}trTab=k;return islandOpen('treasure')}
- const ws=t.closest('[data-wish]');if(ws)return makeWish(ws.dataset.wish);
- const tr=t.closest('[data-try]');if(tr){const x=CL[+tr.dataset.try];if(x.emo){clEmo=x.emo;clEt=0;clTry=null}else clTry={n:x.n,look:x.look};$('#clInfo').textContent=`تجرّب: ${x.n}`;scrollTo({top:0,behavior:'smooth'});return}
- const wr=t.closest('[data-wear]');if(wr){const x=CL[+wr.dataset.wear],[tp,k]=x.key.split(':'),L=sanLook(S.look);
-  if(tp==='o')L.out=k;else if(tp==='h')L.hat=L.hat===k?'':k;else if(tp==='a')L.acc=L.acc===k?'':k;else{const st=SETS.find(z=>z.id===k);L.out=st.o;L.hat=st.h;L.acc=st.a}
-  S.look=L;save();clTry=null;return renderCloset()}
- const bu=t.closest('[data-buy2]');if(bu){const x=CL[+bu.dataset.buy2],cs=x.cost;if(S.coins<cs.c||S.gems<cs.g)return flash('ما عندك كفاية');
-  S.coins-=cs.c;S.gems-=cs.g;const[tp,k]=x.key.split(':'),L=sanLook(S.look);
-  if(tp==='s'){const st=SETS.find(z=>z.id===k);setParts(st).forEach(([a,b])=>S.own[a+':'+b]=1);L.out=st.o;L.hat=st.h;L.acc=st.a}
-  else{S.own[x.key]=1;if(tp==='e'){clEmo=k;clEt=0}else L[{o:'out',h:'hat',a:'acc'}[tp]]=k}
-  S.look=L;save();coinsUI();flash(`اشتريت ${x.n}!`);clTry=null;return renderCloset()}
+$('#meLook').addEventListener('click',()=>openLook());
+document.addEventListener('click',e=>{if(e.target.closest('[data-look]'))openLook('new')});
+$('#meAv').addEventListener('click',()=>openLook());
+$('#lookBack').addEventListener('click',()=>show(lookFrom));
+$('#avSave').addEventListener('click',()=>show(lookFrom));
+$('#closet').addEventListener('click',e=>{
+ const b=e.target.closest('[data-lookt],[data-col],[data-wear],[data-move],[data-clt],[data-try],[data-buy2],[data-wish],[data-from],[data-avt],[data-avo]');if(!b)return;const d=b.dataset;
+ if(d.lookt){lookTab=d.lookt;clTry=null;scrollTo(0,0);return renderCloset()}
+ // Same rule as the squares: choosing a colour puts the hoodie on, so the colour is always seen.
+ if(d.col){accOf(AID).col=ACOLS[+d.col];saveAcc();wearKey('o:hoodie',false);return renderCloset()}
+ if(d.wear){wearKey(CL[+d.wear].key);return renderCloset()}
+ if(d.move){clEmo=d.move;clEt=0;return}
+ if(d.clt){clTab=d.clt;clTry=null;return renderCloset()}
+ if(d.avt){avTab=d.avt;return renderCloset()}
+ if(d.avo){S.look=sanLook({...S.look,[avTab]:avTab==='sk'||avTab==='hc'?+d.avo:d.avo});save();return renderCloset()}
+ if(d.from){if(d.from==='box'){show('shop');return boxDialog()}trTab=d.from;return islandOpen('treasure')}
+ if(d.wish)return makeWish(d.wish);
+ if(d.try){const x=CL[+d.try];if(x.emo){clEmo=x.emo;clEt=0;clTry=null}else clTry=clTry?.key===x.key?null:{key:x.key,n:x.n,look:x.look};
+  for(const p of document.querySelectorAll('#lookBody .pic'))p.setAttribute('aria-pressed',!!clTry&&p===b);$('#clInfo').textContent=clTry||x.emo?`تجرّب: ${x.n}`:LOOKSAY.new;return}
+ const x=CL[+d.buy2],cs=x.cost;if(S.coins<cs.c||S.gems<cs.g)return flash('ما عندك كفاية');
+ S.coins-=cs.c;S.gems-=cs.g;const[tp,k]=x.key.split(':'),L=sanLook(S.look);
+ if(tp==='s'){const st=SETS.find(z=>z.id===k);setParts(st).forEach(([a,b])=>S.own[a+':'+b]=1);L.out=st.o;L.hat=st.h;L.acc=st.a}
+ else{S.own[x.key]=1;if(tp==='e'){clEmo=k;clEt=0}else L[PART[tp]]=k}
+ S.look=L;save();clTry=null;renderCloset();flash(tp==='e'?`اشتريت حركة ${x.n}!`:`اشتريت ${x.n} ولبسته!`)
 });
 $('#emoBtn').addEventListener('click',()=>{const pp=$('#emoPop');if(!pp.hidden){pp.hidden=true;return}pp.innerHTML=Object.keys(EMOS).filter(k=>owns('e:'+k)).map(k=>`<button data-emo="${k}">${EMOS[k].n}</button>`).join('');pp.hidden=false});
 $('#emoPop').addEventListener('click',e=>{const b=e.target.closest('[data-emo]');if(!b||!LV)return;LV.p.em=b.dataset.emo;LV.p.emT=2.4;LV.p.ems=0;$('#emoPop').hidden=true});
@@ -3024,7 +3056,7 @@ function makeAcc(local){
  openAcc(id,'me');
  // Signing up saves online in the same tap. «العب بدون تسجيل» keeps the account on this device only.
  if(!local&&cloudSite)try{startCloud(true)}catch{flash('ما قدرنا نسجّل الحين، سجّل من «حسابي»')}
- if(cur==='plaza')return;openAvatar(pendingGift?'me':'hub');flash(`أهلين ${name}! صمّم شخصيتك`);
+ if(cur==='plaza')return;openLook('face');lookFrom=pendingGift?'me':'hub';$('#lookDone').hidden=false;flash(`أهلين ${name}! صمّم شخصيتك`);
 }
 function pinGo(){
  const a=accOf(accSel),v=latinDigits($('#accPinIn').value).trim(),err=$('#accPinErr');
@@ -3294,11 +3326,10 @@ function openBox(btn){
  if(id==='coins'){st.coins+=25;result='25 ذهب'}
  else if(id==='gems'){st.gems+=3;result='3 جواهر'}
  else if(owns('a:'+id)){st.gems+=5;result='5 جواهر بدل '+ACCS[id].n+' المكررة'}
- else{acc=id;st.own['a:'+id]=1;result=ACCS[id].n+' · انضافت للخزانة'}
+ else{acc=id;st.own['a:'+id]=1;result=ACCS[id].n}
  try{persistReward(st)}catch{return flash('حدّث الصفحة وتأكد من مساحة الجهاز')}
- sound('win');
- govShow(`<h2>طلع لك!</h2>${acc?'<canvas id="wonItem" style="width:100%;height:150px"></canvas>':treasureArt}<h3>${result}</h3>${acc?'<button class="big" id="wearPrize">البسها الحين</button>':''}<button class="ghost" data-close>تمام</button>`);
- if(acc){avatar($('#wonItem'),myCol(),{...S.look,acc});$('#wearPrize').onclick=()=>{S.look.acc=acc;save();$('#gov').classList.remove('on');clTab='acc';show('closet')}}
+ sound('win');if(acc)return wearDialog('a:'+acc,'طلع لك!');
+ govShow(`<h2>طلع لك!</h2>${treasureArt}<h3>${result}</h3><button class="ghost" data-close>تمام</button>`)
 }
 function giftDialog(){
  govShow(`<h2>هدية خاصة</h2><p>بتنضاف الهدية مرة وحدة لحساب <b>${esc(S.name)}</b>. إذا بتنقل حسابك، كمّل النقل قبل الاستلام.</p><input class="inp" dir="ltr" aria-label="رابط أو رمز الهدية" autocomplete="off" id="giftCode" placeholder="الصق رابط الهدية أو رمزها"><p id="giftMsg" role="status"></p><button class="big" id="claimGift">استلم هديتي</button><button class="ghost" id="shareGift">انسخ الرابط لشخص ثاني</button><button class="ghost" data-close>رجوع</button>`);
@@ -3945,7 +3976,7 @@ function findGifts(){
  history.replaceState(null,'',location.pathname);
  const target=/^[0-9a-f]{64}$/.test(specific)?specific:null;
  const hits=ACC.list.filter(a=>{const st=loadSave(a.id);return target?Array.isArray(st?.received)&&st.received.includes(target):st?.received?.length||st?.delivered?.length});
- govShow(`<h2>وين هديتي؟</h2><p>${hits.length?'لقينا إيصال الاستلام في هالحسابات. اختر الحساب وشوف الرصيد والخزانة.':'ما لقينا الإيصال في هالمتصفّح. افتح نفس الرابط من الجهاز والمتصفّح اللي استلمت فيه، حتى لو كان داخل تطبيق.'}</p><div id="giftHits"></div><p class="mut">الفحص يصير على جهازك. استرجاع الحساب ما يضيف الهدية مرتين.</p><button class="ghost" data-close>رجوع</button>`);
+ govShow(`<h2>وين هديتي؟</h2><p>${hits.length?'لقينا إيصال الاستلام في هالحسابات. اختر الحساب وشوف الرصيد واللبس.':'ما لقينا الإيصال في هالمتصفّح. افتح نفس الرابط من الجهاز والمتصفّح اللي استلمت فيه، حتى لو كان داخل تطبيق.'}</p><div id="giftHits"></div><p class="mut">الفحص يصير على جهازك. استرجاع الحساب ما يضيف الهدية مرتين.</p><button class="ghost" data-close>رجوع</button>`);
  for(const a of hits){const b=document.createElement('button');b.className='big';b.textContent=a.name+' · افتح الحساب';b.onclick=()=>loginByID(a.id,'me');$('#giftHits').append(b)}
 }
 function receiptRoute(){
@@ -4527,7 +4558,7 @@ document.addEventListener('click',async e=>{
  if(k==='level'){if(cur!=='hub')return show('hub');return toTrail()}
  if(k==='atlas')return openAtlas();
  if(k==='invite')return visitCopy();
- if(k==='outfits'||k==='wings'){clTab=k==='outfits'?'out':'acc';return show('closet')}
+ if(k==='outfits'||k==='wings')return openLook('new',k==='outfits'?'out':'acc');
  if(k==='boss'||k==='race')return weeklyStart(k==='race');
  if(k==='leaveRace'){try{await isleApi('leave');loadRace()}catch{flash('حاول مرة ثانية')}return}
  if(k==='code')return redeemCampaign(b);
@@ -4540,7 +4571,7 @@ document.addEventListener('click',async e=>{
  }else if(k==='find'&&i>=0&&i<5){a.day.hunt=(a.day.hunt|0)|1<<i
  }else if(k==='seasonGift'&&a.day.hunt===31&&!a.day.season){a.day.season=true;S.coins+=20;S.gems+=1;flash('وصلتك جائزة الفعالية!')
  }else if(k==='badge'&&i>=1&&i<=vipLevel()&&!(a.badges&1<<i)){
-  a.badges=(a.badges|0)|1<<i;S.own??={};S.own[['','h:flower','o:galaxy','a:sunwing'][i]]=1;flash('وصلت جائزتك للخزانة')
+  a.badges=(a.badges|0)|1<<i;const won=['','h:flower','o:galaxy','a:sunwing'][i];S.own??={};S.own[won]=1;wearDialog(won,'وصلت جائزتك!')
  }else if(k==='place'&&a.decor&1<<i){
   $('#scene').dataset.item=String(i);$('#scene').classList.add('moving');$('#placeHint').textContent=decorSG[i][0]+' · اضغط مكانها في الغرفة';return
  }else if(k==='resetRoom'){a.layout=[]
@@ -4778,7 +4809,7 @@ function payTab(T){
  const w=wishInfo();
  return `<section class="payCard"><small>رصيد اللعب</small><b>${esc(S.name||'')}</b><div><span>🪙 ${digits(S.coins)}</span><span>💎 ${digits(S.gems)}</span></div><small>عملات لعب فقط، ما تنشرى بفلوس حقيقية</small></section>
  ${askBox()}
- ${w?`<section class="wish"><h3>♥ أمنيتي</h3><canvas data-pic="${picOf(w.k)}"></canvas><b>${w.it.n}</b><progress max="${w.cost}" value="${Math.min(w.have,w.cost)}"></progress><small>${w.have>=w.cost?'رصيدك يكفي! اشترها من الخزانة':`معاك ${digits(w.have)} من ${digits(w.cost)} ${w.gem?'جوهرة':'ذهب'}`}</small>${w.have>=w.cost?goIsland('closet','روح الخزانة'):canAsk()?`<button class="big" data-tr="ask-wish">اطلب ${packName(wishAsk(w))} من المؤسس</button>`:''}</section>`:`<section><h3>♡ شنو تتمنى؟</h3><p>إذا عجبك لبس بالخزانة وما يكفي رصيدك، اضغط «أبيها». نحسب لك كم باقي، وتقدر تطلب الباقي.</p>${goIsland('closet','اختار من الخزانة')}</section>`}
+ ${w?`<section class="wish"><h3>♥ أمنيتي</h3><canvas data-pic="${picOf(w.k)}"></canvas><b>${w.it.n}</b><progress max="${w.cost}" value="${Math.min(w.have,w.cost)}"></progress><small>${w.have>=w.cost?'رصيدك يكفي! تقدر تشتريها':`معاك ${digits(w.have)} من ${digits(w.cost)} ${w.gem?'جوهرة':'ذهب'}`}</small>${w.have>=w.cost?'<button class="ghost" data-look="new">روح اشترها</button>':canAsk()?`<button class="big" data-tr="ask-wish">اطلب ${packName(wishAsk(w))} من المؤسس</button>`:''}</section>`:`<section><h3>♡ شنو تتمنى؟</h3><p>إذا عجبك لبس وما يكفي رصيدك، اضغط «أبيها». نحسب لك كم باقي، وتقدر تطلب الباقي.</p><button class="ghost" data-look="new">شوف اللبس</button></section>`}
  <section><h3>شلون أجمع بروحي؟</h3><p>العب المراحل وألعاب النجوم، افقس البيض، اختم كل يوم، وافتح صندوق النجوم المجاني.</p><button class="ghost" data-tr="tab-road">شوف درب الجوائز</button></section>
  ${T.pu.length?`<section><h3>آخر الشحنات</h3>${T.pu.slice(0,8).map(p=>`<p class="lineup"><b>${p.k&&itemOf(String(p.k))?itemOf(p.k).n:packName([num(p.c),num(p.g)])}</b><small>${esc(payFrom[p.f]||'العائلة')} · ${esc(payWhy[p.w]||'مصروف الأسبوع')} · ${fmtD(p.d)}</small></p>`).join('')}</section>`:''}`
 }
@@ -4856,14 +4887,14 @@ document.addEventListener('click',e=>{
  if(k==='bud'){T.bud=T.bud===n?-1:n;save();return worldRender()}
  if(k==='claim'){
   if(T.got>=TR.STEPS||T.pts<(T.got+1)*TR.STEP)return;const p=TR.road(TR.theme(now))[T.got++],got=give(p);save();coinsUI();sound(p.k?'win':'bell');worldRender();
-  if(p.k&&owns(p.k)){govShow(`<h2>جائزة الدرب!</h2><canvas id="wonWear" style="width:100%;height:170px"></canvas><p class="trNews">${got.join('<br>')}</p><button class="big" data-go="closet">روح الخزانة</button><button class="ghost" data-close>كمّل</button>`);return avatar($('#wonWear'),myCol(),lookWith(p.k))}
+  if(p.k&&owns(p.k))return wearDialog(p.k,'جائزة الدرب!',got.join('<br>'));
   return flash('استلمت '+got.join(' · '))
  }
  if(k==='buy'){
-  const s=TR.slot(now),o=stock(s,now);
+  const s=TR.slot(now),o=stock(s,now);let got='';
   if(v==='pack'){const cost=packPrice(o.pack);if(T.mb.s!==s)T.mb={s,b:[]};if(T.mb.b.includes('pack')||S.coins<cost)return;S.coins-=cost;T.mb.b.push('pack');give({i:packsSG[o.pack][1]});flash('المكونات صارت بمختبرك')}
-  else{const key=o[v],it=key&&itemOf(key);if(!it||owns(key))return worldRender();const gem=v==='rare'&&!!it.gp,cost=v==='plain'?cut(it.p):it.gp||it.p;if((gem?S.gems:S.coins)<cost)return flash('ما عندك كفاية');if(gem)S.gems-=cost;else S.coins-=cost;S.own[key]=1;if(T.wish===key)T.wish='';flash('اشتريت '+it.n+'! تلقاها بالخزانة')}
-  save();coinsUI();sound('win');return worldRender()
+  else{const key=o[v],it=key&&itemOf(key);if(!it||owns(key))return worldRender();const gem=v==='rare'&&!!it.gp,cost=v==='plain'?cut(it.p):it.gp||it.p;if((gem?S.gems:S.coins)<cost)return flash('ما عندك كفاية');if(gem)S.gems-=cost;else S.coins-=cost;S.own[key]=1;if(T.wish===key)T.wish='';got=key}
+  save();coinsUI();sound('win');worldRender();if(got)wearDialog(got,'مبروك عليك!');return
  }
 });
 
@@ -5011,7 +5042,7 @@ function seasonPage(host){
 function vipPage(host){
  const lvl=vipLevel();
  host.innerHTML=wpart('👑 VIP · '+badgesSG[lvl][0],'<p>رصيد الإنجاز '+prestige()+' نقطة. كل مرحلة جديدة وخلطة وبيعة تزيدك نقطة. المستويات مجانية.</p>')+
- '<section id="vipList">'+badgesSG.map(([title,goal],i)=>`<div class="lineup"><b>${title} · ${goal}</b>${!i?'متاح':wbtn('badge-'+i,worldData().badges&1<<i?'استلمت ✓':['','تاج الورد','بدلة المجرة','أجنحة الشمس'][i],i<=lvl?'sm ok':'ghost',i>lvl||worldData().badges&1<<i)}</div>`).join('')+'</section>'+goIsland('closet','افتح الخزانة')
+ '<section id="vipList">'+badgesSG.map(([title,goal],i)=>`<div class="lineup"><b>${title} · ${goal}</b>${!i?'متاح':wbtn('badge-'+i,worldData().badges&1<<i?'استلمت ✓':['','تاج الورد','بدلة المجرة','أجنحة الشمس'][i],i<=lvl?'sm ok':'ghost',i>lvl||worldData().badges&1<<i)}</div>`).join('')+'</section>'+goIsland('closet','شكلي ولبسي')
 }
 function arrangeHome(){
  const a=worldData(),cv=$('#scene');
