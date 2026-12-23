@@ -46,9 +46,9 @@ const folds=p=>p.evaluate(()=>document.querySelectorAll('.meFold').forEach(d=>d.
  };
  try{
   const a=await page(390);
-  await a.click('#nameAcc summary');await a.fill('#accName','QR-test');await a.click('#accMake');await a.click('#avSave');
+  await a.click('[data-isle=quick]');await a.evaluate(()=>__sg.show('me'));
   await a.evaluate(()=>Object.assign(__sg.S,{done:29,pend:{L:28,ready:true},materials:[{L:29,ready:false}],coins:9876,gems:54,isle:{pet:1,pets:2,bought:3,decor:3,display:1,album:1,xp:8},own:{'a:aurora':1},perk:{p_shoes:1}}));
-  await a.click('#meEdit');await a.click('#edSave');await a.click('#linkCloud');await a.click('#createCloud');await ready(a);
+  await a.click('#meEdit');await a.click('#edSave');await a.click('#linkCloud');await a.fill('#regName','QR-test');await a.click('#createCloud');await ready(a);
   privateCode=await a.evaluate(()=>localStorage.getItem('sg-vault-1:main'));
   const canceled=await scan(a);
   const cancel=a.waitForResponse(r=>r.url().endsWith('/pair-cancel'));await a.click('#gov [data-close]');assert.equal((await cancel).status(),200);

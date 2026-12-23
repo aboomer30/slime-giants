@@ -42,23 +42,32 @@ const folds=p=>p.evaluate(()=>document.querySelectorAll('.meFold').forEach(d=>d.
  try{
  const a=await page();
  const digest=sha('testreceipt');
- await a.click('#nameAcc summary');await a.fill('#accName','QA-player');await a.fill('#accPin','١٢٣٤');await a.click('#accMake');await a.click('#avSave');
+ await a.fill('#accName','QA-player');await a.fill('#accPin','١٢٣٤');await a.click('#accMake');await a.click('#avSave');await a.waitForSelector('#hub.on');await a.evaluate(()=>__sg.show('me'));
  await a.evaluate(d=>{__sg.S.done=26;__sg.S.coins=321;__sg.S.gems=9;__sg.S.received=[d]},digest);
  await a.click('#meEdit');await a.click('#edSave');await a.reload({waitUntil:'domcontentloaded'});
  await a.goto(url+'#find='+digest);await a.click('#giftHits button');await a.fill('#accPinIn','1234');await a.waitForSelector('#meEdit');
  assert.equal(await a.evaluate(()=>__sg.S.gems),9);
  await a.click('#meSwitch');await a.click('#haveAcc summary');await a.click('[data-easy]');await a.fill('#easyName','qa-player');await a.press('#easyName','Enter');await a.fill('#accPinIn','١٢٣٤');await a.click('#hub .mechip');
  console.log('receipt lookup and username with Arabic or Latin four-digit PIN OK');
- await a.click('#linkCloud');await a.click('#createCloud');await a.waitForSelector('#meSince bdi');await a.click('#gov [data-close]');
+ await a.waitForSelector('#meSince bdi');
  const player=await a.innerText('#meSince bdi');
  await a.click('[data-rate]');await a.click('[data-st="4"]');await a.selectOption('#ratingNote','more');await a.click('#rateSave');await a.waitForSelector('#gov.on',{state:'hidden'});
  const guest=await a.evaluate(async()=>{const r=await fetch('/api/dashboard',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});return r.status});assert.equal(guest,403);
  const owner=await page(true,400);await owner.fill('#search',player);await owner.click('#find');
  const card=owner.locator('#players article').filter({hasText:player}).first();await card.waitFor();
- const text=await card.textContent();assert.ok(text.includes('321')&&text.includes('26')&&text.includes('أبي مراحل أكثر')&&!text.includes('QA-player'));
+ const text=await card.textContent();assert.ok(text.includes('321')&&text.includes('26')&&text.includes('أبي مراحل أكثر')&&(live||text.includes('QA-player')&&text.includes(player)));
  await card.locator('.line button').click();await owner.fill('#coins','27');await owner.fill('#gems','3');await owner.check('#choices input[value="royal"]');
  owner.on('dialog',d=>d.accept(d.type()==='prompt'?'التجربة':undefined));await owner.click('#issue');await owner.waitForSelector('#issued:has-text("وصلت")');
  await owner.click('#issue');await owner.waitForSelector('#issued:has-text("وصلت")');
+ if(!live){
+  // One-tap sign-up sends the nickname the player was told about. Accounts from before that text never send it, and nothing pops up
+  const saved=()=>db.prepare('SELECT n.name FROM names n JOIN player_profiles p USING(account) WHERE p.player=?').get(player)?.name,seen=()=>owner.evaluate(async id=>(await (await fetch('/api/dashboard',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})).json()).players.find(p=>p.player===id).name,player);
+  const mine=await a.evaluate(()=>__sg.S.name);assert.equal(saved(),mine);assert.equal(await seen(),mine);
+  await owner.fill('#search',mine);await owner.click('#find');await owner.waitForSelector('#players article:has-text("رقمه '+player+'") .who:has-text("'+mine+'")');await owner.fill('#search','');await owner.click('#find');
+  const resave=async f=>{const rev=await a.evaluate(()=>__sg.S._sync.rev);await a.evaluate(f);await a.click('#meEdit');await a.click('#edSave');await a.waitForFunction(n=>__sg.S._sync.rev>n&&!__sg.S._sync.dirty,rev);await a.waitForTimeout(500)};
+  db.exec('DELETE FROM names');await resave(()=>{delete __sg.S.nameOk});assert.equal(saved(),undefined);assert.equal(await seen(),null);assert(!await a.isVisible('#gov.on'));
+  await resave(()=>{__sg.S.nameOk=1});assert.equal(saved(),mine);console.log('One-tap sign-up, nickname for the founder, older accounts not sent OK');
+ }
  // A new gift opens its own fold and says so
  await a.evaluate(()=>{document.querySelector('#meGifts').open=false;document.querySelector('[data-inbox]').click()});await a.waitForSelector('#meGifts[open] #giftNote:has-text("وصلتك هدية")');
  await a.waitForSelector('#giftList button');assert.equal(await a.locator('#giftList button').count(),1);
@@ -103,13 +112,13 @@ const folds=p=>p.evaluate(()=>document.querySelectorAll('.meFold').forEach(d=>d.
   await push(()=>{__sg.S.coins=30;__sg.S.gems-=320});
   // Labels for player numbers stay in the founder's browser
   await owner.locator('#players article:has-text("'+player+'") details').evaluate(d=>d.open=true);await owner.locator('#players article:has-text("'+player+'") details button:has-text("سمّه عندك")').click();
-  await owner.waitForSelector('#players article:has-text("التجربة ('+player+')")');
+  await owner.waitForSelector('#players article:has-text("'+player+'") .who:has-text("التجربة")');
   // The founder's own browser shows the waiting requests on the home; anyone else loses the mark
   await a.evaluate(()=>localStorage.setItem('sg-owner','1'));await fresh();await a.waitForFunction(()=>!localStorage.getItem('sg-owner'));assert.equal(await a.isVisible('#ownerAsks'),false);
   assert.equal(await owner.evaluate(()=>localStorage.getItem('sg-owner')),'1');
   // Approval reaches an open game without a reload, and the founder's own home shows the count
   db.exec('UPDATE asks SET created=created-86400');await pay();await a.click('[data-tr=ask-3]');await a.click('#askSend');await a.waitForSelector('#gov:has-text("وصل طلبك")');await a.click('#gov [data-close]');
-  await owner.goto(url,{waitUntil:'domcontentloaded'});await owner.click('#nameAcc summary');await owner.fill('#accName','QA-founder');await owner.click('#accMake');await owner.click('#avSave');await owner.evaluate(()=>__sg.show('hub'));
+  await owner.goto(url,{waitUntil:'domcontentloaded'});await owner.fill('#accName','QA-founder');await owner.click('#accMake');await owner.click('#avSave');await owner.evaluate(()=>__sg.show('hub'));
   await owner.waitForSelector('#ownerAsks.hot:has-text("جاك طلب باسم التجربة: جوهرتين")');await owner.click('#ownerAsks');
   // The founder is not held to the request: a bigger amount goes out in the same approval
   await owner.locator('#askRows .amounts input').first().fill('700');await owner.click('#askRows article button:has-text("700 ذهب وجوهرتين")');await owner.waitForSelector('#askNote:has-text("أرسلت 700 ذهب وجوهرتين")');
@@ -155,9 +164,9 @@ const folds=p=>p.evaluate(()=>document.querySelectorAll('.meFold').forEach(d=>d.
   console.log('verified local email and 4 digits OK');
   const d=await page(false,810);await d.click('#haveAcc summary');await d.click('[data-parent-login]');await fill(d);await d.click('#resetMail');await d.waitForSelector('#mailMsg:has-text("راجع")');await d.click('#signParent');await d.waitForSelector('#meEdit');assert.equal(await d.evaluate(()=>__sg.S.coins),356);
   // A founder without a linked email approves the device itself and never meets the email form
-  const f=await page(false,320);await f.click('#nameAcc summary');await f.fill('#accName','founder-two');await f.click('#accMake');await f.click('#avSave');await f.click('#linkCloud');await f.click('#createCloud');await f.waitForSelector('#meSince bdi');
+  const f=await page(false,320);await f.fill('#accName','founder-two');await f.click('#accMake');await f.click('#avSave');await f.waitForSelector('#hub.on');await f.evaluate(()=>__sg.show('me'));await f.waitForSelector('#meSince bdi');
   db.prepare("INSERT INTO founder(one,account) SELECT 1,account FROM player_profiles WHERE player=? ON CONFLICT(one) DO UPDATE SET account=excluded.account,guardian=NULL").run(await f.innerText('#meSince bdi'));
-  await f.click('#gov [data-close]');await f.evaluate(()=>document.querySelector('[data-inbox]').click());await f.waitForSelector('#meHero.boss');await f.click('#gov [data-close]');
+  await f.evaluate(()=>document.querySelector('[data-inbox]').click());await f.waitForSelector('#meHero.boss');await f.click('#gov [data-close]');
   await f.click('.bossAsks');assert(!await f.locator('#bossMail').count());await f.click('#bossPair');await f.waitForURL('**/admin');await f.waitForSelector('#pair:not([hidden])');
   const code=await f.innerText('#device');assert.match(code,/^[0-9a-f]{64}$/);db.prepare('INSERT INTO admins(device) VALUES(?)').run(code);await f.click('#pair button.alt');await f.waitForSelector('main:not([hidden]) #asks');
   await f.click('#backGame');await f.waitForSelector('#ownerAsks:has-text("ما فيه جديد")');await f.click('#ownerAsks');await f.waitForURL('**/admin#asks');console.log('Founder device approval without email OK');
@@ -166,8 +175,8 @@ const folds=p=>p.evaluate(()=>document.querySelectorAll('.meFold').forEach(d=>d.
   const google=async p=>{await p.route(u=>u.origin+'/'===url&&u.pathname==='/',r=>r.fulfill({contentType:'text/html',body:fs.readFileSync('index.html','utf8').replace("const googleClient='';","const googleClient='qa.apps.googleusercontent.com';")}));
    await p.route('https://accounts.google.com/**',r=>{asked=new URL(r.request().url()).searchParams;const jwt=['h',Buffer.from(JSON.stringify({nonce:asked.get('nonce'),aud:asked.get('client_id')})).toString('base64url'),'s'].join('.');
     return r.fulfill({contentType:'text/html',body:'<script>location.replace('+JSON.stringify(asked.get('redirect_uri')+'#state='+asked.get('state')+'&id_token='+jwt)+')</script>'})});await p.reload({waitUntil:'domcontentloaded'})};
-  const g=await page(false,320);await google(g);await g.click('#nameAcc summary');await g.fill('#accName','google-kid');await g.fill('#accPin','1234');await g.click('#accMake');await g.click('#avSave');
-  await g.click('#linkCloud');await g.click('#createCloud');await g.waitForSelector('#meSince bdi');const kid=await g.innerText('#meSince bdi');await g.click('#gov [data-close]');
+  const g=await page(false,320);await google(g);await g.fill('#accName','google-kid');await g.fill('#accPin','1234');await g.click('#accMake');await g.click('#avSave');await g.waitForSelector('#hub.on');await g.evaluate(()=>__sg.show('me'));
+  await g.waitForSelector('#meSince bdi');const kid=await g.innerText('#meSince bdi');
   await folds(g);await g.click('[data-parent-bind]');assert(!await g.isVisible('#parentEmail'));await g.click('#googleGo');await g.locator('[data-acc]').first().click({timeout:3000}).catch(()=>{});await g.fill('#accPinIn','1234');await g.waitForSelector('#mailMsg:has-text("تم ربط")');
   assert.equal(asked.get('response_type'),'id_token');assert.equal(asked.get('scope'),'openid email');assert.equal(sha(idp.get('nonce')),asked.get('nonce'));assert.equal(idp.get('providerId'),'google.com');
   assert.equal(db.prepare('SELECT count(*) AS n FROM parent_links l JOIN player_profiles p USING(account) WHERE p.player=?').get(kid).n,1);assert(!g.url().includes('id_token')&&!await g.evaluate(()=>JSON.stringify(localStorage).includes('id_token')||localStorage.getItem('sg-google')));

@@ -6,8 +6,8 @@ const {chromium}=require('playwright'),{existsSync,readFileSync}=require('fs'),a
   await p.route('**/*',r=>new URL(r.request().url()).pathname==='/'?r.fulfill({contentType:'text/html',body:readFileSync('index.html','utf8')}):r.fulfill({status:404,json:{}}));
   const on=id=>p.waitForSelector('#'+id+'.on'),fits=async()=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),width+' overflow');
   const inView=async s=>{const r=await p.locator(s).first().boundingBox();assert(r&&r.y>=0&&r.y+r.height<=height,s+' '+width)};
-  await p.goto('https://slime-giants.pages.dev/');await inView('#quickStart .big');assert(!await p.isVisible('[data-parent-login]')&&!await p.isVisible('#accName'));await fits();
-  await p.click('#quickStart .big');await on('hub');await p.reload();await on('hub');await fits();
+  await p.goto('https://slime-giants.pages.dev/');await inView('#quickStart .big');assert(!await p.isVisible('[data-parent-login]')&&await p.isVisible('#accName'));await fits();
+  await p.click('[data-isle=quick]');await on('hub');await p.reload();await on('hub');await fits();
   assert(await p.evaluate(()=>document.documentElement.scrollHeight)<height*2.6);
   const places=await p.locator('#dock button').evaluateAll(a=>a.map(x=>x.dataset.go||x.dataset.isle));assert.equal(new Set(places).size,8);
   const tops=await p.locator('#dock button').evaluateAll(a=>a.map(x=>Math.round(x.getBoundingClientRect().top)));assert.equal(tops.filter(y=>y===tops[0]).length,row);

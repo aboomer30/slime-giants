@@ -33,7 +33,7 @@ const folds=p=>p.evaluate(()=>document.querySelectorAll('.meFold').forEach(d=>d.
  const open=async p=>{
   await p.click('[data-isle=quick]');await p.click('#hub .mechip');
   await p.waitForSelector('#meBody [data-go=hub]');if(p.viewportSize().width<600)await shot(p,'profile');
-  await p.click('#linkCloud');await p.click('#createCloud');await p.waitForSelector('#meSince bdi');await p.click('#gov [data-close]');
+  await p.click('#linkCloud');await p.fill('#regName','crew-qa');await p.click('#createCloud');await p.waitForSelector('#meSince bdi');await p.click('#gov [data-close]');
   const id=await p.innerText('#meSince bdi');
   await p.click('#meBody [data-go=hub]');await p.locator('#hub [data-club=open]:visible').first().click();await p.click('[data-club=on]');await p.waitForSelector('#friendID');return id
  };

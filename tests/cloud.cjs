@@ -10,7 +10,7 @@ const folds=p=>p.evaluate(()=>document.querySelectorAll('.meFold').forEach(d=>d.
  const ctx=await b.newContext({viewport:{width,height:860},hasTouch:true});
  const p=await ctx.newPage();p.setDefaultTimeout(17000);
  p.on('pageerror',e=>{errors.push(e.message);console.log('error',e.message.slice(0,120))});
- p.on('request',r=>{if(r.url().includes('/api/cloud/')){const data=r.postDataJSON();if(data.auth)auths.add(data.auth);assert.ok(!r.postData().includes('test-qa'))}});
+ p.on('request',r=>{if(r.url().includes('/api/cloud/')){const data=r.postDataJSON();if(data.auth)auths.add(data.auth);const {name,...rest}=data;assert.ok(!JSON.stringify(r.url().endsWith('/panel')?rest:data).includes('test-qa'))}});
  if(!live)await p.route('**/*',async r=>{
   const u=r.request().url();if(u===url)return r.fulfill({path:'index.html',contentType:'text/html'});
   if(!u.includes('/api/cloud/'))return r.abort();
@@ -24,9 +24,9 @@ const folds=p=>p.evaluate(()=>document.querySelectorAll('.meFold').forEach(d=>d.
  let a,d,key;
  try{
  a=await page(390);d=await page(820);
- await a.click('#nameAcc summary');await a.fill('#accName','test-qa');await a.click('#accMake');await a.click('#avSave');
+ await a.click('[data-isle=quick]');await a.evaluate(()=>__sg.show('me'));
  await a.evaluate(()=>{Object.assign(__sg.S,{gems:17,done:37,tot:50,coins:1234,own:{'o:ninja':1},perk:{p_drill:1}})});
- await edit(a,'test-qa');await a.click('#linkCloud');await a.click('#createCloud');await ready(a);
+ await edit(a,'test-qa');await a.click('#linkCloud');assert.equal(await a.inputValue('#regName'),'test-qa');await a.click('#createCloud');await ready(a);
  await a.click('#showKey');key=await a.inputValue('#recovery');assert.equal(key.length,39);await a.click('#gov [data-close]');
 
  await d.click('#haveAcc summary');await d.click('[data-join-cloud]');await d.fill('#vaultCode',key);await d.click('#fetchCloud');await ready(d);

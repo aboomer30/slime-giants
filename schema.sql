@@ -106,3 +106,5 @@ CREATE TABLE IF NOT EXISTS founder(
  one INTEGER PRIMARY KEY CHECK(one=1), account TEXT UNIQUE NOT NULL REFERENCES game_saves(account) ON DELETE CASCADE,
  guardian TEXT, created INTEGER NOT NULL DEFAULT (unixepoch())
 );
+-- SG-28. The in-game nickname, for the founder's page only. The game sends it after telling the player so.
+CREATE TABLE IF NOT EXISTS names(account TEXT PRIMARY KEY REFERENCES game_saves(account) ON DELETE CASCADE, name TEXT NOT NULL);
