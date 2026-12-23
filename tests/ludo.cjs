@@ -21,6 +21,8 @@ const live=process.argv.includes('--live-test'),base='https://slime-giants.pages
   await p.tap('[data-pg=ludoSound]');
   await p.tap('[data-pg=start][data-val="5"]');await p.waitForSelector('.ludoRoll');
   assert.match(await p.innerText('.botBadge'),/صعب/);await fits();await shot('race');await p.tap('.ludoRoll');await p.waitForSelector('.ludoLog');
+  // التلفون بالعرض: اللوح والنرد مع بعض بالشاشة، بدون نزول.
+  for(const [width,height] of [[844,390],[667,375],[568,320]]){await p.setViewportSize({width,height});await fits();await p.evaluate(()=>scrollTo(0,0));const r=await p.evaluate(()=>['.ludoBoard','.ludoPlay .ludoRoll,.ludoPlay .gold,.ludoCue','#sqBack'].map(s=>{const r=document.querySelector(s).getBoundingClientRect();return[r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight,Math.round(r.width)]}));assert(r.every(x=>x[0])&&r[0][1]>=200,width+' '+JSON.stringify(r))}
   await p.setViewportSize({width:320,height:660});await fits();
   for(let i=0;i<50&&!await p.isVisible('.ludoPlay .pgEnd');i++){
    await p.evaluate(()=>{for(let k=0;k<20;k++){

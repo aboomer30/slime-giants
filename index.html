@@ -454,6 +454,22 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
 @keyframes ludoToss{from{transform:translateY(-6px) rotate(-40deg)}to{transform:none}}
 @keyframes ludoPulse{to{stroke:#ffef7b;stroke-width:5}}
 @media(prefers-reduced-motion:no-preference){.ludoDie{animation:ludoToss .24s ease-out}.ludoHalo{animation:ludoPulse .62s infinite alternate}}
+/* لودو والتلفون بالعرض: اللوح كله بجهة، والنرد بجهة، بدون نزول بالصفحة. وكل لاعب جنب بيته. */
+@media(max-height:500px) and (orientation:landscape){
+ #pgPanel .ludoPlay{--board:min(100dvh - 34px,100vw - 350px);grid-template-columns:minmax(150px,1fr) auto;grid-auto-rows:min-content;align-content:center;gap:6px 14px;min-height:var(--board)}
+ #pgPanel .ludoPlay>.roundDesk{--wing:58px;--head:42px;grid-column:2;grid-row:1/span 9;align-self:center;width:calc(var(--board) + 116px);max-width:none;grid-template-rows:1fr 1fr;gap:0;padding:0}
+ .ludoPlay>.roundDesk:before{inset:0 34px;border-width:5px}.ludoPlay>.roundDesk:after{display:none}
+ #pgPanel .ludoPlay>.roundDesk .tableCore{grid-column:2;grid-row:1/3;padding:9px}#pgPanel .ludoPlay .ludoBoard{width:100%;max-width:none}
+ .ludoPlay .rail:is(.left,.right,.top,.bottom){flex-direction:column;align-self:center;transform:none;z-index:2}.ludoPlay .rail .guestSeat{width:100%}
+ .ludoPlay .rail:has([style*="#ff6882"]),.ludoPlay .rail:has([style*="#ffc344"]){grid-column:1}.ludoPlay .rail:has([style*="#44b6ff"]),.ludoPlay .rail:has([style*="#38dbab"]){grid-column:3}
+ .ludoPlay .rail:has([style*="#ff6882"]),.ludoPlay .rail:has([style*="#44b6ff"]){grid-row:1}.ludoPlay .rail:has([style*="#ffc344"]),.ludoPlay .rail:has([style*="#38dbab"]){grid-row:2}
+ .ludoPlay .guestSeat.lit .seatPic:after{left:40%;top:-22px;transform:rotate(90deg)}
+ #pgPanel .ludoPlay .ludoRoll{min-height:84px;margin:0}
+ #pgPanel .ludoPlay .guestSeat .seatTag{white-space:nowrap;max-width:none;font-size:12px;overflow-wrap:normal}
+ #plaza.solo:has(.ludoPlay) #sqWrap{max-width:min(860px,100% - 12px)}#plaza.solo:has(.ludoPlay)>.bar{position:absolute;inset:0 0 auto auto;width:auto;background:none;z-index:7}#plaza.solo:has(.ludoPlay)>.bar h2{display:none}#plaza.solo:has(.ludoPlay) .ludoTitle{padding-inline-start:52px}
+}
+@media(max-height:500px) and (orientation:landscape){#party:has(.ludoPlay)>.bar{position:absolute;inset:0 0 auto auto;width:auto;background:none;z-index:7}#party:has(.ludoPlay)>.bar h2{display:none}#party:has(.ludoPlay) #ptHost{padding-top:3px;max-width:min(860px,100% - 12px)}#party .ludoPlay>.ludoCue{padding-inline-start:52px;min-height:44px;display:grid;place-items:center}}
+@media(max-height:500px) and (max-width:740px) and (orientation:landscape){#pgPanel .ludoPlay :is(.botBadge,.ludoLog,small){display:none}#pgPanel .ludoPlay [data-pg=ludoSound]{font-size:0;gap:0}#pgPanel .ludoPlay [data-pg=ludoSound]:first-letter{font-size:20px}#pgPanel .ludoPlay .ludoRoll{font-size:18px;gap:8px;padding-inline:6px}}
 /* Quick access, independent of public room listings */
 .gameShelf,#sqWrap .gameShelf{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:6px 10px;border-radius:16px;background:linear-gradient(105deg,#ffb472,#ffe368);box-shadow:0 4px #b75549;color:#321443;font-size:19px;font-weight:800}
 .gameShelf small,#sqWrap .gameShelf small{font-size:14px;color:#50215d;line-height:1.2;font-weight:700}
