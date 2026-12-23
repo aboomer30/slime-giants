@@ -122,6 +122,14 @@ button.coins,button.gems{position:relative;min-height:40px;border:1px solid #fff
 .show{opacity:1!important}
 .ov{position:absolute;inset:0;display:none;place-items:center;background:#16052acc;padding:16px;z-index:15;overflow:auto}
 #gov{position:fixed;z-index:30}
+#nap{position:fixed;inset:0;z-index:29;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));background:radial-gradient(circle at 50% 38%,#3b2a7a,#120a33 72%);text-align:center;overflow:auto}#nap.on{display:flex}
+#nap svg{width:min(64vw,40vh,320px);animation:napIn 3.6s ease-in-out infinite;transform-origin:50% 88%}#nap h2{font-size:clamp(30px,8vw,46px);margin:0;color:#fff3a0}#nap .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}#nap .row button{min-height:52px;padding:0 20px;border-radius:999px;background:#ffffff1c;color:#fff;font-weight:700;font-size:17px}
+#nap .z{animation:napZ 3.6s ease-in-out infinite}#nap .z+.z{animation-delay:.6s}@keyframes napIn{50%{transform:scale(1.04,.96)}}@keyframes napZ{0%{opacity:.2;transform:translateY(6px)}50%{opacity:1}100%{opacity:.2;transform:translateY(-8px)}}@media(prefers-reduced-motion:reduce){#nap svg,#nap .z{animation:none}}
+@media(max-height:500px){#nap{gap:8px}#nap h2{font-size:28px}}
+#napHint{align-self:center;justify-self:center;margin:0 auto;padding:6px 16px;border-radius:999px;background:#2a1a5e;color:#ffe9a3;font-weight:700}#napHint[hidden]{display:none}
+.napPad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;width:min(100%,270px);margin:10px auto}.napPad button{min-height:56px;border-radius:16px;background:#4a2f80;color:#fff;font-size:25px;font-weight:800}.napPad button:active{background:#6a49ad}.napDots{display:flex;gap:12px;justify-content:center;min-height:24px;margin:6px 0}.napDots i{width:18px;height:18px;border-radius:50%;border:3px solid #ffd23f}.napDots i.on{background:#ffd23f}
+.napPick{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:6px 0 14px}.napPick button{min-height:54px;padding:4px;border-radius:16px;background:#4a2f80;color:#fff;font-weight:700;font-size:16px;line-height:1.25}.napPick button[aria-pressed=true]{background:#ffd23f;color:#1f0a36}.napPick button.wide{grid-column:1/-1}@media(max-height:500px){.napPad{grid-template-columns:repeat(6,1fr);width:min(100%,430px);gap:6px}.napPad button{min-height:46px}}
+.napErr{min-height:1.5em;color:#ffc2d6;margin:4px 0}
 .ov.on{display:grid}
 .card{background:var(--bg2);border-radius:24px;padding:22px;max-width:470px;width:100%;display:flex;flex-direction:column;gap:10px}
 .card h2{font-size:30px;color:var(--sun)}
@@ -1000,6 +1008,7 @@ button[data-phone-guide]{display:block;margin:0 auto;color:#aaeedf;font-size:15p
  <path d="M187 70L190 79L198 82L190 85L187 94L184 85L176 82L184 79Z" fill="#fff"/>
  </svg>
 <span class="heroWords"><i class="heroTri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg></i><strong id="goText"></strong><small id="nextLand"></small></span></button>
+ <p id="napHint" hidden></p>
  <button id="dayGift" data-tr="surprise" aria-label="مفاجأة اليوم" hidden></button>
  <nav id="tiles" aria-label="وين تبي تروح؟">
   <button data-go="factory" data-voice="factory" style="--c:#b79bff"><canvas data-tile="factory"></canvas>المصنع<i id="facDot" hidden>🎁</i></button>
@@ -1138,6 +1147,7 @@ button[data-phone-guide]{display:block;margin:0 auto;color:#aaeedf;font-size:15p
   <div class="ov" id="ov"></div>
 </section>
 
+<div id="nap" role="dialog" aria-modal="true" aria-label="باجر نكمل"></div>
 <div class="ov" id="gov"></div>
 <div id="gtoast"></div>
 
@@ -1316,11 +1326,11 @@ const matSvg=th=>`<svg viewBox="0 0 72 72"><circle cx="36" cy="36" r="34" fill="
 const KEY='slime-giants-v1';
 let S=null,cur='hub';
 const fresh=()=>({v:1,coins:120,done:0,pend:null,inv:{g_white:1,a_borax:1,f_shave:1},sl:[],tot:0,ts:0,back:1});
-const norm=()=>{S.inv=S.inv||{};S.sl=S.sl||[];S.gems=S.gems||0;S.perk=S.perk||{};S.shop=S.shop||{sh:[],n:3,sign:0,deco:0,q:[],next:0};S.friends=Array.isArray(S.friends)?S.friends:[];S.look=sanLook(S.look);S.own=S.own&&typeof S.own==='object'&&!Array.isArray(S.own)?S.own:{};restoreMaterials()};
+const norm=()=>{S.inv=S.inv||{};S.sl=S.sl||[];S.gems=S.gems||0;S.perk=S.perk||{};S.shop=S.shop||{sh:[],n:3,sign:0,deco:0,q:[],next:0};S.friends=Array.isArray(S.friends)?S.friends:[];S.look=sanLook(S.look);S.own=S.own&&typeof S.own==='object'&&!Array.isArray(S.own)?S.own:{};restoreMaterials();if(S.pt){S.pt=napClean(S.pt);if(!S.pt)delete S.pt}};
 function loadLocal(){try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.v===1)return j}catch(e){}return null}
 let dref=null,writing=false,again=false;
 function save(){
- S.ts=Date.now();
+ S.ts=Date.now();napWrite();
  if(AID)try{
   markChange();localStorage.setItem(skey(AID),JSON.stringify(S));queueSync(AID)
  }catch{statusFor(AID,'تعذر الحفظ المحلي');flash('ما قدرنا نحفظ! تأكد من مساحة الجهاز');return}
@@ -1374,6 +1384,7 @@ function show(n){
  if(n==='plaza'){if(direct){square.soloMenu();ringBar()}else square.start()}else if(n==='world')worldRender();else if(n==='champ')renderChamp();else if(n==='hub')renderHub();else if(n==='shop')renderShop();else if(n==='craft'){if(!CS||CS.ph==='res')newCS();renderCraft()}else if(n==='factory')factoryOpen();else if(n==='coll'){collN=60;renderColl()}else if(n==='myshop'){selSh=-1;renderMyShop()}else if(n==='mp')renderMp();else if(n==='guide')renderGuide();else if(n==='closet'){clTry=null;clEmo='';renderCloset()}else if(n==='me')renderMe();else if(n==='acc')renderAcc();
  if(n==='me'||n==='hub')refreshCloud();
  if(n!=='play')scrollTo(0,0);
+ napGate(n)
 }
 document.addEventListener('click',e=>{
  const g=e.target.closest('[data-go]');if(g){$('#gov').classList.remove('on');show(g.dataset.go);return}
@@ -3205,6 +3216,7 @@ function renderMe(){
  ${oldSite?profileActions():''}${!cloud||syncConflicts.has(AID)?cloudPanel():''}
  <button class="ghost" id="medal" data-isle="vip">${vipLevel()?'👑 VIP '+vipLevel():'✦'} · ${badgesSG[vipLevel()][0]}</button>
  <div class="mePair"><button class="ghost" id="meEdit">✏️ عدّل بياناتي</button><button class="ghost" id="meSwitch">🔄 بدّل اللاعب</button></div>
+ <button class="ghost" data-nap="open">⏰ وقت اللعب · ${S.pt?.m?napName(S.pt.m)+' كل يوم':'بدون حد'}</button>
  ${oldSite?'':fold('meGifts','🎟️','أكواد الهدايا',`<span id="giftNote">${giftNote()}</span>`,`<div id="giftPanel">${giftHTML()}</div>`,pendingGift||freshGifts()?' open':'')}
  ${sl.length?`<section class="sec meSlimes"><h3>آخر سلايماتي</h3><div>${sl.map((x,i)=>`<figure><canvas data-i="${i}"></canvas><figcaption>${esc(x.n)}<small>${+x.q||0}%</small></figcaption></figure>`).join('')}</div></section>`:''}
  ${(S.friends||[]).length?`<section class="sec"><h3>لعبت معاهم</h3><div style="display:flex;flex-direction:column;gap:8px">${S.friends.slice(0,12).map(f=>`<div class="pl"><canvas class="pav" data-fi="${S.friends.indexOf(f)}"></canvas><span>${esc(f.n)}<br><small class="mut">${RANKS[rankOf(f.done|0)][1]} · ${f.done|0}/${TOTAL}${f.tot?` · ${f.tot|0} سلايم`:''}</small></span><small class="mut" style="margin-inline-start:auto;text-align:end">${f.w||f.l?`فزت ${f.w|0} · خسرت ${f.l|0}`:''}${f.co?`${f.w||f.l?'<br>':''}فريق ${f.co|0} مرة`:''}</small></div>`).join('')}</div></section>`:''}
@@ -5452,7 +5464,7 @@ async function familyControls(host,token,auth){
  host.innerHTML=`<h3>تحكم ولي الأمر بالساحات</h3><p>يسري على هالحساب بكل أجهزته. العبارات الجاهزة متاحة.</p>
  <label><input type="checkbox" id="parentChat" ${settings.policy&1?'checked':''}> السماح بالكتابة</label>
  <label><input type="checkbox" id="parentVoice" ${settings.policy&2?'checked':''}> السماح بالمايك والاستماع</label>
- <button class="big" id="savePolicy">حفظ السماح</button><small role="status"></small>`;
+ <button class="big" id="savePolicy">حفظ السماح</button><small role="status"></small><button class="ghost" data-nap="menu">⏰ وقت اللعب</button>`;
  host.querySelector('button').onclick=async e=>{
   const b=e.target;b.disabled=true;
   try{
@@ -5461,6 +5473,89 @@ async function familyControls(host,token,auth){
   }catch{host.querySelector('small').textContent='ادخل مرة ثانية عشان تحفظ الإعدادات'}finally{b.disabled=false}
  }
 }
+/* ---------- وقت اللعب: يحدده ولي الأمر، وبعده السلايم ينام لين باجر ---------- */
+// S.pt: m دقايق كل يوم (٠ بدون حد)، k بصمة الرمز وz ملحها، x زيادة اليوم، u ثواني كل جهاز اليوم، f متى انطلب رمز جديد.
+// اليوم يبدأ ٥ الفجر عشان ما يرجع الوقت بنص الليل. وينحسب الوقت والشاشة مفتوحة وأحد يلعب بس.
+const napDay=()=>TR.day(Date.now()-5*36e5),napHash=(c,z)=>{let h=2166136261;for(let r=0;r<400;r++)for(const q of z+c){h^=q.charCodeAt(0)+r;h=Math.imul(h,16777619)}return(h>>>0).toString(36)};
+const napStore=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}return null};
+const napName=m=>!m?'بدون حد':m===30?'نص ساعة':m===60?'ساعة':m===90?'ساعة ونص':m===120?'ساعتين':m+' دقيقة';
+function napClean(p){
+ if(!p||typeof p!=='object'||typeof p.k!=='string'||typeof p.z!=='string')return undefined;
+ const by={};for(const [k,v] of Object.entries(p.u?.by||{}).slice(0,12))if(/^[a-z0-9]{1,12}$/.test(k))by[k]=num(v,86400);
+ return{m:num(p.m,240),k:p.k.slice(0,12),z:p.z.slice(0,16),x:{d:num(p.x?.d),n:num(p.x?.n,1440)},u:{d:num(p.u?.d),by},...(p.f>0?{f:+p.f}:{})}
+}
+let napOn=false,napAt=Date.now(),napTouch=Date.now(),napDue=0,napFree=0,napSaid=0,napMine={},napSaved=0;
+const napDevice=()=>{let d=napStore('sg-nap-dev');if(typeof d!=='string'||!/^[a-z0-9]{1,12}$/.test(d)){d=Math.random().toString(36).slice(2,10)||'a';napStore('sg-nap-dev',d)}return d};
+function napSeconds(){const d=napDay();if(napMine.id!==AID||napMine.d!==d){const j=napStore('sg-nap-'+AID);napMine={id:AID,d,s:Math.max(j?.d===d?num(j.s,86400):0,S.pt.u.d===d?num(S.pt.u.by[napDevice()],86400):0)}}return napMine}
+function napWrite(){if(!S?.pt?.m||!AID)return;const v=napSeconds(),u=S.pt.u;napStore('sg-nap-'+AID,{d:v.d,s:Math.round(v.s)});if(u.d!==v.d){u.d=v.d;u.by={}}u.by[napDevice()]=Math.round(v.s)}
+function napLeft(){if(!S||!AID||!S.pt?.m)return Infinity;const d=napDay(),v=napSeconds(),me=napDevice();let n=v.s;if(S.pt.u.d===d)for(const [k,s] of Object.entries(S.pt.u.by))if(k!==me)n+=s;return(S.pt.m+(S.pt.x.d===d?S.pt.x.n:0))*60-n}
+// حساب خلص وقته يوقف على هالجهاز اللعب بدون حساب، والحساب اللي ينفتح جديد بعده. حسابات الأخوان ما تتأثر.
+const napFlag=()=>{const f=napStore('sg-nap');return f?.d===napDay()&&typeof f.k==='string'?f:null};
+function napNow(){if(cur==='acc'||cur==='hub'&&!AID)return false;if(S&&AID&&S.pt?.m)return napLeft()<=0;const f=napFlag();return !!f&&(!AID||(accOf(AID)?.created||0)>=f.t)}
+const napBusy=()=>cur==='play'&&!LV?.over||document.body.classList.contains('arcOn')||cur==='plaza'&&!$('#sqLive').hidden;
+function napTick(){
+ const now=Date.now(),dt=clamp((now-napAt)/1000,0,2);napAt=now;if(document.hidden)return;
+ if(S&&AID&&S.pt?.m&&cur!=='acc'&&!napOn&&now-napTouch<18e4){napSeconds().s+=dt;if(now-napSaved>15e3){napSaved=now;napWrite()}}
+ const must=napNow();if(napOn){if(!must)napOff();return}
+ if(!must){napDue=napFree=0;napHint();return}
+ // الجولة اللي بدت تخلص أول، بحد ٥ دقايق، والجايزة تبين قبل لا ننام.
+ napDue||=now;if(napBusy())napFree=0;else napFree||=now;if(now-napDue>3e5||napFree&&now-napFree>4e3)nap()
+}
+function napHint(){
+ const left=napLeft(),h=$('#napHint'),d=napDay();h.hidden=!(left<=600);if(left<=600)h.textContent='🌙 باقي '+(m=>m===1?'دقيقة':m===2?'دقيقتين':m<11?m+' دقايق':m+' دقيقة')(Math.max(1,Math.ceil(left/60)));
+ if(left<=300&&napSaid!==d+AID){napSaid=d+AID;flash('🌙 باقي شوي وننام');playName('nap-soon')}
+}
+function nap(){
+ napOn=true;napDue=napFree=0;stopGuide();$('#gov').classList.remove('on');
+ if(S&&AID&&S.pt?.m){napWrite();save();napStore('sg-nap',{d:napDay(),t:Date.now(),k:S.pt.k,z:S.pt.z})}
+ if(cur!=='hub')show(AID?'hub':'games');
+ const c=S&&AID?myCol():'#8f7bff',box=$('#nap');box.innerHTML=`<svg viewBox="0 0 200 180" aria-hidden="true"><ellipse cx="100" cy="164" rx="78" ry="10" fill="#0006"/><path d="M22 150C16 82 52 50 100 50s84 32 78 100c-1 14-14 15-25 12-9-3-13 3-22 3-10 0-13-6-31-6s-21 6-31 6c-9 0-13-6-22-3-11 3-24 2-25-12Z" fill="${c}" stroke="#1b0d3f" stroke-width="5"/><ellipse cx="66" cy="78" rx="17" ry="9" fill="#fff6" transform="rotate(-28 66 78)"/><g fill="none" stroke="#1b0d3f" stroke-width="6" stroke-linecap="round"><path d="M56 108q12 11 24 0M120 108q12 11 24 0"/><path d="M92 126q8 6 16 0"/></g><ellipse cx="50" cy="124" rx="9" ry="6" fill="#ff7fae88"/><ellipse cx="150" cy="124" rx="9" ry="6" fill="#ff7fae88"/><path d="M58 60C70 22 112 8 158 34c6 4 8 14 3 20-14-13-28-9-29 12Z" fill="#5a7bff" stroke="#1b0d3f" stroke-width="5" stroke-linejoin="round"/><path d="M52 66q46-26 86 0" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round"/><circle cx="160" cy="56" r="11" fill="#fff"/><g fill="#fff3a0" font-weight="900" font-family="Arial,sans-serif"><text class="z" x="170" y="34" font-size="22">z</text><text class="z" x="184" y="18" font-size="16">z</text></g></svg><h2>باجر نكمل 🌙</h2><div class="row">${ACC.list.length>1||!AID?'<button data-nap="switch">🔄 بدّل اللاعب</button>':''}<button data-nap="open">👪 للكبار</button></div>`;
+ box.classList.add('on');playName('nap')
+}
+function napOff(){napOn=false;napDue=napFree=0;$('#nap').classList.remove('on');$('#nap').innerHTML='';napHint()}
+// الدخول على حساب خلص وقته، أو فتح لعبة بعد ما خلص الوقت: ينام على طول.
+function napGate(n){if(n==='acc'){if(napOn)napOff();return}if(!napOn&&napNow()&&(napFree||!napDue||!['play','hub','me'].includes(n))&&!napBusy())nap()}
+const napKeys=()=>S&&AID&&S.pt?.k?S.pt:napFlag();
+function napPad(title,done,foot=''){
+ let code='';govShow(`<h2>${title}</h2><div class="napDots" role="status"></div><div class="napPad" dir="ltr">${[1,2,3,4,5,6,7,8,9,'✕',0,'⌫'].map(k=>`<button data-key="${k}"${k==='✕'?' aria-label="إلغاء"':k==='⌫'?' aria-label="امسح"':''}>${k}</button>`).join('')}</div><p class="napErr" role="status"></p>${foot}`);
+ const dots=$('#gov .napDots'),err=$('#gov .napErr'),paint=()=>{dots.innerHTML=[0,1,2,3].map(i=>`<i class="${i<code.length?'on':''}"></i>`).join('');dots.setAttribute('aria-label',code.length+' من 4')};paint();
+ $('#gov .napPad').onclick=e=>{const k=e.target.closest('[data-key]')?.dataset.key;if(!k)return;if(k==='✕')return $('#gov').classList.remove('on');err.textContent='';code=k==='⌫'?code.slice(0,-1):(code+k).slice(0,4);paint();if(code.length===4){const c=code;code='';setTimeout(()=>{if(!dots.isConnected)return;const m=done(c);if(m){err.textContent=m;paint()}},160)}}
+}
+function napTry(c){
+ const t=napStore('sg-nap-try')||{n:0,t:0},p=napKeys(),now=Date.now();if(t.n>=5&&now-t.t<6e4)return 'انتظر دقيقة وجرّب مرة ثانية';
+ if(p&&napHash(c,p.z)===p.k){napStore('sg-nap-try',null);return ''}
+ napStore('sg-nap-try',{n:t.n>=5?1:t.n+1,t:now});return 'الرمز مو صح'
+}
+function napOpen(){
+ const own=S&&AID&&S.pt?.k;if(!own&&!(napOn&&napFlag()))return napChoose();
+ napPad('👪 رمز الكبار',c=>{const m=napTry(c);if(m)return m;if(own){if(S.pt.f){delete S.pt.f;save()}napMenu()}else{napStore('sg-nap',null);$('#gov').classList.remove('on');napOff()}},own?'<button class="link" data-nap="forgot">نسيت الرمز؟</button>':'')
+}
+const napPick=now=>`<div class="napPick">${[30,45,60,90,120].map(m=>`<button data-nap="m${m}" aria-pressed="${m===now}">${napName(m)}</button>`).join('')}<button data-nap="m0" aria-pressed="${now===0}">بدون حد</button></div>`;
+function napChoose(){govShow(`<h2>⏰ وقت اللعب كل يوم</h2><p>يخلص الوقت، السلايم ينام ويقول «باجر نكمل». الجولة اللي بدت تخلص أول.</p>${napPick(-1)}<button class="link" data-close>رجوع</button>`)}
+function napMenu(){
+ const d=napDay(),x=S.pt.x.d===d?S.pt.x.n:0;
+ govShow(`<h2>⏰ وقت اللعب</h2>${S.pt.m?`<p><b>اليوم بس</b>${x>=1440?' · مفتوح':x?` · زدتوا ${x} دقيقة`:''}</p><div class="napPick"><button data-nap="x15"><b dir="ltr">+15</b> دقيقة</button><button data-nap="x30"><b dir="ltr">+30</b> دقيقة</button><button data-nap="x1440">مفتوح</button></div>`:''}<p><b>كل يوم</b></p>${napPick(S.pt.m)}<button class="link" data-nap="code">غيّر الرمز</button><button class="link" data-close>تم</button>`)
+}
+function napCode(m){napPad('سوّ رمز للكبار من ٤ أرقام',c=>{
+ const z=Math.random().toString(36).slice(2,12);S.pt=napClean({...(S.pt||{}),m:m??S.pt?.m??0,z,k:napHash(c,z),f:0});napMine={};save();napHint();if(cur==='me')renderMe();
+ govShow(`<h2>تم ✓</h2><p>وقت اللعب: <b>${napName(S.pt.m)}</b> كل يوم</p><p>رمز الكبار <b dir="ltr" style="font-size:30px;letter-spacing:6px">${c}</b></p><p>احفظه عندك ولا يشوفونه العيال.</p><button class="big" data-close>تم</button>`)})}
+function napForgot(){
+ const p=S?.pt,left=p?.f?p.f+864e5-Date.now():0;if(!p)return;if(p.f&&left<=0)return napCode();
+ govShow(`<h2>نسيت الرمز؟</h2>${panels.get(AID)?.linked?'<button class="big" data-parent-bind>ادخل بإيميل ولي الأمر</button>':''}${p.f?`<p>طلبتوا رمز جديد. ارجعوا هني بعد ${Math.ceil(left/36e5)} ساعة.</p>`:'<p>أو اطلب رمز جديد، وبعد يوم كامل ارجع هني وسوّه.</p><button class="ghost" data-nap="ask">اطلب رمز جديد</button>'}<button class="link" data-close>رجوع</button>`)
+}
+document.addEventListener('click',e=>{
+ const k=e.target.closest('[data-nap]')?.dataset.nap;if(!k)return;
+ if(k==='switch'){mpLeave();accMode='pick';AID=null;return show('acc')}
+ if(k==='open')return napOpen();if(!S||!AID)return;
+ if(k==='forgot')return napForgot();if(k==='ask'){S.pt.f=Date.now();save();return napForgot()}
+ if(k==='code')return napCode();if(k==='menu')return S.pt?napMenu():napChoose();
+ const n=+k.slice(1);
+ if(k[0]==='m'){if(!S.pt)return n?napCode(n):$('#gov').classList.remove('on');S.pt.m=n;napMine={}}
+ else{const d=napDay();S.pt.x={d,n:Math.min(1440,(S.pt.x.d===d?S.pt.x.n:0)+n)}}
+ if(napLeft()>0)napStore('sg-nap',null);save();if(cur==='me')renderMe();napMenu();napTick()
+});
+for(const t of ['pointerdown','pointermove','keydown'])addEventListener(t,()=>{napTouch=Date.now()},{capture:true,passive:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)napWrite();else{napAt=napTouch=Date.now()}});window.addEventListener('pagehide',napWrite);setInterval(napTick,1000);
 /* Public and invite-only squares. No account identifiers or save payloads. */
 const square=(()=>{
  const titles=['شاطئ السلايم','نادي الألوان','لمّة الرفاق','مسرح النجوم','جزيرة الحلوى','عالم الفضاء','كرنفال السلايم','قصر الأزياء'];
