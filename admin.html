@@ -168,16 +168,16 @@ async function dashboard(){
   const cell=node('div','');cell.append(node('strong',n),node('small',t));el('figures').append(cell)
  }
  const box=el('players');box.replaceChildren();
- if(!x.players.length)box.append(node('p',q?'ما لقيناه. جرّب الاسم أو رقم اللاعب.':'بتظهر بيانات اللاعبين هني بعد تفعيل الحفظ السحابي.'));
+ if(!x.players.length)box.append(node('p',q?'ما لقيناه. الاسم يبين بعد أول طلب شحن من اللاعب، أو ابحث برقمه.':'بتظهر بيانات اللاعبين هني بعد تفعيل الحفظ السحابي.'));
  for(const p of x.players){
   const line=node('article',''),title=node('div','','line'),b=node('button','👑 زيد له');
   b.onclick=()=>selectRecipient(p.player);title.append(node('b',(p.founder?'👑 ':'')+'#'+p.rank+' · '+calling(p.player,p.name)),b);line.append(title);
-  line.append(node('p',p.done+' مرحلة · '+p.made+' سلايم · '+p.sold+' مبيعات'),node('p',p.coins+' ذهب · '+p.gems+' جواهر','money'),...(p.name?[]:[node('small','الاسم يوصل بعد ما يفتح اللاعب اللعبة ويضغط «تمام».')]),node('small',(p.linked?'مرتبط بإيميل':'بدون إيميل')+' · آخر مزامنة '+when(p.last_seen)));
+  line.append(node('p',p.done+' مرحلة · '+p.made+' سلايم · '+p.sold+' مبيعات'),node('p',p.coins+' ذهب · '+p.gems+' جواهر','money'),node('small',(p.linked?'مرتبط بإيميل':'بدون إيميل')+' · آخر مزامنة '+when(p.last_seen)));
   const details=node('details',''),inv=JSON.parse(p.inventory);details.append(node('summary','المقتنيات · '+inv.length),node('p',inv.map(([k,v])=>(Object.hasOwn(items,k)?items[k]:k)+(v>1?' × '+v:'')).join('، ')));
   details.append(node('small','تاريخ الانضمام '+when(p.joined)));if(p.stars)details.append(node('p','★ '+p.stars+' · '+notes[p.note]));details.append(tagBtn(p.player,()=>{dashboard();asks()}),bossBtn(p));line.append(details);box.append(line)
  }
  el('prev').hidden=offset===0;el('next').hidden=!x.more;
- el('reviews').replaceChildren(...x.notes.map(r=>node('article',calling(r.player,r.name)+' · '+r.stars+' / ٥ · '+notes[r.note]+' · '+when(r.updated))));
+ el('reviews').replaceChildren(...x.notes.map(r=>node('article',r.player+' · '+r.stars+' / ٥ · '+notes[r.note]+' · '+when(r.updated))));
  if(!x.notes.length)el('reviews').textContent='ما وصل تقييم للحين.';
  el('direct').replaceChildren(...x.sent.map(r=>node('article',[calling(r.player,r.name),r.coins+' ذهب',r.gems+' جواهر',...r.extras.split(',').filter(Boolean).map(k=>names[k]||({wavelet:'بحار اللؤلؤ',flower:'تاج الورد',jelly:'سلايم غيمة الفجر'})[k]),r.claimed?'مستلمة ✓':'بانتظار الاستلام',when(r.created)].join(' · '))));
  if(!x.sent.length)el('direct').textContent='ما فيه هدايا مباشرة للحين.';

@@ -55,21 +55,10 @@ const folds=p=>p.evaluate(()=>document.querySelectorAll('.meFold').forEach(d=>d.
  const guest=await a.evaluate(async()=>{const r=await fetch('/api/dashboard',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});return r.status});assert.equal(guest,403);
  const owner=await page(true,400);await owner.fill('#search',player);await owner.click('#find');
  const card=owner.locator('#players article').filter({hasText:player}).first();await card.waitFor();
- const text=await card.textContent();assert.ok(text.includes('321')&&text.includes('26')&&text.includes('أبي مراحل أكثر')&&(live||text.includes('QA-player ('+player+')')));
+ const text=await card.textContent();assert.ok(text.includes('321')&&text.includes('26')&&text.includes('أبي مراحل أكثر')&&!text.includes('QA-player'));
  await card.locator('.line button').click();await owner.fill('#coins','27');await owner.fill('#gems','3');await owner.check('#choices input[value="royal"]');
  owner.on('dialog',d=>d.accept(d.type()==='prompt'?'التجربة':undefined));await owner.click('#issue');await owner.waitForSelector('#issued:has-text("وصلت")');
  await owner.click('#issue');await owner.waitForSelector('#issued:has-text("وصلت")');
- if(!live){
-  // Nickname: shown to the founder after the player is told. An older account is asked once and nothing is sent before «تمام»
-  const saved=()=>db.prepare('SELECT n.name FROM names n JOIN player_profiles p USING(account) WHERE p.player=?').get(player)?.name,seenName=async()=>{await owner.click('#reload');await owner.waitForTimeout(300);return owner.locator('#players article:has-text("'+player+'")').innerText()};
-  const mine=await a.evaluate(()=>__sg.S.name);assert.equal(saved(),mine);assert((await seenName()).includes(mine+' ('+player+')'));
-  await owner.fill('#search',mine);await owner.click('#find');await owner.waitForSelector('#players article:has-text("'+player+'")');await owner.fill('#search','');await owner.click('#find');
-  db.exec('DELETE FROM names');await a.evaluate(()=>{delete __sg.S.nameOk;const k=Object.keys(localStorage).find(k=>{try{return JSON.parse(localStorage[k]).nameOk}catch{}}),v=JSON.parse(localStorage[k]);delete v.nameOk;localStorage[k]=JSON.stringify(v)});
-  await a.reload({waitUntil:'domcontentloaded'});await a.click('.accs [data-acc]',{timeout:3000}).catch(()=>{});if(await a.locator('#accPinIn').count())await a.fill('#accPinIn','1234');
-  await a.waitForSelector('#nameOk');assert.equal(saved(),undefined);assert.equal(await owner.evaluate(async id=>(await (await fetch('/api/dashboard',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})).json()).players.find(p=>p.player===id).name,player),null);
-  await a.click('#nameOk');for(let i=0;i<40&&saved()!==mine;i++)await a.waitForTimeout(250);assert.equal(saved(),mine);assert((await seenName()).includes(mine));
-  await a.evaluate(()=>__sg.show('me'));console.log('Nickname for the founder only after telling the player OK');
- }
  // A new gift opens its own fold and says so
  await a.evaluate(()=>{document.querySelector('#meGifts').open=false;document.querySelector('[data-inbox]').click()});await a.waitForSelector('#meGifts[open] #giftNote:has-text("وصلتك هدية")');
  await a.waitForSelector('#giftList button');assert.equal(await a.locator('#giftList button').count(),1);
