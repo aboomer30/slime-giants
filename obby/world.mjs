@@ -50,6 +50,8 @@ export class World{
   }});
   this.p={x:0,y:0,z:1.2,vx:0,vy:0,vz:0,face:Math.PI,ground:0,air:0,buffer:0,boost:true,stun:0,dead:0};
  }
+ // وقت مشترك بين اللاعبين: المنصة تاخذ اللي عليها معاها.
+ sync(t){const p=this.p,o=this.path[p.ground];if(o&&!p.dead){const a=at(o,this.t),b=at(o,t);p.x+=b.x-a.x;p.y+=b.y-a.y;p.z+=b.z-a.z}this.t=t}
  say(name,o){this.events.push({name,...o})}
  heading(){const a=this.path[this.node],b=this.path[Math.min(this.node+1,this.path.length-1)];return a===b?null:Math.atan2(b.x-a.x,b.z-a.z)}
  inside(o,q,x,z,r){return o.kind==='disc'?Math.hypot(x-q.x,z-q.z)<o.r+r:Math.abs(x-q.x)<o.w/2+r&&Math.abs(z-q.z)<o.d/2+r}
