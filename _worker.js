@@ -138,9 +138,9 @@ async function askAdmin(db,d){
   const now=await db.prepare('SELECT state,coins,gems FROM asks WHERE id=?').bind(d.id).first();
   if(!now||now.state!==(yes?1:2)||yes&&(now.coins!==d.coins||now.gems!==d.gems))return error(409)
  }
- const rows=await db.prepare(`SELECT a.id,a.name,a.coins,a.gems,a.why,a.wish,a.created,a.approved,p.player,p.done,p.made,p.coins AS gold,p.gems AS jewels
-  FROM asks a JOIN player_profiles p USING(account) WHERE a.state=0 ORDER BY a.created LIMIT 100`).all();
- const odd=await db.prepare('SELECT o.coins,o.gems,o.first,o.created,a.name,p.player,p.coins AS gold,p.gems AS jewels,p.done FROM odd o JOIN player_profiles p USING(account) LEFT JOIN asks a USING(account) WHERE o.seen=0 ORDER BY o.created DESC LIMIT 100').all();
+ const rows=await db.prepare(`SELECT a.id,coalesce(n.name,a.name) AS name,a.coins,a.gems,a.why,a.wish,a.created,a.approved,p.player,p.done,p.made,p.coins AS gold,p.gems AS jewels
+  FROM asks a JOIN player_profiles p USING(account) LEFT JOIN names n USING(account) WHERE a.state=0 ORDER BY a.created LIMIT 100`).all();
+ const odd=await db.prepare('SELECT o.coins,o.gems,o.first,o.created,coalesce(n.name,a.name) AS name,p.player,p.coins AS gold,p.gems AS jewels,p.done FROM odd o JOIN player_profiles p USING(account) LEFT JOIN asks a USING(account) LEFT JOIN names n USING(account) WHERE o.seen=0 ORDER BY o.created DESC LIMIT 100').all();
  return reply({asks:rows.results,odd:odd.results})
 }
 async function playerAPI(db,path,account,d){
@@ -159,6 +159,8 @@ async function playerAPI(db,path,account,d){
    .bind(player,stats.done,stats.made,stats.sold,stats.coins,stats.gems,JSON.stringify(inventory),account,rev).run();
   const ids=Array.isArray(d.received)?d.received.filter(voucher).slice(-50):[];
   if(ids.length)await db.prepare(`UPDATE inbox SET claimed=unixepoch() WHERE account=? AND claimed IS NULL AND id IN (SELECT value FROM json_each(?)) AND EXISTS (SELECT 1 FROM game_saves WHERE account=? AND revision=?)`).bind(account,JSON.stringify(ids),account,rev).run();
+  if(nick(d.name))await db.prepare(`INSERT INTO names(account,name) SELECT account,? FROM player_profiles WHERE account=?
+   ON CONFLICT(account) DO UPDATE SET name=excluded.name WHERE names.name!=excluded.name`).bind(d.name,account).run();
   await watchGold(db,account,rev,row,stats);
   const who=await db.prepare(`SELECT p.player, l.guardian IS NOT NULL AS linked, EXISTS(SELECT 1 FROM founder f WHERE f.account=p.account) AS founder, r.stars,r.note FROM player_profiles p LEFT JOIN parent_links l USING(account) LEFT JOIN reviews r USING(account) WHERE p.account=?`).bind(account).first();
   if(!who)return error(409);
@@ -180,11 +182,11 @@ async function dashboard(db,d){
   FROM player_profiles p LEFT JOIN parent_links l USING(account) LEFT JOIN reviews r USING(account)`).first();
  const term=String(d.search||'').trim().replace(/[%_\p{C}]/gu,'').slice(0,20);
  const rows=await db.prepare(`WITH ranked AS (SELECT row_number() OVER (ORDER BY done DESC,made DESC,player) AS rank,* FROM player_profiles)
- SELECT p.rank,p.player,p.done,p.made,p.sold,p.last_seen,p.joined,p.coins,p.gems,p.inventory,a.name,EXISTS(SELECT 1 FROM founder f WHERE f.account=p.account) AS founder,l.guardian IS NOT NULL AS linked,r.stars,r.note FROM ranked p
- LEFT JOIN asks a USING(account) LEFT JOIN parent_links l USING(account) LEFT JOIN reviews r USING(account)
- WHERE p.player LIKE ?1 OR a.name LIKE ?1 ORDER BY p.rank LIMIT 51 OFFSET ?2`).bind('%'+term+'%',valid(d.offset,1000000)?d.offset:0).all();
- const sent=await db.prepare('SELECT i.coins,i.gems,i.extras,i.created,i.claimed,p.player,a.name FROM inbox i JOIN player_profiles p USING(account) LEFT JOIN asks a USING(account) ORDER BY i.created DESC,i.rowid DESC LIMIT 30').all();
- const notes=await db.prepare('SELECT p.player,r.stars,r.note,r.updated FROM reviews r JOIN player_profiles p USING(account) ORDER BY r.updated DESC LIMIT 30').all();
+ SELECT p.rank,p.player,p.done,p.made,p.sold,p.last_seen,p.joined,p.coins,p.gems,p.inventory,coalesce(n.name,a.name) AS name,EXISTS(SELECT 1 FROM founder f WHERE f.account=p.account) AS founder,l.guardian IS NOT NULL AS linked,r.stars,r.note FROM ranked p
+ LEFT JOIN asks a USING(account) LEFT JOIN names n USING(account) LEFT JOIN parent_links l USING(account) LEFT JOIN reviews r USING(account)
+ WHERE p.player LIKE ?1 OR coalesce(n.name,a.name) LIKE ?1 ORDER BY p.rank LIMIT 51 OFFSET ?2`).bind('%'+term+'%',valid(d.offset,1000000)?d.offset:0).all();
+ const sent=await db.prepare('SELECT i.coins,i.gems,i.extras,i.created,i.claimed,p.player,coalesce(n.name,a.name) AS name FROM inbox i JOIN player_profiles p USING(account) LEFT JOIN asks a USING(account) LEFT JOIN names n USING(account) ORDER BY i.created DESC,i.rowid DESC LIMIT 30').all();
+ const notes=await db.prepare('SELECT p.player,n.name,r.stars,r.note,r.updated FROM reviews r JOIN player_profiles p USING(account) LEFT JOIN names n USING(account) ORDER BY r.updated DESC LIMIT 30').all();
  return reply({island:await islandReport(db),counts,players:rows.results.slice(0,50),more:rows.results.length>50,sent:sent.results,notes:notes.results})
 }
 async function deliver(db,d){

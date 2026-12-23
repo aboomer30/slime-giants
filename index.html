@@ -3073,7 +3073,7 @@ function renderMe(){
 }
 function govShow(h){const g=$('#gov');g.innerHTML=`<div class="card">${h}</div>`;g.classList.add('on')}
 $('#meBody').addEventListener('click',async e=>{const t=e.target;
- if(t.closest('#meEdit')){const a=accOf(AID);accCol=myCol();return govShow(`<h2>عدّل بياناتي</h2><label class="mut" for="edName">اسمك</label><input class="inp" id="edName" maxlength="14" value="${esc(a.name)}"><p class="mut">لون الهودي</p>${swatches('esw',accCol)}<label class="mut" for="edPin">رقم سري جديد من 4 أرقام (${a.pin?'اتركه فاضي عشان يظل نفسه':'اختياري'})</label>${pinIn('edPin')}${a.pin?'<label style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="edNoPin" style="width:22px;height:22px"> شيل الرقم السري</label>':''}<div class="row"><button class="big" id="edSave">احفظ</button><button class="ghost" data-close>إلغاء</button></div>`)}
+ if(t.closest('#meEdit')){const a=accOf(AID);accCol=myCol();return govShow(`<h2>عدّل بياناتي</h2><label class="mut" for="edName">اسمك</label><input class="inp" id="edName" maxlength="14" value="${esc(a.name)}">${secretOf(AID)?'<small class="mut">يشوفه مؤسس اللعبة. لا تكتب اسمك الكامل.</small>':''}<p class="mut">لون الهودي</p>${swatches('esw',accCol)}<label class="mut" for="edPin">رقم سري جديد من 4 أرقام (${a.pin?'اتركه فاضي عشان يظل نفسه':'اختياري'})</label>${pinIn('edPin')}${a.pin?'<label style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="edNoPin" style="width:22px;height:22px"> شيل الرقم السري</label>':''}<div class="row"><button class="big" id="edSave">احفظ</button><button class="ghost" data-close>إلغاء</button></div>`)}
  if(t.closest('#meMove')){govShow('<h2>انقل حسابي</h2><p class="mut">قاعد أجهّز الرمز…</p>');const code=await packAcc();return govShow(`<h2>انقل حسابي</h2><p>انسخ الرمز وخله خاص. ${oldSite?'افتح الرابط الجديد من الزر تحت والصقه هناك.':'على الجهاز الثاني اختر «عندي رمز نقل» والصقه.'} ${enrolled()?'إذا بتنقل مشاركتك، انسحب من لوحة الأبطال القديمة واشترك من جديد.':''}</p><textarea class="inp" id="mvCode" readonly>${esc(code)}</textarea><p class="mut">الرمز ياخذ نسخة من تقدمك الحين، وبعدها كل جهاز يكمل بروحه. والرقم السري ما ينتقل معاه.</p><div class="row"><button class="big" id="mvCopy">انسخ الرمز</button>${oldSite?'<a class="link" id="goNew" href="https://slime-giants.pages.dev/#import" rel="noreferrer">افتح الرابط الجديد</a>':''}<button class="ghost" data-close>سكّر</button></div>`)}
  if(t.closest('#meSwitch')){mpLeave();accMode='pick';AID=null;return show('acc')}
  if(t.closest('#meDel')){if(secretOf(AID))return flash('احفظ رمز حسابك وافصل الجهاز من «ربط جهاز ثاني» أول');const a=accOf(AID);return govShow(`<h2>تحذف حساب ${esc(a.name)}؟</h2><p>بينمسح كل تقدم ${esc(a.name)} من هالجهاز: المراحل والعملات والجواهر والسلايمات، وما يرجع.</p><div class="row"><button class="big pink" id="delYes">إي، احذفه</button><button class="ghost" data-close>لا</button></div>`)}
@@ -3083,7 +3083,7 @@ $('#gov').addEventListener('click',e=>{const t=e.target;
  if(t.closest('#edSave')){const a=accOf(AID),n=($('#edName').value||'').trim().slice(0,14),pin=latinDigits($('#edPin').value).trim();
   if(!n)return flash('اكتب اسمك');if(pin&&!/^\d{4}$/.test(pin))return flash('الرقم السري لازم يكون 4 أرقام');
   a.name=n;a.col=accCol;if(pin)a.pin=ph(a.id,pin);else if($('#edNoPin')&&$('#edNoPin').checked)a.pin='';
-  S.name=n;saveAcc();save();$('#gov').classList.remove('on');flash('انحفظ');return renderMe()}
+  S.name=n;if(secretOf(AID))S.nameOk=1;saveAcc();save();$('#gov').classList.remove('on');flash('انحفظ');return renderMe()}
  if(t.closest('#mvCopy')){const ta=$('#mvCode');const done=()=>flash('تم نسخ الرمز ✓');const fb=()=>{ta.focus();ta.select();flash('ظلّل الرمز وانسخه')};try{navigator.clipboard.writeText(ta.value).then(done,fb)}catch(_){fb()}return}
  if(t.closest('#delYes')){if(secretOf(AID))return;if(enrolled()){flash('انسحب من الأبطال أول عشان تنحذف بطاقتك');return}const id=AID;ACC.list=ACC.list.filter(a=>a.id!==id);if(ACC.last===id)ACC.last=null;saveAcc();try{localStorage.removeItem(skey(id))}catch(_){}$('#gov').classList.remove('on');mpLeave();flash('انحذف الحساب');return entry()}
 });
@@ -3496,7 +3496,7 @@ function startCloud(){
  if(!AID||secretOf(AID))return;
  const code=sessionCode(),old=loadSave(AID);
  if(!old||old.ts!==S.ts)throw Error('stale');
- const st={...S,_sync:{rev:0,dirty:sessionCode()}};
+ const st={...S,nameOk:1,_sync:{rev:0,dirty:sessionCode()}};
  localStorage.setItem(skey(AID),JSON.stringify(st));
  localStorage.setItem(cloudSlot(AID),code);S=st;
  statusFor(AID,'جاري المزامنة…');renderMe();manageCloud();syncAccount(AID)
@@ -3610,7 +3610,7 @@ async function loginVault(code,field){
 async function cloudAction(b){
  const id=AID;
  switch(b.id){
- case 'linkCloud':return govShow('<h2>فعّل الحفظ السحابي</h2><p>بنحفظ تقدّم هذا الحساب ومقتنياته وشخصيته وأصحابه بنسخة مشفّرة على الإنترنت. الإيميل للاسترجاع اختياري. يظهر للإدارة رقم لاعب ونشاطك ومراحلك ورصيدك ومقتنياتك وتقييمك. اسمك وأصحابك ما يظهرون لها. الرقم السري ومشاركة الأبطال يظلون على كل جهاز بروحهم.</p><p>تأكّد إن هذي مراحل حسابك الصحيح، واستأذن ولي أمرك. خلّ رمز الاسترجاع عنده.</p><button id="createCloud" class="big">فعّل لهذا الحساب</button><button class="ghost" data-close>رجوع</button>');
+ case 'linkCloud':return govShow('<h2>فعّل الحفظ السحابي</h2><p>بنحفظ تقدّم هذا الحساب ومقتنياته وشخصيته وأصحابه بنسخة مشفّرة على الإنترنت. الإيميل للاسترجاع اختياري. يظهر لمؤسس اللعبة اسمك باللعبة ورقمك ونشاطك ومراحلك ورصيدك ومقتنياتك وتقييمك. أصحابك ما يظهرون له. الرقم السري ومشاركة الأبطال يظلون على كل جهاز بروحهم.</p><p>تأكّد إن هذي مراحل حسابك الصحيح، واستأذن ولي أمرك. خلّ رمز الاسترجاع عنده.</p><button id="createCloud" class="big">فعّل لهذا الحساب</button><button class="ghost" data-close>رجوع</button>');
  case 'createCloud':return startCloud();
  case 'manageCloud':return manageCloud();
  case 'showKey':$('#recovery').value=secretOf(id).match(/.{4}/g).join('-').toUpperCase();$('#recovery').hidden=$('#copyKey').hidden=false;b.hidden=true;return;
@@ -3722,6 +3722,15 @@ function refreshPanel(id){
  if(id===AID&&cur==='hub')treasureLine();
  if(id===AID&&cur==='world'&&islandPage==='treasure'&&trTab==='pay')worldRender()
 }
+// The nickname reaches the founder's page only after the player is told: when cloud saving starts, or once by this note.
+function nameNote(id){
+ if(id!==AID||S.nameOk||!secretOf(id))return;
+ if(panels.get(id)?.founder){S.nameOk=1;return save()}
+ if(cur!=='hub'||$('#gov').classList.contains('on'))return;
+ govShow(`<h2>اسمك عند مؤسس اللعبة 👑</h2><p>اسمك باللعبة «${esc(askName())}» بيطلع لمؤسس اللعبة، عشان يعرف منو يشحن له. لا تكتب اسمك الكامل.</p><button class="big" id="nameOk">تمام</button><button class="ghost" id="nameEdit">غيّر اسمي</button>`);
+ $('#nameOk').onclick=()=>{S.nameOk=1;save();$('#gov').classList.remove('on')};
+ $('#nameEdit').onclick=()=>{$('#gov').classList.remove('on');show('me');$('#meEdit').click()}
+}
 async function loadPanel(id,force=false){
  const code=secretOf(id),st=loadSave(id);
  if(!code||!st?._sync?.rev||st._sync.dirty||syncConflicts.has(id))return;
@@ -3729,9 +3738,9 @@ async function loadPanel(id,force=false){
  if(!force&&last&&last.rev===st._sync.rev&&Date.now()-last.at<12000)return;
  const stamp={at:Date.now(),rev:st._sync.rev};profileChecks.set(id,stamp);
  try{
-  const {auth}=await vaultKeys(code),panel=await vaultCall('panel',auth,{rev:stamp.rev,stats:saveStats(st),received:Array.isArray(st.delivered)?st.delivered.slice(-50):[]});
+  const {auth}=await vaultKeys(code),panel=await vaultCall('panel',auth,{rev:stamp.rev,stats:saveStats(st),name:st.nameOk?askName(id,st):undefined,received:Array.isArray(st.delivered)?st.delivered.slice(-50):[]});
   if(secretOf(id)!==code||profileChecks.get(id)!==stamp||loadSave(id)?._sync?.rev!==stamp.rev)return;
-  if(!panel.linked)clearLogin(id);panels.set(id,panel);refreshPanel(id)
+  if(!panel.linked)clearLogin(id);panels.set(id,panel);refreshPanel(id);nameNote(id)
  }catch{if(profileChecks.get(id)===stamp)profileChecks.delete(id)}
 }
 function loginByID(id,to='hub'){
@@ -4612,7 +4621,7 @@ function topupShow(p){
  sound('win');
  govShow(`<div class="payCard drop"><small>شحن من مؤسس اللعبة 👑</small><b class="payBig">+${packName([p.c,p.g])}</b><small>عشان ${payWhy[p.w]||payWhy[5]}</small></div><h2>وصلك شحن!</h2><button class="big" data-close>شكرًا!</button>`)
 }
-const askName=()=>String((accOf(AID)||{}).name||S.name||'').slice(0,14).replace(/[\p{C}<>]/gu,'').trim()||'لاعب';
+const askName=(id=AID,st=S)=>String((accOf(id)||{}).name||st.name||'').slice(0,14).replace(/[\p{C}<>]/gu,'').trim()||'لاعب';
 function askTopup(what){
  const w=wishInfo(),need=what==='wish'?w&&wishAsk(w):payPacks[what];if(!need||!canAsk())return;
  const id=AID,op=crypto.randomUUID().replaceAll('-','');let why=0;
