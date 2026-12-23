@@ -1,6 +1,6 @@
 // غرف سباق تحدي القفز: برقم خاص بس، لين ٤ لاعبين، بدون قائمة عامة وبدون كتابة أو صوت.
 // ما ينحفظ شي عن اللعب: الغرفة بذاكرة الاتصال، والتخزين فيه عداد رسايل اليوم بس.
-import {aliases,nickname} from './names.mjs';
+import {aliases,nickname,Numbers,Guard} from './names.mjs';
 import {STAGES,World} from '../obby/world.mjs';
 const NODES=STAGES.map((_,i)=>new World(i).path.length),MAX=4,HOLD=60000,LAST=60000,LONG=600000,STALE=35000;
 // الباقة المجانية ١٠٠ ألف طلب باليوم وكل ٢٠ رسالة طلب. نوقف الغرف الجديدة بدري ونخلي باقي للساحات.
@@ -17,7 +17,7 @@ export function cleanLook(l){
 const emit=(s,d)=>{if(!s.off)try{s.ws.send(typeof d==='string'?d:JSON.stringify(d))}catch{}};
 export class Race{
  constructor(ctx,env){
-  this.ctx=ctx;this.db=env?.GIFTS;this.lab=env?.LAB==='1';this.limit=+env?.RACE_LIMIT||DAY_LIMIT;this.all=new Map();this.held=new Map();this.rooms=new Map();this.miss=new Map();this.misses=[];this.timers=new Map();this.used=0;this.day=0;
+  this.ctx=ctx;this.db=env?.GIFTS;this.lab=env?.LAB==='1';this.limit=+env?.RACE_LIMIT||DAY_LIMIT;this.all=new Map();this.held=new Map();this.rooms=new Map();this.numbers=new Numbers();this.guard=new Guard();this.timers=new Map();this.used=0;this.day=0;
   // نبضة الاتصال يرد عليها النظام بدون ما تصحى الخدمة.
   ctx.setWebSocketAutoResponse?.(new WebSocketRequestResponsePair('ping','pong'));
   for(const ws of ctx.getWebSockets()){const v=ws.deserializeAttachment();if(v&&ws.readyState===1)this.all.set(ws,{ws,v})}
@@ -47,17 +47,11 @@ export class Race{
   const players=g.map(({v,off})=>({id:v.id,slot:v.slot,nick:v.nick,look:v.look,on:!!v.on,place:v.place||0,ms:v.ms||0,off:!!off||!!v.away}));
   for(const s of g)emit(s,{t:'room',code,me:s.v.id,sid:s.v.sid,host:h?.v.id,phase:c.phase,stage:c.stage,round:c.round,since:c.phase==='race'?Date.now()-c.at:0,left:c.phase==='race'&&c.end?c.end-Date.now():0,players})
  }
- // التخمين: ١٠ أرقام غلط بالدقيقة للجهة الواحدة، و١٢٠ لكل الناس.
- guess(s,wrong){
-  const now=Date.now(),old=now-60000,mine=(this.miss.get(s.ip)||[]).filter(t=>t>old);this.misses=this.misses.filter(t=>t>old);
-  if(wrong){mine.push(now);this.misses.push(now);this.miss.set(s.ip,mine);if(this.miss.size>500)for(const [k,v] of this.miss)if(v.at(-1)<old)this.miss.delete(k)}
-  return mine.length<10&&this.misses.length<120
- }
  async enter(s,d){
   if(s.busy)return;s.busy=true;const fail=reason=>emit(s,{t:'error',reason}),v=s.v;
   try{
    const making=d.t==='open',code=making?'':String(d.code);
-   if(!making){if(!this.guess(s))return fail('slow');if(!/^\d{6}$/.test(code)||!this.rooms.has(code)){this.guess(s,true);return fail('missing')}}
+   if(!making){if(!this.guard.ok(s.ip))return fail('slow');if(!/^\d{4}$/.test(code)||!this.rooms.has(code)){this.guard.miss(s.ip);return fail('missing')}}
    else if(this.used>this.limit&&Math.floor(Date.now()/86400000)===this.day)return fail('rest');
    else if(this.rooms.size>=40)return fail('busy');
    const device=typeof d.device==='string'&&/^[a-f0-9]{16}$/.test(d.device)?d.device:crypto.randomUUID().replaceAll('-','').slice(0,16);let ref;
@@ -72,7 +66,7 @@ export class Race{
    let room=code;const c=making?{phase:'lobby',stage:0,round:0,at:0,out:[]}:this.rooms.get(code);if(!c)return fail('missing');
    const g=making?[]:this.group(code);
    if(c.out.includes(device)||g.some(x=>avoid.has(x.v.ref)))return fail('denied');if(g.length>=MAX)return fail('full');
-   if(making){do room=String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);while(this.rooms.has(room));this.rooms.set(room,c)}
+   if(making){room=this.numbers.take(n=>this.rooms.has(n));this.rooms.set(room,c)}
    Object.assign(v,{room,ref,device,sid:crypto.randomUUID(),look:cleanLook(d.look),slot:[0,1,2,3].find(i=>!g.some(x=>x.v.slot===i)),on:false});this.name(s,g,nickname(d.nick));
    if(making)v.cfg=c;this.keep(s);this.state(room)
   }catch{fail('check')}finally{s.busy=false}
@@ -97,7 +91,7 @@ export class Race{
   clearTimeout(s.timer);this.held.delete(s.v.sid);const here=this.all.delete(s.ws),code=s.v.room;
   if(reason&&here)emit(s,{t:'end',reason});if(here)try{s.ws.close(1000)}catch{}
   if(!code)return;const c=this.rooms.get(code),g=this.group(code);
-  if(!g.length){clearTimeout(this.timers.get(code));this.timers.delete(code);this.rooms.delete(code);return}
+  if(!g.length){clearTimeout(this.timers.get(code));this.timers.delete(code);this.rooms.delete(code);this.numbers.done(code);return}
   if(s.v.cfg){const h=g.find(x=>!x.off)||g[0];h.v.cfg=c;this.keep(h)}
   this.settle(code);this.state(code)
  }

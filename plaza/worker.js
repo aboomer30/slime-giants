@@ -1,6 +1,6 @@
 import {audience} from './mafia.mjs';
 import {action,tables,leftTable} from './tables.mjs';
-import {aliases,nickname} from './names.mjs';
+import {aliases,nickname,Numbers,Guard} from './names.mjs';
 export {Race} from './race.mjs';
 // Transient room directory. Only membership/game state goes in hibernation attachments.
 // Text and voice are forwarded to opted-in sockets and never put in storage or logs.
@@ -34,7 +34,7 @@ const LIMIT=24;
 const allowed=(v,mode)=>mode==='private'?v.policy??3:0;
 export class Square{
  constructor(ctx,env){
-  this.db=env?.GIFTS;this.resumes=new Map();
+  this.db=env?.GIFTS;this.resumes=new Map();this.numbers=new Numbers();this.guard=new Guard();
   this.ctx=ctx;this.all=new Map();
   for(const ws of ctx.getWebSockets()){
    const v=ws.deserializeAttachment();
@@ -143,7 +143,7 @@ export class Square{
   if(this.all.size>=500)return new Response(null,{status:503});
   const [client,ws]=Object.values(new WebSocketPair());
   this.ctx.acceptWebSocket(ws);
-  const s={ws,v:{id:key()}};this.all.set(ws,s);save(s);this.list(s);
+  const s={ws,v:{id:key()},ip:(req.headers.get('x-from')||'').slice(0,45)};this.all.set(ws,s);save(s);this.list(s);
   return new Response(null,{status:101,webSocket:client})
  }
  modeOf(code){return [...this.all.values()].find(s=>s.v.room===code&&s.v.config)?.v.config.mode}
@@ -176,7 +176,7 @@ export class Square{
   const group=this.group(v.room),ps=group.filter(member);
   if(!ps.length){
    for(const x of group){this.all.delete(x.ws);close(x,'closed')}
-   return this.list()
+   this.numbers.done(v.room);return this.list()
   }
   for(const x of ps)if(x.v.p.area===v.id){delete x.v.p.area;save(x)}
   if(v.seat){leftTable(ps,s);ps.forEach(save)}
@@ -197,11 +197,12 @@ export class Square{
  }
  enter(s,d){
   const v=s.v,create=d.t==='create';
-  const code=create?key():String(d.code),group=this.group(code),ps=group.filter(member);
+  const code=create?this.numbers.take(n=>this.modeOf(n)!==undefined):String(d.code),group=this.group(code),ps=group.filter(member);
   const fail=reason=>emit(s,{t:'error',reason});
   const h=group.find(x=>x.v.config),cfg=h?.v.config;
   if(!create){
-   if(!cfg)return fail('missing');
+   if(!this.guard.ok(s.ip))return fail('slow');
+   if(!cfg){this.guard.miss(s.ip);return fail('missing')}
    if(cfg.locked||cfg.game&&!cfg.game.done)return fail('locked');
    if(ps.length>=cfg.max)return fail('full');
    if(group.length-ps.length>=12)return fail('busy')
@@ -336,7 +337,7 @@ export class Square{
   }
   if(s!==h)return;
   if(t==='endRoom'){
-   for(const x of group){this.all.delete(x.ws);close(x,'closed')}return this.list()
+   for(const x of group){this.all.delete(x.ws);close(x,'closed')}this.numbers.done(v.room);return this.list()
   }
   if(t==='lock'){
    cfg.locked=!!d.on;save(s);

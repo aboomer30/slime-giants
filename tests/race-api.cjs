@@ -13,7 +13,7 @@ const room=w=>w.last.room,me=w=>room(w).players.find(p=>p.id===room(w).me);
  const [a,b,c,d,e]=await Promise.all(Array.from({length:5},()=>connect()));
  // غرفة برقم، لين ٤، بدون قائمة عامة.
  a.put('open',{nick:'نورة',look:{skin:'#ffcc99',cloth:'#12ab34',head:'<img>',hood:true,evil:'x',pet:'red'}});await check(()=>room(a));const code=room(a).code;
- assert.match(code,/^\d{6}$/);assert.deepEqual(me(a).look,{skin:'#ffcc99',cloth:'#12ab34',hood:true});assert.equal(me(a).nick,'نورة');
+ assert.match(code,/^\d{4}$/);assert.deepEqual(me(a).look,{skin:'#ffcc99',cloth:'#12ab34',hood:true});assert.equal(me(a).nick,'نورة');
  b.put('enter',{code,nick:'نورة'});c.put('enter',{code,nick:'0555 رقمي'});d.put('enter',{code});await check(()=>room(d)?.players.length===4&&room(a).players.length===4);
  const names=room(a).players.map(p=>p.nick);assert.equal(new Set(names).size,4);assert(names.every(n=>/^[ء-ي ]{2,12}$/.test(n)));assert.equal(new Set(room(a).players.map(p=>p.slot)).size,4);
  e.put('enter',{code});await check(()=>e.last.error?.reason==='full');assert(!('device' in me(a))&&!('ref' in me(a)));
@@ -52,7 +52,7 @@ const room=w=>w.last.room,me=w=>room(w).players.find(p=>p.id===room(w).me);
  for(const w of [b,c,d,back])if(w.readyState===1)w.put('bye');await sleep(200);const h=await connect();h.put('enter',{code});await check(()=>h.last.error?.reason==='missing');
  console.log('Removal, second round and closed empty room OK');
  // تخمين الأرقام ينوقف، وما يوقف الناس من جهة ثانية.
- const x=await connect('bad');for(let i=0;i<13;i++){x.put('enter',{code:String(100000+i)});await sleep(60)}await check(()=>x.last.error?.reason==='slow');
+ const x=await connect('bad');for(let i=0;i<9;i++){x.put('enter',{code:'0'+(100+i)});await sleep(60)}await check(()=>x.last.error?.reason==='slow');
  const y=await connect('good');y.put('open');await check(()=>room(y));const z=await connect('bad');z.put('enter',{code:room(y).code});await check(()=>z.last.error?.reason==='slow');const q=await connect('good');q.put('enter',{code:room(y).code});await check(()=>room(q)?.players.length===2);
  console.log('Code guessing limited per address OK');
  all.forEach(w=>w.terminate());process.exit(0)

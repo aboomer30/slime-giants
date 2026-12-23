@@ -9,7 +9,7 @@ const {chromium}=require('playwright'),WS=require('ws'),fs=require('fs'),assert=
 try{
  const [a,g]=await Promise.all([open(320,568),open(820,1180,true)]);await tap(a,'pals');await tap(a,'open');await a.waitForSelector('.obCode');const code=(await a.textContent('.obCode')).replace(/\D/g,'');
  await tap(a,'name');await a.fill('.obCard input','نورة');await tap(a,'named');await a.waitForSelector('.obCode');assert.equal(await a.evaluate(()=>__sg.S.plazaNick),'نورة');
- await tap(g,'pals');await tap(g,'code');await g.fill('.obCard input',code);await tap(g,'enter');await g.waitForFunction(()=>__sg.game.test.pals.size===1);
+ await tap(g,'pals');await g.fill('.obCard input',code);await g.waitForFunction(()=>__sg.game.test.pals.size===1);
  // الضيف يشوف لبس صاحبه: الدشداشة والغترة، وما يوصله شي ثاني عنه.
  const seen=await g.evaluate(()=>{const r=__sg.game.test.race.room;return r.players.find(p=>p.id!==r.me)});assert.equal(seen.look.hat,'ghutra');assert.equal(seen.look.long,true);assert.equal(seen.nick,'نورة');assert.deepEqual(Object.keys(seen).sort(),['id','look','ms','nick','off','on','place','slot']);
  await tap(a,'begin');for(const p of [a,g])await p.waitForFunction(()=>__sg.game.test.race.on&&__sg.game.test.race.said===-1);await a.waitForTimeout(6000);await land(a);await a.waitForFunction(()=>__sg.game.test.race.ended);await land(g);for(const p of [a,g])await p.waitForFunction(()=>__sg.game.test.race.room.phase==='result'&&document.querySelector('.obGain'));

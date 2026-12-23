@@ -372,7 +372,7 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
 #sqWrap input[type=checkbox]{width:21px;height:21px;accent-color:var(--mint)}
 #sqInvite,#sqPlace,.sqRow,#sqForm{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap}
 #sqInvite{background:#3f245d;border-radius:16px;padding:5px;margin-bottom:6px;font-size:15px}
-#sqInvite bdi{color:var(--sun);font:800 20px monospace;letter-spacing:1px;user-select:all}
+#sqInvite bdi,.roomNo{color:var(--sun);font:800 26px ui-monospace,Menlo,monospace;letter-spacing:3px;direction:ltr;user-select:all}.roomNo{display:block;font-size:44px;text-align:center}#sqCode{font:800 24px ui-monospace,Menlo,monospace;letter-spacing:4px;text-align:center;min-width:0}#sqCode::placeholder{font-family:inherit;font-size:16px;font-weight:600;letter-spacing:0}
 #sqPlace{color:#a6ffdf;font-weight:700;font-size:15px;margin:3px 0 6px}
 #sqRequests,#sqManage,#sqTray,#sqRound,#sqTalk{background:#361d54;border-radius:17px;padding:9px;margin:8px 0}
 #sqRequests{background:#673562;border:2px solid var(--sun)}
@@ -1301,6 +1301,7 @@ function coinsUI(){if(!S)return;for(const [k,n] of [['coins','ذهب'],['gems','
 function show(n){
  const direct=n==='games';if(direct)n='plaza';
  if((n==='me'||n==='hub')&&S&&AID&&square.invited())n='plaza';
+ if((n==='me'||n==='hub')&&S&&AID&&raceInvite)setTimeout(()=>{if(raceInvite&&S&&AID)obbyOpen()});
  if(cur==='plaza'&&n!=='plaza')square.stop();
  if(cur==='arcade'&&n!=='arcade')arcadeStop();
  if(n!==cur){stopGuide();if(cur==='hub')stopTrail()}
@@ -3650,14 +3651,25 @@ function takePair(ticket,typed=false){
  })().catch(e=>{if(!output.isConnected)return;$('#pairRetry').hidden=false;output.textContent=e.message==='410'?(typed?'الرقم غلط أو انتهى وقته. تأكد منه، أو طلّع رقم جديد من جهازك الأول.':'انتهى الباركود أو سبق استخدامه. اعرض باركود جديد من جهازك الأول.'):e.message==='429'?'محاولات واجد. انتظر دقيقة، أو امسح الباركود.':'ما اكتمل الربط. تأكد من الاتصال واعرض باركود جديد من جهازك الأول.'})
 }
 // The game's own camera. Frames are read on this device, never stored or sent, and the camera closes with the dialog.
-let scanLive=null;
+let scanLive=null,scanTask=null;
+const pairTask={find:pairLink,take:t=>takePair(t),wrong:'هذا مو باركود ربط الحساب. اعرضه من «ربط جهاز ثاني».'};
+const scanBits=`<div id="scanBox" hidden><video id="scanCam" playsinline muted autoplay></video></div><button class="big" id="scanGo">📷 امسح الباركود</button><p id="scanNote" role="status"></p><label id="scanPhoto" class="big" hidden>📸 صوّر الباركود<input type="file" id="scanFile" accept="image/*" capture="environment"></label>`;
+// دعوة غرفة: رابط اللعبة ومعاه ٤ أرقام.
+const roomURL=(kind,code)=>location.origin+'/#'+kind+'='+code,roomLink=(kind,t)=>{const m=/^https:\/\/(?:[a-z0-9-]+\.)?slime-giants\.pages\.dev\/#(race|square)=(\d{4})$/.exec(String(t).trim());return m?.[1]===kind?m[2]:''};
+async function roomArt(canvas,kind,code){
+ const {toCanvas}=await import('/qr.js');await toCanvas(canvas,roomURL(kind,code),{errorCorrectionLevel:'M',margin:2,scale:8,color:{dark:'#190e35',light:'#ffffff'}});canvas.removeAttribute('style');canvas.setAttribute('aria-label','كود الغرفة')
+}
+function scanRoom(kind,done){
+ scanStop();scanTask={find:t=>roomLink(kind,t),take(code){scanStop();$('#gov').classList.remove('on');done(code)},wrong:kind==='race'?'هذا مو كود غرفة تحدي القفز. خلّ صاحبك يفتح غرفته ويوريك الكود.':'هذا مو كود ساحة. خلّ صاحبك يفتح ساحته ويضغط «كود الدخول».'};
+ govShow('<h2>امسح كود صاحبك</h2>'+scanBits+'<button class="ghost" data-close>رجوع، بكتب الرقم</button>');openScan()
+}
 function scanStop(){const live=scanLive;scanLive=null;live?.stream?.getTracks().forEach(t=>t.stop());const box=$('#scanBox');if(box)box.hidden=true}
 function scanPixels(src,w,h,side){
  const k=Math.min(1,side/Math.max(w,h)),c=document.createElement('canvas'),W=c.width=Math.max(1,Math.round(w*k)),H=c.height=Math.max(1,Math.round(h*k)),x=c.getContext('2d',{willReadFrequently:true});
  x.drawImage(src,0,0,W,H);return x.getImageData(0,0,W,H)
 }
 async function openScan(){
- scanStop();const live=scanLive={},note=$('#scanNote'),box=$('#scanBox'),video=$('#scanCam');
+ scanStop();const task=scanTask||pairTask,live=scanLive={},note=$('#scanNote'),box=$('#scanBox'),video=$('#scanCam');
  note.textContent='إذا سألك الجهاز عن الكاميرا، اضغط «سماح».';
  const reader=import('/scan.js');reader.catch(()=>{});
  try{
@@ -3686,8 +3698,8 @@ async function openScan(){
   if(video.videoWidth){
    let found=[];try{found=await read(scanPixels(video,video.videoWidth,video.videoHeight,1000))}catch{}
    if(live!==scanLive)return;
-   const ticket=found.map(pairLink).find(Boolean);if(ticket)return takePair(ticket);
-   if(found.length)note.textContent='هذا مو باركود ربط الحساب. اعرضه من «ربط جهاز ثاني».';
+   const ticket=found.map(task.find).find(Boolean);if(ticket)return task.take(ticket);
+   if(found.length)note.textContent=task.wrong;
    else if(Date.now()-from>9000){note.textContent='قرّب شوي وثبّت يدك، أو صوّر الباركود، أو اكتب الرقم.';$('#scanPhoto').hidden=false}
   }
   await new Promise(r=>setTimeout(r,160))
@@ -3695,12 +3707,12 @@ async function openScan(){
  if(live===scanLive)scanStop()
 }
 async function scanFile(file){
- scanStop();const note=$('#scanNote');if(!file||!note)return;
+ scanStop();const task=scanTask||pairTask,note=$('#scanNote');if(!file||!note)return;
  note.textContent='نقرا الصورة…';$('#scanGo').hidden=false;
  const url=URL.createObjectURL(file);
  try{
   const img=new Image();img.src=url;await img.decode();const {read}=await import('/scan.js');
-  for(const side of [1400,2200,800]){const ticket=(await read(scanPixels(img,img.naturalWidth,img.naturalHeight,side))).map(pairLink).find(Boolean);if(!note.isConnected)return;if(ticket)return takePair(ticket)}
+  for(const side of [1400,2200,800]){const ticket=(await read(scanPixels(img,img.naturalWidth,img.naturalHeight,side))).map(task.find).find(Boolean);if(!note.isConnected)return;if(ticket)return task.take(ticket)}
   note.textContent='ما لقينا الباركود بالصورة. صوّره من قريب بدون لمعة، أو اكتب الرقم.'
  }catch{if(note.isConnected)note.textContent='ما قدرنا نقرا الصورة. جرّب مرة ثانية، أو اكتب الرقم.'}finally{URL.revokeObjectURL(url)}
 }
@@ -3710,6 +3722,7 @@ window.addEventListener('pagehide',()=>closeLink());
 window.addEventListener('hashchange',readPair);
 document.addEventListener('change',e=>{if(e.target.id==='scanFile'){const f=e.target.files[0];e.target.value='';scanFile(f)}});
 document.addEventListener('input',e=>{
+ if(e.target.id==='sqCode'){const v=e.target.value=latinDigits(e.target.value).replace(/\D/g,'').slice(0,4);if(v.length===4){e.target.blur();document.querySelector('[data-sq=code]')?.click()}return}
  if(e.target.id!=='joinNumber')return;
  const v=latinDigits(e.target.value).replace(/\D/g,'').slice(0,8);e.target.value=v.length>4?v.slice(0,4)+' '+v.slice(4):v
 });
@@ -3736,9 +3749,9 @@ function manageCloud(){
  <p id="cloudError" role="status"></p><button class="ghost" data-close>تم</button>`)
 }
 function joinCloud(){
- scanStop();
+ scanStop();scanTask=null;
  govShow(`<h2>ادخل حسابك</h2><p>بجهازك الأول: «حسابي» ثم «الحساب والأجهزة» ثم «ربط جهاز ثاني» ثم «اعرض الباركود والرقم».</p>
- <div id="scanBox" hidden><video id="scanCam" playsinline muted autoplay></video></div><button class="big" id="scanGo">📷 امسح الباركود</button><p id="scanNote" role="status"></p><label id="scanPhoto" class="big" hidden>📸 صوّر الباركود<input type="file" id="scanFile" accept="image/*" capture="environment"></label>
+ ${scanBits}
  <b>أو اكتب الرقم</b><input id="joinNumber" class="inp" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="0000 0000" aria-label="رقم الربط"><button class="big" id="joinGo">دخول بالرقم</button><p id="cloudError" role="status"></p>
  <details id="joinMore"><summary>طريقة ثانية</summary><p class="mut">الصق رمز الحساب الطويل:</p><input id="vaultCode" class="inp" dir="ltr" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="رمز الحساب السحابي"><button class="ghost" id="fetchCloud">دخول بالرمز</button></details>
  <p class="mut">حساباتك الثانية على هالجهاز ما تتأثر.</p><button class="ghost" data-close>رجوع</button>`)
@@ -4879,13 +4892,17 @@ async function obbyOpen(){
  if(cur!=='arcade'||arcadeNow!=='obby'||arcadeRun)return;
  const root=document.createElement('div');document.body.append(root);document.body.classList.add('arcOn');stopGuide();
  const game=mod.openObby(root,{look:obbyLook(),stars:()=>String(arcOf('obby').st||''),muted:quiet,onMute:v=>{if(v!==quiet)$('#sound').click()},onHome:()=>show('games'),onFinish:obbyEnd,friends:racePals()});
+ if(raceInvite&&game.join){const code=raceInvite;raceInvite='';game.join(code)}
  arcadeRun={game,stop(){game.close();root.remove()}}
 }
-let obbyTry=0;
+let obbyTry=0,raceInvite='';
+// رابط أو كود غرفة: يفتح السباق على طول، ومن عنده حساب يدخل حسابه أول.
+const raceHash=()=>{const m=/^#race=(\d{4})$/.exec(location.hash);if(!m)return false;raceInvite=m[1];history.replaceState(null,'',location.pathname+location.search);return true};
+window.addEventListener('hashchange',()=>{if(raceHash()){if(cur==='play'||MP||cur==='arcade'){raceInvite='';flash('ارجع للرئيسية وافتح الرابط مرة ثانية')}else if(S&&AID||!ACC.list.length)obbyOpen()}});
 // اللعب مع الربع: نفس لقب ساحات السلايم، والدخول برقم الغرفة بس.
 function racePals(){
  const id=AID,mine=S&&id;
- return{url:location.origin.replace(/^http/,'ws')+'/api/race',nick:mine?S.plazaNick||'':'',onNick:v=>{if(S&&AID===id){S.plazaNick=v;save()}},
+ return{url:location.origin.replace(/^http/,'ws')+'/api/race',link:code=>roomURL('race',code),draw:(canvas,code)=>roomArt(canvas,'race',code),scan:done=>scanRoom('race',done),nick:mine?S.plazaNick||'':'',onNick:v=>{if(S&&AID===id){S.plazaNick=v;save()}},
   async hello(){
    const k='sg-square-device-'+(id||'guest');let device=localStorage.getItem(k);
    if(!device){device=Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem(k,device)}
@@ -5117,7 +5134,7 @@ const square=(()=>{
  const quick=['هلا 👋','يلا نلعب','تعالوا هني','كفو!','دوري','باي 👋','😂','👏','💜','🤩','جاهزين؟','انتظروني','عيدها!','حظ أوفر','شكرًا 🌷','أشك فيه 🤔','مو أنا!','ثقوا فيني','خلّونا نفكّر','نصوّت الحين'];
  const games=['أحلى لبس','أحلى بيت','أحلى حركة','سباق النجمة'];
  const moves=Object.keys(EMOS),modes={open:'عامة',ask:'بالموافقة',private:'خاصة'};
- const errors={check:'تأكد من مزامنة الحساب ثم جرّب',expired:'انتهت مهلة الرجوع أو انتهت الجولة',blocked:'تم الحظر وغادرت الساحة',league:'تعذر تسجيل نقطة الدوري',tables:'طلعوا من مجموعات اللعب أول',finishRound:'خلّصوا تحدّي الساحة أول',locked:'الساحة مقفلة حاليًا',missing:'الساحة مو موجودة. تأكّد من الرمز.',full:'الساحة اكتملت',denied:'تم رفض الدخول أو إخراجك من الساحة',busy:'جرّب مرة ثانية بعد شوي',closed:'انتهت الساحة',slow:'شوي شوي، جرّب بعد لحظة',filter:'بدّل الرسالة، بدون أرقام أو روابط أو معلومات شخصية.'};
+ const errors={check:'تأكد من مزامنة الحساب ثم جرّب',expired:'انتهت مهلة الرجوع أو انتهت الجولة',blocked:'تم الحظر وغادرت الساحة',league:'تعذر تسجيل نقطة الدوري',tables:'طلعوا من مجموعات اللعب أول',finishRound:'خلّصوا تحدّي الساحة أول',locked:'الساحة مقفلة حاليًا',missing:'ما لقينا ساحة بهالرقم. تأكد منه.',full:'الساحة اكتملت',denied:'تم رفض الدخول أو إخراجك من الساحة',busy:'جرّب مرة ثانية بعد شوي',closed:'انتهت الساحة',slow:'شوي شوي، جرّب بعد لحظة',filter:'بدّل الرسالة، بدون أرقام أو روابط أو معلومات شخصية.'};
  let room=null,sock=null,raf=0,prev=0,camX=0,camY=0,tab='',invite='',waiting=false,connecting=0;
  const muted=new Set(),blocks=new Set(),speaking=new Map();
  const live=$('#sqLive'),entryBox=$('#sqEntry'),back=$('#sqBack'),people=$('#sqPeople'),manage=$('#sqManage');
@@ -5225,7 +5242,7 @@ function nickname(raw){
  }
  const send=(t,data={})=>{if(sock?.readyState===1)sock.send(JSON.stringify({t,...data}))};
  const style=()=>({look:sanLook(S.look),col:COLS.indexOf(myCol()),home:shopView()});
- const codeOf=()=>/^#square=([A-Z2-9]{10})$/i.exec(location.hash)?.[1]?.toUpperCase();
+ const codeOf=()=>/^#square=(\d{4})$/.exec(location.hash)?.[1];
  function invited(){
   const code=codeOf();
   if(code){invite=code;history.replaceState(null,'',location.pathname)}
@@ -5308,7 +5325,7 @@ function nickname(raw){
     <small>تقدر تختار لقبك من فوق. الساحات العامة فيها ناس ما تعرفهم، والكلام فيها بالعبارات الجاهزة والحركات بس. الكتابة والصوت في الساحة الخاصة مع ربعك.</small>
     ${button('createForm','＋ افتح ساحة جديدة','big')}
     <div id="sqNew" hidden></div>
-    <div class="sqCodeBox"><small>عندك رمز من صاحبك؟ دخّله هني</small><div class="sqRow"><input class="inp" id="sqCode" placeholder="رمز الساحة" maxlength="10" autocomplete="off" dir="ltr" value="${invite}">${button('code','دخول','primary')}</div></div></section>
+    <div class="sqCodeBox"><small>صاحبك فاتح ساحة؟ امسح الكود، أو اكتب الرقم</small>${button('scan','📷 امسح الكود','gold')}<div class="sqRow"><input class="inp" id="sqCode" placeholder="الرقم" inputmode="numeric" maxlength="4" autocomplete="off" dir="ltr" aria-label="رقم الساحة، ٤ أرقام" value="${invite}">${button('code','دخول','primary')}</div></div></section>
     <section class="sec"><h3>الساحات العامة</h3><div id="sqList"></div>${button('refresh','تحديث القائمة','link')}</section>`;
    const c=entryBox.querySelector('canvas').getContext('2d');c.scale(2,2);c.translate(-270,0);park(c,0);
    for(let i=0;i<3;i++)drawKid(c,393+i*57,148,60,PI/2,1,false,COLS[i],i===1?S.look:{...DEF_LOOK,hat:i?'party':'phones'},i===1?'':'dance',1);
@@ -5330,7 +5347,7 @@ function nickname(raw){
  }
  async function join(t,data){
   if(waiting)return;
-  if(t==='enter'&&!/^[A-Z2-9]{10}$/.test(data.code))return flash('الرمز ١٠ حروف وأرقام');
+  if(t==='enter'&&!/^\d{4}$/.test(data.code))return flash('الرقم ٤ خانات');
   editNick(false);waiting=true;
   const old=sock;
   try{
@@ -5360,7 +5377,7 @@ function nickname(raw){
   const r=room;
   if(!first&&r.host!==old.host&&owner())flash('صرت صاحب الساحة');
   people.textContent='👥 '+r.players.length+' من '+r.max;
-  $('#sqInvite').innerHTML=`<b>${titles[r.title]} · ${r.locked?'🔒 مغلقة':modes[r.mode]}</b>${button('invite','نسخ الدعوة 🔗','gold')}${button('direct','ادعُ ربعك')}${owner()?button('lock',r.locked?'افتح الدخول':'قفل الدخول'):''}<bdi>${r.code}</bdi>`;
+  $('#sqInvite').innerHTML=`<b>${titles[r.title]} · ${r.locked?'🔒 مغلقة':modes[r.mode]}</b>${button('invite','نسخ الدعوة 🔗','gold')}${button('direct','ادعُ ربعك')}${owner()?button('lock',r.locked?'افتح الدخول':'قفل الدخول'):''}${button('qr','📷 كود الدخول','gold')}<bdi>${r.code}</bdi>`;
   $('#sqPlace').innerHTML='اضغط للمشي أو اختار وجهتك'+row(cityStops.map(([x,title,k])=>button('stop',title,'',k)).join(''));
   $('#sqRequests').innerHTML=r.pending.map(x=>row(`طلب دخول <bdi>${x.tag}</bdi>${button('accept','قبول','primary',x.id)}${button('remove','رفض','warn',x.id)}`)).join('');
   if(!manage.hidden)roster();
@@ -6283,7 +6300,8 @@ function walk(x,y){
   if(key==='refresh')return send('list');
   if(key==='createForm')return createForm();
   if(key==='create')return join('create',{max:+$('#sqMax').value,mode:$('#sqMode').value,title:+$('#sqTitle').value});
-  if(key==='enter'||key==='code')return join('enter',{code:id||$('#sqCode').value.trim().toUpperCase()});
+  if(key==='enter'||key==='code')return join('enter',{code:id||latinDigits($('#sqCode').value).trim()});
+  if(key==='scan')return scanRoom('square',code=>{if(cur==='plaza'&&!room)join('enter',{code})});
   if(!room)return;
   if(key==='direct')return inviteFromRoom();
   if(key==='stop')return openStop(id,cityStops.find(q=>q[2]===id)[0]);
@@ -6295,9 +6313,13 @@ function walk(x,y){
     for(const x of document.querySelectorAll('[data-reason]'))x.onclick=()=>{send('report',{id,reason:+x.dataset.reason});$('#gov').classList.remove('on')};break
    }
    case 'invite':{
-    const url='https://slime-giants.pages.dev/#square='+r.code;
+    const url=roomURL('square',r.code);
     try{await navigator.clipboard.writeText(url);flash('نسخنا رابط الدعوة. أرسله للي تبيه يدخل')}catch{prompt('انسخ رابط الساحة',url)}
     break
+   }
+   case 'qr':{
+    govShow(`<h2>كود الدخول</h2><div id="pairArt"></div><b class="roomNo">${r.code}</b><p>صاحبك يفتح «ساحات السلايم» ويضغط «امسح الكود»، أو يكتب الرقم.</p><button class="big" data-close>تم</button>`);
+    const art=document.createElement('canvas');roomArt(art,'square',r.code).then(()=>$('#pairArt')?.append(art)).catch(()=>{});break
    }
    case 'lock':send(key,{on:!r.locked});break;
    case 'people':togglePeople();break;
@@ -6387,6 +6409,7 @@ function boot(d){
  if(location.hash==='#ludo'){history.replaceState(null,'',location.pathname+location.search);show('games');return square.ludo()}
  if(location.hash==='#games'){history.replaceState(null,'',location.pathname+location.search);return show('games')}
  if(readPair())return;
+ if(raceHash()&&!ACC.list.length){show('games');return obbyOpen()}
  if(d&&d.aid&&d.S&&d.S.v===1&&accOf(d.aid)){AID=d.aid;S=JSON.parse(JSON.stringify(d.S));norm();show('me');cloud();return}
  entry();receiptRoute();resumeGoogle();
 }

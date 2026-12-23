@@ -16,10 +16,10 @@ for(const [stage,name,delay,shake,lose] of [[0,'home wifi',30,20,0],[1,'moving p
 }
 // الوقت المشترك ياخذ اللاعب مع المنصة المتحركة.
 {const w=new World(1),o=w.path[1];Object.assign(w.p,{ground:1,x:at(o,w.t).x,y:0,z:o.z});w.sync(1.3);assert(Math.abs(w.p.x-at(o,1.3).x)<1e-9)}
-assert.equal(digits('٤٧٨ ٥٢٥'),'478525');assert.equal(digits('۴۷۸-525 9'),'478525');
+assert.equal(digits('٤٧ ٨٥'),'4785');assert.equal(digits('۴۷-85 9'),'4785');
 // انقطع الاتصال: يرجع بروحه لنفس المكان، وإذا ما رجع يبلغنا.
 {globalThis.performance??={now:()=>Date.now()};const made=[];class Fake{constructor(){this.readyState=1;this.out=[];made.push(this);queueMicrotask(()=>this.onmessage?.({data:'{"t":"hi"}'}))}send(m){this.out.push(JSON.parse(m))}close(){this.readyState=3}}
- const got=[],link=makeLink({url:'x',hello:async()=>({device:'d'}),heard:d=>got.push(d),Socket:Fake}),wait=n=>new Promise(r=>setTimeout(r,n));link.enter('enter',{code:'123456'});link.enter('open',{});await wait(20);assert.equal(made.length,1);assert.deepEqual(made[0].out,[{t:'enter',device:'d',code:'123456'}]);
+ const got=[],link=makeLink({url:'x',hello:async()=>({device:'d'}),heard:d=>got.push(d),Socket:Fake}),wait=n=>new Promise(r=>setTimeout(r,n));link.enter('enter',{code:'1234'});link.enter('open',{});await wait(20);assert.equal(made.length,1);assert.deepEqual(made[0].out,[{t:'enter',device:'d',code:'1234'}]);
  made[0].onmessage({data:JSON.stringify({t:'room',sid:'s1'})});made[0].onclose();assert.equal(got.at(-1).t,'lost');await wait(500);assert.equal(made.length,2);assert.deepEqual(made[1].out,[{t:'resume',sid:'s1'}]);made[1].onmessage({data:JSON.stringify({t:'room',sid:'s2'})});link.leave();assert.deepEqual(made[1].out.at(-1),{t:'bye'});await wait(500);assert.equal(made.length,2);
  link.enter('enter',{code:'000000'});await wait(20);made[2].onmessage({data:'{"t":"error","reason":"missing"}'});assert.deepEqual(got.at(-1),{t:'error',reason:'missing'});link.close()}
 console.log('shared clock, typed numbers and reconnect OK');

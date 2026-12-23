@@ -26,7 +26,7 @@ const {DatabaseSync}=require('node:sqlite'),assert=require('node:assert/strict')
  assert.equal((await crew(b,'list')).friends[0].home,undefined);
  await crew(b,'accept',{to:A});
  const p=(await crew(b,'list')).friends[0];assert.equal(p.home.layout[0],5);assert.deepEqual(p.home.paints,['#4488ff']);assert(!p.home.private);
- await crew(a,'invite',{to:B,room:'ABCDEFGHJK',game:7});
+ await crew(a,'invite',{to:B,room:'4821',game:7});
  assert.equal((await crew(b,'list')).friends[0].game,7);
  // The founder badge comes from the server and only an owner device can choose the account
  assert.equal((await crew(b,'list')).friends[0].founder,0);await post('founder',{player:A},false,403);await post('founder',{player:'0000000000'},true,409);assert.deepEqual(await post('founder',{player:A},true),{linked:0});

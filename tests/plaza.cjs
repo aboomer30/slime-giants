@@ -34,7 +34,7 @@ const live=process.argv.includes('--live-test'),safari=process.env.ENGINE==='web
   await a.fill('#sqAlias','نجم البحر');await a.click('#sqSaveAlias');assert.equal(await a.evaluate(()=>__sg.S.name),oldName);
   await a.click(at('createForm'));await a.selectOption('#sqMode','private');await a.selectOption('#sqMax','6');await a.click(at('create'));
   await a.waitForSelector('#sqScene');await shot(a,'scene');await a.click(at('invite'));
-  const link=await a.evaluate(()=>window.inv);assert.match(link,/#square=[A-Z2-9]{10}$/);
+  const link=await a.evaluate(()=>window.inv);assert.match(link,/#square=\d{4}$/);
   d=await open(820,'#'+link.split('#')[1]);assert.equal(await d.inputValue('#sqCode'),link.split('=')[1]);
   await d.click(at('code'));await a.click(at('accept'));await d.waitForSelector('#sqScene');
   assert.match(await a.innerText('#sqPeople'),/2.*6/);assert(await d.isHidden('#sqForm'));assert(await a.isHidden('#sqMic'));

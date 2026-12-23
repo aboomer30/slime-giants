@@ -34,8 +34,8 @@ const CSS=`
 .obWay i{position:absolute;top:-4px;width:16px;height:16px;margin-inline-start:-8px;border-radius:50%;border:3px solid #1f0a36;transition:inset-inline-start .3s}.ob.race .obWay{overflow:visible}.ob.race .obWay b{background:#ffffff40}.ob.race [data-ob=again]{display:none}.ob:not(.race) [data-ob=talk]{display:none}
 .obCount{position:absolute;inset:0;display:none;place-items:center;font-weight:800;font-size:clamp(90px,28vw,170px);line-height:1;color:#ffd23f;-webkit-text-stroke:10px #241038;paint-order:stroke fill;pointer-events:none;padding-bottom:22vh}.obCount.on{display:grid}
 .obSay{position:absolute;top:calc(80px + env(safe-area-inset-top));left:12px;right:12px;display:none;grid-template-columns:repeat(4,1fr);gap:8px;max-width:520px;margin:auto;z-index:1}.obSay.on{display:grid}.obSay button{min-height:48px;border-radius:14px;background:#fff6fb;color:#241038;font-weight:800;font-size:15px;padding:0 4px}
-.obCode{direction:ltr;font-size:44px;font-weight:800;line-height:1.1;letter-spacing:3px;color:#fff}.obCrew{list-style:none;margin:10px 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:start}.obCrew li{display:flex;align-items:center;gap:8px;min-height:48px;border-radius:14px;background:#47266f;padding:4px 10px;font-weight:700;min-width:0;line-height:1.2}.obCrew li>i{flex:none;width:18px;height:18px;border-radius:50%}.obCrew li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.obCrew small{display:block;font-size:13px;font-weight:600;color:#d9c3f2}.obCrew li.off{opacity:.55}.obCrew li.empty{background:none;border:2px dashed #6d4a99;color:#c9b0e6;justify-content:center;font-weight:600}.obCrew li button{flex:none;min-width:44px;min-height:40px;border-radius:12px;background:#6b2550;font-size:13px;font-weight:700;padding:0 8px}
-.obCrew.done{grid-template-columns:1fr}.obCard .obNote{margin:8px 0;color:#ffe37a;font-weight:700}.obCard .obNote:empty{display:none}.obCard input{width:100%;min-height:60px;border-radius:18px;border:3px solid #fff;background:#fff;color:#241038;font:800 30px 'Baloo Bhaijaan 2',system-ui,sans-serif;text-align:center;margin:4px 0 12px;user-select:text;-webkit-user-select:text}.obPick button[aria-pressed=true]{background:#ffd23f;color:#241038!important}.obBig:disabled{background:#6d4a99;color:#d9c3f2!important;box-shadow:none}.obTwo{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:10px}.obPal{background:#ffd23f;box-shadow:0 5px 0 #c08a12}
+.obDoor{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:8px}.obDoor small{color:#d9c3f2;font-weight:600}.ob .obQr{background:#fff;border-radius:14px;padding:4px;width:108px;height:108px;flex:none}.obQr canvas{position:static!important;width:100%!important;height:100%!important;image-rendering:pixelated;touch-action:auto!important}.ob .obQr.big{width:min(260px,70vw,52vh);height:min(260px,70vw,52vh);margin:10px auto;padding:6px}.obCard .obOr{margin:4px 0 10px}.obCode{direction:ltr;font-size:52px;font-weight:800;line-height:1.1;letter-spacing:3px;color:#fff}.obCrew{list-style:none;margin:10px 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:start}.obCrew li{display:flex;align-items:center;gap:8px;min-height:48px;border-radius:14px;background:#47266f;padding:4px 10px;font-weight:700;min-width:0;line-height:1.2}.obCrew li>i{flex:none;width:18px;height:18px;border-radius:50%}.obCrew li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.obCrew small{display:block;font-size:13px;font-weight:600;color:#d9c3f2}.obCrew li.off{opacity:.55}.obCrew li.empty{background:none;border:2px dashed #6d4a99;color:#c9b0e6;justify-content:center;font-weight:600}.obCrew li button{flex:none;min-width:44px;min-height:40px;border-radius:12px;background:#6b2550;font-size:13px;font-weight:700;padding:0 8px}
+.obCrew.done{grid-template-columns:1fr}.obCard .obNote{margin:8px 0;color:#ffe37a;font-weight:700}.obCard .obNote:empty{display:none}.obCard input::placeholder{color:#8a7a9c;font-size:22px}.obCard input{width:100%;min-height:58px;border-radius:18px;border:3px solid #fff;background:#fff;color:#241038;font:800 30px 'Baloo Bhaijaan 2',system-ui,sans-serif;text-align:center;margin:4px 0 12px;user-select:text;-webkit-user-select:text}.obPick button[aria-pressed=true]{background:#ffd23f;color:#241038!important}.obBig:disabled{background:#6d4a99;color:#d9c3f2!important;box-shadow:none}.obTwo{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:10px}.obPal{background:#ffd23f;box-shadow:0 5px 0 #c08a12}
 .ob:not(.play) .obSay,.ob:not(.play) .obJump,.ob:not(.play) .obHint,.ob:not(.play) .obTop,.ob:not(.play) .obWay,.ob:not(.play) .obTip{visibility:hidden}
 @media(max-width:430px){.obTop{gap:6px;padding-inline:10px}.obTop [data-name]{display:none}}
 .obCard.menu>div{margin:auto auto 0}@media(min-aspect-ratio:1/1){.obCard.menu{justify-content:flex-start}.obCard.menu>div{margin:auto 0;width:min(400px,52%)}}
@@ -196,19 +196,24 @@ export function openObby(root,{look:wear={},stars=()=>'',muted=null,onMute=null,
  on(root,'click',e=>{const b=e.target.closest('[data-ob]');if(!b)return;wake();const a=b.dataset.ob;if(PAL[a.replace(/\d$/,'')])PAL[a.replace(/\d$/,'')](b,+a.at(-1));else if(a.startsWith('go')){load(+a[2]);card('')}else if(a==='home'){if(race?.on)askOut();else menu()}else if(a==='again'){load(no);card('')}else if(a==='leave')onHome?.();else if(a==='sound'){quiet=!quiet;if(onMute)onMute(quiet);else try{localStorage.setItem('sg-obby-quiet',quiet?'1':'0')}catch{}sound()}});
 
  // ---------- اللعب مع الربع ----------
- let race=null,link=null,pals=new Map(),myNick=friends?.nick||'',note='',typed='',sentAt=0,sentAs='',doneAt=0,sharing=false;
+ let race=null,link=null,pals=new Map(),myNick=friends?.nick||'',note='',sentAt=0,sentAs='',doneAt=0,sharing=false;
  const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),mineIn=r=>r.players.find(p=>p.id===r.me),clockNow=()=>(performance.now()-race.zero)/1000,WAIT=10;
  const face=v=>[...root.querySelectorAll('.obCard .obNote')].forEach(e=>e.textContent=v);
  function connect(t,d){
   note='نوصلك بالغرفة…';face(note);link||(link=makeLink({url:friends.url,hello:async()=>({look:wear,...await friends.hello(),nick:myNick}),heard:news}));link.enter(t,d)
  }
+ const join=code=>{if(/^\d{4}$/.test(code)&&!race)connect('enter',{code})};
+ on(root,'input',e=>{if(!e.target.matches('.obCard input[inputmode=numeric]'))return;const v=e.target.value=digits(e.target.value);if(v.length===4){e.target.blur();join(v)}});
+ // باركود الغرفة: ينرسم مرة لكل رقم.
+ function qr(){const box=$('.obQr'),code=race?.room.code;if(!box||!friends.draw)return;if(race.qr?.code===code){box.append(race.qr.art);return}const art=document.createElement('canvas'),r=race;friends.draw(art,code).then(()=>{r.qr={code,art};if(race===r&&$('.obQr'))$('.obQr').append(art)}).catch(()=>{})}
  // صاحب الغرفة يختار، والباقي يشوفون. نفس البطاقة قبل السباق وبعده.
  const PAL={
-  pals(){link?.leave();clearPals();race=null;note='';card(`<h2>العب مع ربعك</h2><p>لين 4 لاعبين، كل واحد من جهازه.</p><button class="obBig" data-ob="open">افتح غرفة</button><button class="obBig obPal" data-ob="code">عندي رقم غرفة</button><p class="obNote"></p><button class="obLess" data-ob="home">رجوع</button>`,true)},
-  open(){connect('open',{})},
-  code(){note='';card(`<h2>رقم الغرفة</h2><p>اكتب الـ6 أرقام اللي عند صاحبك.</p><input inputmode="numeric" autocomplete="off" maxlength="9" aria-label="رقم الغرفة" value="${typed}" dir="ltr"><button class="obBig" data-ob="enter">ادخل</button><p class="obNote"></p><button class="obLess" data-ob="pals">رجوع</button>`,true);$('.obCard input').focus()},
-  enter(){typed=digits($('.obCard input').value);if(typed.length!==6)return face('الرقم 6 خانات.');$('.obCard input').blur();connect('enter',{code:typed})},
-  share(){const text=`تعال نلعب تحدي القفز بسلايم العمالقة. رقم الغرفة: ${race.room.code}`;(navigator.share?navigator.share({text}):navigator.clipboard.writeText(text).then(()=>face('نسخنا الرقم، أرسله لربعك.'))).catch(()=>{})},
+  // صفحة وحدة: افتح غرفة، أو امسح الكود، أو اكتب ٤ أرقام وتدخل بروحها.
+  pals(b,n,again){link?.leave();clearPals();race=null;note='';card(`<h2>العب مع ربعك</h2>${again?`<button class="obBig" data-ob="rejoin" data-code="${again}">ارجع لغرفة ${again}</button>`:'<button class="obBig" data-ob="open">افتح غرفة</button>'}<p class="obOr">أو ادخل عند صاحبك</p>${friends.scan?'<button class="obBig obPal" data-ob="scan">📷 امسح الكود</button>':''}<input inputmode="numeric" autocomplete="off" maxlength="4" placeholder="اكتب الرقم" aria-label="رقم الغرفة، 4 أرقام" dir="ltr"><p class="obNote"></p><button class="obLess" data-ob="home">رجوع</button>`,true)},
+  open(){connect('open',{})},rejoin(b){connect('enter',{code:b.dataset.code})},scan(){friends.scan(join)},
+  // الكود كبير عشان تلفون صاحبك يمسحه من بعيد.
+  big(){race.away='big';card(`<h2>خلّ ربعك يمسحونه</h2><div class="obQr big"></div><div class="obCode">${race.room.code}</div><p>من «العب مع ربعك» يضغطون «امسح الكود».</p><button class="obBig" data-ob="back">تم</button>`,true);qr()},
+  share(){const text=`تعال نلعب تحدي القفز بسلايم العمالقة. رقم الغرفة: ${race.room.code}`,url=friends.link?.(race.room.code);(navigator.share?navigator.share(url?{text,url}:{text}):navigator.clipboard.writeText(url?text+'\n'+url:text).then(()=>face('نسخنا الدعوة، أرسلها لربعك.'))).catch(()=>{})},
   pick(b,n){link.put('stage',{n})},begin(){link.put('go')},finish(){link.put('stop');card('')},
   kick(b){if(b.dataset.sure)return link.put('remove',{id:b.dataset.id});b.dataset.sure=1;b.textContent='متأكد؟'},
   name(){card(`<h2>لقبك</h2><p>يشوفه ربعك بالغرفة. لا تكتب اسمك الكامل.</p><input maxlength="12" autocomplete="off" aria-label="لقبك" value="${esc(mineIn(race.room).nick)}"><button class="obBig" data-ob="named">حفظ</button><p class="obNote"></p><button class="obLess" data-ob="back">رجوع</button>`,true);race.away=true},
@@ -222,15 +227,16 @@ export function openObby(root,{look:wear={},stars=()=>'',muted=null,onMute=null,
   const r=race.room,host=r.host===r.me,done=r.phase==='result'||race.on,ready=r.players.filter(p=>!p.off).length>1,rows=done?[...r.players].sort((a,b)=>(a.place||9)-(b.place||9)):r.players;
   const row=p=>`<li class="${p.off?'off':''}"><i style="background:${COLORS[p.slot]}"></i><span>${done&&p.place?p.place+'. ':''}${esc(p.nick)}${p.id===r.me?' (أنت)':''}${p.off?'<small>انقطع، ننتظره</small>':done&&p.on?`<small>${p.place?timed(p.ms):r.phase==='race'?'للحين يركض':'ما كمّل'}</small>`:p.id===r.host?'<small>صاحب الغرفة</small>':''}</span>${host&&!race.on&&p.id!==r.me?`<button data-ob="kick" data-id="${p.id}">طلّعه</button>`:''}</li>`;
   const first=done&&rows[0]?.place?rows[0]:null,title=race.on?'وصلت!':first?(first.id===r.me?'أنت الأول!':`الأول: ${esc(first.nick)}`):done?'خلص السباق':'غرفتكم';
-  card(`<h2>${title}</h2>${done?'':`<div class="obCode">${r.code.slice(0,3)} ${r.code.slice(3)}</div>`}<ul class="obCrew ${done?'done':''}">${rows.map(row).join('')}${done?'':'<li class="empty">مكان فاضي</li>'.repeat(4-r.players.length)}</ul><p class="obNote"></p>${race.on?'':`${done&&race.gain?.length?`<p class="obGain">${race.gain.map(esc).join('\n')}</p>`:''}
+  card(`<h2>${title}</h2>${done?'':`<div class="obDoor">${friends.draw?'<button class="obQr" data-ob="big" aria-label="كبّر الكود"></button>':''}<div><small>رقم الغرفة</small><div class="obCode">${r.code}</div></div></div>`}<ul class="obCrew ${done?'done':''}">${rows.map(row).join('')}${done?'':'<li class="empty">مكان فاضي</li>'.repeat(4-r.players.length)}</ul><p class="obNote"></p>${race.on?'':`${done&&race.gain?.length?`<p class="obGain">${race.gain.map(esc).join('\n')}</p>`:''}
    ${host?`<div class="obPick">${STAGES.map((s,i)=>`<button data-ob="pick${i}" aria-pressed="${i===r.stage}">${i+1}. ${s.name}</button>`).join('')}</div><button class="obBig" data-ob="begin" style="margin-top:12px" ${ready?'':'disabled'}>${ready?done?'سباق ثاني':'ابدأ السباق':'ننتظر ربعك'}</button>`:`<p>المرحلة: ${STAGES[r.stage].name}<br>صاحب الغرفة يبدأ السباق.</p>`}
-   ${done?`<p>رقم الغرفة <b dir="ltr">${r.code}</b></p>`:''}<div class="obTwo">${done?'':'<button class="obLess" data-ob="share">أرسل الرقم</button>'}<button class="obLess" data-ob="name">غيّر لقبك</button><button class="obLess" data-ob="out">اطلع</button></div>`}`,!race.on);
-  face(note)
+   ${done?`<p>رقم الغرفة <b dir="ltr">${r.code}</b></p>`:''}<div class="obTwo">${done?'':'<button class="obLess" data-ob="share">أرسل الدعوة</button>'}<button class="obLess" data-ob="name">غيّر لقبك</button><button class="obLess" data-ob="out">اطلع</button></div>`}`,!race.on);
+  face(note);qr()
  }
  function news(d){
   if(stop.signal.aborted)return;
   if(d.t==='room'){const was=race?.room;note='';if(race?.lost){race.lost=false;say('')}if(!race)race={on:false};race.room=d;root.classList.add('race');crewList(d);
    if(race.naming!==undefined&&mineIn(d).nick===race.naming){myNick=race.naming;friends.onNick?.(myNick);delete race.naming;race.away=false}
+   if(race.away==='big'&&was&&d.players.length>was.players.length)race.away=false;
    if(d.phase==='race'&&mineIn(d).on&&race.round!==d.round){race.round=d.round;race.zero=performance.now()-d.since;startRace(d)}
    else if(d.phase!=='race'&&race.on)endRace();
    else if(d.phase==='lobby'&&was&&(was.phase!=='lobby'||was.stage!==d.stage)||!was){load(d.stage);standing()}
@@ -240,8 +246,8 @@ export function openObby(root,{look:wear={},stars=()=>'',muted=null,onMute=null,
   if(d.t==='p'){const f=[...pals.values()].find(f=>f.slot===d.i);f?.track.add(d.d,performance.now());return}
   if(d.t==='quick'){const f=pals.get(d.id);if(f)bubble(f,PHRASES[d.n]);else if(d.id===race?.room.me){say(PHRASES[d.n]);clearTimeout(hud.t);hud.t=setTimeout(()=>say(''),1600)}tone(700,900,.09,'triangle',.06);return}
   if(d.t==='lost'){if(race){race.lost=true;if(race.on)say('نرجّع الاتصال…');else face('نرجّع الاتصال…')}return}
-  if(d.t==='end'){const code=race?.room.code||'';clearPals();typed=code;race=null;PAL.pals();return face(WHY[d.reason]||WHY.net)}
-  note='';face(WHY[d.reason]||WHY.net)
+  if(d.t==='end'){const code=['expired','net'].includes(d.reason)?race?.room.code:'';PAL.pals(null,0,code);return face(WHY[d.reason]||WHY.net)}
+  note='';const box=$('.obCard input[inputmode=numeric]');if(box)box.value='';face(WHY[d.reason]||WHY.net)
  }
  // شخصيات الربع: تنبني مرة لكل لاعب.
  function label(text,color){
@@ -362,6 +368,6 @@ export function openObby(root,{look:wear={},stars=()=>'',muted=null,onMute=null,
  }
  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();cancelAnimationFrame(raf);card('<h2>وقفت الصورة</h2><p>سكّر الصفحة وافتحها مرة ثانية.</p>')},{signal:stop.signal});
  sound();size();menu();raf=requestAnimationFrame(loop);
- return{close(){link?.close();cancelAnimationFrame(raf);stop.abort();clearTimeout(hud.t);ac?.close().catch(()=>{});gl.dispose();gl.forceContextLoss();root.innerHTML='';root.className=''},
+ return{join(code){PAL.pals();join(code)},close(){link?.close();cancelAnimationFrame(raf);stop.abort();clearTimeout(hud.t);ac?.close().catch(()=>{});gl.dispose();gl.forceContextLoss();root.innerHTML='';root.className=''},
   test:{get world(){return w},get race(){return race},get link(){return link},get pals(){return pals},play(n,pilot){load(n);card('');auto=pilot||null},pilot(p){auto=p},get info(){return{dpr,calls:gl.info.render.calls,triangles:gl.info.render.triangles,ms:slow*1000}},feet(){V.set(w.p.x,w.p.y,w.p.z).project(cam);return(1-V.y)/2*root.clientHeight},frame(sec){for(let i=0;i<sec/DT;i++){step(DT);if(i%3===0)draw(DT*3)}}}}
 }

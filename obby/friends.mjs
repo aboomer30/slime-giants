@@ -1,8 +1,8 @@
 // اللعب مع الربع: الاتصال بغرفة السباق ومكان كل لاعب. بدون رسم.
 import {at} from './world.mjs';
 export const COLORS=['#ffd23f','#5ef0bf','#ff9ecb','#8fe3ff'],PHRASES=['يلا!','كفو!','انتظرني','الحقني!','هههه','حظ أوفر','شكراً','باي'];
-export const WHY={missing:'ما لقينا غرفة بهالرقم. تأكد منه.',full:'الغرفة فيها 4 لاعبين، ما فيها مكان.',slow:'جرّبت أرقام واجد. انتظر دقيقة وحاول.',busy:'الغرف كلها مشغولة. جرّب بعد شوي.',rest:'خلص اللعب الجماعي لليوم. يرجع الساعة 3 الفجر، وتقدر تلعب بروحك الحين.',denied:'ما تقدر تدخل هالغرفة.',check:'ما قدرنا نتأكد من حسابك. اضغط «زامن الآن» من «حسابي» وجرّب.',net:'ما ضبط الاتصال. تأكد من النت وجرّب.',removed:'صاحب الغرفة طلّعك منها.',expired:'طوّلت برا الغرفة. ادخل بالرقم مرة ثانية.',badNick:'اللقب من حرفين إلى 12 حرف، بدون أرقام.',taken:'اللقب مستخدم بالغرفة. اختار غيره.'};
-export const digits=v=>String(v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\D/g,'').slice(0,6);
+export const WHY={missing:'ما لقينا غرفة بهالرقم. تأكد منه واكتبه مرة ثانية.',full:'الغرفة فيها 4 لاعبين، ما فيها مكان.',slow:'جرّبت أرقام واجد. انتظر دقيقة وحاول.',busy:'الغرف كلها مشغولة. جرّب بعد شوي.',rest:'خلص اللعب الجماعي لليوم. يرجع الساعة 3 الفجر، وتقدر تلعب بروحك الحين.',denied:'ما تقدر تدخل هالغرفة.',check:'ما قدرنا نتأكد من حسابك. اضغط «زامن الآن» من «حسابي» وجرّب.',net:'ما ضبط الاتصال. تأكد من النت وجرّب.',removed:'صاحب الغرفة طلّعك منها.',expired:'طوّلت برا الغرفة، بس تقدر ترجع لها.',badNick:'اللقب من حرفين إلى 12 حرف، بدون أرقام.',taken:'اللقب مستخدم بالغرفة. اختار غيره.'};
+export const digits=v=>String(v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\D/g,'').slice(0,4);
 export function makeLink({url,hello,heard,Socket=WebSocket}){
  let ws=null,sid='',want=null,off=false,tries=0,beat=0,last=0,again=0,late=0,looking=true;
  const now=()=>performance.now(),put=(t,d)=>{if(ws?.readyState!==1)return false;ws.send(JSON.stringify({t,...d}));return true};

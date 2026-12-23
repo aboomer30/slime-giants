@@ -37,7 +37,7 @@ const live=process.argv.includes('--live-test'),safari=process.env.ENGINE==='web
  try{
   a=await open(390,'#ludo');await a.waitForSelector('#sqLive.ludoRoom .ludoModes');
   await a.click(at('invite'));
-  const link=await a.evaluate(()=>window.inv);assert.match(link,/#square=[A-Z2-9]{10}$/);
+  const link=await a.evaluate(()=>window.inv);assert.match(link,/#square=\d{4}$/);
   d=await open(360,'#'+link.split('#')[1]);
   await d.click(at('code'));await a.click(at('accept'));
   await d.click('#joinLudo');

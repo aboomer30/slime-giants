@@ -307,7 +307,7 @@ async function crewAPI(db,account,d){
  }
  if(action==='accept')return await one('UPDATE bonds SET accepted=1,updated=unixepoch() WHERE a=? AND b=? AND sender=? AND accepted=0 RETURNING a',a,b,to)?reply({ok:true}):error(403);
  if(!await one('SELECT 1 FROM bonds WHERE a=? AND b=? AND accepted=1',a,b))return error(403);
- if(action==='invite'&&typeof d.room==='string'&&/^[A-Z2-9]{10}$/.test(d.room)&&valid(d.game,9)){
+ if(action==='invite'&&typeof d.room==='string'&&/^\d{4}$/.test(d.room)&&valid(d.game,9)){
   await db.prepare(`INSERT INTO invites(sender,target,room,game,deadline) VALUES(?,?,?,?,unixepoch()+600)
    ON CONFLICT(target,sender) DO UPDATE SET room=excluded.room,game=excluded.game,deadline=excluded.deadline`).bind(id,to,d.room,d.game).run();return reply({ok:true})
  }
@@ -455,6 +455,8 @@ async function api(req,db,url,env){
   }
   return error(400);
 }
+// الجهة تستخدم بالذاكرة لحد تخمين الأرقام بس، وما تنحفظ. عنوان IPv6 نجمعه بأول أربع خانات.
+const fromOf=req=>{const ip=req.headers.get('CF-Connecting-IP')||'';return ip.includes(':')?ip.split(':').slice(0,4).join(':'):ip};
 export default {async fetch(req,env){
   const url=new URL(req.url);
   if(!url.pathname.startsWith('/api/'))return env.ASSETS.fetch(req);
@@ -462,15 +464,13 @@ export default {async fetch(req,env){
     if(url.origin!=='https://slime-giants.pages.dev'||req.headers.get('Origin')!==url.origin||
        req.method!=='GET'||req.headers.get('Upgrade')?.toLowerCase()!=='websocket')return error(403);
     const lobby=env.PLAZA.get(env.PLAZA.idFromName('squares-v1'));
-    return lobby.fetch('https://internal/connect',{headers:{Upgrade:'websocket'}});
+    return lobby.fetch('https://internal/connect',{headers:{Upgrade:'websocket','x-from':fromOf(req)}});
   }
   if(url.pathname==='/api/race'){
     if(!/^https:\/\/([a-z0-9-]+\.)?slime-giants\.pages\.dev$/.test(url.origin)||req.headers.get('Origin')!==url.origin||
        req.method!=='GET'||req.headers.get('Upgrade')?.toLowerCase()!=='websocket')return error(403);
     if(!env.RACE)return error(503);
-    // الجهة تستخدم بالذاكرة لحد التخمين بس، وما تنحفظ. عنوان IPv6 نجمعه بأول أربع خانات.
-    const ip=req.headers.get('CF-Connecting-IP')||'',from=ip.includes(':')?ip.split(':').slice(0,4).join(':'):ip;
-    return env.RACE.get(env.RACE.idFromName('race-v1')).fetch('https://internal/connect',{headers:{Upgrade:'websocket','x-from':from}});
+    return env.RACE.get(env.RACE.idFromName('race-v1')).fetch('https://internal/connect',{headers:{Upgrade:'websocket','x-from':fromOf(req)}});
   }
   try{return await api(req,env.GIFTS,url,env)}catch{return error(503)}
 }};
