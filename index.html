@@ -1278,7 +1278,7 @@ const matSvg=th=>`<svg viewBox="0 0 72 72"><circle cx="36" cy="36" r="34" fill="
 /* ---------- الحفظ ---------- */
 const KEY='slime-giants-v1';
 let S=null,cur='hub';
-const fresh=()=>({v:1,coins:120,done:0,pend:null,inv:{g_white:1,a_borax:1,f_shave:1},sl:[],tot:0,ts:0});
+const fresh=()=>({v:1,coins:120,done:0,pend:null,inv:{g_white:1,a_borax:1,f_shave:1},sl:[],tot:0,ts:0,back:1});
 const norm=()=>{S.inv=S.inv||{};S.sl=S.sl||[];S.gems=S.gems||0;S.perk=S.perk||{};S.shop=S.shop||{sh:[],n:3,sign:0,deco:0,q:[],next:0};S.friends=Array.isArray(S.friends)?S.friends:[];S.look=sanLook(S.look);S.own=S.own&&typeof S.own==='object'&&!Array.isArray(S.own)?S.own:{};restoreMaterials()};
 function loadLocal(){try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.v===1)return j}catch(e){}return null}
 let dref=null,writing=false,again=false;
@@ -4727,9 +4727,25 @@ function beastArt(c,x,y,r,i,t=0,gold=false){
 // Follows the player on the maps. 0 to 4 are the old companions, from 5 it is a hatched creature.
 const myPet=()=>S.tr?.bud>=0&&S.tr.cr?.[S.tr.bud]?5+S.tr.bud+(S.tr.cr[S.tr.bud]>1?24:0):worldData().pet;
 
+// مشتريات المحل القديم اللي ما لها استخدام بالمصنع ترجع بسعرها، مرة وحدة لكل حساب قديم. اللي يفتح شي بالمصنع تبقى منه وحدة.
+const facKeeps=new Set(['f_hand','f_snow','c_air','g_glit','g_pearl','g_glow','gl_bfly','gl_moon','gl_flake','gl_pearl','gl_gold']);
+function oldRefund(){
+ if(S.back)return null;let c=0,g=0;
+ for(const [k,n] of Object.entries(S.inv)){const it=hasK(IT,k)&&IT[k],q=num(n,999)-facKeeps.has(k);if(it&&it.cat!=='perk'&&q>0){c+=q*it.p;g+=q*it.gp}}
+ for(let i=3;i<num(S.shop.n,9);i++)c+=50*(i-2);
+ g+=[0,4,12][num(S.shop.sign,2)];return c||g?{c,g}:null
+}
+function takeRefund(){
+ const r=oldRefund();if(!r)return;const st=JSON.parse(JSON.stringify(S));
+ st.back=1;st.coins+=r.c;st.gems+=r.g;st.shop.n=3;st.shop.sign=0;for(const k of Object.keys(st.inv))if(facKeeps.has(k)&&st.inv[k]>0)st.inv[k]=1;else delete st.inv[k];
+ try{persistReward(st)}catch{return flash('حدّث الصفحة وتأكد من مساحة الجهاز')}
+ sound('win');if(cur==='world')worldRender();
+ govShow(`<h2>رجّعنا لك ذهبك!</h2>${treasureArt}<p class="gain" style="font-size:30px">${[r.c&&'🪙 +'+digits(r.c),r.g&&'💎 +'+digits(r.g)].filter(Boolean).join(' &nbsp; ')}</p><button class="hear" data-voice="f-back" aria-label="اسمع">🔊</button><p class="mut">بدل أغراض المحل القديم</p><button class="big" data-close>حلو!</button>`)
+}
 // كل الجوايز اللي تنتظر الطفل الحين. نفس القائمة تسوي نقطة الرئيسية وصف «جاهز» بصفحة هداياي.
 function readyGifts(){
  const T=trData(),now=Date.now(),a=worldData(),out=[],add=(on,act,icon,name)=>on&&out.push([act,icon,name]);
+ add(oldRefund(),'data-tr="back" data-voice="f-back"','🪙','ذهبك رجع');
  add(newGifts().length,'data-tr="gifts"','🎁','هدية');
  add(T.sc.d!==TR.day(now),'data-tr="stamp"','📅','ختم اليوم');
  add(T.fs!==TR.starSlot(now),'data-tr="star"','⭐','نجمة');
@@ -4900,6 +4916,7 @@ document.addEventListener('click',e=>{
  if(k==='open'||k==='tab'){trTab=v;if(v==='pay')loadPanel(AID,true);return k==='open'?islandOpen('treasure'):worldRender()}
  if(k==='order')return show('factory');
  if(k==='take')return takeGift(AID,newGifts().find(g=>g.id===panels.get(AID)?.ask?.id));
+ if(k==='back')return takeRefund();
  if(k==='gifts')return gameInbox();
  if(k==='ask')return askTopup(v==='wish'?v:n);
  if(k==='box')return boxDialog();
@@ -4920,7 +4937,7 @@ document.addEventListener('click',e=>{
  }
  if(k==='buy'){
   const s=TR.slot(now),o=stock(s,now);let got='';
-  if(v==='pack'){const cost=packPrice(o.pack);if(T.mb.s!==s)T.mb={s,b:[]};if(T.mb.b.includes('pack')||packOwned(o.pack)||S.coins<cost)return;S.coins-=cost;T.mb.b.push('pack');give({i:packsSG[o.pack][2]});flash('انفتحت بمصنعك 🥣')}
+  if(v==='pack'){const cost=packPrice(o.pack);if(T.mb.s!==s)T.mb={s,b:[]};if(T.mb.b.includes('pack')||packOwned(o.pack)||S.coins<cost)return;S.coins-=cost;T.mb.b.push('pack');for(const k of Object.keys(packsSG[o.pack][2]))S.inv[k]=1;flash('انفتحت بمصنعك 🥣')}
   else{const key=o[v],it=key&&itemOf(key);if(!it||owns(key))return worldRender();const gem=v==='rare'&&!!it.gp,cost=v==='plain'?cut(it.p):it.gp||it.p;if((gem?S.gems:S.coins)<cost)return flash('ما عندك كفاية');if(gem)S.gems-=cost;else S.coins-=cost;S.own[key]=1;if(T.wish===key)T.wish='';got=key}
   save();coinsUI();sound('win');worldRender();if(got)wearDialog(got,'مبروك عليك!');return
  }

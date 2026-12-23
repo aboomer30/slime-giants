@@ -30,6 +30,24 @@ const HOUR=36e5,at=s=>Date.parse(s+'+03:00');
   await p.click('#worldBack');await p.waitForSelector('#giftDot:visible');await p.click(tr('open-eggs'));await p.waitForSelector('.picks.ready '+tr('star'));
   console.log('star, stamp, egg, companion, road and merchant OK')
  },
+ // أغراض المحل القديم ترجع بسعرها مرة وحدة، واللي يفتح شي بالمصنع يبقى.
+ async refund(){
+  const p=await open();await p.click('[data-isle=quick]:visible');await close(p);
+  // لاعب جديد: أغراض البداية ببلاش، فما لها ثمن يرجع.
+  assert.equal((await S(p)).back,1);await p.click('#tiles [data-tr=open-eggs]');await p.waitForSelector('.picks.ready');assert.equal(await p.locator('[data-tr=back]').count(),0);
+  // حساب قديم: ريحتين ولون ومنشط ذهبي، ومعاهم قمرين (واحد يبقى) وغراء يضوي (يبقى)، ورفّين زيادة ولوحة.
+  await p.evaluate(()=>{const s=__sg.S;delete s.back;s.inv={s_straw:2,d_pink:1,a_gold:1,gl_moon:2,g_glow:1,g_white:0};Object.assign(s.shop,{n:5,sign:1});s.perk={p_drill:1};s.own={'o:ninja':1};s.coins=10;s.gems=1;__sg.show('hub')});
+  const dot=+await p.locator('#giftDot').textContent();await p.click('#tiles [data-tr=open-eggs]');await p.click('.picks.ready [data-tr=back]',{force:true});await p.waitForSelector('#gov.on .gain');
+  const text=await p.locator('#gov .gain').textContent();assert(text.includes('+183')&&text.includes('+9'),text);if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/refund.png'});
+  let s=await S(p);assert.deepEqual([s.coins,s.gems,s.back,s.inv,s.shop.n,s.shop.sign,s.perk.p_drill,s.own['o:ninja']],[193,10,1,{gl_moon:1,g_glow:1},3,0,1,1]);
+  await close(p);assert.equal(await p.locator('[data-tr=back]').count(),0);await p.click('#worldBack');assert.equal(+await p.locator('#giftDot').textContent(),dot-1);
+  // ما ترجع مرة ثانية، لا بعد التحديث ولا بضغطة قديمة، والقمر والمضيء للحين مفتوحين بالمصنع.
+  await p.reload({waitUntil:'domcontentloaded'});await p.waitForSelector('#hub.on');await p.evaluate(()=>{const b=document.createElement('button');b.dataset.tr='back';document.body.append(b);b.click();b.remove()});s=await S(p);assert.deepEqual([s.coins,s.gems],[193,10]);
+  await p.click('#tiles [data-go=factory]');await p.waitForSelector('[data-kind=glow]:not(.lock)');
+  // قائمة «يبقى» هي بالضبط اللي يفتحه المصنع بسعر.
+  const R=await import(require('path').resolve('factory/rules.mjs')),opens=[...R.KINDS.filter(k=>k.p).flatMap(k=>k.adds.length?k.adds:[k.base]),...R.BITS.filter(b=>b.p).map(b=>b.id)].sort(),keeps=eval(fs.readFileSync('index.html','utf8').match(/facKeeps=new Set\((\[.*?\])\)/)[1]).sort();assert.deepEqual(keeps,opens);
+  console.log('old lab items refunded once, unlocks kept, new players get none OK')
+ },
  async family(){
   const p=await open(at('2026-12-22T10:00:00'));await p.click('[data-isle=quick]:visible');await close(p);await set(p,{coins:0,gems:0});
   await p.click('#hub [data-go=closet]:visible');await p.click('#lookTabs [data-lookt=new]');await p.click('[data-clt=out]');await p.locator('[data-wish]:visible').first().click();let s=await S(p);const wish=s.tr.wish;assert(wish);
