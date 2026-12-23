@@ -278,6 +278,7 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
 #hub .brand{font-size:clamp(14px,3.9vw,22px);line-height:1.3}
 #hub .mechip{max-width:34%;overflow:hidden;min-height:44px;border:1px solid #ffffff3d;border-radius:14px;padding:3px 10px 3px 7px}#hub .mechip span{display:grid;text-align:start;line-height:1.25}#hub .mechip small{font-size:12px;font-weight:700;color:#9dffe4}#meName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}#meDot svg{display:block;width:100%;height:100%;fill:#21133f}#meDot{overflow:hidden}
 #hub .coins,#hub .gems,#world .coins,#world .gems{font-size:14px;padding:5px 9px}
+#hub .gems::before,#hub .coins::before{flex:none}@media(max-width:480px){#hub .brand{display:none}#hub .mechip{margin-left:auto;max-width:42%}}@media(max-width:365px){#hub>.bar{gap:6px;padding-inline:9px}#hub #meDot{display:none}}#fresh{flex:none;position:relative;width:38px;height:40px;border-radius:14px;background:var(--dark);border:1px solid #ffffff3d;color:#9dffe4;display:grid;place-items:center;padding:0}#fresh[hidden]{display:none}#fresh::before{content:'';position:absolute;inset:-3px}#fresh svg{width:20px;height:20px}#fresh.new{background:var(--mint);color:#1f0a36;border-color:#fff}#fresh.new::after{content:'';position:absolute;top:-5px;right:-4px;width:13px;height:13px;border-radius:50%;background:#ff4a8c;border:2px solid #fff}#fresh.go svg{animation:freshGo .8s linear infinite}@keyframes freshGo{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){#fresh.go svg{animation:none;opacity:.5}}
 #hub .hero{display:block;background:transparent}#heroCv{display:none}
 #hub .htxt{padding:10px 16px 14px;gap:8px}
 #hFacts,#hDesc{display:none}
@@ -576,9 +577,9 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
 .arcList{display:grid;gap:3px;text-align:center}.arcList>b i{font-style:normal;font-size:13px;background:#e0357f;border-radius:12px;padding:2px 9px;margin-inline-start:5px}
 .arcList>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px 7px;margin:5px 0 10px}
 #pgPanel .arcList button{position:relative;display:grid;align-content:center;gap:1px;min-height:96px;padding:8px 3px;border-radius:19px;color:#241039;background:linear-gradient(140deg,#c9b6ff,#8ed8ff);box-shadow:0 4px #22113d,inset 0 1px #ffffff85;line-height:1.25}
-#pgPanel .arcList button:nth-child(3n+2){background:linear-gradient(140deg,#ffd0e2,#ffb27d)}#pgPanel .arcList button:nth-child(3n){background:linear-gradient(140deg,#baffd9,#f9f08c)}
+#pgPanel .arcList button:nth-child(3n){background:linear-gradient(140deg,#ffd0e2,#ffb27d)}#pgPanel .arcList button:nth-child(3n+1){background:linear-gradient(140deg,#baffd9,#f9f08c)}
 #pgPanel .arcList button b{font-size:clamp(14px,4vw,17px)}#pgPanel .arcList button small{color:#422358;font-size:13px;font-weight:600}#pgPanel .arcList .pgArt{font-size:32px}
-#pgPanel .arcList .today{grid-column:1/-1;order:-1;min-height:92px;outline:3px solid #ffdf6b}.arcList em{position:absolute;top:9px;right:9px;font-style:normal;font-size:13px;font-weight:800;background:#592660;color:#fff;border-radius:12px;padding:4px 10px}
+#pgPanel .arcList button.obbyTile{grid-column:1/-1;order:-2;display:flex;align-items:center;justify-content:center;gap:14px;min-height:104px;background:linear-gradient(180deg,#5fc3f5,#c9f1f5 55%,#fff0cf)}.obbyTile svg{width:132px;flex:none}#pgPanel .arcList .obbyTile span{display:grid;text-align:start}#pgPanel .arcList .obbyTile b{font-size:21px}#pgPanel .arcList .obbyTile em{background:#e0357f;right:auto;left:9px}#pgPanel .arcList .today{grid-column:1/-1;order:-1;min-height:92px;outline:3px solid #ffdf6b}.arcList em{position:absolute;top:9px;right:9px;font-style:normal;font-size:13px;font-weight:800;background:#592660;color:#fff;border-radius:12px;padding:4px 10px}
 #arcade{background:radial-gradient(ellipse at top,#5a37a3,transparent 60%),#190d34;min-height:100dvh}#arcHost{max-width:520px;margin:auto;padding:8px 10px 14px;text-align:center}#arcBox{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:8px}#arcade h2{font-size:clamp(17px,5vw,24px);white-space:nowrap}.arcDigits{padding:10px;font-size:15px;color:#dccbf4;text-decoration:underline}
 .arcOn{overscroll-behavior:none}.arcOn #arcHost{user-select:none;-webkit-user-select:none}.arcCanvas{touch-action:none;display:block;border-radius:20px;-webkit-touch-callout:none}
 .arcHud{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;color:#dccbf4;min-height:34px}.arcScore{font-size:27px;color:#ffe26a;line-height:1}.arcMid{font-size:17px;font-weight:800;color:#fff}
@@ -915,7 +916,7 @@ button[data-phone-guide]{display:block;margin:0 auto;color:#aaeedf;font-size:15p
 
 <section id="world" class="scr"><header class="bar"><button id="worldBack" class="back" data-isle="back">الخريطة</button><h2 id="worldTitle"></h2><button class="gems" data-gems data-tr="open-pay"></button><button class="coins" data-coins data-tr="open-pay"></button></header><div id="worldBody"></div></section>
 <section id="hub" class="scr">
-  <header class="bar"><div class="brand">سلايم العمالقة</div><button class="mechip" data-go="me"><i id="meDot" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.6"/><path d="M3 22Q3 14 12 14T21 22Z"/></svg></i><span><small>حسابي</small><b id="meName"></b></span></button><claude-people></claude-people><claude-share></claude-share><button class="gems" data-gems data-tr="open-pay">0</button><button class="coins" data-coins data-tr="open-pay">0</button></header>
+  <header class="bar"><div class="brand">سلايم العمالقة</div><button class="mechip" data-go="me"><i id="meDot" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.6"/><path d="M3 22Q3 14 12 14T21 22Z"/></svg></i><span><small>حسابي</small><b id="meName"></b></span></button><claude-people></claude-people><claude-share></claude-share><button id="fresh" aria-label="حدّث اللعبة" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.900M20 3v5h-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="gems" data-gems data-tr="open-pay">0</button><button class="coins" data-coins data-tr="open-pay">0</button></header>
   <button id="syncHub" hidden data-sync-now data-sync-status></button>
   <a id="ownerAsks" href="/admin#asks" hidden></a>
 <section class="launchPad" aria-label="الرئيسية">
@@ -1789,7 +1790,7 @@ function routeHub(){
 }
 
 function renderHub(){
- if(!settling)ensureBasics();coinsUI();
+ if(!settling)ensureBasics();coinsUI();lookNewer();
  const info=routeHub();
  $('#meDot').style.background=myCol();$('#meName').textContent=S.name||'';$('#hub .mechip').classList.toggle('boss',isBoss());
  if(!settling)shopTick();
@@ -2979,6 +2980,7 @@ function entry(){
  if(cloudSite&&location.hash==='#cloud'){history.replaceState(null,'',location.pathname);accMode=ACC.list.length?'pick':'new';show('acc');return joinCloud()}
  if(location.hash==='#import'){history.replaceState(null,'',location.pathname);accMode='import';return show('acc')}
  if(!ACC.list.length){accMode='new';return show('acc')}
+ if(afterFresh())return;
  if(ACC.list.length===1&&!ACC.list[0].pin)return openAcc(ACC.list[0].id);
  accMode='pick';show('acc');
 }
@@ -3431,6 +3433,41 @@ function queueSync(id,delay=180){
  clearTimeout(syncTimers.get(id));
  syncTimers.set(id,setTimeout(()=>syncAccount(id),delay))
 }
+/* ---------- تحديث اللعبة من داخلها ---------- */
+// scripts/build.sh يحط رقم النسخة هني وبـversion.txt، والملف ثابت فما يستهلك طلبات الخدمة.
+const VER='dev',freshBtn=$('#fresh');let newer=false,toldNewer=false,newerAt=0;
+async function latest(){
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),8000);
+ try{const r=await fetch('/version.txt',{cache:'no-store',credentials:'omit',signal:ctrl.signal}),v=(await r.text()).trim();if(!r.ok||!/^\d+-\d+$/.test(v))throw Error('version');return v}finally{clearTimeout(timer)}
+}
+function tellNewer(){
+ if(!newer||cur!=='hub'||toldNewer)return;
+ toldNewer=true;flash('نزل تحديث جديد! اضغط الزر الأخضر فوق')
+}
+async function lookNewer(){
+ freshBtn.hidden=!cloudSite;tellNewer();
+ if(!cloudSite||VER==='dev'||newer||document.hidden||Date.now()-newerAt<300000)return;
+ newerAt=Date.now();
+ try{if(await latest()===VER)return;newer=true;freshBtn.classList.add('new');freshBtn.setAttribute('aria-label','نزل تحديث جديد، اضغط عشان تحدّث اللعبة');tellNewer()}catch{}
+}
+freshBtn.onclick=async()=>{
+ if(freshBtn.classList.contains('go'))return;
+ const id=AID;freshBtn.classList.add('go');flash('نحدّث اللعبة…');
+ try{
+  // بدون نت إعادة الفتح تطلع صفحة خطأ، فنتأكد أول.
+  await latest();saveHere();
+  await Promise.race([syncAccount(id),new Promise(r=>setTimeout(r,2500))]);
+  try{sessionStorage.setItem('sg-fresh',JSON.stringify({id,at:Date.now()}))}catch{}
+  history.replaceState(null,'',location.pathname);location.reload()
+ }catch{freshBtn.classList.remove('go');flash('ما قدرنا نحدّث. تأكد من النت وجرّب مرة ثانية')}
+};
+// اللي حدّث وهو داخل حسابه يرجع له بدون ما يختاره من جديد.
+function afterFresh(){
+ let v=null;try{v=JSON.parse(sessionStorage.getItem('sg-fresh')||'null');sessionStorage.removeItem('sg-fresh')}catch{}
+ if(!v||!(Date.now()-v.at<60000)||!accOf(v.id))return false;
+ openAcc(v.id);setTimeout(()=>flash('تم التحديث، هذي آخر نسخة ✓'),500);return true
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cur==='hub'&&AID)lookNewer()});
 function refreshCloud(){
  if(!AID)return;
  const on=!!secretOf(AID);$('#syncHub').hidden=!on;
@@ -4223,7 +4260,11 @@ const TR=(()=>{
   const A=T.arc[id]=T.arc[id]&&typeof T.arc[id]==='object'?T.arc[id]:{},d=day(now);
   const a=act(T,'arcade',now,stars);let c=0,best=false,fresh=false;
   A.n=n0(A.n)+1;
-  if(levels.includes(id)){
+  if(id==='obby'){
+   // تحدي القفز: المراحل مفتوحة كلها، ونجوم كل مرحلة رقم بمكانها. الإعادة تعطي أقل.
+   A.st=(typeof A.st==='string'&&/^[0-3]{0,40}$/.test(A.st)?A.st:'').padEnd(level,'0');fresh=A.st[level-1]==='0';
+   c=fresh?8+stars*4:stars*2;best=stars>+A.st[level-1];if(best)A.st=A.st.slice(0,level-1)+stars+A.st.slice(level);A.b=[...A.st].reduce((n,x)=>n+ +x,0)
+  }else if(levels.includes(id)){
    A.st=typeof A.st==='string'&&/^[1-3]*$/.test(A.st)?A.st:'';fresh=level===A.st.length+1;
    if(fresh){A.st+=stars;c=8+stars*4}else if(level<=A.st.length&&stars>+A.st[level-1])A.st=A.st.slice(0,level-1)+stars+A.st.slice(level);
    A.b=A.st.length
@@ -4825,15 +4866,39 @@ const arcadeGames=[
 let arcadeMod=null,arcadeRun=null,arcadeNow='';
 const arcOf=id=>S&&AID?trData().arc[id]||{}:{};
 const arcLevel=id=>typeof arcOf(id).st==='string'?arcOf(id).st.length+1:1;
+function obbyLook(){
+ const mine=S&&AID,L=mine?S.look:DEF_LOOK,O=OUTS[L.out]||OUTS.hoodie,own=L.out==='hoodie',pet=mine&&S.sl[0]?.c;
+ return{skin:SKINS[L.sk]||SKINS[0],hair:HAIRC[L.hc]||HAIRC[0],head:L.hd,cloth:own?(mine?myCol():ACOLS[0]):O.c,hood:!!O.hood&&(!own||['cat','bear','bunny'].includes(L.hd)),ear:O.ear||'',earc:O.earc||'',pat:O.pat||'',trim:O.trim||'',belly:O.belly||'',cape:O.cape||(L.acc==='cape'?'#ff4fa3':''),
+  long:!!(O.dress||O.robe),helmet:!!O.helmet,spikes:!!O.spikes,mask:!!O.mask,ant:!!O.ant,hat:L.hat||(L.out==='chef'?'chef':''),acc:L.acc,eyes:L.ey,...(/^#[0-9a-f]{6}$/i.test(pet)?{pet}:{})}
+}
+// تحدي القفز: لعبة مجسمة بملفاتها، تتحمّل أول ما تنفتح بس.
+async function obbyOpen(){
+ arcadeStop();arcadeNow='obby';show('arcade');$('#arcade h2').textContent='تحدي القفز';
+ const host=$('#arcHost');host.innerHTML='<div id="arcBox"><p>نجهّز اللعبة…</p></div>';scrollTo(0,0);let mod;
+ try{mod=await import('./obby/obby.mjs')}catch{if(cur==='arcade'&&arcadeNow==='obby'){host.innerHTML='<p>ما تحمّلت اللعبة. تأكد من الاتصال.</p><button class="big" id="arcGo">جرّب مرة ثانية</button>';$('#arcGo').onclick=()=>obbyTry++?location.reload():obbyOpen()}return}
+ if(cur!=='arcade'||arcadeNow!=='obby'||arcadeRun)return;
+ const root=document.createElement('div');document.body.append(root);document.body.classList.add('arcOn');stopGuide();
+ const game=mod.openObby(root,{look:obbyLook(),stars:()=>String(arcOf('obby').st||''),muted:quiet,onMute:v=>{if(v!==quiet)$('#sound').click()},onHome:()=>show('games'),onFinish:obbyEnd});
+ arcadeRun={game,stop(){game.close();root.remove()}}
+}
+let obbyTry=0;
+function obbyEnd(r){
+ if(!S||!AID)return['سوّ حسابك من الرئيسية عشان تكسب جوائز'];
+ const a=TR.arcade(trData(),'obby',{score:r.stars,level:r.stage+1,stars:r.stars},Date.now()),list=give({c:a.c});
+ if(a.p)list.push('+'+digits(a.p)+' نجمة لدرب الجوائز');if(a.egg>=0)list.push('كنز نهاية الأسبوع: '+TR.eggs[a.egg].n);
+ save();coinsUI();return list.length?list:['أخذت كل ذهب ألعاب التحدي لليوم']
+}
+const obbyArt='<svg viewBox="0 0 120 64" aria-hidden="true"><g stroke="#241038" stroke-width="2.500" stroke-linejoin="round"><path d="M76 28V18a13 13 0 0 1 26 0V28" fill="none" stroke="#241038" stroke-width="10"/><path d="M76 28V18a13 13 0 0 1 26 0V28" fill="none" stroke="#5ef0bf" stroke-width="5"/><path d="M66 28H112L103 43H75Z" fill="#e39a5d"/><path d="M64 25H114V31Q110 38 106 32 101 40 96 32 90 37 86 32 80 39 75 32 69 37 64 31Z" fill="#ff7fbe"/><path d="M7 47H52L45 60H14Z" fill="#e39a5d"/><path d="M5 44H54V50Q49 57 45 51 40 58 35 51 29 56 25 51 19 58 14 51 9 56 5 50Z" fill="#ffd23f"/><path d="M27 13 29 4 36 9H42L49 4 51 13Q53 25 39 25 25 25 27 13Z" fill="#5ef0bf"/><path d="M31 25H47L49 37H29Z" fill="#5ef0bf"/><ellipse cx="39" cy="17" rx="8" ry="6" fill="#ffe0c7"/></g><circle cx="36" cy="16.500" r="1.500" fill="#241038"/><circle cx="42" cy="16.500" r="1.500" fill="#241038"/><circle cx="62" cy="17" r="5" fill="#ffd23f" stroke="#241038" stroke-width="2"/></svg>';
 function arcadeList(){
  const today=TR.daily(Date.now()),won=S&&AID&&trData().dc===TR.day(Date.now());
- return `<section class="arcList"><b>ألعاب التحدي <i>جديدة</i></b><div>${arcadeGames.map(([id,art,n,age])=>{const a=arcOf(id),lv=TR.levels.includes(id);return `<button data-arc="${id}" class="${id===today?'today':''}">${id===today?`<em>${won?'تحدي اليوم ✓':'تحدي اليوم 🎁'}</em>`:''}<span class="pgArt">${art}</span><b>${n}</b><small>${lv?'المرحلة '+digits(arcLevel(id)):a.b?'رقمك '+digits(a.b):'عمر '+age}</small></button>`}).join('')}</div></section>`
+ return `<section class="arcList"><b>ألعاب التحدي <i>جديدة</i></b><div><button data-arc="obby" class="obbyTile"><em>جديدة</em>${obbyArt}<span><b>تحدي القفز</b><small>${num(arcOf('obby').b)?'نجومك '+digits(num(arcOf('obby').b))+' من 9':'لعبة مجسمة · 3 مراحل'}</small></span></button>${arcadeGames.map(([id,art,n,age])=>{const a=arcOf(id),lv=TR.levels.includes(id);return `<button data-arc="${id}" class="${id===today?'today':''}">${id===today?`<em>${won?'تحدي اليوم ✓':'تحدي اليوم 🎁'}</em>`:''}<span class="pgArt">${art}</span><b>${n}</b><small>${lv?'المرحلة '+digits(arcLevel(id)):a.b?'رقمك '+digits(a.b):'عمر '+age}</small></button>`}).join('')}</div></section>`
 }
 function champions(id){
  const rows=ACC.list.map(a=>({n:a.name,b:num((a.id===AID?S:loadSave(a.id))?.tr?.arc?.[id]?.b)})).filter(r=>r.b).sort((a,b)=>b.b-a.b).slice(0,5);
  return rows.length>1?`<div class="arcTop"><b>🏠 أبطال البيت</b>${rows.map((r,i)=>`<p>${['🥇','🥈','🥉','4','5'][i]} ${esc(r.n)}<span>${digits(r.b)}</span></p>`).join('')}</div>`:''
 }
 function arcadeOpen(id,level){
+ if(id==='obby')return obbyOpen();
  const g=arcadeGames.find(x=>x[0]===id);if(!g)return;
  arcadeStop();arcadeNow=id;show('arcade');$('#arcade h2').textContent=g[2];
  const lv=TR.levels.includes(id),at=level||arcLevel(id),max=arcLevel(id),today=TR.daily(Date.now())===id&&!(S&&AID&&trData().dc===TR.day(Date.now()));
@@ -6317,7 +6382,7 @@ function boot(d){
 }
 if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data||{});
 setupPhoneGuide();
-window.__sg={get S(){return S},set S(v){S=v},show,startLevel,get LV(){return LV}};
+window.__sg={get S(){return S},set S(v){S=v},show,startLevel,get LV(){return LV},get game(){return arcadeRun?.game}};
 }
 </script>
 </body>

@@ -45,6 +45,9 @@ for(let th=0;th<4;th++){const r=TR.road(th);assert.equal(r.length,30);assert.dee
 {const T=TR.clean(null,0,t0);let c=0,p=0;for(let i=0;i<60;i++){const a=TR.arcade(T,'stack',{score:40+i,stars:3},t0);c+=a.c;p+=a.p}assert(c<=90);assert(p<=60+20,p);assert.equal(TR.arcade(T,'stack',{score:0,stars:0},t0).p,0);
  const U=TR.clean(null,0,t0);assert(TR.arcade(U,'sort',{level:1,score:1,stars:2},t0).c>0);assert.equal(TR.arcade(U,'sort',{level:1,score:1,stars:3},t0).c,0);assert.equal(U.arc.sort.st,'3');const id=TR.daily(t0),lv=TR.levels.includes(id);
  const V=TR.clean(null,0,t0);assert(TR.arcade(V,id,{level:1,score:999,stars:2},t0).bonus);assert(!TR.arcade(V,id,{level:2,score:999,stars:2},t0).bonus)}
+// Jumping challenge: stages open in any order, first finish pays more, replays stay under the same daily limit
+{const T=TR.clean(null,0,t0),go=(level,stars)=>TR.arcade(T,'obby',{level,score:stars,stars},t0);assert.equal(go(3,2).c,16);assert.equal(T.arc.obby.st,'002');assert.equal(go(1,1).c,12);assert.equal(go(1,3).c,6);assert.equal(go(1,2).c,4);assert.equal(T.arc.obby.st,'302');assert.equal(T.arc.obby.b,5);
+ let c=38;for(let i=0;i<40;i++)c+=go(2,3).c;assert.equal(c,90);T.arc.obby.st='9x';go(2,1);assert.equal(T.arc.obby.st,'01');assert(!TR.games.includes('obby'))}
 // Damaged or edited saves never break the page
 for(const bad of [null,[],'x',{eg:'q',in:[{}],cr:[9,-1],bud:99,pu:5,arc:[],sn:'a',late:3},{in:[{k:1,at:1e99}]}])TR.clean(bad,12,t0);
 console.log('calendar, odds, collection, road, weekend, orders, merchant, solo limits OK')

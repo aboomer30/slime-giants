@@ -1,6 +1,7 @@
 // تحدي القفز: الرسم والتحكم. القوانين كلها بـworld.mjs.
 import * as T from './three.module.min.js';
 import {World,STAGES,at,fistAt,FIST,DT,SEA} from './world.mjs';
+import {makeKid} from './kid.mjs';
 const PI=Math.PI,TAU=PI*2,mix=(a,b,k)=>a+(b-a)*k,ease=(r,dt)=>1-Math.exp(-r*dt),turn=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 const LOOK={
  day:{top:'#2f9fe0',mid:'#9be3f2',low:'#fff0cf',sea:['#1c7fd0','#5cc9f7'],base:'#e39a5d',under:'#b56c3d',ice:['#ff7fbe','#fff4f8','#ffd23f','#b79bff'],isle:'#ff7fbe',light:1.5,fill:1.55},
@@ -14,7 +15,7 @@ const ICON={
 };
 const icon=n=>`<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${ICON[n]}</svg>`;
 const CSS=`
-.ob{position:fixed;inset:0;overflow:hidden;background:#2b1247;color:#fff6fb;font:600 17px/1.5 'Baloo Bhaijaan 2',system-ui,sans-serif;direction:rtl;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.ob{position:fixed;inset:0;z-index:15;overflow:hidden;background:#2b1247;color:#fff6fb;font:600 17px/1.5 'Baloo Bhaijaan 2',system-ui,sans-serif;direction:rtl;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .ob *{box-sizing:border-box}.ob canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .ob button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}.ob button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .obTop{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 0;pointer-events:none}
@@ -27,15 +28,16 @@ const CSS=`
 .obHint{left:calc(18px + env(safe-area-inset-left));bottom:calc(24px + env(safe-area-inset-bottom));border:3px dashed #ffffff80;display:grid;place-items:center;text-align:center;font-size:15px;line-height:1.25;padding:10px}
 .obCard{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));overflow:auto;touch-action:pan-y}.obCard.on{display:flex}.obCard>div{width:min(430px,100%);margin:auto;background:#2b1247f0;border-radius:28px;padding:20px;text-align:center}
 .obCard h1,.obCard h2{margin:0;color:#ffd23f;font-weight:800;line-height:1.1;font-size:clamp(34px,9vw,46px)}.obCard h2{font-size:32px}.obCard p{margin:8px 0 14px;font-weight:600;color:#e9daf8}
-.obBig{display:block;width:100%;min-height:58px;border-radius:20px;background:#5ef0bf;color:#1f0a36!important;font-weight:800!important;font-size:21px!important;box-shadow:0 5px 0 #1f9b77;margin-bottom:14px}.obPick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.obPick button,.obLess{min-height:52px;border-radius:16px;background:#47266f;font-weight:700!important;font-size:15px!important;line-height:1.2!important;padding:6px 4px}.obLess{width:100%;font-size:17px!important}
-.obStars{display:flex;justify-content:center;gap:6px;margin:10px 0 2px;color:#5a3a85}.obStars svg{width:58px}.obStars .on{color:#ffd23f}.obStars span{display:block;font-size:13px;color:#e9daf8;font-weight:600;line-height:1.2}
+.obBig{display:block;width:100%;min-height:58px;border-radius:20px;background:#5ef0bf;color:#1f0a36!important;font-weight:800!important;font-size:21px!important;box-shadow:0 5px 0 #1f9b77;margin-bottom:14px}.obPick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.obPick button,.obLess{min-height:52px;border-radius:16px;background:#47266f;font-weight:700!important;font-size:15px!important;line-height:1.2!important;padding:6px 4px}.obPick i{display:block;font-style:normal;color:#ffd23f;font-size:14px;line-height:1}.obLess{width:100%;font-size:17px!important}
+.obGain{white-space:pre-line;background:#47266f;border-radius:16px;padding:7px 10px;color:#ffe37a!important;font-weight:800!important}.obGain[hidden]{display:none}.obStars{display:flex;justify-content:center;gap:6px;margin:10px 0 2px;color:#5a3a85}.obStars svg{width:58px}.obStars .on{color:#ffd23f}.obStars span{display:block;font-size:13px;color:#e9daf8;font-weight:600;line-height:1.2}
 .ob:not(.play) .obJump,.ob:not(.play) .obHint,.ob:not(.play) .obTop,.ob:not(.play) .obWay,.ob:not(.play) .obTip{visibility:hidden}
 @media(max-width:430px){.obTop{gap:6px;padding-inline:10px}.obTop [data-name]{display:none}}
 .obCard.menu>div{margin:auto auto 0}@media(min-aspect-ratio:1/1){.obCard.menu{justify-content:flex-start}.obCard.menu>div{margin:auto 0;width:min(400px,52%)}}
 @media(max-height:500px){.obTip{top:calc(66px + env(safe-area-inset-top))}.obJump{width:98px;height:98px;bottom:16px}.obHint{width:104px;height:104px;bottom:14px}.obStars svg{width:40px}.obCard>div{width:min(560px,100%);padding:14px 18px}}
 @media(prefers-reduced-motion:reduce){.ob *{transition:none!important}}`;
 
-export function openObby(root,{onHome=null,onFinish=null}={}){
+// look من الخزانة، stars نص فيه نجوم كل مرحلة، وonFinish ترجع أسطر الجوائز.
+export function openObby(root,{look:wear={},stars=()=>'',muted=null,onMute=null,onHome=null,onFinish=null}={}){
  if(!document.getElementById('obCss')){const s=document.createElement('style');s.id='obCss';s.textContent=CSS;document.head.append(s)}
  root.className='ob';root.innerHTML=`<canvas aria-label="تحدي القفز"></canvas>
  <div class="obTop"><button class="obIcon" data-ob="home" aria-label="القائمة">${icon('home')}</button><span class="obPill" data-name></span><span class="obGap"></span><span class="obPill"><i></i><span data-coins dir="ltr"></span></span><button class="obIcon" data-ob="again" aria-label="من البداية">${icon('again')}</button><button class="obIcon" data-ob="sound" aria-label="الصوت"></button></div>
@@ -72,17 +74,8 @@ export function openObby(root,{onHome=null,onFinish=null}={}){
 
  // ---------- الشخصية: نفس بطل اللعبة ولبس القطوة ----------
  const kid=new T.Group(),bodyG=new T.Group();scene.add(kid);kid.add(bodyG);
- const mint=toon('#5ef0bf'),deep=toon('#2fc99a'),skin=toon('#ffe0bd'),dark=flat('#241038');
- const legs=[-1,1].map(s=>{const g=new T.Group();g.position.set(s*.13,.27,0);bodyG.add(g);lined(pill,deep,g,0,-.1,0,.085,.085,.085,.02);lined(ball,dark,g,0,-.2,.04,.1,.07,.14,.01);return g});
- lined(pill,mint,bodyG,0,.45,0,.235,.17,.2);mesh(ball,toon('#d9fff0'),bodyG,0,.42,.13,.15,.17,.1);
- const arms=[-1,1].map(s=>{const g=new T.Group();g.position.set(s*.24,.58,0);bodyG.add(g);lined(pill,mint,g,s*.03,-.12,0,.07,.09,.07,.02);lined(ball,skin,g,s*.04,-.27,0,.075,.075,.075,.02);return g});
- const head=new T.Group();head.position.set(0,.98,0);bodyG.add(head);lined(ball,mint,head,0,0,0,.41,.38,.38);
- for(const s of [-1,1]){const e=lined(cone,mint,head,s*.25,.37,-.02,.14,.3,.1,.03);e.rotation.z=-s*.32;const i=mesh(cone,toon('#ff9ecb'),head,s*.25,.36,.045,.075,.18,.05);i.rotation.z=-s*.32}
- mesh(ball,skin,head,0,-.03,.17,.31,.27,.235);
- const eyes=[-1,1].map(s=>{const e=mesh(small,dark,head,s*.115,0,.385,.042,.056,.025);mesh(small,flat('#ffffff'),e,.3,.4,.7,.32,.28,.3);mesh(small,toon('#ff9ab5'),head,s*.2,-.1,.33,.05,.032,.02);return e});
- const grin=mesh(new T.TorusGeometry(.055,.014,6,14,PI),dark,head,0,-.07,.402);grin.rotation.z=PI;
- const tail=new T.Group();tail.position.set(0,.36,-.2);bodyG.add(tail);{const c=new T.CatmullRomCurve3([[0,0,0],[0,.02,-.2],[0,.16,-.34],[0,.38,-.34],[0,.5,-.24]].map(a=>new T.Vector3(...a)));mesh(new T.TubeGeometry(c,18,.055,8),mint,tail);mesh(ball,toon('#d9fff0'),tail,0,.5,-.24,.075)}
- const pet=new T.Group();scene.add(pet);const jelly=lined(ball,toon('#4fe6d2'),pet,0,.2,0,.27,.21,.26,.025);for(const s of [-1,1]){mesh(small,dark,pet,s*.09,.23,.235,.03,.042,.02);mesh(small,toon('#ff9ab5'),pet,s*.15,.17,.215,.03,.02,.015)}
+ const dark=flat('#241038'),{legs,arms,head,eyes,tail,pet:petColor,tick}=makeKid(T,{mesh,lined,toon,flat,paint,steps,ball,small,pill,cone,tube},wear,bodyG);
+ const pet=new T.Group();scene.add(pet);const jelly=lined(ball,toon(petColor),pet,0,.2,0,.27,.21,.26,.025);for(const s of [-1,1]){mesh(small,dark,pet,s*.09,.23,.235,.03,.042,.02);mesh(small,toon('#ff9ab5'),pet,s*.15,.17,.215,.03,.02,.015)}
  {const l=mesh(ball,toon('#99ce61'),pet,.06,.45,0,.1,.035,.055);l.rotation.z=.5;mesh(tube,toon('#5a9b3a'),pet,0,.41,0,.014,.07,.014)}
  const shade=mesh(new T.CircleGeometry(.5,24).rotateX(-PI/2),new T.MeshBasicMaterial({map:blob,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4}),scene),petShade=mesh(shade.geometry,shade.material,scene);
  const ring=mesh(new T.RingGeometry(.42,.5,30).rotateX(-PI/2),new T.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.75,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-5}),scene);
@@ -163,7 +156,7 @@ export function openObby(root,{onHome=null,onFinish=null}={}){
  }
 
  // ---------- أصوات قصيرة ----------
- let ac=null,quiet=false;try{quiet=localStorage.getItem('sg-obby-quiet')==='1'}catch{}
+ let ac=null,quiet=muted??false;if(muted===null)try{quiet=localStorage.getItem('sg-obby-quiet')==='1'}catch{}
  const tone=(f,to,len,type='sine',v=.12,wait=0)=>{if(quiet||!ac)return;const t=ac.currentTime+wait,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,to),t+len);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len+.02)};
  const wake=()=>{try{ac||(ac=new (window.AudioContext||window.webkitAudioContext)());if(ac.state!=='running')ac.resume().catch(()=>{})}catch{}};
  const SFX={jump:()=>tone(300,620,.16,'triangle'),boost:()=>{tone(240,900,.24,'sine',.16);tone(480,1300,.2,'triangle',.07,.04)},land:()=>tone(170,80,.09,'sine',.14),coin:()=>{tone(880,990,.07,'square',.04);tone(1320,1400,.13,'square',.04,.06)},spring:()=>tone(180,760,.32,'triangle',.18),crack:()=>tone(420,240,.1,'square',.03),gone:()=>tone(260,70,.25,'sawtooth',.04),hit:()=>tone(200,90,.18,'square',.07),slam:()=>{const d=Math.hypot(w.p.x-cue.x,w.p.z-cue.z);if(d<14)tone(110,36,.3,'sine',.3*(1-d/16))},squash:()=>tone(160,40,.34,'sawtooth',.12),splash:()=>{tone(500,90,.32,'sine',.16);tone(220,60,.3,'triangle',.1,.06)},check:()=>[523,659,784].forEach((f,i)=>tone(f,f,.16,'triangle',.11,i*.09)),win:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,f,.24,'triangle',.13,i*.11)),back:()=>tone(330,520,.12,'triangle',.07)};
@@ -186,20 +179,22 @@ export function openObby(root,{onHome=null,onFinish=null}={}){
  function hud(){const s=w.got+' / '+w.coins.length;if(s!==shown){shown=s;$('[data-coins]').textContent=s}$('.obWay b').style.width=w.node/(w.path.length-1)*100+'%';if(tipFor!==w.node){tipFor=w.node;clearTimeout(hud.t);say(w.path[w.node].tip||'');if(w.path[w.node].tip)hud.t=setTimeout(()=>say(''),6500)}}
  const sound=()=>{$('[data-ob=sound]').innerHTML=icon(quiet?'off':'on');$('[data-ob=sound]').setAttribute('aria-pressed',String(!quiet))};
  function card(html,home){root.classList.toggle('play',!html);$('.obCard').classList.toggle('menu',!!home||w?.won);lobby=!!home;playing=!html;$('.obCard').classList.toggle('on',!!html);if(html)$('.obCard>div').innerHTML=html}
- function menu(){load(0);card(`<h1>تحدي القفز</h1><p>نط فوق الجزر، ولا تطيح بالسلايم!</p><button class="obBig" data-ob="go0">العب</button><div class="obPick">${STAGES.map((s,i)=>`<button data-ob="go${i}">${i+1}. ${s.name}</button>`).join('')}</div>${onHome?'<button class="obLess" data-ob="leave" style="margin-top:10px">رجوع</button>':''}`,true)}
+ function menu(){load(0);card(`<h1>تحدي القفز</h1><p>نط فوق الجزر، ولا تطيح بالسلايم!</p><button class="obBig" data-ob="go0">العب</button><div class="obPick">${STAGES.map((s,i)=>`<button data-ob="go${i}">${i+1}. ${s.name}${+stars()[i]?`<i aria-label="${stars()[i]} نجوم">${'★'.repeat(+stars()[i])}</i>`:''}</button>`).join('')}</div>${onHome?'<button class="obLess" data-ob="leave" style="margin-top:10px">رجوع للألعاب</button>':''}`,true)}
  function result(){
-  const all=w.got===w.coins.length,clean=!w.falls,s=Math.round(w.clock),end=no===STAGES.length-1;
-  card(`<h2>${end?'خلصت التحدي!':'وصلت!'}</h2><div class="obStars">${[[1,'وصلت'],[all,'كل الذهب'],[clean,'بدون طيحة']].map(([y,t])=>`<div class="${y?'on':''}">${icon('star')}<span>${t}</span></div>`).join('')}</div><p>الذهب ${w.got} من ${w.coins.length} · الوقت ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')} · الطيحات ${w.falls}</p>${end?'':`<button class="obBig" data-ob="go${no+1}">المرحلة الجاية</button>`}<button class="${end?'obBig':'obLess'}" data-ob="go${no}">عيدها</button>${end?'<button class="obLess" data-ob="home">القائمة</button>':''}`);
-  onFinish?.({stage:no,coins:w.got,of:w.coins.length,falls:w.falls,seconds:s})
+  const all=w.got===w.coins.length,clean=!w.falls,s=Math.round(w.clock),end=no===STAGES.length-1,gain=onFinish?.({stage:no,stars:1+all+clean,seconds:s})||[];
+  card(`<h2>${end?'خلصت التحدي!':'وصلت!'}</h2><div class="obStars">${[[1,'وصلت'],[all,'كل الذهب'],[clean,'بدون طيحة']].map(([y,t])=>`<div class="${y?'on':''}">${icon('star')}<span>${t}</span></div>`).join('')}</div><p>الذهب ${w.got} من ${w.coins.length} · الوقت ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')} · الطيحات ${w.falls}</p><p class="obGain"></p>${end?'':`<button class="obBig" data-ob="go${no+1}">المرحلة الجاية</button>`}<button class="${end?'obBig':'obLess'}" data-ob="go${no}">عيدها</button>${end?'<button class="obLess" data-ob="home">القائمة</button>':''}`);
+  const g=$('.obGain');g.textContent=gain.join('\n');g.hidden=!gain.length;
+  // ضغطة «اقفز» الأخيرة ما تضغط زر البطاقة.
+  const c=$('.obCard');c.inert=true;setTimeout(()=>c.inert=false,500)
  }
- on(root,'click',e=>{const b=e.target.closest('[data-ob]');if(!b)return;wake();const a=b.dataset.ob;if(a.startsWith('go')){load(+a[2]);card('')}else if(a==='home')menu();else if(a==='again'){load(no);card('')}else if(a==='leave')onHome?.();else if(a==='sound'){quiet=!quiet;try{localStorage.setItem('sg-obby-quiet',quiet?'1':'0')}catch{}sound()}});
+ on(root,'click',e=>{const b=e.target.closest('[data-ob]');if(!b)return;wake();const a=b.dataset.ob;if(a.startsWith('go')){load(+a[2]);card('')}else if(a==='home')menu();else if(a==='again'){load(no);card('')}else if(a==='leave')onHome?.();else if(a==='sound'){quiet=!quiet;if(onMute)onMute(quiet);else try{localStorage.setItem('sg-obby-quiet',quiet?'1':'0')}catch{}sound()}});
 
  // ---------- الحركة والرسم ----------
  let raf=0,last=0,left=0,time=0,squash=0,boosting=0,wonAt=0,slow=0,frames=0,blink=2,auto=null;
  function heard(e){
   if(e.name==='slam')cue=e;SFX[e.name]?.();
   if(e.name==='land'){squash=Math.min(.32,-e.hard*.018);burst(e.x,e.y+.08,e.z,6,['#ffffff'],{up:1,size:.09,life:.35})}
-  if(e.name==='boost'){boosting=.4;burst(e.x,e.y,e.z,10,['#4fe6d2','#5ef0bf'],{up:.6,size:.12})}
+  if(e.name==='boost'){boosting=.4;burst(e.x,e.y,e.z,10,[petColor,'#ffffff'],{up:.6,size:.12})}
   if(e.name==='coin')burst(e.x,e.y,e.z,9,['#ffd23f','#fff6cf'],{up:3,size:.08});
   if(e.name==='splash')burst(e.x,SEA+.2,e.z,22,look.sea,{up:8,spread:3.4,size:.24,life:.9,g:14});
   if(e.name==='slam'){const d=Math.hypot(w.p.x-e.x,w.p.z-e.z);if(d<12)jolt=.32*(1-d/12);burst(e.x,e.y+.1,e.z,14,['#c99a6b','#8a5533'],{up:3,spread:5,size:.16})}
@@ -235,7 +230,7 @@ export function openObby(root,{onHome=null,onFinish=null}={}){
   const run=Math.min(1,Math.hypot(p.vx,p.vz)/6),air=p.ground<0,won=w.won&&!air;squash*=Math.exp(-dt*11);boosting=Math.max(0,boosting-dt);kid.visible=!p.dead||p.dead>.55;kid.position.set(p.x,p.y,p.z);kid.rotation.y+=turn(kid.rotation.y,won?yaw+PI+(time-wonAt)*.5:lobby?yaw+PI+Math.sin(time*.7)*.35:p.face)*ease(14,dt);
   const st=time*13,wave=lobby?Math.sin(time*7)*.45:0,sw=won?0:run*(air?.25:1);legs.forEach((l,i)=>l.rotation.x=air?(i?.7:-.5):Math.sin(st+i*PI)*sw*.95);arms.forEach((a,i)=>{const s=i?1:-1;a.rotation.x=air||won?0:Math.sin(st+i*PI+PI)*sw*.9;a.rotation.z=mix(a.rotation.z,lobby&&i?2.5+wave:won?s*(2.3+Math.sin(time*9)*.4):air?s*2.1:s*.25,ease(16,dt))});
   bodyG.position.y=won?Math.abs(Math.sin(time*7))*.32:Math.abs(Math.sin(st))*sw*.05;bodyG.rotation.x=won?0:run*(air?.05:.13);const sy=p.dead?.25:(1-squash)*(air?1+Math.min(.13,Math.abs(p.vy)*.011):1+Math.sin(time*3)*.012);bodyG.scale.set(1/Math.sqrt(sy),sy,1/Math.sqrt(sy));tail.rotation.y=Math.sin(time*5)*.35;head.rotation.z=Math.sin(st)*sw*.05;
-  blink-=dt;if(blink<0)blink=2+Math.random()*2.5;eyes.forEach(e=>e.scale.y=blink<.12?.008:.056);
+  blink-=dt;if(blink<0)blink=2+Math.random()*2.5;eyes.forEach(e=>e.scale.y=blink<.12?.008:e.userData.tall);tick(time,run);
   // السلايم رفيقك: يلحقك، ويصير تحتك بنطة السلايم.
   if(boosting>0){petAt.set(p.x,p.y-.32,p.z);pet.scale.set(1.5,.62,1.5)}else{const bx=p.x-Math.sin(p.face)*.35-Math.cos(p.face)*.85,bz=p.z-Math.cos(p.face)*.35+Math.sin(p.face)*.85;W.set(bx,air?p.y+.1:p.y,bz);const under=w.floor(bx,p.y+.4,bz);if(!air&&(under===null||under<p.y-.5))W.set(p.x-Math.sin(p.face)*.3,p.y,p.z-Math.cos(p.face)*.3+.02);petAt.lerp(W,ease(7,dt));const h=Math.abs(Math.sin(time*6))*(.15+run*.25);pet.scale.set(1+h*.12,1-h*.1+.05,1+h*.12);pet.userData.h=h}
   pet.position.copy(petAt);pet.position.y+=boosting>0?0:pet.userData.h||0;pet.rotation.y+=turn(pet.rotation.y,p.face)*ease(8,dt);pet.visible=kid.visible;
@@ -258,6 +253,6 @@ export function openObby(root,{onHome=null,onFinish=null}={}){
  }
  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();cancelAnimationFrame(raf);card('<h2>وقفت الصورة</h2><p>سكّر الصفحة وافتحها مرة ثانية.</p>')},{signal:stop.signal});
  sound();size();menu();raf=requestAnimationFrame(loop);
- return{close(){cancelAnimationFrame(raf);stop.abort();clearTimeout(hud.t);ac?.close().catch(()=>{});gl.dispose();root.innerHTML='';root.className=''},
+ return{close(){cancelAnimationFrame(raf);stop.abort();clearTimeout(hud.t);ac?.close().catch(()=>{});gl.dispose();gl.forceContextLoss();root.innerHTML='';root.className=''},
   test:{get world(){return w},play(n,pilot){load(n);card('');auto=pilot||null},pilot(p){auto=p},get info(){return{dpr,calls:gl.info.render.calls,triangles:gl.info.render.triangles,ms:slow*1000}},feet(){V.set(w.p.x,w.p.y,w.p.z).project(cam);return(1-V.y)/2*root.clientHeight},frame(sec){for(let i=0;i<sec/DT;i++){step(DT);if(i%3===0)draw(DT*3)}}}}
 }
