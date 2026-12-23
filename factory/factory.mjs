@@ -47,9 +47,10 @@ const CSS=`
 .fac .fBig{position:absolute;z-index:10;left:50%;top:32%;transform:translate(-50%,-50%);font-size:52px;font-weight:800;color:#ffd23f;text-shadow:0 4px 0 #1f0a36,0 0 14px #1f0a36;pointer-events:none;white-space:nowrap}
 @keyframes fHop{to{transform:translateY(-7px)}}@keyframes fHint{to{transform:scale(1.07)}}@keyframes fTap{50%{transform:translateY(-12px) scale(1.08)}}@keyframes fSpin{from{transform:rotate(0) translateX(52px) rotate(0)}to{transform:rotate(360deg) translateX(52px) rotate(-360deg)}}
 @media(max-height:620px){.fac .fCust{height:82px}.fac .fTray{min-height:148px;padding-top:7px}.fac .fJar{min-height:64px}.fac .fJar canvas{height:34px}.fac .c .fJar{min-height:98px}.fac .fActs button{height:108px}}
-@media(max-width:350px){.fac .fNav small{font-size:11px}.fac .fGo{width:58px;height:58px}.fac .fActs i{font-size:36px}.fac .fActs button{font-size:15px}.fac .fActs canvas{width:70px;height:66px}}
+@media(max-width:350px){.fac .fNav small{font-size:11px}.fac .fGo{width:52px;height:52px}.fac .fJars{gap:5px}.fac .fTray{padding-inline:8px}.fac .fActs i{font-size:36px}.fac .fActs button{font-size:15px}.fac .fActs canvas{width:70px;height:66px}}
 @media(min-width:700px){.fac .fCust{height:150px;max-width:240px}.fac .fJar{min-height:104px;font-size:17px}.fac .fJar canvas{height:66px}.fac .fJar em{font-size:24px}.fac .c .fJar{min-height:150px}.fac .c .fJar svg{width:84px;height:96px}.fac .fTray{min-height:236px}.fac .fGo{width:96px;height:96px}.fac .fActs button{height:170px;font-size:22px}.fac .fActs i{font-size:64px}.fac .fActs canvas{width:130px;height:110px}.fac .fDots span{width:44px;height:44px;font-size:24px}.fac .fShelf{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}.fac .fShelf canvas{height:80px}.fac .fNav button{height:62px;flex-basis:150px;font-size:28px}.fac .fNav small{font-size:15px}}
 @media(min-aspect-ratio:1/1){.fac .fMix{display:grid!important;grid-template-columns:1.1fr 1fr;grid-template-rows:auto 1fr;min-height:0}.fac .fLine{grid-column:2}.fac .fStage{grid-row:1/3;grid-column:1}.fac .fJars.k{grid-template-columns:repeat(4,minmax(0,1fr))}.fac .fTray:empty{display:flex}.fac .fTray{grid-column:2;border-radius:26px 0 0 0;align-content:center;flex-wrap:wrap}.fac .fLots{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-height:480px){.fac .fTop{padding-block:5px 4px}.fac .fNav button{height:46px;font-size:18px}.fac .fNav small{font-size:11px}.fac .fCust{height:78px}.fac .fTray{min-height:0;padding:6px}.fac .fJars{gap:5px}.fac .fJars.k{grid-template-columns:repeat(6,minmax(0,1fr))}.fac .fJar{min-height:72px;font-size:12px}.fac .fJar canvas{height:36px}.fac .fJar em{font-size:15px}.fac .c .fJar{min-height:110px}.fac .c .fJar svg{width:44px;height:52px}.fac .fGo{width:64px;height:64px}.fac .fActs button{height:120px;font-size:16px}.fac .fActs i{font-size:40px}.fac .fActs canvas{width:80px;height:74px}.fac .fDots span{width:28px;height:28px;font-size:15px}.fac .fLot canvas{height:150px}.fac .fAsk>div{padding:10px;gap:6px}.fac .fAsk canvas{height:90px}}
 @media(prefers-reduced-motion:reduce){.fac *{animation:none!important}}`;
 const OK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>',NO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>';
 const dropSvg=c=>`<svg viewBox="0 0 40 48" aria-hidden="true"><path d="M20 3C30 17 36 24 36 32a16 14 0 0 1-32 0C4 24 10 17 20 3Z" fill="${c}" stroke="#fff" stroke-width="2.500"/><ellipse cx="13" cy="31" rx="3.500" ry="6" fill="#fff" opacity=".6" transform="rotate(20 13 31)"/></svg>`;
@@ -57,7 +58,7 @@ const ROOMS=[['mix','🥣','اخلط'],['mach','⚙️','المكاين'],['book
 // كل نوع له إحساس باللمس: قساوة، وتهدئة، وطول المط.
 const FEEL={jelly:[190,4.500,1.3],stretchy:[55,6,2.600],butter:[95,20,1.2],fluffy:[110,13,1.1],cloud:[100,13,1.2],snow:[120,15,1],crunchy:[150,12,1],clear:[150,7,1.4]};
 
-export function openFactory(root,api){
+export function openFactory(root,api,start='mix'){
  if(!document.getElementById('facCss')){const s=document.createElement('style');s.id='facCss';s.textContent=CSS;document.head.append(s)}
  const el=document.createElement('div');el.className='fac';root.append(el);
  el.innerHTML=`<div class="fTop"><button class="fBack" aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg></button><nav class="fNav" role="tablist">${ROOMS.map(([k,i,n])=>`<button role="tab" data-room="${k}">${i}<small>${n}</small></button>`).join('')}</nav><button class="coins fGold" data-coins data-tr="open-pay"></button></div><div class="fBody" style="display:contents"></div>`;
@@ -306,7 +307,7 @@ export function openFactory(root,api){
  const beat=setInterval(()=>{if(dead||document.hidden)return;if(room==='mix'){if(!busy&&ph!=='done'&&crowd()){line();api.saveHere();if(['color','bits','kind'].includes(ph)&&!$('.fAsk'))hintAgain()}}else if(room==='mach'&&!$('.fAsk')&&!placing){const now=Date.now(),s=f().m.map(m=>stock(f(),m,now)).join();if(s!==tally){tally=s;machines()}}badge()},1000);
  function hintAgain(){if(ph==='color')hintColor()}
  f().k|=KINDS.reduce((a,k,i)=>a|(api.slimes().some(s=>s.t===k.id)?1<<i:0),0);
- show('mix');raf=requestAnimationFrame(frame);
+ show(start);raf=requestAnimationFrame(frame);
  return{close(){dead=true;cancelAnimationFrame(raf);clearInterval(beat);timers.forEach(clearTimeout);el.remove()},
   test:{get ph(){return ph},get R(){return R},get made(){return made},get room(){return room},get spun(){return spun},guests,body:()=>body2,stir:stirBy,get geo(){return geo}}}
 }

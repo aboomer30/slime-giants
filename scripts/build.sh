@@ -1,16 +1,17 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
-mkdir -p dist/guide dist/plaza dist/play dist/obby dist/factory
+mkdir -p dist/guide/say dist/plaza dist/play dist/obby dist/factory
 cp obby/obby.mjs obby/city.mjs obby/kid.mjs obby/world.mjs obby/friends.mjs obby/three.core.min.js obby/three.module.min.js obby/three.LICENSE dist/obby/
 cp play/arcade.mjs dist/play/
 cp factory/factory.mjs factory/rules.mjs dist/factory/
 cp plaza/tables.mjs plaza/mafia.mjs plaza/ludo.mjs plaza/splash.mjs dist/plaza/
 cp guide/*.mp3 dist/guide/
+cp guide/say/*.mp3 dist/guide/say/
 cp docs/stars.png install.html docs/install-iphone.png docs/install-android.png dist/
 cp manifest.webmanifest island-192.png island-512.png qr.js scan.js scan.wasm admin.html _worker.js _headers dist/
 # رقم يتغير مع أي ملف يشوفه اللاعب، عشان اللعبة تعرف إن في نسخة أحدث.
-v=$(cat index.html play/arcade.mjs factory/*.mjs plaza/tables.mjs plaza/mafia.mjs plaza/ludo.mjs plaza/splash.mjs guide/*.mp3 obby/*.mjs obby/three*.js qr.js scan.js scan.wasm | cksum | tr ' ' '-')
+v=$(cat index.html play/arcade.mjs factory/*.mjs plaza/tables.mjs plaza/mafia.mjs plaza/ludo.mjs plaza/splash.mjs guide/*.mp3 guide/say/*.mp3 obby/*.mjs obby/three*.js qr.js scan.js scan.wasm | cksum | tr ' ' '-')
 sed "s/const VER='dev'/const VER='$v'/" index.html > dist/index.html
 grep -q "const VER='$v'" dist/index.html
 echo "$v" > dist/version.txt
