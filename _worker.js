@@ -343,23 +343,40 @@ async function cloudAPI(db,path,data){
   if(path==='panel'||path==='rate')return playerAPI(db,path,account,data);
   if(path==='pair-take'){
     const ticket=await hash('sg-link-v1:'+data.auth);
-    const row=await db.prepare('DELETE FROM device_links WHERE ticket=? AND deadline>unixepoch() RETURNING envelope').bind(ticket).first();
-    return row?reply(row):error(410);
+    const row=await db.prepare('DELETE FROM device_links WHERE ticket=? AND deadline>unixepoch() RETURNING envelope,account').bind(ticket).first();
+    if(!row)return error(410);
+    await db.prepare('DELETE FROM device_numbers WHERE account=?').bind(row.account).run();
+    return reply({envelope:row.envelope});
+  }
+  // The typed number is short, so everyone together gets 12 tries a minute. The device_links row stays the single use.
+  if(path==='pair-number'){
+    if(!await db.prepare(`INSERT INTO number_tries(minute,n) VALUES(unixepoch()/60,1)
+      ON CONFLICT(minute) DO UPDATE SET n=n+1 WHERE n<12 RETURNING n`).first())return error(429);
+    const ticket=await hash('sg-number-v1:'+data.auth);
+    const row=await db.prepare('DELETE FROM device_links WHERE deadline>unixepoch() AND account=(SELECT account FROM device_numbers WHERE ticket=?) RETURNING account').bind(ticket).first();
+    const box=row&&await db.prepare('DELETE FROM device_numbers WHERE account=? AND ticket=? RETURNING envelope').bind(row.account,ticket).first();
+    return box?reply(box):error(410);
   }
   if(path.startsWith('pair-')){
     if(typeof data.link!=='string'||!/^[a-f0-9]{64}$/.test(data.link))return error(400);
     const ticket=await hash('sg-link-v1:'+data.link);
     if(path==='pair-create'){
-      if(!valid(rev,2147483647)||!rev||typeof body!=='string'||body.length!==96||!/^[a-zA-Z0-9+/]+={0,2}$/.test(body))return error(400);
-      await db.prepare('DELETE FROM device_links WHERE deadline<=unixepoch()').run();
+      const sealed=v=>typeof v==='string'&&v.length===96&&/^[a-zA-Z0-9+/]+={0,2}$/.test(v),short=data.number;
+      if(!valid(rev,2147483647)||!rev||!sealed(body)||short!==undefined&&(!sealed(short?.body)||typeof short.link!=='string'||!/^[a-f0-9]{64}$/.test(short.link)))return error(400);
+      await db.batch([db.prepare('DELETE FROM device_links WHERE deadline<=unixepoch()'),
+        db.prepare('DELETE FROM device_numbers WHERE account=? OR account NOT IN(SELECT account FROM device_links)').bind(account),
+        db.prepare('DELETE FROM number_tries WHERE minute<unixepoch()/60')]);
       const row=await db.prepare(`INSERT INTO device_links(account,ticket,envelope,deadline)
-        SELECT account,?,?,unixepoch()+120 FROM game_saves WHERE account=? AND revision=?
+        SELECT account,?,?,unixepoch()+300 FROM game_saves WHERE account=? AND revision=?
         ON CONFLICT(account) DO UPDATE SET ticket=excluded.ticket,envelope=excluded.envelope,deadline=excluded.deadline
         RETURNING deadline`).bind(ticket,body,account,rev).first();
-      return row?reply({ttl:120}):error(409);
+      if(!row)return error(409);
+      const number=short&&await db.prepare('INSERT OR IGNORE INTO device_numbers(account,ticket,envelope) SELECT account,?,? FROM device_links WHERE account=? AND ticket=? RETURNING account')
+        .bind(await hash('sg-number-v1:'+short.link),short.body,account,ticket).first();
+      return reply({ttl:300,number:!!number});
     }
     if(path==='pair-cancel'){
-      await db.prepare('DELETE FROM device_links WHERE account=? AND ticket=?').bind(account,ticket).run();
+      if(await db.prepare('DELETE FROM device_links WHERE account=? AND ticket=? RETURNING account').bind(account,ticket).first())await db.prepare('DELETE FROM device_numbers WHERE account=?').bind(account).run();
       return reply({ok:true})
     }
     if(path==='pair-status'){

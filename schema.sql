@@ -108,3 +108,5 @@ CREATE TABLE IF NOT EXISTS founder(
 );
 -- SG-28. The in-game nickname, for the founder's page only. The game sends it after telling the player so.
 CREATE TABLE IF NOT EXISTS names(account TEXT PRIMARY KEY REFERENCES game_saves(account) ON DELETE CASCADE, name TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS device_numbers(account TEXT PRIMARY KEY REFERENCES game_saves(account) ON DELETE CASCADE, ticket TEXT NOT NULL UNIQUE, envelope TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS number_tries(minute INTEGER PRIMARY KEY, n INTEGER NOT NULL);

@@ -6,11 +6,11 @@ const folds=p=>p.evaluate(()=>document.querySelectorAll('.meFold').forEach(d=>d.
 (async()=>{
  const db=new DatabaseSync(':memory:');db.exec(fs.readFileSync('schema.sql','utf8'));
  const worker=(await import('data:text/javascript;base64,'+fs.readFileSync('_worker.js').toString('base64'))).default;
- const prepare=(q,args=[])=>({bind:(...v)=>prepare(q,v),first:()=>db.prepare(q).get(...args),run:()=>db.prepare(q).run(...args),all:()=>({results:db.prepare(q).all(...args)})});const env={GIFTS:{prepare}};
+ const prepare=(q,args=[])=>({bind:(...v)=>prepare(q,v),first:()=>db.prepare(q).get(...args),run:()=>db.prepare(q).run(...args),all:()=>({results:db.prepare(q).all(...args)})});const env={GIFTS:{prepare,batch:async a=>a.map(q=>q.run())}};
  const browser=await (process.env.ENGINE==='webkit'?webkit:chromium).launch(),errors=[];
  let account,privateCode;
- async function page(width,initial=url){
-  const p=await browser.newPage({viewport:{width,height:850},deviceScaleFactor:2,hasTouch:true});
+ async function page(width,initial=url,on=browser){
+  const p=await on.newPage({viewport:{width,height:850},deviceScaleFactor:2,hasTouch:true});
   p.setDefaultTimeout(15000);
   p.on('pageerror',e=>errors.push(e.name));
   p.on('request',r=>{
@@ -22,7 +22,8 @@ const folds=p=>p.evaluate(()=>document.querySelectorAll('.meFold').forEach(d=>d.
   if(!live)await p.route('**/*',async r=>{
    const req=r.request(),u=req.url().split('#')[0];
    if(u===url)return r.fulfill({path:'index.html',contentType:'text/html'});
-   if(u===url+'qr.js')return r.fulfill({path:'qr.js',contentType:'text/javascript'});
+   if(u===url+'qr.js'||u===url+'scan.js')return r.fulfill({path:u.slice(url.length),contentType:'text/javascript'});
+   if(u===url+'scan.wasm')return r.fulfill({path:'scan.wasm',contentType:'application/wasm'});
    if(!u.includes('/api/cloud/'))return r.abort();
    const post=req.postData(),res=await worker.fetch(new Request(u,{method:'POST',headers:{'Content-Type':'application/json',Origin:url.slice(0,-1),'Content-Length':String(post.length)},body:post}),env);
    return r.fulfill({status:res.status,contentType:'application/json',body:await res.text()})
@@ -37,6 +38,13 @@ const folds=p=>p.evaluate(()=>document.querySelectorAll('.meFold').forEach(d=>d.
   const result=jsQR(new Uint8ClampedArray(shot.data),shot.width,shot.height);
   assert.ok(result&&result.data.startsWith(url+'#pair=')&&!result.data.includes(privateCode),'invalid QR');
   return result.data
+ }
+ // A fake camera that films the other device's screen.
+ function film(shot){
+  const png=PNG.sync.read(shot),W=1280,H=960,y=Buffer.alloc(W*H,70),c=Buffer.alloc(W*H/2,128),k=560/png.width,ox=390,oy=180;
+  for(let j=0;j<560;j++)for(let i=0;i<560;i++){const q=(Math.floor(j/k)*png.width+Math.floor(i/k))*4;y[(oy+j)*W+ox+i]=Math.round(16+.859*(.299*png.data[q]+.587*png.data[q+1]+.114*png.data[q+2]))}
+  const f=require('path').join(require('os').tmpdir(),'sg-film-'+process.pid+'.y4m'),frame=Buffer.concat([Buffer.from('FRAME\n'),y,c]);
+  fs.writeFileSync(f,Buffer.concat([Buffer.from(`YUV4MPEG2 W${W} H${H} F10:1 Ip A1:1 C420\n`),...Array(4).fill(frame)]));return f
  }
  const blocked=async u=>{
   const p=await page(820,u);
@@ -71,6 +79,28 @@ const folds=p=>p.evaluate(()=>document.querySelectorAll('.meFold').forEach(d=>d.
   await d.click('#worldBack');await d.click('#hub [data-isle=town]');await d.click('[data-gate=home]');await d.click('[data-isle=furn-1]');await d.click('#worldBack');await d.click('.mechip');await ready(d);
   await d.click('#meEdit');await d.fill('#edName','QR-second');await d.click('#edSave');await ready(d);
   await a.click('#gov [data-close]');await folds(a);await a.click('#me [data-sync-now]');await a.waitForFunction(()=>__sg.S.name==='QR-second');
+  if(!live){
+   const offer=async()=>{if(await a.isVisible('#gov [data-close]'))await a.click('#gov [data-close]');await ready(a);await folds(a);await a.click('#manageCloud');await a.click('#showPair');await a.waitForSelector('#pairArt canvas');return (await a.innerText('#pairNumber')).replace(/\D/g,'')};
+   const join=async p=>{await p.click('#haveAcc summary');await p.click('[data-join-cloud]');await p.waitForSelector('#joinNumber')};
+   const enter=async(p,v)=>{await p.fill('#joinNumber',v);await p.click('#joinGo')},tries=()=>db.exec('DELETE FROM number_tries');
+   const n=await offer();assert.match(n,/^\d{8}$/);assert(!JSON.stringify([db.prepare('SELECT * FROM device_numbers').all(),db.prepare('SELECT * FROM device_links').all()]).includes(n));
+   const e=await page(320);await join(e);await enter(e,'123');await e.waitForSelector('#cloudError:has-text("٨ خانات")');
+   await enter(e,String((+n+1)%1e8).padStart(8,'0'));await e.waitForSelector('#pairResult:has-text("الرقم غلط")');assert.equal(await e.evaluate(()=>window.__sg.S===null),true);
+   await e.click('#pairRetry');await e.fill('#joinNumber',n.replace(/\d/g,x=>'٠١٢٣٤٥٦٧٨٩'[x]));assert.equal(await e.inputValue('#joinNumber'),n.slice(0,4)+' '+n.slice(4));await e.click('#joinGo');await ready(e);
+   assert.equal(await e.evaluate(()=>__sg.S.done),29);assert.equal(db.prepare('SELECT count(*) n FROM device_numbers').get().n,0);
+   const again=await page(320);await join(again);await enter(again,n);await again.waitForSelector('#pairResult:has-text("الرقم غلط")');
+   tries();for(let i=0;i<12;i++)assert.equal((await worker.fetch(new Request(url+'api/cloud/pair-number',{method:'POST',headers:{'Content-Type':'application/json',Origin:url.slice(0,-1),'Content-Length':'75'},body:JSON.stringify({auth:'0'.repeat(63)+i%10})}),env)).status,410);
+   const good=await offer();await again.click('#pairRetry');await enter(again,good);await again.waitForSelector('#pairResult:has-text("محاولات واجد")');tries();
+   await again.click('#pairRetry');await enter(again,good);await ready(again);await e.context().close();await again.context().close();
+   const closed=await offer();await a.click('#gov [data-close]');await a.waitForTimeout(300);assert.equal(db.prepare('SELECT count(*) n FROM device_numbers').get().n,0);
+   const late=await page(320);await join(late);await enter(late,closed);await late.waitForSelector('#pairResult:has-text("الرقم غلط")');console.log('8-digit number: Arabic digits, one use, wrong, limited and dismissed');
+   tries();await offer();const shot=await a.locator('#pairArt canvas').screenshot();
+   await late.click('#pairRetry');await late.click('#joinMore summary');await late.setInputFiles('#scanFile',{name:'photo.png',mimeType:'image/png',buffer:shot});await ready(late);await late.context().close();console.log('photo of the barcode read');
+   await offer();const reel=film(await a.locator('#pairArt canvas').screenshot());
+   const cam=await chromium.launch({args:['--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream','--use-file-for-fake-video-capture='+reel]});
+   try{const f=await page(320,url,cam);await join(f);await f.click('#scanGo');await ready(f);assert.equal(await f.evaluate(()=>__sg.S.done),29);assert.equal(await f.locator('video').count(),0);console.log('live camera scan joined')}finally{await cam.close();fs.unlinkSync(reel)}
+   const none=await page(820);await join(none);await none.click('#scanGo');await none.waitForSelector('#scanNote:has-text("الكاميرا ما فتحت")');assert(await none.isVisible('#scanPhoto')&&await none.isVisible('#joinNumber')&&await none.isHidden('#scanBox'));await none.context().close();console.log('refused camera leaves the number and photo')
+  }
   assert.deepEqual(errors,[]);assert.equal(await a.evaluate(()=>__sg.S.isle.decor),1);console.log('weekly board read, pet and album restored, furniture change synced back')
  }finally{
   try{

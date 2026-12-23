@@ -29,7 +29,7 @@ const folds=p=>p.evaluate(()=>document.querySelectorAll('.meFold').forEach(d=>d.
  await edit(a,'test-qa');await a.click('#linkCloud');assert.equal(await a.inputValue('#regName'),'test-qa');await a.click('#createCloud');await ready(a);
  await a.click('#showKey');key=await a.inputValue('#recovery');assert.equal(key.length,39);await a.click('#gov [data-close]');
 
- await d.click('#haveAcc summary');await d.click('[data-join-cloud]');await d.fill('#vaultCode',key);await d.click('#fetchCloud');await ready(d);
+ await d.click('#haveAcc summary');await d.click('[data-join-cloud]');await d.click('#joinMore summary');await d.fill('#vaultCode',key);await d.click('#fetchCloud');await ready(d);
  const state=async p=>p.evaluate(()=>__sg.S);
  assert.equal((await state(d)).done,37);assert.equal((await state(d)).gems,17);assert.ok((await state(d)).own['o:ninja']);assert.ok((await state(d)).perk.p_drill);
  console.log('cloud create + login two contexts OK');
