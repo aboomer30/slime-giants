@@ -57,7 +57,7 @@ const {chromium}=require('playwright'),{DatabaseSync}=require('node:sqlite'),fs=
   await a.click('#sqBack');await a.click('#sqBack');await a.waitForSelector('#hub.on');if(process.env.SHOTS)await a.waitForSelector('#gtoast.show',{state:'detached'});await shot(a,'hub');
   await a.click('.fastLane [data-isle=town]');await shot(a,'town');await a.click('[data-isle=expand]');await a.click('[data-gate=home]');await a.click('[data-isle=furn-0]');await a.click('[data-isle=place-0]');
   await a.locator('#scene').tap({position:{x:95,y:140}});await a.waitForFunction(()=>__sg.S.isle.layout?.[0]>0);
-  await a.click('#worldBack');await a.click('#hubMore>summary');await a.click('#seasonBadge');
+  await a.click('#worldBack');await a.click('#hub [data-isle=town]');await a.click('#world [data-isle=season]');
   for(let i=0;i<5;i++)await a.click('[data-isle=find-'+i+']');
   const before=await a.evaluate(()=>__sg.S.gems);await a.click('[data-isle=seasonGift]');assert.equal(await a.evaluate(()=>__sg.S.gems),before+1);
   assert(await a.isDisabled('[data-isle=seasonGift]'));await a.click('#worldBack');

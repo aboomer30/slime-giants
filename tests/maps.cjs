@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),fs=require('fs'),assert=require('assert/s
 try{
  await p.route('http://127.0.0.1:8931/',r=>r.fulfill({contentType:'text/html',body:fs.readFileSync('index.html','utf8').replace('window.__sg={','window.__sg={bfs,gwalk,hasTask,unlockNext,sightRange,draw,')}));
  await p.goto('http://127.0.0.1:8931/',{waitUntil:'domcontentloaded'});
- await p.fill('#accName','test');await p.click('#accMake');await p.click('#avSave');
+ await p.click('#nameAcc summary');await p.fill('#accName','test');await p.click('#accMake');await p.click('#avSave');
  const summary=await p.evaluate(()=>{
  const sg=__sg,out={tested:0,locked:0,gates:0,errors:[]};
  for(const mode of ['solo','vs'])for(let i=1;i<=200;i++){

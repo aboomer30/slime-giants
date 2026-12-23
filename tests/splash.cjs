@@ -52,7 +52,7 @@ const live=process.argv.includes('--live-test'),base='https://slime-giants.pages
   await p.goto(base+'#colors');await p.reload();await p.waitForSelector('.botMenu');assert.equal(await p.getAttribute(level(0),'aria-pressed'),'true');
   await p.close();
   if(live){
-   const a=await open(390,'');await a.click('[data-isle=quick]');await a.click('#hubMore>summary');await a.click('#hub .sqLaunch');
+   const a=await open(390,'');await a.click('[data-isle=quick]');await a.click('#hub [data-club=open]');await a.click('#world [data-go=plaza]');
    await a.click('[data-sq=createForm]');await a.selectOption('#sqMode','private');await a.click('[data-sq=create]');
    await a.click('[data-sq=invite]');const hash=await a.evaluate(()=>window.inv.split('#')[1]);
    const b=await open(820,'#'+hash);await b.click('[data-isle=quick]');await b.click('[data-sq=code]');

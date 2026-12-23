@@ -45,7 +45,7 @@ const live=process.argv[2]==='--live-test',url='https://slime-giants.pages.dev/'
  };
  try{
   const a=await page(390);
-  await a.fill('#accName','QR-test');await a.click('#accMake');await a.click('#avSave');
+  await a.click('#nameAcc summary');await a.fill('#accName','QR-test');await a.click('#accMake');await a.click('#avSave');
   await a.evaluate(()=>Object.assign(__sg.S,{done:29,pend:{L:28,ready:true},materials:[{L:29,ready:false}],coins:9876,gems:54,isle:{pet:1,pets:2,bought:3,decor:3,display:1,album:1,xp:8},own:{'a:aurora':1},perk:{p_shoes:1}}));
   await a.click('#meEdit');await a.click('#edSave');await a.click('#linkCloud');await a.click('#createCloud');await ready(a);
   privateCode=await a.evaluate(()=>localStorage.getItem('sg-vault-1:main'));
@@ -65,9 +65,9 @@ const live=process.argv[2]==='--live-test',url='https://slime-giants.pages.dev/'
   assert.equal(await d.evaluate(()=>__sg.S.done),29);
   assert.deepEqual(await d.evaluate(()=>[__sg.S.pend,...__sg.S.materials]),[{L:28,ready:true},{L:29,ready:false}]);
   console.log('automatic pairing, balances, inventory, reload, replay protection verified');
-  await d.waitForSelector('#hub.on');await d.click('#hubMore>summary');await d.click('#hub [data-isle=week]');
+  await d.waitForSelector('#hub.on');await d.click('#hub [data-isle=week]');
   await d.waitForFunction(()=>/منو بيكون|نجم/.test(document.querySelector('#weekList')?.innerText||''));
-  await d.click('#worldBack');await d.click('#hub [data-isle=home]');await d.click('[data-isle=furn-1]');await d.click('#worldBack');await d.click('.mechip');await ready(d);
+  await d.click('#worldBack');await d.click('#hub [data-isle=town]');await d.click('[data-gate=home]');await d.click('[data-isle=furn-1]');await d.click('#worldBack');await d.click('.mechip');await ready(d);
   await d.click('#meEdit');await d.fill('#edName','QR-second');await d.click('#edSave');await ready(d);
   await a.click('#gov [data-close]');await a.click('#me [data-sync-now]');await a.waitForFunction(()=>__sg.S.name==='QR-second');
   assert.deepEqual(errors,[]);assert.equal(await a.evaluate(()=>__sg.S.isle.decor),1);console.log('weekly board read, pet and album restored, furniture change synced back')

@@ -23,12 +23,12 @@ const live=process.argv[2]==='--live-test',url='https://slime-giants.pages.dev/'
  let a,d,key;
  try{
  a=await page(390);d=await page(820);
- await a.fill('#accName','test-qa');await a.click('#accMake');await a.click('#avSave');
+ await a.click('#nameAcc summary');await a.fill('#accName','test-qa');await a.click('#accMake');await a.click('#avSave');
  await a.evaluate(()=>{Object.assign(__sg.S,{gems:17,done:37,tot:50,coins:1234,own:{'o:ninja':1},perk:{p_drill:1}})});
  await edit(a,'test-qa');await a.click('#linkCloud');await a.click('#createCloud');await ready(a);
  await a.click('#showKey');key=await a.inputValue('#recovery');assert.equal(key.length,39);await a.click('#gov [data-close]');
 
- await d.click('[data-join-cloud]');await d.fill('#vaultCode',key);await d.click('#fetchCloud');await ready(d);
+ await d.click('#haveAcc summary');await d.click('[data-join-cloud]');await d.fill('#vaultCode',key);await d.click('#fetchCloud');await ready(d);
  const state=async p=>p.evaluate(()=>__sg.S);
  assert.equal((await state(d)).done,37);assert.equal((await state(d)).gems,17);assert.ok((await state(d)).own['o:ninja']);assert.ok((await state(d)).perk.p_drill);
  console.log('cloud create + login two contexts OK');

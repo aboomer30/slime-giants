@@ -29,7 +29,7 @@ const url='https://slime-giants.pages.dev/',live=process.argv.includes('--live-t
  });
  const count=n=>p.waitForFunction(v=>window.voices.length>=v,n);
  try{
-  await p.goto(url);await p.click('[data-isle=quick]');await p.click('#hubMore>summary');await p.click('#dock [data-isle=guide]');
+  await p.goto(url);await p.click('[data-isle=quick]');await p.click('#dock [data-isle=guide]');
   await p.click('#worldBody [data-guide-sample]');await count(1);
   await p.click('#worldBody [data-guide-toggle]');assert.equal(await p.isDisabled('#worldBody [data-guide-sample]'),true);
   assert.equal(await p.evaluate(()=>clips.size),0);

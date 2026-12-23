@@ -40,12 +40,12 @@ const url='https://slime-giants.pages.dev/',live=process.argv.includes('--live-t
  try{
  const a=await page();
  const digest=sha('testreceipt');
- await a.fill('#accName','QA-player');await a.fill('#accPin','١٢٣٤');await a.click('#accMake');await a.click('#avSave');
+ await a.click('#nameAcc summary');await a.fill('#accName','QA-player');await a.fill('#accPin','١٢٣٤');await a.click('#accMake');await a.click('#avSave');
  await a.evaluate(d=>{__sg.S.done=26;__sg.S.coins=321;__sg.S.gems=9;__sg.S.received=[d]},digest);
  await a.click('#meEdit');await a.click('#edSave');await a.reload({waitUntil:'domcontentloaded'});
- await a.goto(url+'#find='+digest);await a.click('#giftHits button');await a.fill('#accPinIn','1234');await a.click('#accPinGo');await a.waitForSelector('#meMove');
+ await a.goto(url+'#find='+digest);await a.click('#giftHits button');await a.fill('#accPinIn','1234');await a.waitForSelector('#meMove');
  assert.equal(await a.evaluate(()=>__sg.S.gems),9);
- await a.click('#meSwitch');await a.click('[data-easy]');await a.fill('#easyName','qa-player');await a.press('#easyName','Enter');await a.fill('#accPinIn','١٢٣٤');await a.click('#accPinGo');await a.click('#hub .mechip');
+ await a.click('#meSwitch');await a.click('#haveAcc summary');await a.click('[data-easy]');await a.fill('#easyName','qa-player');await a.press('#easyName','Enter');await a.fill('#accPinIn','١٢٣٤');await a.click('#hub .mechip');
  console.log('receipt lookup and username with Arabic or Latin four-digit PIN OK');
  await a.click('#linkCloud');await a.click('#createCloud');await a.waitForSelector('#portalPanel bdi');await a.click('#gov [data-close]');
  const player=await a.innerText('#portalPanel bdi');
@@ -67,7 +67,7 @@ const url='https://slime-giants.pages.dev/',live=process.argv.includes('--live-t
   await a.fill('#eventCode','sgtest');await a.click('[data-isle=code]');await a.waitForSelector('#giftList button');await a.click('#giftList button');
   await a.waitForFunction(()=>__sg.S.coins===356&&!__sg.S._sync.dirty);await a.click('#gov [data-close]');
   await owner.click('#eventRows article button:has-text("إيقاف")');await owner.waitForSelector('#eventRows article:has-text("موقوفة")');
-  await a.click('#portalPanel summary');await a.click('[data-isle=metrics]');await a.click('#me [data-go=hub]');await a.click('#hubMore>summary');await a.click('#hub [data-isle=week]');await a.click('[data-isle=race]');await a.click('#ov [data-a=start]');await a.waitForFunction(()=>__sg.LV.ticket&&!__sg.LV.paused);
+  await a.click('#portalPanel summary');await a.click('[data-isle=metrics]');await a.click('#me [data-go=hub]');await a.click('#hub [data-isle=week]');await a.click('[data-isle=race]');await a.click('#ov [data-a=start]');await a.waitForFunction(()=>__sg.LV.ticket&&!__sg.LV.paused);
   db.exec('UPDATE island_race SET start_ms=start_ms-8000');
   await a.evaluate(()=>{const l=__sg.LV;l.gs=[];l.key=null;l.sp.forEach(s=>s.s=2);l.p.x=l.m.ex[0]+.5;l.p.y=l.m.ex[1]+.5});
   await a.waitForSelector('#raceStatus:has-text("أفضل وقت")');await a.click('#ov [data-a=hub]');await a.click('#hub [data-isle=week]');await a.waitForSelector('#weekList:has-text("ترتيبك")');await a.click('#worldBack');
@@ -84,10 +84,10 @@ const url='https://slime-giants.pages.dev/',live=process.argv.includes('--live-t
   assert(!(await a.isChecked('#parentVoice'))&&await a.isChecked('#parentChat'));
   console.log('Parental voice off and text allowed, persisted on verified re-entry OK');
   await a.click('#gov [data-close]');
-  await a.click('#meSwitch');await a.click('[data-easy]');await a.fill('#easyName','QA@example.invalid');await a.press('#easyName','Enter');await a.fill('#accPinIn','١٢٣٤');await a.click('#accPinGo');await a.click('#hub .mechip');await a.waitForSelector('#meMove');
+  await a.click('#meSwitch');await a.click('#haveAcc summary');await a.click('[data-easy]');await a.fill('#easyName','QA@example.invalid');await a.press('#easyName','Enter');await a.fill('#accPinIn','١٢٣٤');await a.click('#hub .mechip');await a.waitForSelector('#meMove');
   assert.equal(await a.evaluate(()=>JSON.stringify(localStorage).includes('@example.invalid')),false);
   console.log('verified local email and 4 digits OK');
-  const d=await page(false,810);await d.click('[data-parent-login]');await fill(d);await d.click('#resetMail');await d.waitForSelector('#mailMsg:has-text("راجع")');await d.click('#signParent');await d.waitForSelector('#meMove');assert.equal(await d.evaluate(()=>__sg.S.coins),356);
+  const d=await page(false,810);await d.click('#haveAcc summary');await d.click('[data-parent-login]');await fill(d);await d.click('#resetMail');await d.waitForSelector('#mailMsg:has-text("راجع")');await d.click('#signParent');await d.waitForSelector('#meMove');assert.equal(await d.evaluate(()=>__sg.S.coins),356);
   assert.deepEqual(sent,['VERIFY_EMAIL','PASSWORD_RESET']);console.log('simulated verification, password reset request and recovery on a fresh browser OK')
  }
  assert.deepEqual(errors,[])
