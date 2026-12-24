@@ -78,8 +78,10 @@ export class Race{
    if(c.out.includes(device)||g.some(x=>avoid.has(x.v.ref)))return fail('denied');if(g.length>=MAX)return fail('full');
    // لعبة قديمة ما تعرف مراحل الأطفال: ترجع الغرفة لمرحلة جاهزة، وبنص السباق ينتظر.
    if(c.map&&!d.maps){if(c.phase==='race')return fail('busy');c.map=''}
+   // ولا تعرف سلايم الربع: ترجع الغرفة لاختيار اللعبة.
+   if(c.game==='slime'&&!d.pour){if(!making&&c.phase==='race')return fail('busy');c.game='';c.phase='lobby'}
    if(making){room=this.numbers.take(n=>this.rooms.has(n));this.rooms.set(room,c)}
-   Object.assign(v,{room,ref,device,sid:crypto.randomUUID(),look:cleanLook(d.look),...(kin?{face:party.cleanFace(d.face),kin:true}:{}),maps:!!d.maps,slot:[0,1,2,3].find(i=>!g.some(x=>x.v.slot===i)),on:false});this.name(s,g,nickname(d.nick));
+   Object.assign(v,{room,ref,device,sid:crypto.randomUUID(),look:cleanLook(d.look),...(kin?{face:party.cleanFace(d.face),kin:true}:{}),maps:!!d.maps,...(d.pour?{pour:true}:{}),slot:[0,1,2,3].find(i=>!g.some(x=>x.v.slot===i)),on:false});this.name(s,g,nickname(d.nick));
    if(making)v.cfg=c;this.keep(s);if(c.kin&&g.length)await this.known(s,g);this.state(room);if(c.party)party.emitTables(this,room,emit)
   }catch{fail('check')}finally{s.busy=false}
  }

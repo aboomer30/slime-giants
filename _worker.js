@@ -261,7 +261,20 @@ function cardOf(c){
  const face={col:int(f.col,5),sk:int(f.sk,5),hc:int(f.hc,5)};for(const k of ['b','ey','hd','mo','hn','out','hat','acc'])face[k]=typeof f[k]==='string'&&/^[a-z]{1,14}$/.test(f[k])?f[k]:'';
  return {nick,face:JSON.stringify(face)}
 }
-const ROOMGAMES=['','fruit','tune','hide','spy','swap','tag','city','ludo','cards','run','stack','math','merge','blocks','ice','sort','boss','obby','race','town'];
+// SG-47. What accepted friends see of a shop: short art words, colours and small numbers only.
+const WORD=/^[a-z0-9_]{1,16}$/,HEXA=/^#[a-f0-9]{6}$/i;
+function slimeOf(s){
+ if(!s||typeof s!=='object'||typeof s.c!=='string'||!HEXA.test(s.c)||typeof s.t!=='string'||!WORD.test(s.t))return null;const o={c:s.c,t:s.t,seed:valid(s.seed,1e9)?s.seed:1};
+ for(const k of ['m','e','gk','x'])if(typeof s[k]==='string'&&WORD.test(s[k]))o[k]=s[k];for(const k of ['gl','w','dy'])if(s[k])o[k]=1;
+ if(typeof s.a==='number'&&s.a>=.3&&s.a<1)o.a=Math.round(s.a*100)/100;if([10,20,30,50,100].includes(s.big))o.big=s.big;if(valid(s.pal,4)&&s.pal)o.pal=s.pal;
+ if(Array.isArray(s.h))o.h=s.h.filter(x=>typeof x==='string'&&WORD.test(x)).slice(0,3);
+ if(Array.isArray(s.g))o.g=s.g.filter(q=>Array.isArray(q)&&typeof q[0]==='string'&&WORD.test(q[0])&&typeof q[1]==='string'&&HEXA.test(q[1])).slice(0,3).map(q=>[q[0],q[1],q[2]?1:0]);return o
+}
+function shopOf(v){
+ if(!v||typeof v!=='object')return null;const k=valid(v.k,4)?v.k:0,b=slimeOf(v.b),word=x=>typeof x==='string'&&WORD.test(x)?x:'';
+ return k||b?.big?{k,st:word(v.st),pl:word(v.pl),t:[0,1,2,3].map(i=>slimeOf(v.t?.[i])),b:b?.big?b:null}:null
+}
+const ROOMGAMES=['slime','','fruit','tune','hide','spy','swap','tag','city','ludo','cards','run','stack','math','merge','blocks','ice','sort','boss','obby','race','town'];
 async function crewAPI(db,account,d){
  const one=(q,...a)=>db.prepare(q).bind(...a).first(),all=async(q,...a)=>(await db.prepare(q).bind(...a).all()).results;
  const id=(await one('SELECT player FROM player_profiles WHERE account=?',account))?.player;
@@ -275,14 +288,14 @@ async function crewAPI(db,account,d){
  }
  if(action==='off'){
   await db.batch([db.prepare("UPDATE crew SET enabled=0,seen=0,home='{}' WHERE player=?").bind(id),
-   db.prepare('DELETE FROM bonds WHERE a=? OR b=?').bind(id,id),db.prepare('DELETE FROM invites WHERE sender=? OR target=?').bind(id,id),db.prepare('DELETE FROM cards WHERE player=?').bind(id)]);
+   db.prepare('DELETE FROM bonds WHERE a=? OR b=?').bind(id,id),db.prepare('DELETE FROM invites WHERE sender=? OR target=?').bind(id,id),db.prepare('DELETE FROM cards WHERE player=?').bind(id),db.prepare('DELETE FROM hearts WHERE target=? OR sender=?').bind(id,id)]);
   return reply({id,enabled:false})
  }
  if(action==='on'||me?.enabled&&(action==='pulse'||action==='list')){
-  const h=d.home||{},int=(x,n)=>valid(x,n)?x:0;
+  const h=d.home||{},int=(x,n)=>valid(x,n)?x:0,shop=shopOf(h.shop);
   const home=JSON.stringify({pet:int(h.pet,60),stage:int(h.stage,4),decor:int(h.decor,63),album:int(h.album,255),display:int(h.display,255),
    paints:Array.isArray(h.paints)?h.paints.filter(v=>typeof v==='string'&&/^#[a-f0-9]{6}$/i.test(v)).slice(0,4):[],
-   layout:Array.from({length:6},(_,i)=>int(h.layout?.[i],9)),zone:int(h.zone,3),vip:int(h.vip,3)});
+   layout:Array.from({length:6},(_,i)=>int(h.layout?.[i],9)),zone:int(h.zone,3),vip:int(h.vip,3),...(shop?{shop}:{})});
   if(action==='on')await db.prepare('INSERT INTO crew(player,enabled,seen,home) VALUES(?,1,unixepoch(),?) ON CONFLICT(player) DO UPDATE SET enabled=1,seen=unixepoch(),home=excluded.home').bind(id,home).run();
   else await db.prepare('UPDATE crew SET seen=unixepoch(),home=? WHERE player=? AND enabled=1 AND (seen<unixepoch()-45 OR home<>?)').bind(home,id,home).run();
  }else if(!me?.enabled)return reply({id,enabled:false});
@@ -298,21 +311,23 @@ async function crewAPI(db,account,d){
   FROM bonds b JOIN crew c ON c.player=CASE WHEN b.a=? THEN b.b ELSE b.a END LEFT JOIN cards k ON k.player=c.player
   WHERE (b.a=? OR b.b=?) AND b.accepted=1 AND c.enabled=1 ${more} ORDER BY k.until>unixepoch() DESC,online DESC,c.seen DESC LIMIT 24`,id,id,id).then(r=>r.map(x=>({...x,face:x.face?JSON.parse(x.face):null})));
  if(action==='near')return reply({id,enabled:true,friends:await mates()});
+ const loves=async who=>(await one('SELECT COALESCE(sum(n),0) AS n FROM hearts WHERE target=?',who)).n;
  if(action==='pulse'){
   const counts=await one('SELECT (SELECT count(*) FROM invites WHERE target=? AND deadline>unixepoch())+(SELECT count(*) FROM bonds WHERE (a=? OR b=?) AND sender<>? AND accepted=0) AS n,(SELECT count(*) FROM bonds WHERE (a=? OR b=?) AND accepted=1) AS pals',id,id,id,id,id,id);
-  return reply({...counts,rooms:counts.pals?await mates('AND k.until>unixepoch()'):[]})
+  return reply({...counts,loves:await loves(id),rooms:counts.pals?await mates('AND k.until>unixepoch()'):[]})
  }
  if(action==='list'||action==='on'){
   const rows=await all(`SELECT c.player,c.seen>unixepoch()-105 AS online,c.home,b.accepted,b.sender,i.room,i.game,k.nick,k.face,CASE WHEN k.until>unixepoch() THEN k.room END AS open,
-    EXISTS(SELECT 1 FROM founder f JOIN player_profiles p USING(account) WHERE p.player=c.player) AS founder
+    EXISTS(SELECT 1 FROM founder f JOIN player_profiles p USING(account) WHERE p.player=c.player) AS founder,
+    (SELECT COALESCE(sum(n),0) FROM hearts WHERE target=c.player) AS loves,EXISTS(SELECT 1 FROM hearts WHERE target=c.player AND sender=? AND day=?) AS loved
     FROM bonds b JOIN crew c ON c.player=CASE WHEN b.a=? THEN b.b ELSE b.a END
     LEFT JOIN invites i ON i.sender=c.player AND i.target=? AND i.deadline>unixepoch() LEFT JOIN cards k ON k.player=c.player
-    WHERE (b.a=? OR b.b=?) AND c.enabled=1 ORDER BY b.accepted,online DESC,b.updated DESC LIMIT 60`,id,id,id,id);
+    WHERE (b.a=? OR b.b=?) AND c.enabled=1 ORDER BY b.accepted,online DESC,b.updated DESC LIMIT 60`,id,todaySG(),id,id,id,id);
   const friends=rows.map(x=>x.accepted?{...x,home:JSON.parse(x.home),face:x.face?JSON.parse(x.face):null}:{player:x.player,sender:x.sender,accepted:0});
   const ids=[id,...friends.filter(f=>f.accepted).map(f=>f.player)];
   const wins=await all('SELECT player,game,wins FROM weekly_wins WHERE week=? AND player IN (SELECT value FROM json_each(?))',weekSG(),JSON.stringify(ids));
   const blocks=await all('SELECT peer FROM plaza_blocks WHERE actor=? LIMIT 100',id);
-  return reply({id,enabled:true,friends,wins,blocks:blocks.map(x=>x.peer)})
+  return reply({id,enabled:true,loves:await loves(id),friends,wins,blocks:blocks.map(x=>x.peer)})
  }
  if(typeof to!=='string'||to===id||!(/^[0-9A-F]{10}$/.test(to)||/^g[a-f0-9]{24}$/.test(to)))return error(400);
  const [a,b]=[id,to].sort();
@@ -335,6 +350,8 @@ async function crewAPI(db,account,d){
   await db.prepare(`INSERT INTO invites(sender,target,room,game,deadline) VALUES(?,?,?,?,unixepoch()+600)
    ON CONFLICT(target,sender) DO UPDATE SET room=excluded.room,game=excluded.game,deadline=excluded.deadline`).bind(id,to,d.room,d.game).run();return reply({ok:true})
  }
+ // One heart a day for each friend's shop.
+ if(action==='heart')return await one('INSERT INTO hearts(target,sender,day) VALUES(?,?,?) ON CONFLICT(target,sender) DO UPDATE SET n=n+1,day=excluded.day WHERE day<excluded.day RETURNING n',to,id,todaySG())?reply({ok:true,loves:await loves(to)}):error(429);
  if(action==='parcel'&&valid(d.item,2)){
   const dest=await one('SELECT account FROM player_profiles WHERE player=?',to);
   const key=(await hash('parcel:'+id+':'+to+':'+todaySG())).slice(0,32);

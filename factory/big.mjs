@@ -9,7 +9,7 @@ const SPOON={wood:['#ffb35c','#d9812c'],pink:['#ff8cc6','#e0559c'],star:['#8fe3f
 export const bigCss=`
 .fac .bWrap{flex:1;min-height:0;overflow-y:auto;padding:8px 12px calc(16px + env(safe-area-inset-bottom));display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));max-width:900px;width:100%;margin:auto;align-content:start}
 .fac .bBox{position:relative;border-radius:24px;background:#1f0a36b0;border:3px solid transparent;color:#fff;font-weight:800;padding:8px 6px;display:grid;justify-items:center;gap:5px}
-.fac .bBox canvas{width:100%;height:clamp(104px,17dvh,190px);display:block}.fac .bBox.mine{background:#1c6b59c9}.fac .bBox:last-child:nth-child(odd){grid-column:1/-1}
+.fac .bBox canvas{width:100%;height:clamp(104px,17dvh,190px);display:block}.fac .bBox.mine{background:#1c6b59c9}.fac .bPals{background:linear-gradient(130deg,#ff6fae,#8a4be0)}.fac .bPals span{position:absolute;top:4px;inset-inline-start:8px;font-size:34px}.fac .bPals canvas{height:clamp(130px,21dvh,220px)}.fac .bBox:last-child:nth-child(odd){grid-column:1/-1}
 .fac .bBox b{border-radius:99px;padding:3px 13px;background:#33174e;color:#ffd23f;font-size:18px}.fac .bBox em{position:absolute;top:6px;inset-inline-start:8px;font-style:normal;font-size:24px}
 .fac .bKit{width:100%;display:grid;gap:8px}.fac .bKit>div{display:flex;align-items:center;gap:9px;background:#33174e;border-radius:18px;padding:6px 10px;font-weight:800;font-size:19px}.fac .bKit>div>:last-child{margin-inline-start:auto}
 .fac .bKit canvas{width:64px!important;height:46px!important}.fac .bKit svg{width:auto!important;height:44px!important}.fac .bKit .ok{color:#5ef0bf;font-size:26px}
@@ -24,12 +24,12 @@ export const bigCss=`
 @media(min-width:700px){.fac .bWrap{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.fac .bBox:last-child:nth-child(odd){grid-column:auto}.fac .bBox b{font-size:22px}.fac .bPress button{width:168px;height:168px}.fac .bPress button svg{height:116px;width:116px}}
 @media(max-height:620px){.fac .bPress button{width:104px;height:104px}.fac .bPress button svg{height:70px;width:70px}}
 @media(min-aspect-ratio:1/1){.fac .fMix.bMix{grid-template-columns:1.35fr 1fr}.fac .bMix .fTray:empty{background:none}.fac .fMix:is(.bMix,[data-big]) .fTray{grid-row:1/3}.fac .bMix .fStage,.fac .fMix[data-big] .fStage{grid-column:1}.fac .fMix[data-big] .fTray.dress{justify-content:center}.fac .fMix[data-big] .fTray.dress .fJars{max-height:58dvh}}
-@media(max-height:480px){.fac .fAsk>.bAsk{width:min(640px,100%)}.fac .bAsk .bKit{grid-template-columns:1fr 1fr 2fr}.fac .bAsk .two button{height:62px}.fac .bWrap{grid-template-columns:repeat(5,minmax(0,1fr))}.fac .bBox:last-child:nth-child(odd){grid-column:auto}.fac .bKit{gap:5px}.fac .bKit>div{padding:2px 10px}.fac .bPress{flex-direction:column;gap:12px}.fac .bGauge{flex:none;width:100%}}`;
+@media(max-height:480px){.fac .fAsk>.bAsk{width:min(640px,100%)}.fac .bAsk .bKit{grid-template-columns:1fr 1fr 2fr}.fac .bAsk .two button{height:62px}.fac .bWrap{grid-template-columns:repeat(6,minmax(0,1fr))}.fac .bBox:last-child:nth-child(odd){grid-column:auto}.fac .bKit{gap:5px}.fac .bKit>div{padding:2px 10px}.fac .bPress{flex-direction:column;gap:12px}.fac .bGauge{flex:none;width:100%}}`;
 
 /* الرسم: قنينة تنعصر من وسطها، والبوكس الشفاف، والمعلقة. */
 // راسها لتحت عند (x,y). sq = كم معصورة، lv = كم باقي فيها.
 export function bottle(c,x,y,h,sq,lv,id,kind='g'){
- const foam=kind==='foam',act=kind==='act',b=h*(foam?.2:.21),cap=foam?'#ff6fae':act?'#ff4f6d':CAPS[id]||'#ff8c2e',wall=foam?'#fff':act?'#bfe6ff':['clear','crystal'].includes(id)?'#eafaff':'#fffdf8',col=foam?'#fff':act?'#35a7ff':FLOW[id]||'#fff',L=Math.max(1.6,h*.022),m=b*(1-.62*sq),top=y-h*(1+.05*sq),sh=y-h*.27;
+ const foam=kind==='foam',act=kind==='act',b=h*(foam?.2:.21),cap=foam?'#ff6fae':act?'#ff4f6d':CAPS[id]||(id?.[0]==='#'?id:'#ff8c2e'),wall=foam?'#fff':act?'#bfe6ff':['clear','crystal'].includes(id)?'#eafaff':'#fffdf8',col=foam?'#fff':act?'#35a7ff':FLOW[id]||(id?.[0]==='#'?id:'#fff'),L=Math.max(1.6,h*.022),m=b*(1-.62*sq),top=y-h*(1+.05*sq),sh=y-h*.27;
  c.save();c.lineJoin='round';c.strokeStyle=INK;c.lineWidth=L;
  const body=()=>{c.beginPath();c.moveTo(x-b*.62,sh);c.quadraticCurveTo(x-b,sh-h*.02,x-b,sh-h*.13);c.bezierCurveTo(x-b,sh-h*.24,x-m,sh-h*.24,x-m,sh-h*.34);c.bezierCurveTo(x-m,sh-h*.46,x-b,sh-h*.46,x-b,sh-h*.56);c.lineTo(x-b,top+h*.08);c.quadraticCurveTo(x-b,top,x-b*.55,top);c.lineTo(x+b*.55,top);c.quadraticCurveTo(x+b,top,x+b,top+h*.08);c.lineTo(x+b,sh-h*.56);c.bezierCurveTo(x+b,sh-h*.46,x+m,sh-h*.46,x+m,sh-h*.34);c.bezierCurveTo(x+m,sh-h*.24,x+b,sh-h*.24,x+b,sh-h*.13);c.quadraticCurveTo(x+b,sh-h*.02,x+b*.62,sh);c.closePath()};
  // الراس
@@ -56,9 +56,9 @@ export function spoonArt(c,x,y,L,id,ang=-.45){
  c.restore()
 }
 // البوكس: الخلف أول، بعدين اللي فيه، بعدين الواجهة الشفافة.
-const half=(G,y)=>G.W*(1-.11*y/G.H);
-function tubBack(c,G){const {X,Y,W,H,D}=G;c.fillStyle='#d6eeff';c.strokeStyle=INK;c.lineWidth=G.L;c.lineJoin='round';c.beginPath();c.moveTo(X-W,Y);c.lineTo(X-W*.86,Y-D);c.lineTo(X+W*.86,Y-D);c.lineTo(X+W,Y);c.lineTo(X+half(G,H),Y+H);c.lineTo(X-half(G,H),Y+H);c.closePath();c.fill();c.stroke();c.strokeStyle='#8db6d8';c.lineWidth=G.L*.6;c.beginPath();c.moveTo(X-W*.86,Y-D);c.lineTo(X-W*.8,Y+H*.6);c.moveTo(X+W*.86,Y-D);c.lineTo(X+W*.8,Y+H*.6);c.stroke()}
-function tubFront(c,G,n,i,plain){
+export const half=(G,y)=>G.W*(1-.11*y/G.H);
+export function tubBack(c,G){const {X,Y,W,H,D}=G;c.fillStyle='#d6eeff';c.strokeStyle=INK;c.lineWidth=G.L;c.lineJoin='round';c.beginPath();c.moveTo(X-W,Y);c.lineTo(X-W*.86,Y-D);c.lineTo(X+W*.86,Y-D);c.lineTo(X+W,Y);c.lineTo(X+half(G,H),Y+H);c.lineTo(X-half(G,H),Y+H);c.closePath();c.fill();c.stroke();c.strokeStyle='#8db6d8';c.lineWidth=G.L*.6;c.beginPath();c.moveTo(X-W*.86,Y-D);c.lineTo(X-W*.8,Y+H*.6);c.moveTo(X+W*.86,Y-D);c.lineTo(X+W*.8,Y+H*.6);c.stroke()}
+export function tubFront(c,G,n,i,plain){
  const {X,Y,W,H,L}=G,face=()=>{c.beginPath();c.moveTo(X-W,Y);c.lineTo(X-half(G,H*.93),Y+H*.93);c.quadraticCurveTo(X-half(G,H),Y+H,X-half(G,H)+W*.08,Y+H);c.lineTo(X+half(G,H)-W*.08,Y+H);c.quadraticCurveTo(X+half(G,H),Y+H,X+half(G,H*.93),Y+H*.93);c.lineTo(X+W,Y);c.closePath()};
  face();c.fillStyle='#e8f7ff2e';c.fill();c.strokeStyle=INK;c.lineWidth=L;c.stroke();
  c.fillStyle='#ffffff66';c.beginPath();c.moveTo(X-W*.88,Y+H*.13);c.lineTo(X-W*.76,Y+H*.13);c.lineTo(X-W*.72,Y+H*.84);c.lineTo(X-W*.8,Y+H*.84);c.closePath();c.fill();c.fillStyle='#ffffff3d';c.beginPath();c.moveTo(X-W*.68,Y+H*.13);c.lineTo(X-W*.63,Y+H*.13);c.lineTo(X-W*.6,Y+H*.84);c.lineTo(X-W*.64,Y+H*.84);c.closePath();c.fill();
@@ -67,7 +67,7 @@ function tubFront(c,G,n,i,plain){
  // الملصق: كم علبة غراء يكفي.
  if(plain)return;const lw=W*.46,lh=H*.17,ly=Y+H*.74;c.fillStyle='#fff';c.strokeStyle=INK;c.lineWidth=L*.8;c.beginPath();c.roundRect?.(X-lw,ly-lh,lw*2,lh*2,lh*.4);c.fill();c.stroke();bottle(c,X-lw*.62,ly+lh*.74,lh*1.5,0,.8,'white');c.fillStyle=INK;c.direction='ltr';c.font=`900 ${Math.round(lh*1.25)}px sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText('×'+n,X+lw*.2,ly+lh*.08)
 }
-const tubGeo=(X,bottom,W)=>{const H=W*.96;return{X,Y:bottom-H,W,H,D:W*.24,L:Math.max(1.8,W*.024)}};
+export const tubGeo=(X,bottom,W)=>{const H=W*.96;return{X,Y:bottom-H,W,H,D:W*.24,L:Math.max(1.8,W*.024)}};
 // صورة بوكس لحاله: للمتجر وصفحة الاختيار.
 export function boxPic(c,w,h,id,me){const n=sizeOf(id),i=rankBig(n),W=me?Math.min(w*.32,h*.78)*TALL[i]:Math.min(w*.4,h*.78)*WIDE[i],k=Math.min(h*.7,w*.42),X=me?w/2+k*.26:w/2,G=tubGeo(X,h*.97,W);if(me)me(c,X-W*1.1-k*.27,h*.95,k);tubBack(c,G);tubFront(c,G,n,i)}
 
@@ -78,8 +78,8 @@ export function openBig(K){
 
  /* اختيار البوكس */
  function pick(){
-  stop();body.innerHTML=`<div class="bWrap">${BOXES.map(b=>`<button class="bBox${own('x',b.id)?' mine':''}" data-box="${b.id}" aria-label="${b.n}"><canvas></canvas>${own('x',b.id)?'<em>✅</em>':''}<b>${K.gold(own('x',b.id)?kitCost(b.n10):kitCost(b.n10)+b.p)}</b></button>`).join('')}</div>`;
-  body.querySelectorAll('canvas').forEach((v,i)=>{const [c,w,h]=K.fit(v);boxPic(c,w,h,BOXES[i].id,api.me)})
+  stop();body.innerHTML=`<div class="bWrap">${`<button class="bBox bPals" data-party="slime" aria-label="سلايم كبير مع ربعك"><span>👫</span><canvas></canvas></button>`+BOXES.map(b=>`<button class="bBox${own('x',b.id)?' mine':''}" data-box="${b.id}" aria-label="${b.n}"><canvas></canvas>${own('x',b.id)?'<em>✅</em>':''}<b>${K.gold(own('x',b.id)?kitCost(b.n10):kitCost(b.n10)+b.p)}</b></button>`).join('')}</div>`;
+  body.querySelectorAll('canvas').forEach((v,i)=>{const [c,w,h]=K.fit(v);if(i)return boxPic(c,w,h,BOXES[i-1].id,api.me);const W=Math.min(w*.3,h*.5),G=tubGeo(w/2,h*.97,W);tubBack(c,G);['#ff8cc6','#5fd0ff','#ffd23f'].forEach((q,k)=>bottle(c,w/2+(k-1)*W*.62,G.Y+W*.06,Math.min(h*.5,W*1.1),.5*(k%2),.8,q));tubFront(c,G,30,2,true)})
  }
  // كل اللي يحتاجه بنافذة وحدة: البوكس، المعلقة، والأغراض. اللي عنده عليه صح.
  function kitAsk(id){

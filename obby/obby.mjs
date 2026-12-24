@@ -214,7 +214,7 @@ export function openObby(root,{look:wear={},stars=()=>'',muted=null,onMute=null,
  const coined=l=>l.map(esc).join('\n').replaceAll('🪙','<sg-coin role="img" aria-label="ذهب"></sg-coin>'),esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),mineIn=r=>r.players.find(p=>p.id===r.me),clockNow=()=>(performance.now()-race.zero)/1000,WAIT=10;
  const face=v=>[...root.querySelectorAll('.obCard .obNote')].forEach(e=>e.textContent=v);
  function connect(t,d){
-  if(held){clearTimeout(held.late);held.link.close();held=null}note='نوصلك بالغرفة…';face(note);link||(link=makeLink({url:friends.url,hello:async()=>({look:wear,maps:1,...await friends.hello(),nick:myNick}),heard:news}));link.enter(t,d)
+  if(held){clearTimeout(held.late);held.link.close();held=null}note='نوصلك بالغرفة…';face(note);link||(link=makeLink({url:friends.url,hello:async()=>({look:wear,maps:1,pour:1,...await friends.hello(),nick:myNick}),heard:news}));link.enter(t,d)
  }
  let asked='',opened=false;const join=code=>{if(/^\d{4}$/.test(code)&&!race)connect('enter',{code:asked=code})};
  on(root,'input',e=>{if(!e.target.matches('.obCard input[inputmode=numeric]'))return;const v=e.target.value=digits(e.target.value);if(v.length===4){e.target.blur();join(v)}});

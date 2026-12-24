@@ -593,7 +593,7 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
 .ptGame{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:#27143f;border-radius:20px;padding:7px 12px}.ptGame .ptArt{font-size:36px}.ptGame b{font-size:21px}.ptGame .hear{width:46px;height:46px;font-size:21px;margin-inline-start:auto}
 .ptGames{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;width:100%}.ptGames button{display:grid;gap:2px;align-content:center;min-height:98px;border-radius:20px;padding:7px 3px;color:#241039;background:linear-gradient(140deg,#c9b6ff,#8ed8ff);box-shadow:0 4px #22113d}.ptGames button:nth-child(3n){background:linear-gradient(140deg,#ffd0e2,#ffb27d)}.ptGames button:nth-child(3n+1){background:linear-gradient(140deg,#baffd9,#f9f08c)}.ptGames .ptArt{font-size:clamp(21px,7.6vw,33px);white-space:nowrap}.ptGames b{font-size:clamp(13px,3.9vw,17px);line-height:1.2}
 .ptAges{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;width:100%}.ptAges>b{grid-column:1/-1}.ptAges button{min-height:50px;border-radius:16px;background:#4b2f7d;border:3px solid transparent;font-weight:800;font-size:19px}.ptAges button[aria-pressed=true]{border-color:#ffe26a;background:#6a42a8}
-.ptWait{font-size:20px;font-weight:800}.ptGain{color:#ffe9b0;font-weight:800;background:#5b3315;border-radius:16px;padding:8px 14px}.ptSmall{color:#d9c3f2}.ptLinks{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;width:100%}.ptLinks button{min-height:48px;border-radius:16px;background:#4b2f7d;font-weight:800;font-size:clamp(13px,3.7vw,16px)}.ptBots{width:100%;min-height:52px;border-radius:18px;background:#27143f;border:3px solid #5b437f;font-weight:800;font-size:17px}.ptBots[aria-pressed=true]{border-color:#7dffcf;background:#1f5a4c}
+.ptPrize{width:min(78%,260px);height:auto;margin:-4px auto -14px;display:block}.ptWait{font-size:20px;font-weight:800}.ptGain{color:#ffe9b0;font-weight:800;background:#5b3315;border-radius:16px;padding:8px 14px}.ptSmall{color:#d9c3f2}.ptLinks{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;width:100%}.ptLinks button{min-height:48px;border-radius:16px;background:#4b2f7d;font-weight:800;font-size:clamp(13px,3.7vw,16px)}.ptBots{width:100%;min-height:52px;border-radius:18px;background:#27143f;border:3px solid #5b437f;font-weight:800;font-size:17px}.ptBots[aria-pressed=true]{border-color:#7dffcf;background:#1f5a4c}
 .ptOver .ptCard{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(430px,92%);box-shadow:0 0 0 100vmax #120826d9;z-index:12}#ptTable :is(.cardTitle,#pgPanel>h3){display:none}@media(min-height:700px){.ptAt .ptSay{position:sticky;bottom:0;z-index:6;background:#190d34;padding:6px 0 calc(6px + env(safe-area-inset-bottom))}}
 .ptTop{position:sticky;top:0;z-index:6;background:#241243;border-radius:18px;padding:6px 7px;margin-bottom:7px}.ptBar{height:11px;border-radius:9px;background:#120826;overflow:hidden;margin-bottom:5px}.ptBar i{display:block;height:100%;background:linear-gradient(90deg,#5ef0bf,#ffe26a)}.hurry .ptBar i{background:#ff5d7f}.ptWho{display:flex;gap:6px}.ptOne{position:relative;flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:3px;border-radius:14px;background:#3a2166;border:2px solid var(--c)}.ptOne canvas{width:38px;height:38px;flex:none}.ptOne b{font-size:clamp(13px,4vw,18px);line-height:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ptOne u{position:absolute;top:-13px;right:7px;text-decoration:none;font-size:19px}.ptOne.off{opacity:.45}.ptFx{width:50px;flex:none;border-radius:14px;background:#ffd23f;font-size:25px;line-height:1}.ptFx:disabled{opacity:.35}
 .ptPlay{position:relative}.ptBox{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:7px}.ptPlay #pgPanel{text-align:center}.arcOn #ptHost{user-select:none;-webkit-user-select:none}.ptPlay .arcBest{display:none}
@@ -662,7 +662,7 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
 .socialRow .inp{min-width:100px;width:42%;flex:1}
 #worldBody .socialRow button,#worldBody .friendCard button{width:auto;font-size:15px;min-height:42px;margin:2px;padding:6px 12px}
 .socialRow bdi,.socialRow strong{font-weight:800;color:#77efcd}
-.friendCard{padding:10px;border-radius:15px;background:#321b52;margin:8px 0}
+.friendCard .acts{display:grid;grid-template-columns:1fr 1fr;gap:4px}#worldBody .friendCard .acts button{width:100%}.friendCard{padding:10px;border-radius:15px;background:#321b52;margin:8px 0}
 #worldBody .friendCard summary{font-size:14px;color:#c8bbec}
 #worldBody button:disabled{opacity:.65}
 .festival{background:linear-gradient(125deg,#77439c,#225b94)!important}
@@ -1277,7 +1277,7 @@ function flash(m){toastAt=Date.now();const t=$('#gtoast');t.textContent=m;t.inne
 function coinsUI(){if(!S)return;for(const [k,n] of [['coins','ذهب'],['gems','جوهرة']])document.querySelectorAll(`[data-${k}]`).forEach(e=>{e.textContent=S[k];if(e.dataset.tr)e.setAttribute('aria-label',`${S[k]} ${n}، اضغط للتعبئة`)})}
 // مكان واحد لكل شي: المختبر والمتجر القديم ومحلّي ومجموعتي صاروا «مصنع السلايم».
 const backIcon=$('#lookBack').innerHTML;
-const MOVED={craft:'mix',guide:'mix',shop:'shop',myshop:'mix',coll:'book'};let facRoom='mix';
+const MOVED={craft:'mix',guide:'mix',shop:'shop',myshop:'mix',coll:'book',street:'street'};let facRoom='mix',facFriend='';
 function show(n){
  if(MOVED[n]){facRoom=MOVED[n];n='factory'}else if(n==='factory')facRoom='mix';
  const direct=n==='games';if(direct)n='plaza';
@@ -4997,6 +4997,12 @@ function shopGuest(c,x,y,z,i){const [out,hat='']=GUESTS[i%GUESTS.length],k=Math.
 let factory=null,facMod=null,facRules=null,facSeen=null,facDay=0;
 const guestLooks=new Map(),shortBit={gl_star:'نجوم',gl_heart:'قلوب',gl_rb:'ملون',gl_bfly:'فراشات',gl_moon:'أقمار',gl_flake:'ثلج',gl_pearl:'لؤلؤ',gl_gold:'ذهب',gl_chunky:'رشات',gl_holo:'هولو',gl_diamond:'ألماس',gl_magic:'مجرة'};
 // السرية: نوع ولون وزينة مع بعض. نفس أسرار المختبر ونفس الألبوم.
+// المحل اللي يشوفونه الربع المضافين. الخادم يفحصه ويشيل أي شي ما يعرفه.
+const shopSlime=s=>s?{c:s.c,t:s.t,g:s.g,gl:s.gl,a:s.a,w:s.w,seed:s.seed,m:s.m,e:s.e,h:s.h,gk:s.gk,x:s.x,dy:s.dy,big:s.big,pal:s.pal}:null;
+function shopCard(){const v=S.fac?.v,b=S.sl.filter(s=>s&&s.big).sort((a,b)=>b.big-a.big)[0];return v?.k||b?{k:num(v?.k,4),st:v?.st||'',pl:v?.pl||'',t:(v?.t||[]).map(shopSlime),b:shopSlime(b)}:null}
+const crewHome=()=>{const shop=shopCard();return shop?{...shopView(),shop}:shopView()};
+// كم قلب وصل محلي من الربع. فاضي لين يرد الخادم.
+let lovesOf='',lovesN=null;const heardLoves=n=>{lovesOf=AID;lovesN=num(n,1e6)},myLoves=()=>lovesOf===AID?lovesN:null;
 const secretWays=[['fluffy','rw','gl_star'],['clear','b','gl_pearl'],['classic','r','gl_heart'],['jelly','rb','gl_moon'],['pearl','b','gl_flake'],['glow','yb','gl_bfly'],['glitter','ry','gl_gold'],['glitter','rb','gl_star']];
 function factoryStop(){factory?.close();factory=null;$('#factory').innerHTML=''}
 function facData(){const d=islandDay();if(S.fac!==facSeen||facDay!==d||!S.fac){S.fac=facRules.clean(S.fac,Date.now(),d);facSeen=S.fac;facDay=d}return S.fac}
@@ -5040,6 +5046,9 @@ async function factoryOpen(){
   draw:(c,w,h,s,t,keep)=>drawSlime(c,w,h,s,t,0,keep),paint:paintSlime,tall:slimeUp,top:drawTop,spin:spinHue,
   kid(c,x,y,z,q){let L=guestLooks.get(q.i??q.who);if(!L){L={look:q.vip?{...randLook(),hat:'crown'}:randLook(),col:HOOD[Math.floor(Math.random()*HOOD.length)]};guestLooks.set(q.i??q.who,L)}drawKid(c,x,y,z,PI/2,0,false,L.col,L.look)},
   me:(c,x,y,z,t=0)=>drawKid(c,x,y,z,PI/2,t,false,myCol(),S.look),
+  card:shopCard,friend:facFriend,loves:myLoves,love:to=>socialCall('heart',{to}),pals:()=>islandOpen('friends'),
+  async friends(){if(!friendly())return[];const x=await socialCall('list',{home:crewHome(),card:myCard()});heardLoves(x.loves);return x.friends.filter(f=>f.accepted).map(f=>({...f,nick:palName(f),loves:num(f.loves,1e6),loved:!!f.loved}))},
+  mate:(c,x,y,z,f,t=0)=>drawKid(c,x,y,z,PI/2,t,false,partyTint({slot:0,face:f.face||{}}),sanLook(f.face)),
   guest:shopGuest,person:(c,x,y,z,look,col,t=0)=>drawKid(c,x,y,z,PI/2,t,false,col,look),giant:(c,x,y,z)=>drawGiant(c,x,y,z,TH[islandDay()%TH.length],PI/2,.4,''),
   vip(){const T=trData();if(!TR.orders(T,S.done))return null;const o=TR.order(T);return{t:o.t,who:o.who}},
   house:()=>S.pend?{svg:matSvg(lvInfo(S.pend.L).th),n:'من البيت'}:null,
@@ -5096,26 +5105,34 @@ function pickBand(b){if(S&&AID){trData().band=b;save()}else guestBand=b}
 let party=null;
 // اللي ما غيّر شكله يلبس لون مكانه بالغرفة، عشان ما يتشابهون.
 const partyTint=p=>{const l=sanLook(p.face);return !p.face?.col&&l.hd==='cat'&&l.out==='hoodie'?['#ffd23f','#5ef0bf','#ff9ecb','#8fe3ff'][p.slot]:COLS[p.face?.col]||COLS[0]};
-const partyGames=()=>[...arcadeGames.map(([id,art,name])=>({id,art,name,say:'g-'+id})),...['fruit','tune','hide','spy','swap','tag','city','ludo','cards'].map((id,i)=>({id,art:square.games[i][0],name:square.games[i][1],say:'g-'+i})),{id:'obby',art:'🏝️',name:'تحدي القفز',say:'g-obby'}];
-const partyOrder=['boss','cards','ludo','obby','run','merge','stack','fruit','tune','tag','hide','swap','spy','blocks','sort','ice','math','city'];
+const partyGames=()=>[...arcadeGames.map(([id,art,name])=>({id,art,name,say:'g-'+id})),{id:'slime',art:'🫙',name:'سلايم الربع',say:'g-slime'},...['fruit','tune','hide','spy','swap','tag','city','ludo','cards'].map((id,i)=>({id,art:square.games[i][0],name:square.games[i][1],say:'g-'+i})),{id:'obby',art:'🏝️',name:'تحدي القفز',say:'g-obby'}];
+const partyOrder=['slime','boss','cards','ludo','obby','run','merge','stack','fruit','tune','tag','hide','swap','spy','blocks','sort','ice','math','city'];
 async function partyOpen(id='',code=playInvite,take=null){
  playInvite='';partyStop();show('party');$('#party h2').textContent='العب مع ربعك 👫';const host=$('#ptHost');host.innerHTML='<p>نجهّز الغرفة…</p>';let mod;
- try{mod=await import('./play/party.mjs')}catch{take?.[0].close();if(cur==='party')host.innerHTML='<p>ما تحمّلت الصفحة. تأكد من الاتصال.</p><button class="big" data-party="'+id+'">جرّب مرة ثانية</button>';return}
+ try{[mod,facRules]=await Promise.all([import('./play/party.mjs'),import('./factory/rules.mjs')])}catch{take?.[0].close();if(cur==='party')host.innerHTML='<p>ما تحمّلت الصفحة. تأكد من الاتصال.</p><button class="big" data-party="'+id+'">جرّب مرة ثانية</button>';return}
  if(cur!=='party'||party){take?.[0].close();return}
  const pals=racePals(),list=partyGames();
  party=mod.openParty(host,{url:pals.url,games:partyOrder.map(k=>list.find(g=>g.id===k)),link:c=>roomURL('play',c),draw:(canvas,c)=>roomArt(canvas,'play',c),scan:done=>scanRoom('play',done),
   onRoom:roomSeen,friend:askFriends,onPals:()=>presence(true),near:async()=>friendly()?(await socialCall('near',{card:myCard()})).friends?.map(f=>({...f,nick:palName(f)})):[],
   hello:async()=>({look:obbyLook(),face:{...sanLook(S&&AID?S.look:null),col:Math.max(0,COLS.indexOf(S&&AID?myCol():COLS[0]))},...await pals.hello(),nick:S&&AID?S.plazaNick||'':''}),onNick:pals.onNick,
-  tint:partyTint,title:t=>{$('#party h2').textContent=t},ctx:arcCtx,band:myBand,setBand:pickBand,tone:arcTone,sound,voice:playName,flash,play:on=>document.body.classList.toggle('arcOn',on),
+  tint:partyTint,title:t=>{$('#party h2').textContent=t},ctx:o=>arcCtx({say:playName,slime:palPaint,...o}),slime:palPaint,band:myBand,setBand:pickBand,tone:arcTone,sound,voice:playName,flash,play:on=>document.body.classList.toggle('arcOn',on),
   face(c,p){drawKid(c,60,113,104,PI/2,0,false,partyTint(p),sanLook(p.face))},table:square.party,
-  gain({place,played,game}){
+  gain({place,played,game,cols,n,seed}){
    if(!S||!AID)return['سوّ حسابك من الرئيسية عشان تكسب جوائز'];
-   const a=TR.arcade(trData(),'party',{score:0,stars:!played?0:place===1?3:2},Date.now()),got=give({c:a.c});if(a.p)got.push('⭐ +'+digits(a.p));if(a.egg>=0)got.push('كنز نهاية الأسبوع: '+TR.eggs[a.egg].n);if(game==='boss'&&place===1)bossWin();save();coinsUI();return got
+   const a=TR.arcade(trData(),'party',{score:0,stars:!played?0:place===1?3:2},Date.now()),got=give({c:a.c});if(a.p)got.push('⭐ +'+digits(a.p));if(a.egg>=0)got.push('كنز نهاية الأسبوع: '+TR.eggs[a.egg].n);if(game==='boss'&&place===1)bossWin();if(game==='slime'&&place===1&&played){bankPal({...palSlime(cols,n,seed)});got.push('🫙 سلايم الربع ×'+facRules.palSize(n)+' صار بسلايماتك')}save();coinsUI();return got
   },
   jump(link,room){partyStop(true);obbyOpen(false,[link,room])},go(kind,c){if(kind==='play')return partyOpen('',c);raceInvite=c;obbyOpen()}
  });
  if(id)party.start(id);if(take)party.adopt(...take);else if(/^\d{4}$/.test(code))party.join(code)
 }
+// سلايم الربع: نفسه عند كل اللي بالغرفة، لأنه من رقم الجولة وألوانهم وعددهم. كل واحد ياخذ نسخته، ونخلي آخر ١٢.
+const palMemo={};
+function palSlime(cols,n,seed=7){
+ const key=cols.join()+n+seed;if(palMemo.k===key)return palMemo.s;const m=['star','heart','cat','bear','cloud','flower','bunny'][seed%7],s=facSlime({t:'fluffy',g:['gl_star'],m,u:n>2?'rainbow':''});s.c=facRules.teamHue(cols);
+ Object.assign(s,{n:'سلايم الربع',q:100,b:['gl_star'],f:facRules.nearest(s.c),e:'joy',big:facRules.palSize(n),pal:n,seed:seed%1e6});palMemo.k=key;return palMemo.s=s
+}
+const palPaint=(c,x,y,z,t,{cols,n,seed})=>paintSlime(c,palSlime(cols,n,seed),x,y,z,t);
+function bankPal(s){S.sl.unshift(s);for(const x of S.sl.filter(x=>x.pal).slice(12))S.sl.splice(S.sl.indexOf(x),1);if(S.sl.length>300)S.sl.splice(S.sl.findLastIndex(x=>!x.big),1)}
 function partyStop(keep){const p=party;party=null;p?.close(keep);document.body.classList.remove('arcOn')}
 $('#ptBack').onclick=()=>{if(!party?.back())show('games')};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-party]');if(!b)return;if(b.dataset.party==='obby'){palsFirst=true;return obbyOpen()}partyOpen(b.dataset.party)});
@@ -5210,20 +5227,20 @@ document.addEventListener('click',e=>{
  if(e.target.closest('[data-nohop]')){const f=openRooms.find(f=>f.room+f.player!==ringOff);if(f)ringOff=f.room+f.player;ringBar()}
 });
 // 🤝 يحتاج «ربعي» مفعّل. أول مرة نسأل بموافقة ولي الأمر، نفس صفحة ربعي.
-const clubAsk='بموافقة ولي أمرك: ربعك اللي تضيفهم بس يشوفون لقبك وشكلك وبيتك، ومتى أنت موجود، ويدخلون غرفتك لما تفتحها.';
+const clubAsk='بموافقة ولي أمرك: ربعك اللي تضيفهم بس يشوفون لقبك وشكلك وبيتك ومحلك وسلايماتك، ومتى أنت موجود، ويدخلون غرفتك لما تفتحها.';
 function askFriends(){
  if(friendly())return Promise.resolve(true);if(!S||!AID||!secretOf(AID)){flash('احفظ حسابك من «حسابي» عشان تضيف ربعك');return Promise.resolve(false)}
  return new Promise(done=>{
   govShow(`<h2>🤝 تبي تضيف ربعك؟</h2><p>${clubAsk}</p><button class="big" id="palsYes">👪 أهلي موافقين</button><button class="link" data-close>مو الحين</button>`);
   const g=$('#gov'),no=e=>{if(e.target.closest('[data-close]')){g.removeEventListener('click',no);done(false)}};g.addEventListener('click',no);
-  $('#palsYes').onclick=async e=>{e.currentTarget.disabled=true;try{const x=await socialCall('on',{home:shopView(),card:myCard()});worldData().social=x.enabled;save();g.classList.remove('on');done(x.enabled)}catch{flash('تأكد من الاتصال وجرّب مرة ثانية');g.classList.remove('on');done(false)}g.removeEventListener('click',no)}
+  $('#palsYes').onclick=async e=>{e.currentTarget.disabled=true;try{const x=await socialCall('on',{home:crewHome(),card:myCard()});worldData().social=x.enabled;save();g.classList.remove('on');done(x.enabled)}catch{flash('تأكد من الاتصال وجرّب مرة ثانية');g.classList.remove('on');done(false)}g.removeEventListener('click',no)}
  })
 }
 async function presence(force=false){
  if(!friendly()||document.hidden||!force&&Date.now()-pulseAt<(hasPals&&onMenu()?24000:55000))return;
  pulseAt=Date.now();
  try{
-  const x=await socialCall('pulse',{home:shopView(),card:myCard()});hasPals=!!x.pals;openRooms=x.rooms||[];ringBar();
+  const x=await socialCall('pulse',{home:crewHome(),card:myCard()});heardLoves(x.loves);hasPals=!!x.pals;openRooms=x.rooms||[];ringBar();
   $('#friendAlert').textContent=x.n||'';$('#friendAlert').hidden=!x.n;
   if(x.n&&cur==='world'&&islandPage==='friends'&&!$('#friendID')?.value&&!$('#gov').classList.contains('on'))friendsPage();
   if(x.n&&cur==='hub'&&!$('#gov').classList.contains('on'))flash('عندك دعوة في «ربعي»')
@@ -5246,7 +5263,7 @@ async function friendsPage(action='list'){
  }
  host.innerHTML='<p>نجهّز قائمة ربعك…</p>';
  try{
-  const x=await socialCall(action,{home:shopView(),card:myCard()});if(!current())return;
+  const x=await socialCall(action,{home:crewHome(),card:myCard()});if(!current())return;
   socialPage=x;
   if(!!worldData().social!==x.enabled){worldData().social=x.enabled;save()}
   if(!x.enabled){
@@ -5256,7 +5273,7 @@ async function friendsPage(action='list'){
   $('#friendAlert').hidden=true;
   host.innerHTML=playTogether()+((l=>l&&wpart('الدعوات والطلبات',l))(friends.map(f=>f.room?`<div class="friendCard"><b>${esc(palName(f))} · ${clubGames[inviteIndex(f.game)]}</b>${clubBtn('join','دخول',f.player,'big')}${clubBtn('dismiss','تجاهل',f.player)}</div>`:f.accepted?'':`<div class="friendCard"><b>${f.player}</b>${f.sender===id?'بانتظار الرد':clubBtn('accept','قبول',f.player,'big')}${clubBtn('drop',f.sender===id?'إلغاء':'رفض',f.player)}</div>`).join('')))+
    wpart('ربعي · '+yes.length,yes.map((f,i)=>`<article class="friendCard"><div class="socialRow palRow"><canvas width="120" height="120" data-palface="${i}"></canvas><b>${esc(palName(f))}${f.founder?' <span class="bossTag">👑 مؤسس اللعبة</span>':''}</b>${f.open?`<button class="big" data-hop="${f.open}">▶️ ادخل عنده</button>`:`<small>${f.online?'🟢 موجود':'مو موجود'}</small>`}</div>
-    <div class="socialRow">${clubBtn('party','دعوة لعب',f.player,'sm ok')}${clubBtn('visit','زيارة',f.player)}${clubBtn('gift','هدية',f.player)}</div>
+    <div class="socialRow${f.home?.shop?' acts':''}">${clubBtn('party','دعوة لعب',f.player,'sm ok')}${f.home?.shop?clubBtn('shop','🏪 محله',f.player):''}${clubBtn('visit',f.home?.shop?'🏠 بيته':'زيارة',f.player)}${clubBtn('gift','هدية',f.player)}</div>
     <details><summary>خيارات الصداقة</summary><bdi>${f.player}</bdi>${clubBtn('drop','حذف',f.player)}${clubBtn('block','حظر',f.player)}</details></article>`).join('')||'<p>👫 العبوا بغرفة وحدة واضغطوا 🤝 الاثنين، وتصيرون ربع. أو اكتب رقم صديقك فوق.</p>')+
    wpart('رقم اللاعب · شاركه مع ربعك فقط',`<div class="socialRow"><bdi dir="ltr">${id}</bdi>${clubBtn('copy','نسخ')}${clubBtn('list','تحديث')}</div>
    <div class="socialRow"><input class="inp" id="friendID" maxlength="10" aria-label="رقم اللاعب" placeholder="رقم صديقك" dir="ltr">${clubBtn('request','أضف صديق')}</div>`)+
@@ -5282,6 +5299,7 @@ document.addEventListener('click',async e=>{
   if(a==='party')return inviteGame(to);
   if(a==='join')return square.invitation(f.room,inviteIndex(f.game));
   if(a.startsWith('pick')){$('#gov').classList.remove('on');return square.invitation('',+a.slice(4),to)}
+  if(a==='shop'){facFriend=to;return show('street')}
   if(a==='visit'){
    govShow(`<h2>بيت ${esc(palName(f))}</h2><canvas width="720" height="458" id="friendHouse"></canvas><p>آخر ديكور شاركه صاحبك</p>${clubBtn('party','ادعه للعب',to)}<button class="ghost" data-close>رجوع</button>`);
    const ctx=$('#friendHouse').getContext('2d');ctx.scale(2,2);paintHouse(ctx,f.home,true,0);return
@@ -5449,7 +5467,7 @@ function nickname(raw){
  }
  function inviteFromRoom(){
   if(!secretOf(AID))return flash('احفظ حسابك وفعّل «ربعي» عشان تدعو صديق');
-  socialCall('list',{home:shopView()}).then(x=>{
+  socialCall('list',{home:crewHome()}).then(x=>{
    if(!room)return;
    const yes=x.friends?.filter(f=>f.accepted)||[];
    govShow('<h2>دعوة من ربعي</h2><p>يستلم صاحبك الدعوة في «ربعي» لمدة ١٠ دقايق.</p>'+(yes.map(f=>clubBtn('direct',esc(palName(f)),f.player)).join('')||'<p>أضف صديق من ربعي أول</p>')+'<button class="link" data-close>رجوع</button>')

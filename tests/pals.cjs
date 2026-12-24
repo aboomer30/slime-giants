@@ -16,12 +16,14 @@ const part=process.argv[2]||'all',SHOT=process.env.SHOT,url='https://slime-giant
   await a.call('ring',{room:'1234',game:'ludo',card:{nick:'فستق',face}});assert.deepEqual(await near(b),[]);await b.call('request',{to:a.player});assert.deepEqual(await near(b),[]);assert.deepEqual((await b.call('pulse',{home})).rooms,[]);
   await a.call('accept',{to:b.player});let f=await near(b);assert.equal(f.length,1);assert.equal(f[0].room,'1234');assert.equal(f[0].game,'ludo');assert.equal(f[0].nick,'فستق');assert.equal(f[0].face.col,3);assert.deepEqual(await near(c),[]);
   const p=await b.call('pulse',{home,card:{nick:'توت',face}});assert.equal(p.pals,1);assert.equal(p.rooms[0].room,'1234');assert.equal((await b.call('list',{home})).friends[0].open,'1234');
+  // القلب من صاحب مضاف بس، ويروح مع الإيقاف.
+  assert.equal((await c.call('heart',{to:a.player})).status,403);assert.equal((await b.call('heart',{to:a.player})).loves,1);
   // يسكّر الغرفة، وتنتهي بروحها بعد دقيقتين.
   await a.call('unring');assert.equal((await near(b))[0].room,null);await a.call('ring',{room:'5678',game:''});db.exec('UPDATE cards SET until=unixepoch()-1 WHERE until>0');assert.equal((await near(b))[0].room,null);assert.deepEqual((await b.call('pulse',{home})).rooms,[]);
   // كلام غلط ينشال، والرقم الغلط ينرفض.
   await a.call('near',{card:{nick:'www سناب',face:{...face,hd:'<b>',col:99}}});f=await near(b);assert.equal(f[0].nick,'');assert.equal(f[0].face.hd,'');assert.equal(f[0].face.col,0);for(const d of [{room:'12',game:'ludo'},{room:'1234',game:'x'},{room:1234,game:'ludo'}])assert.equal((await a.call('ring',d)).status,400);
   // الحظر والإيقاف يخفون كل شي.
-  await a.call('ring',{room:'1234',game:'ludo'});await a.call('block',{to:b.player});assert.deepEqual(await near(b),[]);await a.call('unblock',{to:b.player});await b.call('request',{to:a.player});await a.call('accept',{to:b.player});assert.equal((await near(b)).length,1);await a.call('off');assert.deepEqual(await near(b),[]);assert.equal(db.prepare('SELECT count(*) n FROM cards WHERE player=?').get(a.player).n,0);
+  await a.call('ring',{room:'1234',game:'ludo'});await a.call('block',{to:b.player});assert.deepEqual(await near(b),[]);await a.call('unblock',{to:b.player});await b.call('request',{to:a.player});await a.call('accept',{to:b.player});assert.equal((await near(b)).length,1);await a.call('off');assert.deepEqual(await near(b),[]);assert.equal(db.prepare('SELECT count(*) n FROM cards WHERE player=?').get(a.player).n,0);assert.equal(db.prepare('SELECT count(*) n FROM hearts').get().n,0);
   // رابط التجربة يشتغل بقاعدته بس، والمنشور ما يقبل غيره.
   const lab='https://tajruba.slime-giants.pages.dev';assert.equal((await post('/api/cloud/crew',{auth:'a'.repeat(64),action:'near'},lab)).status,403);assert.notEqual((await post('/api/cloud/crew',{auth:'a'.repeat(64),action:'near'},lab,{...env,LAB:'1'})).status,403);assert.equal((await post('/api/cloud/crew',{auth:'a'.repeat(64),action:'near'},'https://evil.example',{...env,LAB:'1'})).status,403);
   console.log('Open rooms show to accepted friends only, expire, hide when blocked or off OK')

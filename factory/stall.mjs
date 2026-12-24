@@ -88,11 +88,11 @@ export function stallArt(c,x,y,W,id,font,who){
  awning(c,X-W*.02,y-H*.8,W*1.04,H*.24,id,8,s);sign(c,x,y-H*.87,W*.74,H*.2,font,id,s);c.restore()
 }
 // علبة شفافة فيها السلايم، على الطاولة.
-export function tubArt(c,x,y,w,draw,on,label=''){
+export function tubArt(c,x,y,w,draw,on,plus=true){
  const h=w*.78,s=Math.max(1.5,w*.035),X=x-w/2;c.save();c.lineJoin='round';el(c,x,y,w*.5,w*.07,'#0003');const body=()=>{c.beginPath();c.moveTo(X+w*.02,y-h);c.lineTo(X+w*.98,y-h);c.lineTo(X+w*.88,y-h*.06);c.quadraticCurveTo(X+w*.87,y,X+w*.8,y);c.lineTo(X+w*.2,y);c.quadraticCurveTo(X+w*.13,y,X+w*.12,y-h*.06);c.closePath()};
  body();c.fillStyle=draw?'#ffffffb8':'#ffffff55';c.fill();if(draw){c.save();body();c.clip();draw(c,x,y-h*.04,w*.98);c.restore();c.fillStyle='#ffffff50';c.beginPath();c.moveTo(X+w*.1,y-h*.88);c.lineTo(X+w*.18,y-h*.88);c.lineTo(X+w*.23,y-h*.16);c.lineTo(X+w*.17,y-h*.16);c.fill()}
  body();c.strokeStyle=INK;c.lineWidth=s;c.stroke();box(c,X-w*.02,y-h*1.07,w*1.04,h*.15,h*.07,on?'#ffd23f':'#fff',s);
- if(!draw){c.strokeStyle=INK;c.lineWidth=w*.09;c.lineCap='round';c.beginPath();c.moveTo(x-w*.15,y-h*.46);c.lineTo(x+w*.15,y-h*.46);c.moveTo(x,y-h*.46-w*.15);c.lineTo(x,y-h*.46+w*.15);c.stroke()}c.restore()
+ if(!draw&&plus){c.strokeStyle=INK;c.lineWidth=w*.09;c.lineCap='round';c.beginPath();c.moveTo(x-w*.15,y-h*.46);c.lineTo(x+w*.15,y-h*.46);c.moveTo(x,y-h*.46-w*.15);c.lineTo(x,y-h*.46+w*.15);c.stroke()}c.restore()
 }
 export function cameraArt(c,x,y,s,legs=0){
  c.save();c.lineJoin='round';const L=Math.max(1.5,s*.05);if(legs){c.strokeStyle=INK;c.lineWidth=s*.09;for(const q of [-.45,0,.45]){c.beginPath();c.moveTo(x,y+s*.3);c.lineTo(x+q*s,y+s*.3+legs);c.stroke()}}

@@ -104,8 +104,8 @@ function bigSave(q){
    باليوم: ١٤ زبون، و٦ لكل كشك زيادة، و٨ لكل صورة. الأكشاك الزيادة تبيع بروحها شوي شوي، والبايع يبيع حتى والطفل طالع. */
 export const DAYQ=14,EXTRA=6,LURE=8,GAP=3e4,AWAY=15*MIN,AWAYMAX=8,EXGAP=15*MIN,EXPAY=4,EXDAY=12,SEATS=9,FOLK=24;
 export const hired=(f,id)=>f.o2.includes('j:'+id);
-export const slim=s=>JSON.parse(JSON.stringify({c:s.c,t:s.t,g:s.g||[],gl:s.gl,a:s.a,w:s.w,seed:s.seed,m:s.m,e:s.e,h:s.h,gk:s.gk,x:s.x,dy:s.dy,big:s.big}));
-export const shopOpen=f=>f.v.k>0&&f.v.t.some(Boolean),shopDay=f=>DAYQ+EXTRA*Math.max(0,f.v.k-1)+LURE*f.d.s,shopRest=f=>f.v.k?Math.max(0,shopDay(f)-f.d.v):0,shopRoom=f=>Math.min(SEATS,3+2*f.v.k);
+export const slim=s=>JSON.parse(JSON.stringify({c:s.c,t:s.t,g:s.g||[],gl:s.gl,a:s.a,w:s.w,seed:s.seed,m:s.m,e:s.e,h:s.h,gk:s.gk,x:s.x,dy:s.dy,big:s.big,pal:s.pal}));
+export const shopOpen=f=>f.v.k>0&&f.v.t.some(Boolean),shopDay=f=>DAYQ+EXTRA*Math.max(0,f.v.k-1)+LURE*f.d.s+f.d.h,shopRest=f=>f.v.k?Math.max(0,shopDay(f)-f.d.v):0,shopRoom=f=>Math.min(SEATS,3+2*f.v.k);
 // السلايم الملبّس يدفعون فيه أكثر: شكل، وجه، وشي على راسه. ومع الخلّاط ذهبة زيادة.
 export const shopPay=(f,s)=>5+(s?.m?1:0)+(s?.e?1:0)+(s?.h?.length?1:0)+(hired(f,'mix')?1:0);
 export const firstTubs=list=>{const t=[],seen=new Set;for(const s of list){const k=s.c+s.t+(s.m||'');if(s.big||seen.has(k))continue;seen.add(k);t.push(slim(s));if(t.length===4)break}return[0,1,2,3].map(i=>t[i]||null)};
@@ -127,7 +127,7 @@ const int=(v,m)=>Math.max(0,Math.min(m,Math.floor(+v||0)));
 const paint=s=>s&&typeof s==='object'&&/^#[0-9a-f]{6}$/i.test(s.c||'')&&kind(s.t)?s:null;
 function shopSave(v,f,now){
  if(!v||typeof v!=='object'||Array.isArray(v))v={};const at=x=>Number.isFinite(x)?Math.min(x,now):now,mine=(k,id)=>f.o2.includes(k+':'+id)?id:'',ids=new Set;
- v.k=int(v.k,MAXK);v.t=[0,1,2,3].map(i=>{const s=paint(v.t?.[i]);return s?slim(s):null});v.at=at(v.at);v.ex=at(v.ex);v.till=int(v.till,9999);v.st=mine('c',v.st);v.pl=mine('p',v.pl);
+ v.k=int(v.k,MAXK);v.t=[0,1,2,3].map(i=>{const s=paint(v.t?.[i]);return s?slim(s):null});v.at=at(v.at);v.ex=at(v.ex);v.till=int(v.till,9999);v.hs=int(v.hs,1e6);v.st=mine('c',v.st);v.pl=mine('p',v.pl);
  v.q=(Array.isArray(v.q)?v.q:[]).filter(q=>q&&Number.isInteger(q.i)&&!ids.has(q.i)&&ids.add(q.i)&&[0,1,2,3].includes(q.s)&&v.t[q.s]).slice(0,SEATS);
  v.pics=(Array.isArray(v.pics)?v.pics:[]).filter(p=>p&&thing('p',p.p)&&Array.isArray(p.s)&&p.s.some(paint)).slice(0,12).map(p=>({p:p.p,s:p.s.filter(paint).slice(0,3).map(slim),x:(Array.isArray(p.x)?p.x:[]).filter(Number.isFinite).slice(0,3)}));return v
 }
@@ -145,8 +145,24 @@ export function clean(f,now,day){
  for(const m of f.m){m.l=int(m.l,2);m.s=paint(m.s);m.at=Number.isFinite(m.at)?Math.min(m.at,now):now}
  f.q=(Array.isArray(f.q)?f.q:[]).filter(q=>q&&kind(q.t)&&typeof q.d==='string'&&family(q.d)&&(!q.g||BITS.some(b=>b.id===q.g))&&(!q.m||thing('m',q.m))).slice(0,CROWD);
  if(!f.d||f.d.d!==day)f.d={d:day,c:0,j:0};f.d.c=int(f.d.c,999);f.d.j=int(f.d.j,JARS);
- // v = زباين المحل اليوم، s = صور جابت زباين، w = باعهم البايع بغيابه، x = بيع الأكشاك الزيادة، z = العملاق.
- for(const k of ['v','s','w','x','z'])f.d[k]=int(f.d[k],999);f.vs=int(f.vs,99);f.v=shopSave(f.v,f,now);
+ // v = زباين المحل اليوم، s = صور جابت زباين، w = باعهم البايع بغيابه، x = بيع الأكشاك الزيادة، z = العملاق، h = زباين جابتهم قلوب الربع.
+ for(const k of ['v','s','w','x','z'])f.d[k]=int(f.d[k],999);f.d.h=int(f.d.h,HEARTS);f.vs=int(f.vs,99);f.v=shopSave(f.v,f,now);
  return f
 }
+/* مع الربع. القلوب اليديدة من الربع تجيب زباين: زبون لكل قلب، لين ٥ باليوم. */
+export const HEARTS=5;
+export function hearts(f,n,r=Math.random){const v=f.v,fresh=Math.max(0,int(n,1e6)-v.hs);v.hs=int(n,1e6);if(!fresh||!shopOpen(f))return[fresh,0];const add=Math.min(fresh,HEARTS-f.d.h);f.d.h+=add;return[fresh,lure(f,add,r)]}
+// اللي يشوفونه الربع المضافين بس: شكل المحل والعلب وأكبر سلايم. أرقام وأسماء رسم معروفة، بدون أي كتابة.
+const WORD=/^[a-z_]{1,16}$/,HEXA=/^#[0-9a-f]{6}$/i,known=(k,id)=>thing(k,id)?id:undefined;
+export function seeSlime(s){
+ if(!paint(s))return null;const o={c:s.c,t:s.t,g:(Array.isArray(s.g)?s.g:[]).filter(q=>Array.isArray(q)&&WORD.test(q[0])&&HEXA.test(q[1])).slice(0,3).map(q=>[q[0],q[1],q[2]?1:0]),gl:s.gl?1:0,a:s.a>=.3&&s.a<=1?Math.round(s.a*100)/100:1,w:s.w?1:0,seed:int(s.seed,1e9)};
+ const h=(Array.isArray(s.h)?s.h:[]).filter(x=>thing('h',x)).slice(0,3);for(const [k,v] of [['m',known('m',s.m)],['e',known('e',s.e)],['gk',known('g',s.gk)],['x',['cubes','fruit','loops'].includes(s.x)?s.x:undefined],['h',h.length?h:undefined],['dy',s.dy?1:undefined],['big',rankBig(s.big)>=0?s.big:undefined],['pal',int(s.pal,4)||undefined]])if(v!==undefined)o[k]=v;return o
+}
+export function seeCard(o){if(!o||typeof o!=='object')return null;const b=seeSlime(o.b),k=int(o.k,MAXK);return k||b?.big?{k,st:known('c',o.st)||'mint',pl:known('p',o.pl)||'park',t:[0,1,2,3].map(i=>seeSlime(o.t?.[i])),b:b?.big?b:null}:null}
+/* سلايم الربع: بوكس واحد وكلهم يعصرون. المرحلة من مجموع الكل: غراء، رغوة، معلقة، منشط. وكل ما زادوا كبر السلايم. */
+export const PARTS=[['glue',.4],['foam',.64],['stir',.86],['act',1]],TAP=10,TAPGAP=190;
+export const partAt=f=>{const i=PARTS.findIndex(p=>f<p[1]-1e-9);return i<0?4:i},palSize=n=>n>3?50:n>2?30:20;
+// لون من ألوان اللاعبين، ونفسه عند الكل مهما كان ترتيبهم. اثنين: لون حلو من لونينهم. ثلاثة وأربعة: قوس قزح (بدل خلطة رمادية).
+const DUO={'#5ef0bf#ffd23f':'#8fe04a','#ff9ecb#ffd23f':'#ff9d4d','#8fe3ff#ffd23f':'#62d98a','#5ef0bf#ff9ecb':'#b98aff','#5ef0bf#8fe3ff':'#45cdf2','#8fe3ff#ff9ecb':'#a78bff'};
+export const teamHue=cols=>{const a=[...cols].sort();return a.length>2?'#ff9fd8':a.length<2?a[0]||PINK:DUO[a[0]+a[1]]||lerp(a[0],a[1],.5)};
 export const kindOf=kind;

@@ -1,15 +1,9 @@
 // سلايم الربع: بوكس كبير واحد، وكل واحد يعصر لونه من جهازه. التقدم من مجموع الكل، فالمرحلة تتغير عند الكل بنفس الوقت.
 // ما ينرسل إلا رقم اللاعب (كم عصر)، والباقي ينرسم عند كل واحد.
 import {bottle,spoonArt,tubGeo,tubBack,tubFront,half} from './big.mjs';
-import {lerp} from './rules.mjs';
+import {lerp,PARTS,TAP,TAPGAP,partAt,palSize,teamHue} from './rules.mjs';
 import {pic} from './art.mjs';
 const TAU=Math.PI*2,INK='#33174e',clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),ease=t=>t*t*(3-2*t);
-// غراء، رغوة، معلقة، منشط: كل وحدة لين كم من الشغل كله.
-export const PARTS=[['glue',.4],['foam',.64],['stir',.86],['act',1]],TAP=10,GAP=190;
-export const partAt=f=>{const i=PARTS.findIndex(p=>f<p[1]-1e-9);return i<0?4:i};
-// كل ما زاد الربع كبر السلايم.
-export const palSize=n=>n>3?50:n>2?30:20;
-export const teamHue=cols=>{let c=cols[0]||'#ff8cc6';cols.slice(1).forEach((x,i)=>{c=lerp(c,x,1/(i+2))});return c};
 const SPOTS={1:[0],2:[-.4,.4],3:[0,-.66,.66],4:[-.24,.24,-.74,.74]};
 const CSS=`
 .tg{display:grid;gap:10px;width:100%;max-width:760px;margin:auto;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -32,7 +26,7 @@ export function mountTogether(host,ctx){
  const SAY=['b-squeeze','b-foam','b-stir','b-act'];
  function add(n){if(p.wait()||won)return;mine+=n;p.score(mine)}
  function squeeze(){
-  const now=performance.now();if(dead||won||p.wait()||now-tapAt<GAP)return;tapAt=now;const me=hand('me');me.to=1;me.flow=.34;way+=.5;add(TAP);if(part===2)ctx.tone(240+mixP*380);else ctx.sound(part===3?'plop':'squish')
+  const now=performance.now();if(dead||won||p.wait()||now-tapAt<TAPGAP)return;tapAt=now;const me=hand('me');me.to=1;me.flow=.34;way+=.5;add(TAP);if(part===2)ctx.tone(240+mixP*380);else ctx.sound(part===3?'plop':'squish')
  }
  const at=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
  btn.onpointerdown=e=>{e.preventDefault();try{btn.setPointerCapture(e.pointerId)}catch{}btn.classList.add('down');hold=1;squeeze()};btn.onpointerup=btn.onpointercancel=btn.onlostpointercapture=()=>{hold=0;btn.classList.remove('down')};
@@ -51,7 +45,7 @@ export function mountTogether(host,ctx){
   if(hold&&!won&&performance.now()-tapAt>290)squeeze();
   const to=(v,g,k)=>v+(g-v)*Math.min(1,dt*k),span=j=>clamp((f-(j?PARTS[j-1][1]:0))/(PARTS[j][1]-(j?PARTS[j-1][1]:0)),0,1);
   glue=to(glue,span(0)*.5,5);foam=to(foam,span(1),5);mixP=to(mixP,span(2),4);th=to(th,span(3),4);ang+=dt*(part===2?1.6:.3);
-  const team=[{id:'me',col:ctx.col,me:true},...T.mates],n=clamp(team.length,1,4),cols=[...team].map(t=>t.col).sort(),hue=lerp(teamHue(cols),'#ffffff',.1);
+  const team=[{id:'me',col:p.col||ctx.col,me:true},...T.mates],n=clamp(team.length,1,4),cols=team.map(t=>t.col),hue=teamHue(cols);
   for(const m of T.mates){const x=hand(m.id);if(x.n!==null&&m.n>x.n){x.to=1;x.flow=.5}x.n=m.n}
   for(const x of hands.values()){x.sq+=(x.to-x.sq)*Math.min(1,dt*(x.to?24:11));if(x.to&&x.sq>.92)x.to=0;x.flow=Math.max(0,x.flow-dt)}
   const W=Math.min(w*.43,h*.44)*(.86+.045*n),G=tubGeo(w/2,h*.955,W),{X,Y,H,D}=G,sx=k=>X+(SPOTS[n][k]??0)*W;
@@ -61,7 +55,7 @@ export function mountTogether(host,ctx){
   tubBack(c,G);
   const lift=won?clamp((tm-won)/1.1,0,1):0,level=glue+.38*mixP,y=Y+H*(.95-level*.92),a=half(G,y-Y)-W*.04,bb=half(G,H)-W*.05,d=D*.86;
   if(level>.01&&lift<1){
-   const m=ease(mixP),base=lerp(lerp(hue,'#ffffff',.5),hue,m);c.save();c.globalAlpha=1-lift;
+   const m=ease(mixP)*(n>2?.35:1),base=lerp(lerp(hue,'#ffffff',.5),hue,ease(mixP));c.save();c.globalAlpha=1-lift;
    c.beginPath();c.moveTo(X-a,y);c.lineTo(X+a,y);c.lineTo(X+bb,Y+H*.97);c.lineTo(X-bb,Y+H*.97);c.closePath();c.fillStyle=lerp(base,'#3a1c66',.12);c.fill();
    // كل لون نزل تحت قنينة صاحبه، وبالخلط يصيرون لون واحد.
    if(m<1){c.save();c.clip();c.globalAlpha*=1-m;team.slice(0,4).forEach((t,k)=>{c.fillStyle=lerp(t.col,'#3a1c66',.1);const x=sx(k),q=a*(1.05/n);c.beginPath();c.moveTo(x-q,y-2);for(let j=0;j<=6;j++)c.lineTo(x-q+Math.sin(j*1.3+k*2+ang)*W*.05,y+(Y+H-y)*j/6);for(let j=6;j>=0;j--)c.lineTo(x+q+Math.sin(j*1.5+k+ang)*W*.05,y+(Y+H-y)*j/6);c.closePath();c.fill()});c.restore()}
@@ -71,7 +65,7 @@ export function mountTogether(host,ctx){
    if(foam>.01&&mixP<.95){c.globalAlpha=(1-lift)*(1-ease(clamp(mixP*1.1,0,1)));const up=H*.42*foam,a1=half(G,y-up-Y)-W*.04;c.fillStyle='#eaf0ff';c.beginPath();c.moveTo(X-a,y+2);c.lineTo(X-a1,y-up);c.lineTo(X+a1,y-up);c.lineTo(X+a,y+2);c.closePath();c.fill();
     for(let r=2;r>=0;r--)for(let k=0;k<8;k++){const u=-.92+1.84*(k+(r%2?.5:0))/(r%2?8:7),R=W*(.13+.03*Math.sin(k*2.3+r)),xx=X+u*a1*(1-.05*r),yy=y-up-r*d*.3+Math.sin(k*1.7+r*2)*W*.02;c.fillStyle='#fff';c.beginPath();c.arc(xx,yy,R,0,TAU);c.fill();c.strokeStyle='#c9d6f7';c.lineWidth=Math.max(1,W*.012);c.beginPath();c.arc(xx-R*.1,yy-R*.1,R*.72,3.5,5.5);c.stroke()}}
    c.globalAlpha=1-lift;
-   if(th>.04)for(let k=0;k<Math.round(4+th*7);k++){const q=ang*.8+k*2.4,r=.18+((k*29)%10)/15,x=X+Math.cos(q)*r*a,yy=y-d*.5+Math.sin(q)*r*d*.5,R=W*(.09+th*.13);c.fillStyle=lerp(hue,'#ffffff',.1+.06*(k%3));c.beginPath();c.ellipse(x,yy-R*.28*th,R*1.25,R*(.42+th*.3),0,0,TAU);c.fill();c.strokeStyle=lerp(hue,'#3a1c66',.25);c.lineWidth=1.5;c.beginPath();c.ellipse(x,yy-R*.28*th,R*1.25,R*(.42+th*.3),0,.2,2.6);c.stroke()}
+   if(th>.04)for(let k=0;k<Math.round(4+th*7);k++){const q=ang*.8+k*2.4,r=.18+((k*29)%10)/15,x=X+Math.cos(q)*r*a,yy=y-d*.5+Math.sin(q)*r*d*.5,R=W*(.09+th*.13);const lump=n>2?cols[k%n]:hue;c.fillStyle=lerp(lump,'#ffffff',.1+.06*(k%3));c.beginPath();c.ellipse(x,yy-R*.28*th,R*1.25,R*(.42+th*.3),0,0,TAU);c.fill();c.strokeStyle=lerp(lump,'#3a1c66',.25);c.lineWidth=1.5;c.beginPath();c.ellipse(x,yy-R*.28*th,R*1.25,R*(.42+th*.3),0,.2,2.6);c.stroke()}
    c.restore()
   }
   // كل واحد وعدته: قنينته بلونه، أو معلقته.
@@ -83,7 +77,7 @@ export function mountTogether(host,ctx){
     if(z.flow>0){if(kind==='g'){c.strokeStyle=INK;c.lineWidth=hh*.066;c.lineCap='round';c.beginPath();c.moveTo(x,y0);c.lineTo(x+Math.sin(tm*20+k)*2,top);c.stroke();c.strokeStyle=t.col;c.lineWidth=hh*.048;c.stroke()}else for(let j=0;j<6;j++){const yy=y0+(top-y0)*(j/5);c.fillStyle=kind==='act'?'#35a7ff':'#fff';c.strokeStyle=kind==='act'?INK:'#b8d2f5';c.lineWidth=1.5;c.beginPath();c.arc(x+Math.sin(j*1.8+tm*14)*hh*.03,yy,hh*(kind==='act'?.028:.045),0,TAU);c.fill();c.stroke()}}
     bottle(c,x,y0,hh,ease(z.sq),.75,t.col,kind);if(!t.me)face(t,x,Math.max(W*.15+6,y0-hh*1.06),W*.15+4);else{c.fillStyle='#ffd23f';c.strokeStyle=INK;c.lineWidth=2;const u=y0-hh*1.12+Math.sin(tm*4)*3;c.beginPath();c.moveTo(x-9,u-14);c.lineTo(x+9,u-14);c.lineTo(x,u);c.closePath();c.fill();c.stroke()}
    })
-  }else{const Z=Math.min(W*.92,h*.3),pop=1+.12*Math.sin(Math.min(1,lift)*Math.PI);ctx.slime?.(c,X,Y+H*.42-ease(lift)*(H*.42+Z*.12),Z*pop,tm,{cols,n:team.length})}
+  }else{const Z=Math.min(W*.92,h*.3),pop=1+.12*Math.sin(Math.min(1,lift)*Math.PI);ctx.slime?.(c,X,Y+H*.42-ease(lift)*(H*.42+Z*.12),Z*pop,tm,{cols,n:team.length,seed:p.seed})}
   tubFront(c,G,palSize(n),n>3?3:n>2?2:1,true);
   for(const q of fx){q.t+=dt;q.vy+=h*1.4*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;c.globalAlpha=clamp(1.6-q.t,0,1);star(q.x,q.y,q.r,q.c)}c.globalAlpha=1;fx=fx.filter(q=>q.t<1.6)
  }

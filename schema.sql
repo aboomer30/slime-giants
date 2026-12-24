@@ -115,3 +115,8 @@ CREATE TABLE IF NOT EXISTS cards(
  player TEXT PRIMARY KEY REFERENCES crew(player) ON DELETE CASCADE,
  nick TEXT NOT NULL, face TEXT NOT NULL, room TEXT, game TEXT, until INTEGER NOT NULL DEFAULT 0
 );
+-- SG-47. Hearts for a friend's shop: one row for each pair of friends, one heart a day, only the count.
+CREATE TABLE IF NOT EXISTS hearts(
+ target TEXT NOT NULL REFERENCES crew(player) ON DELETE CASCADE, sender TEXT NOT NULL REFERENCES crew(player) ON DELETE CASCADE,
+ n INTEGER NOT NULL DEFAULT 1, day INTEGER NOT NULL, PRIMARY KEY(target,sender)
+) WITHOUT ROWID;

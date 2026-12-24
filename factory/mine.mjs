@@ -1,6 +1,6 @@
 // «محلي»: اللاعب واقف داخل كشكه، والزباين يجونه. يحط سلايماته بالعلب، يصورها، يبيع، ويوظف ويكبر.
 // القواعد والأسعار بـrules.mjs، والرسم بـstall.mjs، والأدوات المشتركة تجي من المصنع.
-import {KIOSK,MAXK,JOBS,STALLS,PLACES,shopTick,serve,snap,snapReady,shopRest,shopOpen,firstTubs,lure,hired,giantUp,giantPay,slim,thing,shopRoom,LURE} from './rules.mjs';
+import {KIOSK,MAXK,JOBS,STALLS,PLACES,shopTick,serve,snap,snapReady,shopRest,shopOpen,firstTubs,lure,hired,giantUp,giantPay,slim,thing,shopRoom,hearts,LURE} from './rules.mjs';
 import {placeArt,awning,sign,stallArt,tubArt,cameraArt,photoArt,shotZ} from './stall.mjs';
 import {bowlBack,bowlFront} from './art.mjs';
 const TAU=Math.PI*2,INK='#33174e',clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -104,12 +104,14 @@ export function openMine(K){
 
  /* الشاشات */
  const BAR=()=>[['shoot',CAM,'صوّر'],['shelf',TUBI,'السلايمات'],['jobs','👷','موظفين'],['kiosk',KIO,'الكشك'],['mach','⚙️','المكاين']];
+ const STREET=()=>`<button class="mStreet" data-street aria-label="محلات ربعي">👫${api.loves()?`<u>❤️${api.loves()}</u>`:''}</button>`;
  function open(quiet){
-  stop();const V=v();view=V.k?'shop':'lot';edit=false;busyTub=-1;folk.clear();fx=[];
+  stop();const V=v();let love=0;if(shopOpen(F())){const L=api.loves();if(L<V.hs)V.hs=L;else if(L>V.hs)love=hearts(F(),L)[0]}view=V.k?'shop':'lot';edit=false;busyTub=-1;folk.clear();fx=[];
   if(view==='lot'){
-   body.innerHTML=`<div class="mWrap"><div class="mStage"><canvas aria-label="مكان محلك"></canvas><button class="fRound fSay" data-say aria-label="اسمع الشرح">🔊</button>${api.coins()<KIOSK?`<div class="mSave" style="--p:${Math.min(1,api.coins()/KIOSK)}"></div>`:''}<button class="mBuy" data-kiosk aria-label="افتح كشك">${KIO}${K.gold(KIOSK)}</button></div><div class="mBar"><button data-mroom="mach"><i>⚙️</i>المكاين</button></div></div>`;api.say('v-open')
+   body.innerHTML=`<div class="mWrap"><div class="mStage"><canvas aria-label="مكان محلك"></canvas><button class="fRound fSay" data-say aria-label="اسمع الشرح">🔊</button>${STREET()}${api.coins()<KIOSK?`<div class="mSave" style="--p:${Math.min(1,api.coins()/KIOSK)}"></div>`:''}<button class="mBuy" data-kiosk aria-label="افتح كشك">${KIO}${K.gold(KIOSK)}</button></div><div class="mBar"><button data-mroom="mach"><i>⚙️</i>المكاين</button></div></div>`;api.say('v-open')
   }else{
-   tick(true);body.innerHTML=`<div class="mWrap"><div class="mStage"><canvas aria-label="محلي"></canvas><button class="fRound fSay" data-say aria-label="اسمع الشرح">🔊</button><div class="mSpots"></div></div><div class="mBar">${BAR().map(([k,i,n])=>`<button data-mroom="${k}" class="${k==='shoot'?'shoot':''}"><i>${i}</i>${n}${k==='shoot'?`<u>+${LURE} 🏃</u>`:''}</button>`).join('')}</div></div>`;
+   tick(true);body.innerHTML=`<div class="mWrap"><div class="mStage"><canvas aria-label="محلي"></canvas><button class="fRound fSay" data-say aria-label="اسمع الشرح">🔊</button>${STREET()}<div class="mSpots"></div></div><div class="mBar">${BAR().map(([k,i,n])=>`<button data-mroom="${k}" class="${k==='shoot'?'shoot':''}"><i>${i}</i>${n}${k==='shoot'?`<u>+${LURE} 🏃</u>`:''}</button>`).join('')}</div></div>`;
+   if(love){quiet=true;api.saveHere();K.later(500,()=>{if(!cv)return;K.float('❤️ +'+love,w/2,h*.36,cv);api.sound('win');api.say('v-hearts');for(let i=0;i<18;i++)fx.push({k:'heart',x:w*(.2+Math.random()*.6),y:h*.55,vx:(Math.random()-.5)*w*.4,vy:-h*(.3+Math.random()*.4),r:8+Math.random()*10,c:'#ff5f9e',t:0})})}
    if(!quiet)api.say(!shopOpen(F())?'v-shelf':giantUp(F())&&V.gs!==F().d.d?(V.gs=F().d.d,'v-giant'):V.q.length?'v-sell':snapReady(F())?'v-photo':'v-sell')
   }
   cv=$('.mStage canvas');[c,w,h]=K.fit(cv);sprites.clear();back=null;if(view==='shop'){layers();spots()}ring();last=0;raf=requestAnimationFrame(frame);hint()
@@ -153,7 +155,7 @@ export function openMine(K){
   const d=sheet(`<div class="fShop" style="clear:both;margin-top:10px">${V.k<MAXK?`<button data-kiosk style="background:#5a7d2f" aria-label="افتح كشك ثاني"><canvas data-g="c:${style()}"></canvas><span>+ كشك</span><b>${K.gold(KIOSK)}</b></button>`:''}${STALLS.map(x=>item('c',x,x.id===style())).join('')}${PLACES.map(x=>item('p',x,x.id===place())).join('')}</div>`);d.querySelectorAll('canvas').forEach(x=>{const [k,W,H]=K.fit(x),[a,b]=x.dataset.g.split(':');K.picture(k,W,H,a,b)})
  }
  function giant(){
-  const all=K.huge();if(!all.length){api.say('v-giant');return K.show('big')}
+  const all=K.huge().filter(s=>!s.pal);if(!all.length){api.say('v-giant');return K.show('big')}
   const d=sheet(`<div class="mShelf" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr))">${all.map((s,j)=>`<button data-huge2="${j}" aria-label="بيعه للعملاق"><canvas style="height:104px"></canvas><b>${K.gold('+'+giantPay(s.big))}</b></button>`).join('')}</div>`);d.querySelectorAll('canvas').forEach((x,j)=>{const [k,W,H]=K.fit(x);K.hugeArt(k,W,H,all[j])});api.say('v-giant2')
  }
  // ما ينباع إلا بعد ما تشوفه وتقول صح: السلايم يروح مع العملاق.
@@ -194,7 +196,7 @@ export function openMine(K){
   if(d.tub){const i=+d.tub;if(edit)picker(i);else give(i);return true}
   if(d.put){const [i,j]=d.put.split(':').map(Number),s=api.slimes().filter(s=>!s.big)[j];if(s){const V=v(),was=shopOpen(F());V.t[i]=slim(s);if(!was){V.at=V.ex=now();lure(F(),2)}api.save();api.sound('win');shut();edit=false;$('[data-mroom=shelf]')?.classList.remove('on');spots();ring();hint()}return true}
   if('giant'in d){giant();return true}
-  if(d.huge2){const s=K.huge()[+d.huge2];if(s&&giantUp(F()))deal(s);return true}
+  if(d.huge2){const s=K.huge().filter(s=>!s.pal)[+d.huge2];if(s&&giantUp(F()))deal(s);return true}
   if('till'in d){const V=v(),n=V.till;if(!n){api.sound('squish');return true}V.till=0;api.earn(n);api.save();api.sound('win');K.rain(n,cv);K.float('+'+n,w/2,h*.45,cv);spots();return true}
   if(d.job){const j=thing('j',d.job);if(hired(F(),j.id)){api.sound('squish');return true}K.ask((k,W,H)=>jobArt(k,W,H,j.id),j.p,()=>{K.gain('j',j.id);sprites.clear();shut();spots();ring()},{name:j.n});return true}
   if(d.fit){const [k,id]=d.fit.split(':'),x=thing(k,id),wear=()=>{v()[k==='c'?'st':'pl']=id;api.save();shut();sprites.clear();layers()};if(own(k,id)){api.sound('win');wear()}else K.ask((a,W,H)=>K.picture(a,W,H,k,id),x.p,()=>{K.gain(k,id);wear()},{gem:x.gp,name:x.n});return true}

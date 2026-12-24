@@ -1,7 +1,8 @@
 // اللعب مع الربع: غرفة وحدة برقم، وكل الألعاب داخلها. نفس اللعبة بنفس الوقت، أو طاولة وحدة.
 import {makeLink,digits,COLORS,WHY} from '../obby/friends.mjs';
-import {TIMED,giantHP} from '../plaza/games.mjs';
+import {TIMED,goal,isTeam} from '../plaza/games.mjs';
 import {mount,seeded} from './arcade.mjs';
+import {mountTogether} from '../factory/together.mjs';
 export const EMOJI=['🚀','👏','✋','🏃','😂','🍀','❤️','👋'];
 const SAID=['يلا!','كفو!','انتظرني','الحقني!','هههه','حظ أوفر','شكراً','باي'],MEDAL=['','🥇','🥈','🥉','4️⃣'],AGES=['6 – 7','8 – 10','11 – 15'];
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
@@ -28,15 +29,15 @@ export function openParty(root,api){
   end();if(room)api.onRoom?.(null);room=null;gain=null;wave.clear();waved.clear();top.hidden=say.hidden=true;api.table.close();const g=game(wants);api.title('العب مع ربعك 👫');
   paint('door',`<div class="ptNear" hidden></div>${g?`<span class="ptArt">${g.art}</span><h3>${g.name}</h3>`:'<span class="ptArt">👫</span>'}${again?btn('again',`🚪 ارجع للغرفة ${again}`,'ptBig',`data-code="${again}"`):btn('open','➕ افتح غرفة')}<p class="ptOr">أو ادخل عند صاحبك</p>${btn('scan','📷 امسح الكود','ptBig alt')}<input inputmode="numeric" autocomplete="off" maxlength="4" dir="ltr" placeholder="اكتب الرقم" aria-label="رقم الغرفة، 4 أرقام"><p class="ptNote" role="status">${esc(note)}</p>`);note||api.voice(near.some(f=>f.room)?'pt-near':'pt-door');note='';drawNear();look()
  }
- const enter=(t,d)=>{tell('نوصلك بالغرفة…');link||(link=makeLink({url:api.url,hello:async()=>({maps:1,...await api.hello()}),heard:news}));link.enter(t,{party:true,...d})};
+ const enter=(t,d)=>{tell('نوصلك بالغرفة…');link||(link=makeLink({url:api.url,hello:async()=>({maps:1,pour:1,...await api.hello()}),heard:news}));link.enter(t,{party:true,...d})};
  const join=code=>{if(/^\d{4}$/.test(code)&&!room)enter('enter',{code:want=code})};
  // بطاقة الغرفة: قبل اللعب وبعد النتيجة.
  function lobby(){
   const r=room,done=r.phase==='result',g=game(r.game),ready=r.players.filter(p=>!p.off).length>1,rows=done?[...r.players].sort((a,b)=>(a.place||9)-(b.place||9)):r.players,first=done&&rows.filter(p=>p.place===1),timed=TIMED[r.game];
-  const line=p=>`<li class="${p.off?'off':''}" style="--c:${COLORS[p.slot]}">${pic(p)}<span>${done&&p.place?`<b>${r.game==='boss'?p.place===1?'🏆':'💪':timed||p.place===1?MEDAL[timed?p.place:1]:''}</b> `:''}${esc(p.nick)}${p.id===r.me?' <small>(أنت)</small>':''}${p.off?'<small>انقطع، ننتظره</small>':''}</span>${done&&p.on&&timed&&r.game!=='boss'?`<strong>${p.n}</strong>`:''}${host()&&p.id!==r.me?btn('kick','✕','ptKick',`data-id="${p.id}" aria-label="طلّع ${esc(p.nick)}"`):''}${p.acc&&me().acc&&p.id!==r.me&&!p.off?p.pal?'<i class="ptMate" title="من ربعك">💚</i>':btn('pal',waved.has(p.id)?'⏳':'🤝','ptHand'+(wave.has(p.id)?' hot':''),`data-id="${p.id}" aria-label="ضيف ${esc(p.nick)} مع ربعك"`):''}</li>`;
-  const title=done?r.game==='boss'?first.length?'غلبتوا العملاق! 🎉':'قرّبتوا! مرة ثانية 💪':first.length>1?(first.length===r.players.filter(p=>p.on).length?'كفو عليكم! 🎉':'تعادل!'):first[0]?.id===r.me?'أنت الأول! 🏆':first[0]?`الأول: ${esc(first[0].nick)}`:'خلصت الجولة':'';
+  const line=p=>`<li class="${p.off?'off':''}" style="--c:${COLORS[p.slot]}">${pic(p)}<span>${done&&p.place?`<b>${isTeam(r.game)?p.place===1?'🏆':'💪':timed||p.place===1?MEDAL[timed?p.place:1]:''}</b> `:''}${esc(p.nick)}${p.id===r.me?' <small>(أنت)</small>':''}${p.off?'<small>انقطع، ننتظره</small>':''}</span>${done&&p.on&&timed&&!isTeam(r.game)?`<strong>${p.n}</strong>`:''}${host()&&p.id!==r.me?btn('kick','✕','ptKick',`data-id="${p.id}" aria-label="طلّع ${esc(p.nick)}"`):''}${p.acc&&me().acc&&p.id!==r.me&&!p.off?p.pal?'<i class="ptMate" title="من ربعك">💚</i>':btn('pal',waved.has(p.id)?'⏳':'🤝','ptHand'+(wave.has(p.id)?' hot':''),`data-id="${p.id}" aria-label="ضيف ${esc(p.nick)} مع ربعك"`):''}</li>`;
+  const title=done?r.game==='slime'?first.length?'سويتوا سلايم كبير! 🎉':'قرّبتوا! مرة ثانية 💪':r.game==='boss'?first.length?'غلبتوا العملاق! 🎉':'قرّبتوا! مرة ثانية 💪':first.length>1?(first.length===r.players.filter(p=>p.on).length?'كفو عليكم! 🎉':'تعادل!'):first[0]?.id===r.me?'أنت الأول! 🏆':first[0]?`الأول: ${esc(first[0].nick)}`:'خلصت الجولة':'';
   api.title(g?`${g.name} 👫`:'غرفتكم 👫');
-  paint('lobby',`${done?`<h3>${title}</h3>`:`<div class="ptDoor">${btn('big','','ptQr','aria-label="كبّر الكود"')}<div><small>رقم الغرفة</small><div class="ptCode" dir="ltr">${r.code}</div></div></div>`}
+  paint('lobby',`${done?`<h3>${title}</h3>${r.game==='slime'&&first.length?'<canvas class="ptPrize" width="400" height="300" aria-label="سلايم الربع"></canvas>':''}`:`<div class="ptDoor">${btn('big','','ptQr','aria-label="كبّر الكود"')}<div><small>رقم الغرفة</small><div class="ptCode" dir="ltr">${r.code}</div></div></div>`}
    <ul class="ptCrew">${rows.map(line).join('')}${done?'':'<li class="empty"><i>➕</i></li>'.repeat(4-r.players.length)}</ul>
    ${done&&gain?.length?`<p class="ptGain">${gain.map(esc).join('<br>').replaceAll('🪙','<sg-coin role="img" aria-label="ذهب"></sg-coin>')}</p>`:''}
    ${g?`<div class="ptGame"><span class="ptArt">${g.art}</span><b>${g.name}</b>${btn('hear','🔊','hear','aria-label="اسمع الشرح"')}</div>`:''}
@@ -45,6 +46,7 @@ export function openParty(root,api){
    ${host()&&canBots()?btn('bots',r.game==='ludo'&&r.players.length<3?'🤝 أنتم الاثنين ضد البوتات 🤖':'🤖 كمّلوا العدد بالبوتات','ptBots',`aria-pressed="${bots}"`):''}
    ${host()?g?`${btn('go',ready?done?'🔁 مرة ثانية':'▶️ يلا نلعب':'⏳ ننتظر ربعك','ptBig',ready?'':'disabled')}${btn('pick','🎮 لعبة ثانية','ptBig alt')}`:games():`<p class="ptWait">⏳ ${g?'صاحب الغرفة يبدأ':'صاحب الغرفة يختار اللعبة'}</p>`}
    ${done?`<p class="ptSmall">رقم الغرفة <b dir="ltr">${r.code}</b></p>`:''}<div class="ptLinks">${btn('share','📨 أرسل الدعوة','')}${btn('name','✏️ لقبك','')}${btn('ask','🚪 اطلع','')}</div>`);
+  const prize=box.querySelector('.ptPrize');if(prize)api.slime(prize.getContext('2d'),200,166,128,0,blend());
   if(!done)code('.ptQr');say.hidden=r.players.length<2
  }
  const canBots=()=>['ludo','cards','fruit','tune','hide','swap','tag'].includes(room.game)&&room.players.length<4;
@@ -59,12 +61,14 @@ export function openParty(root,api){
  const score=p=>p.id===room.me&&room.phase==='race'?mine:p.n||0;
  function scores(){const on=room.players.filter(p=>p.on),best=Math.max(1,...on.map(score));for(const p of on){const b=who.querySelector(`[data-who="${p.id}"] b`);if(b)b.innerHTML=`<u>${score(p)>=best?'👑':''}</u>${score(p)}`}}
  // فريق واحد ضد العملاق: صحته من عدد اللي يلعبون، والضرب ينجمع.
- const pack=()=>room.game==='boss',team=()=>{const on=room.players.filter(p=>p.on);return{hp:giantHP(on.filter(p=>!p.off).length,room.len),done:on.reduce((n,p)=>n+score(p),0),mates:on.filter(p=>p.id!==room.me).map(p=>({id:p.id,n:p.n||0,col:COLORS[p.slot],face:c=>api.face(c,p)}))}};
+ // سلايم الربع: لون من ألوانهم كلهم، وحجم من عددهم. نفسه عند الكل.
+ const blend=()=>{const on=room.players.filter(p=>p.on);return{cols:on.map(p=>COLORS[p.slot]),n:on.length,seed:room.seed}};
+ const pack=()=>isTeam(room.game),team=()=>{const on=room.players.filter(p=>p.on);return{hp:goal(room.game,on.filter(p=>!p.off).length,room.len),done:on.reduce((n,p)=>n+score(p),0),mates:on.filter(p=>p.id!==room.me).map(p=>({id:p.id,n:p.n||0,col:COLORS[p.slot],face:c=>api.face(c,p)}))}};
  const push=f=>{if(!f&&(mine===said||performance.now()-sent<500))return;if(link.put('sc',{n:mine,f})){said=mine;sent=performance.now()}};
  // جولة وقت: عد تنازلي، ونفس البداية للكل، وتوقف بنفس الثانية.
  function begin(){
   end();ended=false;mine=said=0;round=room.round;zero=performance.now()-room.since;const seed=room.seed,g=game(room.game),back=me().n||0;api.title(g.name+' 👫');paint('','');say.hidden=true;top.hidden=false;api.play(true);strip();play.innerHTML='<div class="ptBox"></div>';scrollTo(0,0);
-  run=mount(play.firstChild,room.game,api.ctx({level,col:api.tint(me()),party:{wait:waiting,rand:n=>seeded((seed+Math.imul(n,7919))>>>0),team,score(v){v=Math.max(0,Math.round(v))+back;if(ended||v<=mine)return;mine=v;scores();push(false)}}}));mine=back;play.inert=true;
+  run=(room.game==='slime'?(host,id,ctx)=>mountTogether(host,ctx):mount)(play.firstChild,room.game,api.ctx({level,col:api.tint(me()),party:{wait:waiting,col:COLORS[me().slot],seed,rand:n=>seeded((seed+Math.imul(n,7919))>>>0),team,score(v){v=Math.max(0,Math.round(v))+back;if(ended||v<=mine)return;mine=v;scores();push(false)}}}));mine=back;play.inert=true;
   let shown=null;const tick=()=>{
    if(stopped||!room)return;const t=(performance.now()-zero)/1000,n=t<0?Math.ceil(-t):0,l=left();
    if(n!==shown){shown=n;count.hidden=t>.7;count.textContent=n>0?Math.min(3,n):'يلا!';if(n>0&&n<4)api.tone(440);else if(!n){api.tone(880);play.inert=false}}
@@ -76,7 +80,7 @@ export function openParty(root,api){
  function end(){clearInterval(ticker);run?.stop();run=null;play.replaceChildren();play.inert=false;count.hidden=true;api.play(false);clearTimeout(late);late=0;root.querySelectorAll('.ptSplat').forEach(e=>e.remove())}
  function table(d){if(!room||!d.game||!me()?.on||room.phase!=='table'&&!(room.phase==='result'&&api.table.on))return;if(!api.table.on){end();api.table.open(play,{room:()=>room,act:(op,n)=>link.put('pg',{op,n,turn:api.table.turn()})});scrollTo(0,0)}api.table.feed(d);watch()}
  function watch(){if(room.phase!=='table')return;if(card!=='out')paint('','');top.hidden=true;say.hidden=false}
- function prize(){const p=me();if(paid===room.round||!p?.on||!p.place)return;paid=room.round;gain=api.gain({place:p.place,played:!TIMED[room.game]||p.n>0,game:room.game});api.sound(p.place===1?'win':'bell')}
+ function prize(){const p=me();if(paid===room.round||!p?.on||!p.place)return;paid=room.round;gain=api.gain({place:p.place,played:!TIMED[room.game]||p.n>0,game:room.game,...blend()});api.sound(p.place===1?'win':'bell')}
  function news(d){
   if(stopped)return;
   if(d.t==='room'){
@@ -89,7 +93,7 @@ export function openParty(root,api){
    if(d.phase==='result'){
     const fresh=was&&was.phase!=='result';prize();
     // آخر لقطة تبقى شوي قبل النتيجة، عشان الطفل يشوف منو فاز.
-    if(fresh){clearTimeout(late);late=setTimeout(()=>{if(room?.phase==='result'&&room.round===d.round)finish()},TIMED[d.game]&&d.game!=='boss'?700:2600);return}
+    if(fresh){clearTimeout(late);late=setTimeout(()=>{if(room?.phase==='result'&&room.round===d.round)finish()},TIMED[d.game]&&!isTeam(d.game)?700:2600);return}
     if(!late&&!['pick','name','big','out'].includes(card)){top.hidden=true;lobby()}return
    }
    end();api.table.close();top.hidden=true;if(was?.phase==='lobby'&&(card==='name'||card==='big'||card==='out'||card==='pick'&&was.game===d.game&&host()))return;if(was&&was.game!==d.game&&d.game)api.voice(game(d.game).say);return lobby()
@@ -106,7 +110,7 @@ export function openParty(root,api){
   if(d.t==='end'){const c=['expired','net'].includes(d.reason)?room.code:'';note=WHY[d.reason]||WHY.net;return door(c)}
   if(d.t==='error'){tell(d.reason==='alone'?'ننتظر واحد من ربعك يرجع.':WHY[d.reason]||WHY.net);if(d.reason==='nick'){naming=undefined}}
  }
- function finish(){end();api.table.close();top.hidden=true;lobby();api.voice(pack()?me()?.place===1?'pt-boss':'pt-almost':me()?.place===1?'pt-win':'pt-good');box.inert=true;setTimeout(()=>box.inert=false,500)}
+ function finish(){end();api.table.close();top.hidden=true;lobby();api.voice(pack()?me()?.place===1?room.game==='slime'?'pt-slime':'pt-boss':'pt-almost':me()?.place===1?'pt-win':'pt-good');box.inert=true;setTimeout(()=>box.inert=false,500)}
  function splat(){if(!room||room.phase!=='race'||waiting())return;for(let i=0;i<3;i++){const s=document.createElement('i');s.className='ptSplat';s.style.cssText=`left:${8+Math.random()*64}%;top:${22+Math.random()*50}%;--c:${COLORS[i]};--s:${90+Math.random()*60}px`;root.append(s);setTimeout(()=>s.remove(),1500)}api.sound('mix')}
  function bubble(id,e){const at=api.table.on?api.table.seat(id):root.querySelector(`${top.hidden?'.ptCard':'.ptWho'} canvas[data-face="${id}"]`)?.parentElement;if(!at)return;const b=document.createElement('i');b.className='ptPop';b.textContent=e;at.append(b);setTimeout(()=>b.remove(),1900)}
  const DO={
