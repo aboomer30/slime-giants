@@ -7,7 +7,7 @@ import {HUES,dark,rr,dot,star,face,word,hand,tapAt,WORLDS,WORLD,worldAt,backdrop
 export const seeded=seed=>{let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),TAU=Math.PI*2;
 // Score needed for one, two and three stars. Tuned with tests/arcade.mjs.
-export const STARS={blocks:[120,400,1000],merge:[500,1500,3000],run:[250,700,1500],stack:[8,18,32],math:[70,140,220],car:[150,450,850],sea:[250,600,1100],beat:[300,700,1300]};
+export const STARS={blocks:[120,400,1000],merge:[500,1500,3000],run:[250,700,1500],stack:[8,18,32],math:[70,140,220],car:[150,450,850],sea:[250,600,1100],beat:[300,700,1300],track:[400,700,1000]};
 export const starsFor=(id,score)=>STARS[id].filter(n=>score>=n).length;
 
 /* ---------- مكعبات السلايم ---------- */
@@ -487,7 +487,18 @@ function block(c,x,y,kind,n,t){
 }
 const GIANTS=[{c:'#7ddf5b',h:'#ffd98a'},{c:'#ff7b4d',h:'#5a1c2c'},{c:'#79cdfd',h:'#f2fbff'},{c:'#ff8ccb',h:'#fff2a0'},{c:'#b58bff',h:'#ffd23f'}];
 const LANDS=[['#3b2a78','#4b2a86','#7a50c4'],['#5a1c2c','#7a2a1c','#ff8a4d'],['#5a8fd6','#9fd0f5','#ffffff'],['#8a3f86','#b0559f','#ffb3dd'],['#33205f','#4a2f86','#b58bff']];
+// الألعاب المجسمة ثقيلة شوي، فتتحمل بروحها أول ما نحتاجها.
+const heavy={},HEAVY={track:()=>import('../obby/raceway.mjs')};
+const fetchHeavy=id=>heavy[id]??=HEAVY[id]().catch(e=>{delete heavy[id];throw e});
+export const warm=id=>{if(HEAVY[id])fetchHeavy(id).catch(()=>{})};
+function solid(id,open){return(host,ctx)=>{
+ let run,dead=false;const box=document.createElement('div');box.className='v3Wait';box.textContent='⏳';host.append(box);
+ const go=()=>fetchHeavy(id).then(m=>{if(dead)return;box.remove();run=m[open](host,ctx)}).catch(()=>{if(dead)return;box.innerHTML='<p>ما تحمّلت اللعبة. تأكد من الاتصال.</p><button class="big">🔁</button>';box.querySelector('button').onclick=()=>{box.textContent='⏳';go()}});go();
+ return{stop(){dead=true;run?.stop();box.remove()}}
+}}
+export const garage=()=>fetchHeavy('track');
 const MAKERS={
+ track:solid('track','openRace'),
  // إيقاع السلايم: سلايمات الطفل ترمي الكور على الطبول، واللحن من ضغطته.
  beat(host,ctx){
   const wide=lying(),W=wide?640:360,top=hud(host,ctx),H=wide?372:tall(host,460,720),secs=TIMED.beat,R=relay(ctx,q=>new Beat(q,ctx.party?1e9:secs)),snd=band(()=>ctx.audio?.()),hit=[9,9,9],toss=[9,9,9];let s,pulse=0,shake=0,cheer=0;const thrown=new WeakSet;

@@ -1,7 +1,7 @@
 // غرفة الربع: رقم واحد لكل الألعاب، لين ٤ لاعبين. تشتغل داخل خدمة غرف السباق (race.mjs) وبنفس حمايتها.
 // ألعاب الوقت: الكل يلعب نفس اللعبة بنفس الثانية ونفس الترتيب، وما ينرسل إلا الرقم. ألعاب الطاولة: نفس قواعد الساحات (tables.mjs).
 import {action,leftTable,tables} from './tables.mjs';
-import {TIMED,TABLED,NEWER,isGame,isTeam,goal} from './games.mjs';
+import {TIMED,TABLED,NEWER,MOVES,FIN,isGame,isTeam,goal} from './games.mjs';
 export const READY=3500,GRACE=2500;
 const TOP=99999,int=(n,max,min=0)=>Number.isInteger(n)&&n>=min&&n<=max?n:min;
 const hush=()=>{};
@@ -31,8 +31,13 @@ export function message(R,s,c,d,now,emit){
  if(d.t==='sc'){
   // النتيجة ما تنزل، وما تنحسب قبل البداية ولا بعد ما يخلص الوقت.
   if(c.phase!=='race'||!v.on||v.fin||now<c.at||now>c.end+GRACE||!d.f&&now-s.scored<350)return;
-  s.scored=now;v.n=Math.max(v.n||0,int(d.n,TOP));if(d.f===true&&now>=c.end-1500)v.fin=true;R.keep(s);
+  s.scored=now;v.n=Math.max(v.n||0,int(d.n,TOP));if(d.f===true&&(now>=c.end-1500||c.game==='track'&&v.n>=FIN))v.fin=true;R.keep(s);
   R.cast(code,{t:'sc',i:v.slot,n:v.n},s);if(isTeam(c.game)&&beaten(R.group(code),c.len,c.game))return R.finish(code);if(v.fin)R.settle(code);return
+ }
+ // مكان السيارة: أرقام صحيحة بس، وقت اللعب بس، وما يزيد عن ٦ بالثانية.
+ if(d.t==='mv'){
+  if(c.phase!=='race'||!MOVES[c.game]||!v.on||now-s.moved<120||now<c.at-500||!Array.isArray(d.d)||d.d.length>7||!d.d.every(n=>Number.isInteger(n)&&Math.abs(n)<100000))return;
+  s.moved=now;return R.cast(code,{t:'mv',i:v.slot,d:d.d},s)
  }
  if(d.t==='fx'){if(c.phase!=='race'||!v.on||now-s.gift<5000)return;s.gift=now;return R.cast(code,{t:'fx',i:v.slot},s)}
  if(d.t==='pg'){

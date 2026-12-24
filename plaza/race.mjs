@@ -82,7 +82,7 @@ export class Race{
    // ولا تعرف الألعاب الجديدة: ترجع الغرفة لاختيار اللعبة.
    if(NEWER[c.game]&&!d[NEWER[c.game]]){if(!making&&c.phase==='race')return fail('busy');c.game='';c.phase='lobby'}
    if(making){room=this.numbers.take(n=>this.rooms.has(n));this.rooms.set(room,c)}
-   Object.assign(v,{room,ref,device,sid:crypto.randomUUID(),look:cleanLook(d.look),...(kin?{face:party.cleanFace(d.face),kin:true}:{}),maps:!!d.maps,...(d.pour?{pour:true}:{}),...(d.car?{car:true}:{}),...(d.sea?{sea:true}:{}),slot:[0,1,2,3].find(i=>!g.some(x=>x.v.slot===i)),on:false});this.name(s,g,nickname(d.nick));
+   Object.assign(v,{room,ref,device,sid:crypto.randomUUID(),look:cleanLook(d.look),...(kin?{face:party.cleanFace(d.face),kin:true}:{}),maps:!!d.maps,...(d.pour?{pour:true}:{}),...(d.car?{car:true}:{}),...(d.sea?{sea:true}:{}),...(d.trk?{trk:true}:{}),slot:[0,1,2,3].find(i=>!g.some(x=>x.v.slot===i)),on:false});this.name(s,g,nickname(d.nick));
    if(making)v.cfg=c;this.keep(s);if(c.kin&&g.length)await this.known(s,g);this.state(room);if(c.party)party.emitTables(this,room,emit)
   }catch{fail('check')}finally{s.busy=false}
  }
@@ -148,7 +148,7 @@ export class Race{
   let d;try{d=JSON.parse(msg)}catch{return}if(!d||typeof d.t!=='string')return;s.beat=now;
   if(!v.room){if(d.t==='open'||d.t==='enter')return this.enter(s,d);if(d.t==='resume')return this.resume(s,d.sid);return}
   const c=this.rooms.get(v.room);if(!c)return;
-  if(c.party&&['sc','fx','pg','game','go','stop','remove'].includes(d.t))return party.message(this,s,c,d,now,emit);if(c.party&&['p','in','done','stage','games'].includes(d.t))return;
+  if(c.party&&['sc','mv','fx','pg','game','go','stop','remove'].includes(d.t))return party.message(this,s,c,d,now,emit);if(c.party&&['p','in','done','stage','games'].includes(d.t))return;
   if(d.t==='p'){
    // مكان اللاعب: [وقت، x، y، z، اتجاه، منصة، حالة] أرقام صحيحة، وما ينرسل إلا وقت السباق أو وهو يتمشى بالمدينة.
    if(!(c.phase==='race'&&v.on&&(!c.city||v.in===RACING)||c.city&&!v.in)||now-s.moved<85||!Array.isArray(d.d)||d.d.length!==7||!d.d.every(n=>Number.isInteger(n)&&Math.abs(n)<100000))return;
