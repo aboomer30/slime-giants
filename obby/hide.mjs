@@ -18,6 +18,7 @@ export function openHide(host,ctx){
  const P=ctx.party;if(!P?.peers){host.innerHTML='<p class="v3No">👫</p>';return{stop(){}}}
  const kit=makeKit(),order=[P.slot,...P.peers().map(p=>p.slot)].sort((a,b)=>a-b),game=new Hide(P.seed,P.rand,order,P.slot,P.len/order.length),view=makeView(host,kit,{label:'غميضة بالمدينة',sky:'day',fog:[34,95],fov:[56,46,40],state:()=>game});if(!view)return{stop(){}};
  const {scene,cam,hud,box}=view,{mesh,lined,toon,flat,ball,small,puck}=kit;
+ kit.quiet=true;// بدون دواير البيبان: هني ما تنفتح ألعاب
  kit.giant=(kind,to,k)=>{const g=new T.Group;to.add(g);g.scale.setScalar(k);lined(ball,toon('#99ce61'),g,0,4.6,0,3,3,2.6,.09);two(s=>{mesh(ball,flat('#fff9ee'),g,s*1.1,5.2,2.2,.8,.9,.5);mesh(ball,flat('#241038'),g,s*1.1,5.2,2.6,.36,.44,.2);lined(kit.cone,toon('#ffd98a'),g,s*1.6,7.4,0,.5,1.5,.5,.05).rotation.z=-s*.35});mesh(ball,flat('#241038'),g,0,3.6,2.5,.6,.34,.2);return g};
  mesh(new T.CircleGeometry(200,40).rotateX(-PI/2),toon('#5cc8ea'),scene,0,-3,0);lined(puck(19.7,2.6,.5),toon('#6fd39a'),scene,0,0,0,1,1,1,.12);const city=buildCity(T,kit,scene);
  lined(puck(2.3,.7,.2),toon('#b79bff'),scene,0,.7,0,1,1,1,.05);mesh(puck(1.9,.2),toon('#5ef0bf'),scene,0,.78,0);const idol=lined(ball,toon('#5ef0bf'),scene,0,1.6,0,1,.85,.95,.05);two(s=>mesh(small,flat('#24103c'),idol,s*.36,.2,.9,.12,.18,.08));

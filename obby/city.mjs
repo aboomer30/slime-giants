@@ -18,7 +18,7 @@ const CAMP={id:'camp',name:'المخيم',camp:true,c:'#c2323a',wall:'#fff3dc',a
 export function season(camp){if(camp&&!DOORS.includes(CAMP)){DOORS.push(CAMP);CITY.solids.push({x:CAMP.x,z:CAMP.z,a:CAMP.a,w:3.9,d:2.6,h:2.8})}}
 export const doorAt=p=>p.y>.6?-1:DOORS.findIndex(d=>Math.hypot(p.x-d.pad.x,p.z-d.pad.z)<1.35);
 
-export function buildCity(T,{mesh,lined,toon,flat,slab,puck,ball,small,tube,cone,geo,paint,steps,stripes,swirl,giant},to){
+export function buildCity(T,{mesh,lined,toon,flat,slab,puck,ball,small,tube,cone,geo,paint,steps,stripes,swirl,giant,quiet},to){
  const shops=[],moving=[],group=(p,x=0,y=0,z=0)=>{const g=new T.Group();g.position.set(x,y,z);p.add(g);return g},M=new T.Matrix4(),Q=new T.Quaternion(),V=new T.Vector3(),W=new T.Vector3(),two=f=>[-1,1].map(f);
  const many=(g,m,list)=>{const o=new T.InstancedMesh(g,m,list.length);list.forEach(([x,y,z,sx,sy,sz],i)=>{M.compose(V.set(x,y,z),Q.identity(),W.set(sx,sy??sx,sz??sx));o.setMatrixAt(i,M)});to.add(o);return o};
  // الأرض مرسومة بصورة وحدة: عشب، وساحة، وطريق لكل باب.
@@ -27,7 +27,7 @@ export function buildCity(T,{mesh,lined,toon,flat,slab,puck,ball,small,tube,cone
   c.fillStyle='#7fdca6';c.fillRect(0,0,S,S);for(let i=0;i<46;i++){const a=i*2.4,r=4+i*.33;dot(Math.sin(a)*r,Math.cos(a)*r,.7+(i%4)*.35,'#8ce6b2')}
   const road=(w,f)=>{c.strokeStyle=f;c.lineWidth=len(w);c.lineCap='round';for(const p of [...DOORS.map(d=>d.pad),{x:0,z:13}]){c.beginPath();c.moveTo(S/2,S/2);c.lineTo(at(p.x),at(p.z));c.stroke()}};
   road(2.9,'#e7c58f');dot(0,0,6.9,'#e7c58f');road(2.4,'#fff0d2');dot(0,0,6.6,'#fff0d2');c.strokeStyle='#f3d9ab';c.lineWidth=len(.14);for(const r of [3.2,4.9]){c.beginPath();c.arc(S/2,S/2,len(r),0,TAU);c.stroke()}
-  for(const d of DOORS){dot(d.pad.x,d.pad.z,1.75,'#241038');dot(d.pad.x,d.pad.z,1.62,d.c);dot(d.pad.x,d.pad.z,1.3,'#ffffff')}
+  if(!quiet)for(const d of DOORS){dot(d.pad.x,d.pad.z,1.75,'#241038');dot(d.pad.x,d.pad.z,1.62,d.c);dot(d.pad.x,d.pad.z,1.3,'#ffffff')}
   for(let i=0;i<90;i++){const a=i*2.399,r=7.8+(i*7%43)/4,x=Math.sin(a)*r,z=Math.cos(a)*r;if(r<18.6&&DOORS.every(d=>Math.abs(Math.sin(a-Math.atan2(d.x,d.z))*r)>1.9||Math.cos(a-Math.atan2(d.x,d.z))<0)&&(Math.abs(x)>1.9||z<0)){for(let k=0;k<5;k++)dot(x+Math.cos(k*1.257)*.13,z+Math.sin(k*1.257)*.13,.09,['#ff9ecb','#fff6cf','#c9a8ff'][i%3]);dot(x,z,.08,'#ffd23f')}}
  });
  mesh(geo('cityTop',()=>new T.CircleGeometry(EDGE-.25,72).rotateX(-PI/2)),geo('cityTopMat',()=>{floor.anisotropy=8;return new T.MeshToonMaterial({map:floor,gradientMap:steps,polygonOffset:true,polygonOffsetFactor:-2})}),to,0,.01,0);
@@ -50,7 +50,7 @@ export function buildCity(T,{mesh,lined,toon,flat,slab,puck,ball,small,tube,cone
  };
  DOORS.forEach((d,i)=>{
   const g=group(to,d.x,0,d.z),b=group(g);g.rotation.y=d.a;
-  const ring=mesh(pads,flat(d.c),to,d.pad.x,.02,d.pad.z);moving.push(t=>{const k=(t*.6+i*.13)%1;ring.position.y=.03+k*.5;ring.scale.setScalar(1-k*.25)});
+  const ring=mesh(pads,flat(d.c),to,d.pad.x,.02,d.pad.z);ring.visible=!quiet;if(!quiet)moving.push(t=>{const k=(t*.6+i*.13)%1;ring.position.y=.03+k*.5;ring.scale.setScalar(1-k*.25)});
   if(d.car){
    two(s=>two(k=>{const w=lined(tube,toon('#3a2a55'),b,s*.78,.34,k*.92,.34,.26,.34);w.rotation.z=PI/2;mesh(small,flat('#fff7ea'),b,s*.93,.34,k*.92,.13)}));
    lined(slab(1.6,2.9,.72,.42,.16),toon(d.c),b,0,1.06,0,1,1,1,.03);lined(slab(1.34,1.05,.62,.3,.12),toon('#bfeaff'),b,0,1.62,.28,1,1,1,.03);lined(slab(1.44,1.15,.14,.34,.05),toon(d.c),b,0,1.76,.28,1,1,1,.03);

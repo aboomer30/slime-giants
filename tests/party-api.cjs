@@ -27,6 +27,20 @@ const parts={
   // جولة ثانية نظيفة، وواحد ما يرد: تخلص بالوقت.
   a.put('go');await check(()=>room(b).phase==='race'&&me(b).n===0&&me(b).place===0);c.terminate();await sleep(3600);a.put('sc',{n:5});b.put('sc',{n:9});await check(()=>room(a).phase==='result',9000);assert.deepEqual([me(a).place,me(b).place],[2,1]);console.log('Timed game: same start, live scores, places, second round, silent player OK')
  },
+ // الحلبة والغميضة: أماكن اللاعبين توصل للباقين بس وقت اللعب، ونسخة قديمة ما تدخلهم.
+ async moves(){
+  const make=async(n,game)=>{const ws=await Promise.all(Array.from({length:n},connect));ws[0].put('open',{party:true,game,trk:1,face:FACE});await check(()=>room(ws[0]));for(const w of ws.slice(1)){w.put('enter',{code:room(ws[0]).code,party:true,trk:1,face:FACE});await check(()=>room(w))}return ws},[a,b,c]=await make(3,'track'),mvs=w=>w.log.filter(d=>d.t==='mv').length;
+  a.put('mv',{d:[1,2,3]});await sleep(120);assert.equal(mvs(b),0,'قبل اللعب');a.put('go');await check(()=>[a,b,c].every(w=>room(w).phase==='race'));assert.equal(room(a).len,4.5);await sleep(3600);
+  a.put('mv',{d:[120,-40,175,0,1053,1]});await check(()=>mvs(b)===1&&mvs(c)===1);assert.deepEqual(b.last.mv,{t:'mv',i:me(a).slot,d:[120,-40,175,0,1053,1]});assert.equal(mvs(a),0);
+  a.put('mv',{d:[1]});await sleep(150);assert.equal(mvs(b),1,'أسرع من المسموح');for(const d of [[1.5],['x'],[1e6],Array(8).fill(1),{x:1},null,[null]]){a.put('mv',{d});await sleep(135)}assert.equal(mvs(b),1,'أرقام غلط');
+  // اللي ما وصل ما يخلص قبل الوقت، وأول ما يوصلون كلهم تخلص الجولة.
+  a.put('sc',{n:800,f:true});b.put('sc',{n:5300,f:true});c.put('sc',{n:5100,f:true});await sleep(150);assert.equal(room(a).phase,'race');await sleep(350);a.put('sc',{n:5050,f:true});await check(()=>room(b).phase==='result',600);assert.deepEqual([a,b,c].map(w=>me(w).place),[3,1,2]);
+  // الغميضة: الوقت على قد عددهم، وتخلص أول ما يخلصون أدوارهم.
+  a.put('game',{g:'seek'});await check(()=>room(c).game==='seek');a.put('go');await check(()=>room(c).phase==='race');assert.equal(room(c).len,6.75);await sleep(3600);b.put('mv',{d:[1,2,3,4,5,6,7]});await check(()=>a.last.mv?.d.length===7);for(const w of [a,b,c])w.put('sc',{n:10,f:true});await check(()=>room(a).phase==='result',600);
+  // ألعاب ثانية ما ترسل أماكن.
+  a.put('game',{g:'merge'});a.put('go');await check(()=>room(b).phase==='race'&&room(b).game==='merge');await sleep(3600);const n=mvs(b);a.put('mv',{d:[1,2]});await sleep(150);assert.equal(mvs(b),n);
+  const [o]=await party(1,'merge'),p=await connect();p.put('enter',{code:room(o).code,party:true,trk:1});await check(()=>room(p));o.put('game',{g:'track'});await check(()=>o.last.error?.reason==='old');assert.equal(room(o).game,'merge');console.log('Race and hide and seek: positions only while playing, only whole numbers, early finish, old versions kept out OK')
+ },
  async tables(){
   const [a,b]=await party(2,'ludo');a.put('go');await check(()=>table(a)?.kind===7&&table(b)?.kind===7);assert.equal(table(a).players.length,2);assert.equal(room(a).phase,'table');
   const turn=()=>[a,b].find(w=>table(w).turn===table(w).i);let n=0;while(room(a).phase==='table'&&n++<30){const w=turn(),g=table(w),step=g.steps;w.put('pg',{op:'play',n:g.options.length?g.options[0]:4,turn:step});await check(()=>[a,b].every(x=>table(x).steps>step)||room(a).phase!=='table');await sleep(60)}
