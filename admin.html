@@ -33,13 +33,14 @@ nav a:hover,nav a:focus,nav a.chosen{background:#69f1ce;color:#1b1234}
 body button:disabled{opacity:.55}
 #rank .line input{margin:0}
 #updated{color:#ccc2ec;font-size:13px}
-@media(min-width:780px){nav{grid-template-columns:repeat(9,1fr)}#askRows{grid-template-columns:1fr 1fr}#figures{grid-template-columns:repeat(6,1fr)}#players,#flags,#reviews{display:grid;grid-template-columns:1fr 1fr;gap:10px}#players article{margin:8px 0}#choices,#festExtras{display:grid;grid-template-columns:1fr 1fr}#players:empty{display:none}}
+@media(min-width:780px){nav{grid-template-columns:repeat(10,1fr)}#askRows{grid-template-columns:1fr 1fr}#figures{grid-template-columns:repeat(6,1fr)}#players,#flags,#reviews{display:grid;grid-template-columns:1fr 1fr;gap:10px}#players article{margin:8px 0}#choices,#festExtras{display:grid;grid-template-columns:1fr 1fr}#players:empty{display:none}}
 #backGame{display:inline-block;color:#ffe9b0;font-weight:800;padding:8px 0;margin-inline-end:14px;text-decoration:none}
 #asks{border-color:#ffd97a;background:linear-gradient(140deg,#3a2a63,#2a1c4d)}#askRows{display:grid;gap:10px}#askRows article{background:#1d1238;border:1px solid #6a57a0;border-radius:18px;padding:14px;font-size:15px}
 #oddRows article{background:#4a1830;border:2px solid #ff7d95;border-radius:18px;padding:12px;margin:0 0 10px;font-size:15px}#oddRows h3{margin:0;color:#ffc0cb;font-size:19px}#oddRows p{margin:4px 0}#askRows h3{margin:0;font-size:24px;color:#ffe085}#askRows .amounts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}#askRows .amounts input{margin:2px 0 0;padding:9px;font-size:18px;background:#2b1a52;border:1px solid #6a57a0}#askRows .line button{flex:1;min-height:54px;font-size:18px;margin:8px 0 0}#askRows button.no{background:#4b3a74;color:#fff}
 @media(max-width:779px){nav{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav a{flex:none;padding:10px 14px}section,form{scroll-margin-top:72px}body{padding-top:12px}h1{font-size:23px;margin:0}#msg{font-size:13px;margin:0}nav{margin:8px 0}#asks{margin:8px 0 18px;padding:12px}#askRows article{padding:12px}#askRows p{margin:4px 0}}
 @media(max-width:365px){nav a{font-size:12px}section,form{padding:12px}#figures strong{font-size:23px}}
 .who{font-size:20px;overflow-wrap:anywhere}
+#mateRows{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.mate{min-height:46px;padding:8px 14px;border-radius:99px;font-size:16px}.mate[aria-pressed=true]{background:#69f1ce;color:#1b1234;border-color:#69f1ce}.mate[aria-pressed=true]::before{content:'✓ '}
 </style>
 <a href="/" id="backGame">‹ رجوع للعبة</a><small>سلايم العمالقة · للإدارة</small><h1>لوحة اللعبة</h1>
 <p role="status" id="msg">نتأكد من صلاحية الجهاز…</p>
@@ -48,12 +49,14 @@ body button:disabled{opacity:.55}
 <code dir="ltr" id="device"></code><p><button id="copy">انسخ معرّف الجهاز</button><button onclick="location.reload()" class="alt">تحديث</button></p>
 <small>استخدم جهازك الخاص وتجنّب التصفّح الخاص. المعرّف وحده ما يعطي صلاحية.</small></section>
 <main hidden>
-<nav aria-label="أقسام الإدارة"><a href="#asks">الطلبات <span id="askCount">—</span><span id="oddCount"></span></a><a href="#figures">الملخص</a><a href="#rank">اللاعبون</a><a href="#giftForm">الهدايا</a><a href="#safety">البلاغات <span id="flagCount">—</span></a><a href="#festivals">المناسبات</a><a href="#insights">النشاط</a><a href="#feedback">التقييمات</a><a href="#links">السجل</a></nav>
+<nav aria-label="أقسام الإدارة"><a href="#asks">الطلبات <span id="askCount">—</span><span id="oddCount"></span></a><a href="#figures">الملخص</a><a href="#rank">اللاعبون</a><a href="#mates">الربع</a><a href="#giftForm">الهدايا</a><a href="#safety">البلاغات <span id="flagCount">—</span></a><a href="#festivals">المناسبات</a><a href="#insights">النشاط</a><a href="#feedback">التقييمات</a><a href="#links">السجل</a></nav>
 <section id="asks"><div class="line"><h2>👑 طلبات الشحن</h2><button class="alt" id="checkAsks">تحديث</button></div><p id="askNote" role="status"></p><div id="oddRows"></div><div id="askRows"></div><small>ما ينزل ذهب أو جواهر إلا بموافقتك. الأسعار بالدولار لعب، ما تنسحب فلوس من أحد. اللاعب يطلب أي وقت، وله طلب واحد ينتظر لين ترد عليه. إذا غيّرت المبلغ ما يطلع له السعر. اسمك ما يطلع للاعب. وتقدر تزيد أي لاعب بأي وقت من «اللاعبون».</small></section>
 <div id="figures"></div><button class="alt" id="reload">تحديث الكل</button><span id="updated"></span>
 <section id="rank"><h2>ترتيب الحسابات السحابية</h2><small>المراحل أولًا ثم عدد السلايمات. النشاط حسب المزامنة خلال آخر ٢٤ ساعة. الأرصدة من حفظ اللاعب، وقد تختلف عن الترتيب العام الاختياري.</small>
 <div class="line"><input type="search" id="search" placeholder="اسم أو رقم اللاعب" aria-label="اسم أو رقم اللاعب" maxlength="20"><button id="find">بحث</button></div>
 <div id="players"></div><button class="alt" hidden id="prev">السابق</button><button hidden id="next">التالي</button></section>
+<section id="mates"><div class="line"><h2>👫 الربع</h2><button class="alt" id="checkMates">تحديث</button></div><p>اختار العيال اللي تبيهم يصيرون ربع بعض، واضغط الزر.</p><div id="mateRows"></div><button id="mateGo" disabled>اختار اثنين أو أكثر</button><p id="mateNote" role="status"></p>
+<details><summary>الربع الحاليين · <span id="pairCount">0</span></summary><div id="pairRows"></div></details><small>خلها لعيال تعرفهم. الربع يشوفون من بعض: اللقب، الشكل، البيت، المحل والسلايمات، ومتى موجودين، ويدخلون غرف بعض. ما يطلع لهم إنك إنت اللي ضفتهم، وأي واحد يقدر يحذف أو يوقف من «ربعي».</small></section>
 <form id="giftForm"><h2>جهّز هدية</h2><p id="recipient">رابط خاص لأول حساب يستلمه</p><button type="button" id="clearRecipient" class="alt" hidden>ارجع لوضع الرابط</button><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
 <label>ذهبيات<input type="number" min="0" max="50000" value="0" id="coins" required></label>
 <label>جواهر<input type="number" min="0" max="5000" value="0" id="gems" required></label></div>
@@ -158,10 +161,33 @@ async function asks(data={}){
 el('checkAsks').onclick=()=>{el('askNote').textContent='';asks()};
 const askTick=()=>{if(!document.hidden&&!document.querySelector('main').hidden&&!document.querySelector('#askRows button:disabled')&&!el('askRows').dataset.edited)asks()};
 for(const a of document.querySelectorAll('nav a'))a.onclick=()=>{for(const link of document.querySelectorAll('nav a'))link.classList.toggle('chosen',link===a)};
+// اختيار الربع: كل طفل زر، والمختارين ينربطون كلهم مع بعض بضغطة.
+const picked=new Set();
+async function mates(data={}){
+ try{
+  const x=await api('friends',data);if(x.off)return x;
+  const go=el('mateGo'),label=()=>{go.disabled=picked.size<2;go.textContent=picked.size<2?'اختار اثنين أو أكثر':picked.size===2?'👫 خلهم ربع':'👫 خل الـ'+picked.size+' كلهم ربع'};
+  for(const p of [...picked])if(!x.players.some(q=>q.player===p))picked.delete(p);
+  el('mateRows').replaceChildren(...x.players.map(p=>{const b=node('button',justName(p.player,p.name),'alt mate'),paint=()=>{b.setAttribute('aria-pressed',picked.has(p.player))};
+   b.onclick=()=>{if(picked.has(p.player))picked.delete(p.player);else if(picked.size<8)picked.add(p.player);paint();label()};paint();return b}));label();
+  el('pairCount').textContent=x.pairs.length;
+  el('pairRows').replaceChildren(...x.pairs.map(q=>{const row=node('article','','line'),no=node('button','افصلهم','alt');no.onclick=async()=>{if(!confirm('تفصل '+justName(q.a,q.an)+' و'+justName(q.b,q.bn)+'؟'))return;no.disabled=true;if(await mates({op:'unlink',a:q.a,b:q.b}))el('mateNote').textContent='انفصلوا ✓'};row.append(node('span',justName(q.a,q.an)+' 👫 '+justName(q.b,q.bn)),no);return row}));
+  return x
+ }catch{el('mateNote').textContent='ما اشتغلت. اضغط تحديث وتأكد قبل ما تعيد.'}
+}
+el('checkMates').onclick=()=>{el('mateNote').textContent='';mates()};
+el('mateGo').onclick=async()=>{
+ const players=[...picked],names=players.map(p=>justName(p)).join(' و');el('mateGo').disabled=true;el('mateNote').textContent='';
+ let x=await mates({op:'link',players});
+ if(x?.off){if(!confirm(x.off.map(p=>justName(p)).join(' و')+': ميزة الربع مسكرة عندهم. تفتحها لهم؟')){el('mateGo').disabled=false;return}x=await mates({op:'link',players,force:true})}
+ if(!x)return;const both=(a,b)=>x.pairs.some(q=>q.a===a&&q.b===b||q.a===b&&q.b===a),miss=players.flatMap((a,i)=>players.slice(i+1).filter(b=>!both(a,b)).map(b=>justName(a)+' و'+justName(b)));
+ picked.clear();for(const b of el('mateRows').children)b.setAttribute('aria-pressed',false);el('mateGo').disabled=true;el('mateGo').textContent='اختار اثنين أو أكثر';
+ el('mateNote').textContent=miss.length?'صار كلهم إلا: '+miss.join('، ')+' (واحد منهم حاظر الثاني).':'تم ✓ '+names+' صاروا ربع. تطلع لهم أول ما يفتحون اللعبة.'
+};
 async function dashboard(){
  const seq=++generation,typed=el('search').value.trim(),q=(typed&&Object.entries(tags()).find(([,n])=>n.includes(typed))?.[0])||typed;
  const x=await api('dashboard',{offset,search:q});if(seq!==generation)return;
- el("updated").textContent="آخر تحديث "+new Date().toLocaleTimeString("ar-KW");safety();asks();
+ el("updated").textContent="آخر تحديث "+new Date().toLocaleTimeString("ar-KW");safety();asks();mates();
  if(x.island)renderReport(x.island);
  const c=x.counts;
  el('figures').replaceChildren();

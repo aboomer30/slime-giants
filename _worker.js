@@ -126,6 +126,27 @@ async function founderAdmin(db,d){
   ON CONFLICT(one) DO UPDATE SET account=excluded.account,guardian=excluded.guardian RETURNING guardian IS NOT NULL AS linked`).bind(d.player).first();
  return r?reply(r):error(409)
 }
+// SG-49. The owner links children they know as friends. A child who turned friends off stays off until the owner confirms, and blocks are kept.
+async function friendsAdmin(db,d){
+ const all=async(q,...a)=>(await db.prepare(q).bind(...a).all()).results;
+ if(d.op==='link'){
+  const ids=Array.isArray(d.players)?[...new Set(d.players)]:[],list=JSON.stringify(ids);
+  if(ids.length<2||ids.length>8||!ids.every(playerOK))return error(400);
+  const rows=await all('SELECT p.player,c.enabled FROM player_profiles p LEFT JOIN crew c USING(player) WHERE p.player IN (SELECT value FROM json_each(?))',list);
+  if(rows.length!==ids.length)return error(409);
+  const off=rows.filter(r=>r.enabled===0).map(r=>r.player);
+  if(off.length&&d.force!==true)return reply({off});
+  await db.prepare('INSERT INTO crew(player,enabled) SELECT value,1 FROM json_each(?) WHERE true ON CONFLICT(player) DO UPDATE SET enabled=1').bind(list).run();
+  await db.prepare(`INSERT INTO bonds(a,b,sender,accepted) SELECT x.value,y.value,x.value,1 FROM json_each(?1) x JOIN json_each(?1) y ON x.value<y.value
+   WHERE NOT EXISTS(SELECT 1 FROM plaza_blocks WHERE (actor=x.value AND peer=y.value) OR (actor=y.value AND peer=x.value)) ON CONFLICT(a,b) DO UPDATE SET accepted=1,updated=unixepoch()`).bind(list).run()
+ }else if(d.op==='unlink'){
+  if(!playerOK(d.a)||!playerOK(d.b))return error(400);
+  const [a,b]=[d.a,d.b].sort();await db.prepare('DELETE FROM bonds WHERE a=? AND b=?').bind(a,b).run();await db.prepare('DELETE FROM invites WHERE (sender=? AND target=?) OR (sender=? AND target=?)').bind(a,b,b,a).run()
+ }else if(d.op!==undefined)return error(400);
+ const players=await all('SELECT p.player,coalesce(n.name,a.name) AS name FROM player_profiles p LEFT JOIN asks a USING(account) LEFT JOIN names n USING(account) ORDER BY p.last_seen DESC LIMIT 100'),
+  pairs=await all('SELECT b.a,b.b,(SELECT coalesce(n.name,k.name) FROM player_profiles p LEFT JOIN asks k USING(account) LEFT JOIN names n USING(account) WHERE p.player=b.a) AS an,(SELECT coalesce(n.name,k.name) FROM player_profiles p LEFT JOIN asks k USING(account) LEFT JOIN names n USING(account) WHERE p.player=b.b) AS bn FROM bonds b WHERE b.accepted=1 ORDER BY b.updated DESC LIMIT 100');
+ return reply({players,pairs})
+}
 async function askAdmin(db,d){
  if(d.op==='seen'){
   if(!playerOK(d.player))return error(400);
@@ -165,7 +186,8 @@ async function playerAPI(db,path,account,d){
   if(nick(d.name))await db.prepare(`INSERT INTO names(account,name) SELECT account,? FROM player_profiles WHERE account=?
    ON CONFLICT(account) DO UPDATE SET name=excluded.name WHERE names.name!=excluded.name`).bind(d.name,account).run();
   await watchGold(db,account,rev,row,stats);
-  const who=await db.prepare(`SELECT p.player, l.guardian IS NOT NULL AS linked, EXISTS(SELECT 1 FROM founder f WHERE f.account=p.account) AS founder, r.stars,r.note FROM player_profiles p LEFT JOIN parent_links l USING(account) LEFT JOIN reviews r USING(account) WHERE p.account=?`).bind(account).first();
+  const who=await db.prepare(`SELECT p.player, l.guardian IS NOT NULL AS linked, EXISTS(SELECT 1 FROM founder f WHERE f.account=p.account) AS founder,
+   (SELECT count(*) FROM bonds b JOIN crew c ON c.player=p.player AND c.enabled=1 WHERE (b.a=p.player OR b.b=p.player) AND b.accepted=1) AS pals, r.stars,r.note FROM player_profiles p LEFT JOIN parent_links l USING(account) LEFT JOIN reviews r USING(account) WHERE p.account=?`).bind(account).first();
   if(!who)return error(409);
   const events=await activeSG(db,account);
   const gifts=await db.prepare('SELECT id,coins,gems,extras,created FROM inbox WHERE account=? AND claimed IS NULL AND canceled=0 ORDER BY created LIMIT 20').bind(account).all();
@@ -475,6 +497,7 @@ async function api(req,db,url,env){
   if(route==='/api/safety')return safetyAdmin(db,data,env);
   if(route==='/api/asks')return askAdmin(db,data);
   if(route==='/api/founder')return founderAdmin(db,data);
+  if(route==='/api/friends')return friendsAdmin(db,data);
   if(route==='/api/events')return eventAdmin(db,data);
   if(route==='/api/dashboard')return dashboard(db,data);
   if(route==='/api/deliver')return deliver(db,data);

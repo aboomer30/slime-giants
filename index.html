@@ -196,6 +196,7 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #boo{position:absolute;inset:0;width:100%;height:100%;background:#220b35ba;pointer-events:none;z-index:19}
 #mission:empty{display:none}
+#lives{letter-spacing:-1px;white-space:nowrap}.heartGo{position:absolute;inset:0;display:grid;place-items:center;font-size:min(38vw,38vh);pointer-events:none;z-index:4;animation:heartGo 1.05s ease-out forwards}@keyframes heartGo{0%{opacity:0;transform:scale(.4)}25%{opacity:1;transform:scale(1.05)}60%{opacity:1;transform:none}to{opacity:0;transform:translateY(-14%)}}@media(prefers-reduced-motion:reduce){.heartGo{animation-duration:1ms;animation-delay:.9s;animation-fill-mode:forwards}}
 #toss{position:absolute;right:20px;bottom:calc(154px + env(safe-area-inset-bottom));background:#65f4c0;color:#261439;padding:10px 18px;border-radius:18px}
 #toss[hidden]{display:none}
 @media(max-width:620px){.hud{gap:4px}.hp{font-size:13px;padding:4px 7px}}
@@ -1048,7 +1049,7 @@ button[data-phone-guide]{display:block;margin:0 auto;color:#aaeedf;font-size:15p
   <div class="hud">
     <button id="quit" aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <span class="hp" id="lvName"></span>
-    <span class="hp" id="obj"></span><span class="hp" id="mission"></span>
+    <span class="hp" id="lives" hidden></span><span class="hp" id="obj"></span><span class="hp" id="mission"></span>
     <span class="hp" id="eye" aria-label="كم يشوفك العملاق">👁️ <u><i></i></u></span>
     <span class="hp" id="hid" aria-label="مختبي">🙈</span>
     <button class="hp" id="emoBtn" aria-label="حركات">💃</button>
@@ -2311,13 +2312,15 @@ function syncTasks(L,d){
  L.p.ready=+d.ready?.[MP.me]||0
 }
 
+// ٣ قلوب باللعب الفردي: إذا مسكه العملاق ينقص قلب ويزلق العملاق بالسلايم، والطفل يكمل من مكانه وبنفس تقدمه.
+const HEARTS=3,DAZE=3.2,SAFE=5;
 function startLevel(L,mp,mode){
  const vs=mode==='vs'&&!!mp,i0=runReady?bossInfo(runReady.week):lvInfo(L),info=vs?{...i0,spots:Math.min(5,i0.spots+2)}:i0,m=genLevel(info),sx=m.st[0]+.5,sy=m.st[1]+.5,mine=mp&&MP?mp.find(o=>o.id===MP.me):null;
  LV={info,m,th:info.th,p:mkP(mine?MP.me:'me',S.name||'انت',mine?mine.col:myCol(),sx,sy),others:new Map(),
   gs:m.giants.map((q,i)=>({skin:i?lvInfo(1+(L+i*7-1)%199).th:info.th,x:q.route[0][0]+.5,y:q.route[0][1]+.5,a:i*2.1,route:q.route,ri:0,path:[],st:'look',t:1.2+i*.7,base:i*2.1,sw:0,al:0,boost:0,rp:0,tm:0})),
   sp:m.spots.map(s=>({x:s[0],y:s[1],dig:0,cov:0,s:0,seen:false})),gm:m.gems.map(q=>({x:q[0],y:q[1],got:null})),rings:[],ev:[],ns:[],t:0,over:0,warn:0,ct:0,sT:0,paused:true,vs,vsT:180,fe:false,
   fl2:shade(info.th.floor,-.06),wf:shade(info.th.wall,.18)};
- LV.weekly=runReady;LV.lesson=L===1&&!mp&&!runReady;LV.owner=AID;LV.run=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');LV.started=!!mp;$('#helper').hidden=true;
+ LV.weekly=runReady;LV.hearts=mp||runReady?0:HEARTS;LV.safe=0;LV.lesson=L===1&&!mp&&!runReady;LV.owner=AID;LV.run=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');LV.started=!!mp;$('#helper').hidden=true;
  setupTasks(LV);LV.p.look=sanLook(S.look);$('#emoPop').hidden=true;
  if(mine)mp.forEach(o=>{if(o.id!==MP.me){const q=mkP(o.id,o.name,o.col,sx,sy);q.shoes=o.shoes;q.drill=o.drill;q.look=o.look?sanLook(o.look):null;LV.others.set(o.id,q)}});
  actHeld=false;for(const k in K)K[k]=0;J.id=null;joy.style.display='none';
@@ -2377,7 +2380,7 @@ const stepText=(I,h)=>`<details class="stepText"><summary>👪 الشرح للأ
 function stepCard(L){
  const I=L.info,th=I.th,again=!L.weekly&&I.L<=S.done,keys=coarse?'اسحب بأي مكان بالشاشة عشان تمشي، ولآخر الدائرة تركض. الزر الوردي للأخذ والتغطية.':'امش بالأسهم أو WASD، والركض بـShift، والأخذ والتغطية بالمسافة أو E.';
  if(L.lesson)ovShow(`<h2>يلا نلعب!</h2><div class="steps one">${stepTile('go','امش ورا النجوم ⭐','new')}</div><button class="big" data-a="start">▶️ يلا!</button><div class="stepRow">${stepBack}</div>${stepText(I,`<p>يتبع النجوم مع رفيقه، وينخش عند العلامة الخضرا 🙈 إذا قرّب العملاق. وإذا شاف اللمعة يضغط مطوّل عشان ياخذ الطين.</p><p>${coarse?'يسحب بإصبعه عشان يمشي.':'يتحرّك بالأسهم ويستخدم المسافة للأخذ.'}</p>`)}`);
- else ovShow(`<h2>${esc(I.name)}</h2>${again?'<p class="kick">🔁 إعادة · بدون جائزة</p>':''}${stepTiles(I)}<button class="big" data-a="start">▶️ يلا!</button><div class="stepRow">${stepBack}<button class="hear" data-voice="${stepVoice(I)}" aria-label="اسمع">🔊</button></div>${stepText(I,`${I.tier?`<p>${tasks[I.tier]}${I.tier<9&&(I.L-1)%20>=15?' ومعاه التحديات اللي قبل.':''}</p>`:''}<ol><li>روح للأماكن اللي تلمع (${I.spots}) واضغط مطوّل: ${esc(th.act)} ب${esc(th.tool)}.</li><li>اضغط مطوّل مرة ثانية عشان تغطي الأثر بالزولية.</li><li>ارجع لفتحة الباب واهرب.</li><li>الجواهر المخباية تنحسب إذا هربت.</li></ol><p>${keys} الركض والأخذ يسوون صوت. السرير والطاولة عليهم علامة خضرا 🙈: يوقف تحتهم وما يشوفه العملاق. الضوء الأصفر هو نظر العملاق.</p>`)}`);
+ else ovShow(`<h2>${esc(I.name)}</h2>${again?'<p class="kick">🔁 إعادة · بدون جائزة</p>':''}${stepTiles(I)}<button class="big" data-a="start">▶️ يلا!</button><div class="stepRow">${stepBack}<button class="hear" data-voice="${stepVoice(I)}" aria-label="اسمع">🔊</button></div>${stepText(I,`${I.tier?`<p>${tasks[I.tier]}${I.tier<9&&(I.L-1)%20>=15?' ومعاه التحديات اللي قبل.':''}</p>`:''}<ol><li>روح للأماكن اللي تلمع (${I.spots}) واضغط مطوّل: ${esc(th.act)} ب${esc(th.tool)}.</li><li>اضغط مطوّل مرة ثانية عشان تغطي الأثر بالزولية.</li><li>ارجع لفتحة الباب واهرب.</li><li>عندك ٣ قلوب. إذا مسكك العملاق ينقص قلب وتكمل من مكانك.</li><li>الجواهر المخباية تنحسب إذا هربت.</li></ol><p>${keys} الركض والأخذ يسوون صوت. السرير والطاولة عليهم علامة خضرا 🙈: يوقف تحتهم وما يشوفه العملاق. الضوء الأصفر هو نظر العملاق.</p>`)}`);
  prepareGuide();guideControls();stepPlay();
  // أول مرة يشوف التحدي ينسمع الشرح بروحه، وبعدها بزر السماعة.
  if(!L.lesson&&!again&&((I.L-1)%TIER===0||I.L<4)&&stepSaid!==I.L+''){stepSaid=I.L+'';setTimeout(()=>{if(LV===L&&L.paused&&cur==='play')playName(stepVoice(I))},350)}
@@ -2448,6 +2451,7 @@ function ray(x,y,a,max){const m=LV.m,c=Math.cos(a),s=Math.sin(a);let d=0;while(d
 function moveG(g,sp,dt,turn){const t=g.path[0],tx=t[0]+.5,ty=t[1]+.5,dx=tx-g.x,dy=ty-g.y,d=hyp(dx,dy),s=sp*dt;if(d<=s){g.x=tx;g.y=ty;g.path.shift()}else{g.x+=dx/d*s;g.y+=dy/d*s}if(d>.01)g.a=turnTo(g.a,Math.atan2(dy,dx),turn*dt);g.tm+=dt}
 function stepGiant(g,dt,live){
  const L=LV,I=L.info;if(g.st==='sleep')return;
+ if(g.daze>0){g.daze-=dt;const k=Math.min(1,dt*9);g.x+=(g.slip[0]-g.x)*k;g.y+=(g.slip[1]-g.y)*k;if(g.daze>0)return;const [x,y]=g.route.reduce((a,b)=>hyp(b[0]-L.p.x,b[1]-L.p.y)>hyp(a[0]-L.p.x,a[1]-L.p.y)?b:a);calm(g);g.st='patrol';g.path=bfsPath(L.m,Math.floor(g.x),Math.floor(g.y),x,y,gwalk)}
  if(g.distract>0){g.distract-=dt;if(g.path.length)moveG(g,I.gSpeed*1.3,dt,7);return}
  g.boost=Math.max(0,g.boost-dt);
  if(g.st==='chase'){
@@ -2470,8 +2474,16 @@ function stepGiant(g,dt,live){
   else{const was=g.st;g.st='look';g.base=g.a;g.sw=0;g.t=was==='patrol'?.7+Math.random()*1.3:was==='inv'?2.2:3.2}}
 }
 function chase(g,q){g.st='chase';g.tg=q;g.rp=0;tell(q.id,'🙈 شافك! انخش!',`🏃 يلحق ${q.name}!`);for(const o of LV.gs)if(o!==g&&o.st!=='chase'&&o.st!=='sleep'&&!o.distract){o.st='inv';o.path=bfsPath(LV.m,Math.floor(o.x),Math.floor(o.y),Math.floor(q.x),Math.floor(q.y),gwalk)}}
+const calm=g=>{g.st='look';g.t=1;g.base=g.a;g.sw=0;g.al=0;g.tg=null;g.boost=0;g.distract=0;g.path=[]};
 function caught(g,q){
  const L=LV;
+ if(!MP&&L.hearts>1){
+  L.hearts--;L.safe=L.t+SAFE;for(const o of L.gs)if(o.st!=='sleep')calm(o);g.daze=DAZE;
+  // يزلق لأبعد مربع جنبه عشان ما يغطي الطفل.
+  const gx=Math.floor(g.x),gy=Math.floor(g.y);g.slip=[g.x,g.y];for(const [a,b] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]])if(gwalk(gx+a,gy+b)){const c=[gx+a+.5,gy+b+.5];if(hyp(c[0]-q.x,c[1]-q.y)>hyp(g.slip[0]-q.x,g.slip[1]-q.y))g.slip=c}
+  sound('catch');say(`${'❤️'.repeat(L.hearts)} زلق! اركض وانخش 🙈`);playName('lv-heart');hurt();return
+ }
+ L.hearts=0;hud();
  if(q===L.p)surprise(g);if(!MP){stopGuide();endStats(L,true);L.over=2;L.ct=0;L.cg=L.surprised?g:null;setTimeout(()=>{if(LV!==L)return;stepLost(L,'caught',`مسكك ${esc(L.th.giant)}!`)},1000);return}
  q.caught=true;if(LV.vs)q.pts-=3;g.st='look';g.t=2;g.base=g.a;g.sw=0;g.al=0;g.tg=null;
  tell(q.id,'👀 مسكك! تفرّج على ربعك',`😱 مسك ${q.name}!`);
@@ -2514,7 +2526,7 @@ function simulate(dt){
   if(!L.key&&m.g[ty]?.[tx]===2&&(L.vs||L.sp.every(s=>s.s===2))){if(!MP)return win();q.esc=true;if(L.vs){q.pts+=L.fe?2:3;L.fe=true}tell(q.id,'🎉 هربت! انتظر ربعك',`🎉 ${q.name} هرب!`)}
  }
  if(MP){const live=allP().filter(alive);if(L.vs){L.vsT-=dt;if(L.vsT<=0)return finishMP()}if(!live.length)return finishMP();for(const g of L.gs)stepGiant(g,dt,live)}
- else for(const g of L.gs){stepGiant(g,dt,[L.p]);if(L.over)break}
+ else for(const g of L.gs){stepGiant(g,dt,L.safe>L.t?[]:[L.p]);if(L.over)break}
 }
 function update(dt){
  const L=LV;L.t+=dt;if(!L.over&&!document.hidden)L.activeSeconds=(L.activeSeconds||0)+dt;
@@ -2527,6 +2539,8 @@ function update(dt){
  gameAudio(L);hud();
 }
 let hudK='';
+// القلب اللي راح يكبر ويختفي بنص الشاشة.
+function hurt(){const b=document.createElement('b');b.className='heartGo';b.textContent='💔';$('#play').append(b);setTimeout(()=>b.remove(),1100)}
 function hud(){
  const L=LV,p=L.p,n=L.sp.length,dug=L.sp.filter(s=>s.s>0).length,cov=L.sp.filter(s=>s.s===2).length;
  const ch=L.gs.some(g=>g.st==='chase'),al=Math.max(...L.gs.map(g=>g.st==='chase'?1:g.al));
@@ -2540,8 +2554,8 @@ function hud(){
  const mission=[L.key?'🔑 '+(L.opened+1)+'/'+L.locks.length+' '+(L.key.pair?'🔒':'🚪'):'',L.clock>0?'⏱️ '+Math.ceil(L.clock):'',L.gs.some(g=>g.st==='sleep')?'😴 🤫':''].filter(Boolean).join(' · ');
  if($('#mission').textContent!==mission)$('#mission').textContent=mission;
  if(hasTask(L,7)){const b=$('#toss'),txt=p.ready>L.t?'⏳ '+Math.ceil(p.ready-L.t):'🟢 ارمِ';b.disabled=!alive(p)||p.ready>L.t;if(b.textContent!==txt)b.textContent=txt}
- const k=[dug,cov,lab,Math.round(pr*100),off,p.hid,mates,vsTxt].join('|');
- if(k!==hudK){hudK=k;const o=$('#obj');o.textContent=vsTxt||(n<3?'✨':'')+L.sp.map(s=>s.s===2?'✅':s.s?'🟠':'⚪').join('')+(MP?' · 👫 '+mates:'');o.setAttribute('aria-label',vsTxt||`أخذت ${dug} وغطيت ${cov} من ${n}`);const a=$('#act');a.innerHTML=`<i>${icon}</i>${lab?`<small>${esc(lab)}</small>`:''}`;a.setAttribute('aria-label',lab||'خذ وغطّ');a.classList.toggle('tip',off&&!!lab);a.style.setProperty('--p',Math.round(pr*100));a.classList.toggle('off',off);$('#hid').style.display=p.hid&&alive(p)?'inline-block':'none'}
+ const k=[dug,cov,lab,Math.round(pr*100),off,p.hid,mates,vsTxt,L.hearts].join('|');
+ if(k!==hudK){hudK=k;const hv=$('#lives');hv.hidden=!!(MP||L.weekly);hv.textContent='❤️'.repeat(L.hearts)+'🤍'.repeat(Math.max(0,HEARTS-L.hearts));hv.setAttribute('aria-label','باقي '+L.hearts+' من '+HEARTS+' قلوب');const o=$('#obj');o.textContent=vsTxt||(n<3?'✨':'')+L.sp.map(s=>s.s===2?'✅':s.s?'🟠':'⚪').join('')+(MP?' · 👫 '+mates:'');o.setAttribute('aria-label',vsTxt||`أخذت ${dug} وغطيت ${cov} من ${n}`);const a=$('#act');a.innerHTML=`<i>${icon}</i>${lab?`<small>${esc(lab)}</small>`:''}`;a.setAttribute('aria-label',lab||'خذ وغطّ');a.classList.toggle('tip',off&&!!lab);a.style.setProperty('--p',Math.round(pr*100));a.classList.toggle('off',off);$('#hid').style.display=p.hid&&alive(p)?'inline-block':'none'}
  const e=$('#eye i');e.style.width=Math.round(al*100)+'%';e.style.background=ch?'#ff2d55':al>.5?'#ff8a3c':'#ffd23f';
 }
 function drawFurn(c,f,th){
@@ -2602,14 +2616,14 @@ function draw(){
  const run=!L.over&&alive(p)&&!p.hid&&L.gs.some(g=>g.st==='chase')?nearHide(L,p):null,under=(f,q)=>q.hid&&q.x>=f.x&&q.x<f.x+f.w&&q.y>=f.y&&q.y<f.y+f.h;
  for(const f of m.furn)if(vis(f)){if(f.hide)hideMat(cx,f,L.t,f===run?.f);else drawFurn(cx,f,th)}
  const I=L.info;
- drawTasks(L);for(const g of L.gs){if(g.st==="sleep")continue;const n=26,a0=g.a-I.fov/2;cx.beginPath();cx.moveTo(g.x*T,g.y*T);for(let i=0;i<=n;i++){const a=a0+I.fov*i/n,d=ray(g.x,g.y,a,sightRange(L));cx.lineTo((g.x+Math.cos(a)*d)*T,(g.y+Math.sin(a)*d)*T)}cx.closePath();cx.fillStyle=g.st==='chase'?'rgba(255,45,85,.3)':g.st==='search'?'rgba(255,120,60,.3)':g.st==='inv'?'rgba(255,170,60,.26)':'rgba(255,236,140,.22)';cx.fill()}
+ drawTasks(L);for(const g of L.gs){if(g.st==="sleep"||g.daze>0)continue;const n=26,a0=g.a-I.fov/2;cx.beginPath();cx.moveTo(g.x*T,g.y*T);for(let i=0;i<=n;i++){const a=a0+I.fov*i/n,d=ray(g.x,g.y,a,sightRange(L));cx.lineTo((g.x+Math.cos(a)*d)*T,(g.y+Math.sin(a)*d)*T)}cx.closePath();cx.fillStyle=g.st==='chase'?'rgba(255,45,85,.3)':g.st==='search'?'rgba(255,120,60,.3)':g.st==='inv'?'rgba(255,170,60,.26)':'rgba(255,236,140,.22)';cx.fill()}
  for(const q of L.rings){cx.strokeStyle=`rgba(255,255,255,${.5*(1-q.t/.7)})`;cx.lineWidth=2;cx.beginPath();cx.arc(q.x*T,q.y*T,q.R*T*(q.t/.7),0,TAU);cx.stroke()}
  if(L.lesson){coach(L);if(!L.over)for(const [x,y] of (L.trail||[]).slice(0,9))wayStar(x,y,.17+.027*Math.sin(L.t*5+x+y))}
  if(!MP&&alive(p))companion(L,p);
  const ks=L.surprised&&L.over===2?Math.max(.2,1-L.ct):1;
  const lbl=q=>{cx.font=`600 ${Math.round(T*.3)}px 'Baloo Bhaijaan 2',sans-serif`;cx.textAlign='center';cx.strokeStyle='#1f0a36';cx.lineWidth=3;cx.fillStyle='#fff';cx.strokeText(q.name,q.x*T,q.y*T-T*.95);cx.fillText(q.name,q.x*T,q.y*T-T*.95)};
  for(const q of L.others.values())if(alive(q)){cx.save();drawKid(cx,q.x*T,q.y*T+T*.3,T*.85,q.a,q.t,q.mv,q.col,q.look,q.em,q.ems);cx.restore();lbl(q)}
- if(!MP||alive(p)){cx.save();drawKid(cx,p.x*T,p.y*T+T*.3,T*.85*ks,p.a,p.t,p.mv,p.col,p.look,p.em,p.ems);cx.restore();if(MP)lbl(p)}
+ if(!MP||alive(p)){cx.save();if(L.safe>L.t&&!L.over)cx.globalAlpha=.62+.38*Math.sin(L.t*13);drawKid(cx,p.x*T,p.y*T+T*.3,T*.85*ks,p.a,p.t,p.mv,p.col,p.look,p.em,p.ems);cx.restore();if(MP)lbl(p)}
  // اللي منخش يبين من تحت السرير، والعلامة تنتقل فوق راسه.
  const hiders=[p,...L.others.values()].filter(q=>q.hid&&alive(q));
  for(const f of m.furn)if(f.hide&&vis(f)){const mine=hiders.some(q=>under(f,q));cx.save();if(mine)cx.globalAlpha=.3;drawFurn(cx,f,th);cx.restore();if(!mine)hideSign(cx,(f.x+f.w/2)*T,(f.y+f.h/2)*T+(f.k==='bed'&&f.h>f.w?T*.3:0),T*.36,L.t,f===run?.f)}
@@ -2619,11 +2633,16 @@ function draw(){
  // أول مرة يلحقه بكل مرحلة من أول ٢٠، الرفيق يقول له وين يروح.
  if(run&&!L.hideSaid&&L.info.L<=TIER){L.hideSaid=true;playName('lv-hide')}
  const gs=[...L.gs].sort((a,b)=>a.y-b.y);
- for(const g of gs){const big=L.over===2&&g===L.cg?1+Math.min(.4,L.ct*.5):1,moving=g.st!=='look';drawGiant(cx,g.x*T,g.y*T+T*.3,T*2*big,g.skin,g.a,moving?g.tm:0,g.st);
+ for(const g of gs){const big=L.over===2&&g===L.cg?1+Math.min(.4,L.ct*.5):1,moving=g.st!=='look';if(g.daze>0)dizzy(g,L.t,0);drawGiant(cx,g.x*T,g.y*T+T*.3,T*2*big,g.skin,g.a,moving?g.tm:0,g.st);if(g.daze>0)dizzy(g,L.t,1);
   const top=g.y*T+T*.3-T*2.35*big;if(g.st==='chase'||g.al>.15||g.st==='inv'||g.st==='search'){cx.font=`800 ${Math.round(T*.6)}px 'Baloo Bhaijaan 2',sans-serif`;cx.textAlign='center';cx.fillStyle=g.st==='chase'?'#ff2d55':'#ffd23f';cx.strokeStyle='#1f0a36';cx.lineWidth=4;const tx=g.st==='chase'?'!':'?';cx.strokeText(tx,g.x*T,top);cx.fillText(tx,g.x*T,top)}}
  cx.restore();
  if(L.gs.some(g=>g.st==='chase')){const gr=cx.createRadialGradient(w/2,h/2,Math.min(w,h)*.3,w/2,h/2,Math.max(w,h)*.7);gr.addColorStop(0,'rgba(255,40,80,0)');gr.addColorStop(1,`rgba(255,40,80,${.35+.15*Math.sin(L.t*12)})`);cx.fillStyle=gr;cx.fillRect(0,0,w,h)}
  drawDark(L,w,h,fo.x*T-ox,fo.y*T-oy);drawMini();
+}
+// العملاق زلق: بركة سلايم تحته ونجوم تدور فوق راسه.
+function dizzy(g,t,top){
+ const x=g.x*T,y=g.y*T+T*.3;if(!top){cx.fillStyle='#37d99f';ell(cx,x,y,T*1.15,T*.36);cx.fillStyle='#8ff7cf';ell(cx,x-T*.4,y-T*.08,T*.24,T*.07);return}
+ for(let i=0;i<4;i++){const a=t*4+i*PI/2;drawShape(cx,'star',x+Math.cos(a)*T*.62,y-T*2.05+Math.sin(a)*T*.17,T*.17,'#ffdf51')}
 }
 /* تحكم */
 const KM={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',ShiftLeft:'s',ShiftRight:'s'};
@@ -3863,6 +3882,8 @@ async function loadPanel(id,force=false){
   panels.set(id,panel);refreshPanel(id);
   // nameOk: the sign-up text said the owner sees this name. Older accounts were told otherwise, so theirs is not sent.
   if(id===AID&&panel.founder&&!S.nameOk){S.nameOk=1;save()}
+  // انضاف له ربع من لوحة الإدارة: نفعّل «ربعي» عنده بروحها.
+  if(id===AID&&panel.pals&&!S.isle?.social){worldData().social=true;save();flash('👫 صار عندك ربع!');presence(true)}
  }catch{if(profileChecks.get(id)===stamp)profileChecks.delete(id)}
 }
 function loginByID(id,to='hub'){
@@ -4300,6 +4321,8 @@ function houseScene(v,guest){
  sceneLoop(cv,t=>paintHouse(c,v,guest,t))
 }
 function paintHouse(c,v,guest,t){
+ // ربيع ما فتح لعبته من بعد الربط: بيته فاضي لين يفتحها.
+ v={paints:[],layout:[],pet:0,stage:0,decor:0,album:0,display:0,zone:0,vip:0,...v};
  const box=(x,y,w,h,r,col)=>{c.fillStyle=col;rr(c,x,y,w,h,r);c.fill()},oval=(x,y,w,h,col)=>{c.fillStyle=col;ell(c,x,y,w,h)};
  const has=i=>v.decor&(1<<i);
   const bg=c.createLinearGradient(0,0,0,225);bg.addColorStop(0,['#664d9e','#193e88','#24796d','#cd5894'][v.zone]||'#664d9e');bg.addColorStop(.66,'#bd97e7');bg.addColorStop(1,'#ffd8a8');box(0,0,360,229,0,bg);
