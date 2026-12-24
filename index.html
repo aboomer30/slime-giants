@@ -4775,7 +4775,7 @@ const facGift={c_air:'cloud',f_snow:'snow',g_pearl:'pearl',g_glow:'glow'},packOw
 const wearKeys=f=>Object.entries(CAT).flatMap(([t,o])=>Object.entries(o).filter(([k,it])=>f(it,t+':'+k)).map(([k])=>t+':'+k));
 function stock(at,now){
  const th=TR.theme(now),current=TR.wear[th];
- return TR.offers(at,wearKeys((it,k)=>it.src==='trader'||it.src==='road'&&!current.includes(k)),wearKeys(it=>!it.src&&it.p>=50),owns,rngf,shuffle)
+ return TR.offers(at,wearKeys((it,k)=>it.src==='trader'||it.src==='road'&&!current.includes(k)),wearKeys(it=>!it.src&&!it.cm&&it.p>=50),owns,rngf,shuffle)
 }
 const cut=n=>Math.max(1,Math.round(n*.7));
 function traderTab(T,now){
