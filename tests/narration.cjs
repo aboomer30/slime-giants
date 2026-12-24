@@ -35,7 +35,7 @@ const url='https://slime-giants.pages.dev/',live=process.argv.includes('--live-t
   assert.equal(await p.evaluate(()=>clips.size),0);
   await p.click('#worldBack');await p.click('#goBtn');await p.click('#ov [data-a=start]');await p.waitForSelector('#helper');await p.waitForTimeout(450);
   assert.equal(await p.evaluate(()=>voices.length),1);
-  await p.click('#quit');await p.click('#ov [data-a=hub]');await p.click('#goBtn');await p.click('#ov [data-guide-toggle]');
+  await p.click('#quit');await p.click('#ov [data-a=hub]');await p.click('#goBtn');await p.click('#ov .stepText summary');await p.click('#ov [data-guide-toggle]');
   await p.click('#ov [data-a=start]');await count(2);
   await p.evaluate(()=>{const l=__sg.LV;l.gs=[];l.p.x=l.sp[0].x+.5;l.p.y=l.sp[0].y+.5});await count(3);
   await p.evaluate(()=>{__sg.LV.sp[0].s=1});await count(4);

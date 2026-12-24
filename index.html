@@ -79,12 +79,24 @@ button.coins,button.gems{position:relative;min-height:40px;border:1px solid #fff
 .hp{background:#1f0a36d9;border-radius:12px;padding:3px 12px;font-weight:600;font-size:15px}
 #quit{background:#1f0a36d9;border-radius:12px;min-height:40px;padding:0 14px;font-weight:600}
 #eye{display:flex;align-items:center;gap:6px}
-#eye u{display:block;width:70px;height:10px;background:#ffffff26;border-radius:99px;overflow:hidden;text-decoration:none}
+#eye u{display:block;width:clamp(44px,14vw,70px);height:10px;background:#ffffff26;border-radius:99px;overflow:hidden;text-decoration:none}
 #eye i{display:block;height:100%;width:0;background:var(--sun)}
 #hid{display:none;background:var(--mint);color:var(--dark)}
 #mini{position:absolute;left:calc(10px + env(safe-area-inset-left));top:calc(var(--hud,56px) + 2px);border-radius:10px;opacity:.92;pointer-events:none;box-shadow:0 0 0 2px #ffffff5c}
 #act{position:absolute;right:calc(18px + env(safe-area-inset-right));bottom:calc(26px + env(safe-area-inset-bottom));width:116px;height:116px;border-radius:50%;--p:0;background:conic-gradient(var(--sun) calc(var(--p)*1%),var(--pink) 0);color:var(--dark);font-weight:800;font-size:15px;line-height:1.15;padding:12px;box-shadow:0 6px 0 #b8246f;touch-action:none}
-#act.off{opacity:.35}
+#act.off{opacity:.35}#act.off.tip{opacity:.8}
+#act{display:grid;align-content:center;justify-items:center;gap:2px}#act i{font-style:normal;font-size:40px;line-height:1}#act svg{width:54px;display:block}#act small{font-size:14px;line-height:1.1;font-weight:800;max-width:92px}
+#quit{display:grid;place-items:center;min-width:46px;padding:0 11px}#quit svg{width:25px;height:25px}#emoBtn{min-height:40px;min-width:44px;font-size:21px;padding:0 9px}#hid{font-size:19px;padding:1px 10px}#lantern,#toss{font-size:21px;min-height:50px;min-width:62px}
+#jhint svg{position:absolute;inset:4px;width:calc(100% - 8px);height:calc(100% - 8px)}#jhint b{font-size:38px;line-height:1;animation:jDrag 1.8s ease-in-out infinite}#jhint.keys b,#jhint.keys svg{display:none}@keyframes jDrag{0%,100%{transform:translate(-14px,5px)}50%{transform:translate(14px,5px)}}@media(prefers-reduced-motion:reduce){#jhint b{animation:none}}
+.steps,.stepPts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;counter-reset:st}.steps figure,.stepPts figure{margin:0;border-radius:18px;overflow:hidden;background:#2a1450;position:relative;text-align:center;border:3px solid #ffffff24}.steps canvas,.stepPts canvas{display:block;width:100%;aspect-ratio:160/100}.steps figcaption,.stepPts figcaption{padding:3px 6px 5px;font-weight:800;font-size:18px;line-height:1.25}
+.steps.one{grid-template-columns:minmax(0,1fr)}.steps .new{border-color:var(--sun)}.steps .new figcaption{font-size:22px;color:var(--sun);padding:6px 8px 8px}.steps.small{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.steps.small figcaption{font-size:14px}.steps.small figure{border-radius:13px;border-width:2px}.stepPts{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.stepPts canvas{aspect-ratio:1}
+.steps:not(.one):not(.tipRow) figure:not(:last-child)::before{counter-increment:st;content:counter(st);position:absolute;inset-inline-start:5px;top:5px;width:25px;height:25px;border-radius:50%;background:var(--sun);color:var(--dark);font-weight:800;font-size:16px;line-height:25px}.steps.small figure::before{width:19px!important;height:19px!important;line-height:19px!important;font-size:12px!important}
+.steps.tipRow{grid-template-columns:1fr}.steps.tipRow figure{display:grid;grid-template-columns:42% 1fr;align-items:center}.steps.tipRow figcaption{color:var(--mint)}
+#ov .card>.big{width:100%;min-height:64px;font-size:25px}.stepRow{display:flex;gap:10px;align-items:center}.stepRow .ghost{flex:1;min-height:56px;font-size:17px}.stepRow .hear{flex:none}.stepBack svg{width:26px;height:26px;display:block;margin:auto}.stepSoon{text-align:center;font-weight:700;color:var(--mint)}
+.stepText{background:#1f0a3699;border-radius:14px;padding:0 12px;font-size:15px}.stepText summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600;color:var(--mut)}.stepText[open]{padding-bottom:12px}.stepText p{margin:6px 0}
+.loot{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:0}.loot span{background:#ffffff17;border-radius:999px;padding:5px 14px}
+@media(min-width:700px) and (min-height:501px){#ov .card{max-width:560px}}
+@media(max-height:500px) and (orientation:landscape){#ov .card{max-width:min(760px,100%);padding:12px 16px;gap:8px}#ov .card h2{font-size:21px}.steps{grid-template-columns:repeat(4,minmax(0,1fr))}.steps.one{grid-template-columns:minmax(0,1fr);width:min(100%,300px);margin:0 auto}.steps.one canvas{aspect-ratio:160/80}.steps.one .new figcaption{font-size:18px;padding:3px}#ov .card>.big{min-height:52px;font-size:21px}.stepRow .ghost,.stepRow .hear{min-height:46px;height:46px}.stepRow .hear{width:46px}.steps.tipRow{display:none}#ov .card.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);column-gap:14px;row-gap:0;align-content:center}.card.split>*{grid-column:2;margin:4px 0!important}.card.split>.steps.one{grid-column:1;grid-row:1/span 9;width:100%;align-self:center}.loot{font-size:18px}}
 #joy{position:absolute;width:130px;height:130px;border-radius:50%;background:#ffffff1c;border:3px solid #ffffff55;display:none;transform:translate(-50%,-50%);pointer-events:none}
 #joy b{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:var(--mint)}
 #jhint{position:absolute;left:calc(20px + env(safe-area-inset-left));bottom:calc(30px + env(safe-area-inset-bottom));width:110px;height:110px;border-radius:50%;border:3px dashed #ffffff44;display:grid;place-items:center;text-align:center;font-size:13px;color:#ffffffaa;pointer-events:none;line-height:1.2;padding:8px}
@@ -156,10 +168,6 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
 @media(max-width:520px){.brand{font-size:18px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .info{display:flex;gap:10px;align-items:center;background:var(--bg2);border:2px solid var(--mint);border-radius:16px;padding:10px 12px;font-size:15px;line-height:1.35;position:sticky;top:calc(64px + env(safe-area-inset-top));z-index:4}
 .info svg{width:38px;height:38px;flex:none}
-.steps{display:flex;gap:6px}
-.steps span{flex:1;text-align:center;background:var(--dark);border-radius:12px;padding:6px 4px;font-size:14px;color:var(--mut)}
-.steps span.on{background:var(--sun);color:var(--dark);font-weight:800}
-.steps span.ok{background:#5ef0bf33;color:var(--ink)}
 .pulse{animation:pls 1s ease-in-out infinite}
 @keyframes pls{50%{transform:scale(1.04)}}
 @media(prefers-reduced-motion:reduce){.pulse{animation:none}}
@@ -1026,17 +1034,17 @@ button[data-phone-guide]{display:block;margin:0 auto;color:#aaeedf;font-size:15p
 <section id="play" class="scr">
   <canvas id="cv"></canvas>
   <div class="hud">
-    <button id="quit">رجوع</button>
+    <button id="quit" aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <span class="hp" id="lvName"></span>
     <span class="hp" id="obj"></span><span class="hp" id="mission"></span>
-    <span class="hp" id="eye">العملاق <u><i></i></u></span>
-    <span class="hp" id="hid">مختبي</span>
-    <button class="hp" id="emoBtn" style="min-height:40px">حركات</button>
+    <span class="hp" id="eye" aria-label="كم يشوفك العملاق">👁️ <u><i></i></u></span>
+    <span class="hp" id="hid" aria-label="مختبي">🙈</span>
+    <button class="hp" id="emoBtn" aria-label="حركات">💃</button>
   </div>
   <button id="lantern" hidden>طفّ النور</button><button id="toss" hidden>ارمِ</button><canvas id="boo" hidden></canvas><canvas id="mini"></canvas>
-  <div id="jhint">اسحب هني عشان تمشي. لآخر الدائرة = ركض</div>
+  <div id="jhint" aria-label="اسحب هني عشان تمشي"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M38 16 50 5l12 11M38 84l12 11 12-11M16 38 5 50l11 12M84 38l11 12-11 12"/></g></svg><b>👆</b></div>
   <div id="joy"><b></b></div>
-  <button id="act" class="off">—</button>
+  <button id="act" class="off" aria-label="خذ وغطّ"><i>✋</i></button>
   <div id="helper" hidden></div><div id="ptoast"></div>
   <div class="emopop" id="emoPop" hidden></div>
   <div class="ov" id="ov"></div>
@@ -1251,7 +1259,8 @@ async function cloud(){
 
 /* ---------- عام ---------- */
 let gtT=0;
-function flash(m){const t=$('#gtoast');t.textContent=m;t.classList.add('show');clearTimeout(gtT);gtT=setTimeout(()=>t.classList.remove('show'),2600)}
+let toastAt=0;
+function flash(m){toastAt=Date.now();const t=$('#gtoast');t.textContent=m;t.classList.add('show');clearTimeout(gtT);gtT=setTimeout(()=>t.classList.remove('show'),2600)}
 function coinsUI(){if(!S)return;for(const [k,n] of [['coins','ذهب'],['gems','جوهرة']])document.querySelectorAll(`[data-${k}]`).forEach(e=>{e.textContent=S[k];if(e.dataset.tr)e.setAttribute('aria-label',`${S[k]} ${n}، اضغط للشحن`)})}
 // مكان واحد لكل شي: المختبر والمتجر القديم ومحلّي ومجموعتي صاروا «مصنع السلايم».
 const backIcon=$('#lookBack').innerHTML;
@@ -1267,7 +1276,7 @@ function show(n){
  if(cur==='factory'&&n!=='factory')factoryStop();
  if(cur==='party'&&n!=='party')partyStop();
  if(n==='factory'&&!(S&&AID))return entry();
- if(n!==cur){stopGuide();if(cur==='hub')stopTrail()}
+ if(n!==cur){if(Date.now()-toastAt>500)$('#gtoast').classList.remove('show');stopGuide();if(cur==='hub')stopTrail()}
  if(cur==='play'&&n!=='play'){endStats(LV,false);stopLoop();}
  if(n==='closet'&&cur!=='closet'){lookFrom=cur==='world'&&UP[islandPage]==='closet'?'hub':['hub','world'].includes(cur)?cur:'me';lookTab=lookNext||'mine';$('#lookDone').hidden=true}
  if(n==='closet')lookNext='';
@@ -1626,11 +1635,11 @@ function escapeScreen(L){
  const due=TR.orders(trData(),S.done);
  const next=Math.min(TOTAL,S.done+1),finished=S.done===TOTAL;
  const promoted=first&&rankOf(n)>rankOf(n-1);
- const title=first&&n===TOTAL?'مبروك! خلّصت ٢٠٠ مرحلة':`هربت من المرحلة ${n}!`;
- const loot=first?`<p class="gain">+${L.info.reward} ذهب${gems?' · +'+gems+' جواهر':''}</p>${promoted?`<p>ترقّيت إلى ${RANKS[rankOf(n)][1]}!</p>`:''}<p>🥣 حفظنا ${esc(L.th.mat)} بالمصنع.</p>`:'<p>هذي إعادة للتدريب. تقدّمك ومقتنياتك محفوظة.</p>';
- ovShow(`<h2>${title}</h2>${loot}${egg>=0?`<p class="trNews"><b>🥚 لقيت ${TR.eggs[egg].n}!</b> حطها بالعش من «هداياي»</p>`:''}${takeNews()}${first&&due&&n%TR.EVERY===0?`<p class="trNews"><b>📜 طلب جديد!</b> ${TR.order(trData()).who} يبي سلايم ${TYPES[TR.order(trData()).t]}. مراحلك تكمّل عادي، والجائزة تنتظرك.</p>`:''}${finished?'':`<button class="big" data-a="next">ادخل المرحلة ${next} · ${esc(lvInfo(next).name)}</button>`}
- <button class="${finished?'big':'ghost'}" data-a="hub">خريطة المراحل</button>
- <button class="link" data-a="craft">🥣 مصنع السلايم</button>`)
+ const title=first&&n===TOTAL?'مبروك! خلّصت ٢٠٠ مرحلة':'هربت! كفو! 🎉';
+ const loot=first?`<p class="gain loot"><span>🪙 <b dir="ltr">+${L.info.reward}</b></span>${gems?`<span>💎 <b dir="ltr">+${gems}</b></span>`:''}${takeStars()}<span>🥣 ${esc(L.th.mat)}</span></p>${promoted?`<p class="trNews"><b>⭐ صرت ${RANKS[rankOf(n)][1]}!</b></p>`:''}`:'<p class="kick">🔁 إعادة · بدون جائزة</p>';
+ ovShow(`<div class="steps one win">${stepTile('win',title,'new')}</div>${loot}${egg>=0?`<p class="trNews"><b>🥚 لقيت ${TR.eggs[egg].n}!</b></p>`:''}${takeNews()}${first&&due&&n%TR.EVERY===0?`<p class="trNews"><b>📜 طلب جديد!</b> ${TR.order(trData()).who} يبي سلايم ${TYPES[TR.order(trData()).t]}</p>`:''}${finished?'':`<button class="big" data-a="next">▶️ المرحلة ${next}</button>`}
+ <div class="stepRow"><button class="${finished?'big':'ghost'}" data-a="hub">🗺️ الخريطة</button><button class="ghost" data-a="craft">🥣 المصنع</button></div>`);
+ stepPlay();playName('lv-win')
 }
 
 /* A winding route of 20 houses per area. Each button and the walker use the same geometry. */
@@ -2125,13 +2134,13 @@ function launch(q){
  const L=LV;if(!q||!alive(q)||!hasTask(L,7)||q.ready>L.t)return;
  let x=q.x,y=q.y;
  for(let j=0;j<30;j++){let a=x+Math.cos(q.a)*.2,b=y+Math.sin(q.a)*.2;if(blockedP(Math.floor(a),Math.floor(b)))break;x=a;y=b}
- if(hyp(x-q.x,y-q.y)<1){if(q===L.p)say('لفّ صوب مكان مفتوح');return}
+ if(hyp(x-q.x,y-q.y)<1){if(q===L.p)say('🟢 لفّ وارمِ');return}
  q.ready=L.t+7;L.balls.push({x,y,sx:q.x,sy:q.y,at:L.t})
 }
 function checkTasks(L,dt){
  if(L.clock>0&&(L.clock-=dt)<=0){
   if(MP)return finishMP(),true;
-  L.over=3;endStats(L,true);ovShow('<h2>خلص الوقت!</h2><p>جرّب طريق أقصر وراقب الخريطة.</p><div class="row"><button class="big" data-a="retry">عيد المرحلة</button><button class="ghost" data-a="hub">رجوع</button></div>');return true
+  L.over=3;endStats(L,true);stepLost(L,'late','خلص الوقت!');return true
  }
  L.balls=L.balls.filter(b=>{
   if(L.t-b.at<.42)return true;
@@ -2147,15 +2156,15 @@ function checkTasks(L,dt){
   if(pet.path.length){const [x,y]=pet.path[0],dx=x+.5-pet.x,dy=y+.5-pet.y,d=hyp(dx,dy);
    if(d<.09)pet.path.shift();else{pet.x+=dx/d*dt*1.55;pet.y+=dy/d*dt*1.55}}
   if(near&&hyp(near.x-pet.x,near.y-pet.y)<2&&pet.bark<L.t&&los(pet.x,pet.y,near.x,near.y)){
-   pet.bark=L.t+6;noise(near.x,near.y,9);sound('bell');tell(null,'الجرو شمّك! اختبئ','الجرو نبّه العملاق!')
+   pet.bark=L.t+6;noise(near.x,near.y,9);sound('bell');tell(null,'🐶 شمّك! اختبي!','🐶 نبّه العملاق!')
   }
  }
 }
 function onTile(L,q){
- if(L.key&&hyp(q.x-L.key.x,q.y-L.key.y)<.7){unlockNext(L);sound('mix');const t=L.key?'انفتح باب الغرفة! دور على المفتاح التالي':'انفتح باب الهروب!';tell(null,t,t)}
+ if(L.key&&hyp(q.x-L.key.x,q.y-L.key.y)<.7){unlockNext(L);sound('mix');const t=L.key?'🔓 انفتح! باقي مفتاح 🔑':'🔓 انفتح الباب! 🚪';tell(null,t,t)}
  for(const z of L.traps)if(!(z.cool>L.t)&&Math.abs(q.x-z.x)<.57&&Math.abs(q.y-z.y)<.53&&(z.kind==='toy'||laserOn(L,z))){
   z.cool=L.t+2.5;const laser=z.kind==='laser';noise(z.x,z.y,laser?12:7);sound(laser||z.duck?'bell':'dig');
-  const msg=laser?'دقّ جرس الليزر!':z.duck?'صفّرت البطّة!':'الأرضية صوّتت!';tell(null,msg,msg)
+  const msg=laser?'🔔 انتبه من الأحمر!':z.duck?'🐤 دست البطة!':'👂 سمع صوتك!';tell(null,msg,msg)
  }
 }
 function drawTasks(L){
@@ -2200,20 +2209,67 @@ function startLevel(L,mp,mode){
  if(mine)mp.forEach(o=>{if(o.id!==MP.me){const q=mkP(o.id,o.name,o.col,sx,sy);q.shoes=o.shoes;q.drill=o.drill;q.look=o.look?sanLook(o.look):null;LV.others.set(o.id,q)}});
  actHeld=false;for(const k in K)K[k]=0;J.id=null;joy.style.display='none';
  show('play');resize();
- $('#lvName').textContent=`${L}. ${info.name}`;
+ $('#lvName').textContent=runReady?'👑':'🏠 '+L;$('#lvName').setAttribute('aria-label',`المرحلة ${L}، ${info.name}`);
  const th=info.th;
- if(mine){const me=LV;ovShow(vs?`<h2>تحدي: ${esc(info.name)}</h2><p>اللي يجمع نقاط أكثر خلال 3 دقايق يفوز!</p><ol><li>تاخذ من مكان يلمع: 3 نقاط</li><li>تغطيه بالزولية: نقطة</li><li>جوهرة: نقطتين</li><li>تهرب من الباب: نقطتين، وأول واحد يهرب ياخذ نقطة زيادة</li><li>إذا مسكك ${esc(th.giant)}: تخسر 3 نقاط وتطلع</li></ol><p class="mut">نبدأ بعد ثواني…</p>`:`<h2>${esc(info.name)}</h2><p>تلعبون ${mp.length} مع بعض! تسللوا وخذوا من الأماكن اللي تلمع (${info.spots})، غطوا الأثر بالزولية، واهربوا من فتحة الباب. اللي يمسكه ${esc(th.giant)} يطلع ويتفرج، وتربحون إذا هرب ولو واحد منكم.</p><p class="mut">نبدأ بعد ثواني…</p>`);setTimeout(()=>{if(LV===me&&LV.paused){$('#ov').classList.remove('on');LV.paused=false;last=0}},info.tier?5500:2500)}
- else ovShow(`<h2>${esc(info.name)}</h2><p>انت صغير و${esc(th.giant)} عملاق يتمشى بالبيت. تسلل مثل القطوة ولا تخليه يشوفك.</p><ol><li>روح للأماكن اللي تلمع (${info.spots}) واضغط مطوّل: ${esc(th.act)} ب${esc(th.tool)}.</li><li>اضغط مطوّل مرة ثانية عشان تغطي الأثر بالزولية.</li><li>ارجع لفتحة الباب واهرب.</li><li>فيه جواهر مخباية بالبيت قريب من طريق العملاق. خذها إذا تقدر، وتنحسب لك إذا هربت.</li></ol><p class="mut">${coarse?'اسحب بأي مكان بالشاشة عشان تمشي، ولآخر الدائرة تركض. الزر الوردي للحفر والتغطية.':'امش بالأسهم أو WASD، والركض بـShift، والحفر والتغطية بالمسافة أو E.'} الركض والحفر يسوون صوت. اختبي تحت الطاولات والسرير. الضوء الأصفر هو نظر العملاق.</p><div class="row"><button class="big" data-a="start">يلا!</button><button class="ghost" data-a="hub">رجوع</button></div>`);
- if(LV.lesson)ovShow('<h2>خلّنا نلعب!</h2><canvas id="introPet" style="width:100%;height:75px"></canvas><p>اتبع النجوم مع رفيقك، واختبئ إذا قرّب العملاق. إذا شفت اللمعة اضغط مطوّل عشان تاخذ الطين.</p><p class="mut">'+(coarse?'اسحب بإصبعك عشان تمشي.':'تحرّك بالأسهم واستخدم المسافة للحفر.')+'</p><div class="row"><button class="big" data-a="start">يلا!</button><button class="ghost" data-a="hub">رجوع</button></div>');
- if(LV.lesson){
-  prepareGuide();
-  $('#ov .row').insertAdjacentHTML('beforebegin','<small class="mut">صوت الرفيق مولّد بالذكاء الاصطناعي</small><button type="button" class="link" data-guide-toggle></button>');
-  guideControls();
-  const [c,w,h]=fitCanvas($('#introPet'));petArt(c,w/2,h-3,31,myPet(),1)}
- if(!mp&&!LV.weekly&&L<=S.done)$('#ov h2').insertAdjacentHTML('afterend','<p class="kick">إعادة المرحلة '+L+' للتدريب · بدون تكرار المكافأة</p>');
- if(info.tier)$('#ov h2').insertAdjacentHTML('afterend','<p style="color:#64f6c2">'+tasks[info.tier]+(info.tier>1&&info.tier<9&&(info.L-1)%20>=15?' ومعاه التحديات اللي تعلّمتها قبل.':'')+'</p>');
+ if(mine){const me=LV;ovShow(vs?`<h2>⚔️ ${esc(info.name)}</h2><div class="stepPts">${[['take','+3'],['cover','+1'],['gem','+2'],['run','+2'],['caught','-3']].map(([k,n])=>stepTile(k,`<b dir="ltr">${n}</b>`)).join('')}</div><p class="stepSoon">⏱️ 3 دقايق · الأكثر نقاط يفوز</p>`:`<h2>👫 ${esc(info.name)}</h2>${stepTiles(info)}<p class="stepSoon">يكفي واحد يهرب وتفوزون كلكم!</p>`);stepPlay();setTimeout(()=>{if(LV===me&&LV.paused){$('#ov').classList.remove('on');LV.paused=false;last=0}},info.tier?5500:3500)}
+ else stepCard(LV);
+ hud();playRoom();
  startLoop();
 }
+/* المرحلة بالصور: كل خطوة صورة متحركة بنفس رسم اللعبة وصوت، والكلام الكامل مطوي للأهل. */
+const rugIcon='<svg viewBox="0 0 60 46" aria-hidden="true"><path d="M4 9h-4M4 18h-4M4 28h-4M4 37h-4M56 9h4M56 18h4M56 28h4M56 37h4" stroke="#f6e7c8" stroke-width="3"/><rect x="4" y="3" width="52" height="40" rx="4" fill="#b3263a"/><rect x="10" y="9" width="40" height="28" rx="2" fill="none" stroke="#f4c34a" stroke-width="3"/><path d="m30 12 12 11-12 11-12-11z" fill="#1f4e8c"/><circle cx="30" cy="23" r="4" fill="#f4c34a"/></svg>';
+const stepWord={take:'خذ',cover:'غطّ',run:'اهرب',hide:'اختبي'},stepNew=['','لا تدوس عليهم!','طفّ النور!','جيب المفتاح','الجرو يشمّك، اختبي','انتظر الأخضر','نايم! شوي شوي','ارمِ السلايم بعيد','بسرعة!','كلهم مع بعض!'];
+const stepTile=(k,word,cls='')=>`<figure class="${cls}"><canvas data-step="${k}"></canvas><figcaption>${word}</figcaption></figure>`;
+const stepTiles=info=>(info.tier?`<div class="steps one">${stepTile('t'+info.tier,stepNew[info.tier],'new')}</div>`:'')+`<div class="steps${info.tier?' small':''}">${Object.keys(stepWord).map(k=>stepTile(k,stepWord[k])).join('')}</div>`;
+let stepRaf=0,stepSaid='';
+function stepArt(c,w,h,kind,th,t){
+ const z=Math.min(w/160,h/100),keep=T,mode=+kind.slice(1)||0,q=t%4/4,emoji=(e,x,y,n)=>{c.font=n+'px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#000';c.fillText(e,x,y)};
+ c.save();c.fillStyle=th.floor;c.fillRect(0,0,w,h);c.translate(w/2,h/2);c.scale(z,z);c.translate(-80,-50);T=34;
+ c.fillStyle=shade(th.floor,-.06);for(let y=-2;y<4;y++)for(let x=-4;x<9;x++)if((x+y)%2)c.fillRect(x*34,y*34,34,34);
+ const kid=(x,y,n=34,a=0,mv=true)=>drawKid(c,x,y,n,a,t,mv,myCol(),S.look),giant=(x,y,n,a=PI/2,m='')=>drawGiant(c,x,y,n,th,a,t,m),
+ spot=(x,y,open)=>{if(open){c.fillStyle='#1b0f0a';ell(c,x,y,15,11);c.strokeStyle=th.mc;c.lineWidth=2.5;c.beginPath();c.ellipse(x,y,16,12,0,0,TAU);c.stroke();return}c.fillStyle=rgba(hx(th.mc),.4);circ(c,x,y,21*(1+.13*Math.sin(t*4)));c.fillStyle=th.mc;ell(c,x,y+2,14,9);drawShape(c,th.shape,x,y-2,8,th.glc)},
+ door=(x,y,k,ok=true)=>{c.fillStyle=th.wall;c.fillRect(x-34,-60,68,y+40);c.fillStyle='#120420';c.beginPath();c.arc(x,y-22,19*k,PI,0);c.lineTo(x+19*k,y);c.lineTo(x-19*k,y);c.fill();c.strokeStyle=ok?'#5ef0bf':'#ffffff66';c.lineWidth=ok?4+Math.sin(t*6):2.5;c.beginPath();c.moveTo(x-21*k,y);c.arc(x,y-22,21*k,PI,0);c.lineTo(x+21*k,y);c.stroke()},
+ press=(x,y,face,p)=>{const d=p>0&&p<1?2:0;c.fillStyle='#b8246f';circ(c,x,y+4,17);c.fillStyle='#ff4fa3';circ(c,x,y+d,17);if(p>0){c.strokeStyle='#ffd23f';c.lineWidth=5;c.beginPath();c.arc(x,y+d,17,-PI/2,-PI/2+TAU*Math.min(1,p));c.stroke()}if(face==='rug'){T=24;drawRug(c,x,y+d,1);T=34}else emoji(face,x,y+d+1,19)},
+ cone=(x,y,a,n,col='rgba(255,226,110,.42)')=>{c.fillStyle=col;c.beginPath();c.moveTo(x,y);c.arc(x,y,n,a-.42,a+.42);c.fill()},table=(x,y)=>drawFurn(c,{k:'table',x:x/34,y:y/34,w:2,h:1.35},th),
+ dark=(x,y)=>{const g=c.createRadialGradient(x,y,15,x,y,58);g.addColorStop(0,'rgba(10,5,32,0)');g.addColorStop(1,'rgba(10,5,32,.88)');c.fillStyle=g;c.fillRect(-160,-60,480,220)},no=(x,y)=>{c.strokeStyle='#ff2050';c.lineWidth=6;c.lineCap='round';c.beginPath();c.moveTo(x-11,y-11);c.lineTo(x+11,y+11);c.moveTo(x+11,y-11);c.lineTo(x-11,y+11);c.stroke()};
+ if(kind==='go'){const x=22+q*92;for(let i=0;i<5;i++)if(38+i*23>x+6)drawShape(c,'star',38+i*23,28,5+Math.sin(t*5+i),'#ffdf51');spot(138,28);kid(x,42);petArt(c,x-17,42,7,myPet(),t,petStage());c.fillStyle='#1f0a3699';circ(c,80,76,19);c.strokeStyle='#ffffff99';c.lineWidth=2.5;c.stroke();const k=Math.min(1,q*5)*13;c.fillStyle='#5ef0bf';circ(c,80+k,76,9);emoji('👆',82+k,86,24)}
+ else if(kind==='take'){const p=clamp((q-.15)/.6,0,1);spot(82,48,p>=1);kid(46,64,36,0,false);if(p>=1){drawShape(c,th.shape,82,48-(q-.75)*80,12,th.glc);c.strokeStyle='#fff';c.lineWidth=2}press(134,72,'✋',p)}
+ else if(kind==='cover'){const p=clamp((q-.15)/.6,0,1);spot(82,50,true);if(p>0)drawRug(c,82,50,p<1?p*.8:1);kid(46,64,36,0,false);press(134,72,'rug',p)}
+ else if(kind==='run'){door(124,56,1);kid(12+q*108,74,34,0)}
+ else if(kind==='hide'){const a=PI-.5+Math.sin(t*1.6)*.35;c.save();c.globalAlpha=.65;kid(50,74,32,PI/2,false);c.restore();c.save();c.globalAlpha=.82;table(16,42);c.restore();cone(118,56,a,52);giant(126,86,64,PI/2);emoji('🙈',30,24,22)}
+ else if(kind==='gem'){c.fillStyle='rgba(126,243,255,.35)';circ(c,80,48,28);drawShape(c,'gem',80,48+Math.sin(t*3)*3,19,'#7ef3ff')}
+ else if(kind==='caught'){const x=88+Math.sin(t*9)*1.5;giant(x,94,92,PI/2,'chase');kid(38,92,34,PI/2,false);emoji('😱',38,38,20)}
+ else if(kind==='win'){door(126,54,1);const j=Math.abs(Math.sin(t*4))*12;kid(66,86-j,46,PI/2);petArt(c,102,88-Math.abs(Math.sin(t*4+1))*9,13,myPet(),t,petStage());drawShape(c,th.shape,28,52-j*.4,13,th.mc);for(let i=0;i<14;i++){c.fillStyle=['#ff4fa3','#ffd23f','#5ef0bf','#7ef3ff'][i%4];c.fillRect((i*37+t*9)%170-5,(i*23+t*(26+i%5*5))%112-6,4,6)}}
+ else if(kind==='late'){c.fillStyle='#fff';circ(c,80,50,36);c.strokeStyle='#ff4fa3';c.lineWidth=7;c.beginPath();c.arc(80,50,36,0,TAU);c.stroke();c.strokeStyle='#261735';c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(80,50);c.lineTo(80,26);c.moveTo(80,50);c.lineTo(80+16*Math.sin(t*2),50-16*Math.cos(t*2));c.stroke();emoji('😅',134,76,30)}
+ else if(mode===1){const x=14+q*42;c.fillStyle='#99502c';c.fillRect(82,62,30,24);c.fillStyle='#ffce86';for(let i=0;i<3;i++)c.fillRect(85,65+i*7,24,4);emoji('🐤',97,36,26);if(t%1<.7){no(97,36);no(97,74)}kid(x,66,34);giant(142,66,44);emoji('👂',142,84,18)}
+ else if(mode===2){const on=q>.35,b=on?Math.min(1,(q-.35)*9):0;if(!on)cone(112,46,PI,70);giant(122,76,62);kid(34,66,32,0,false);if(on){dark(36,54);emoji('❓',122,20,20)}c.fillStyle='#ffde7f';circ(c,80,82,14);emoji(on?'💡':'🌙',80,83,17);if(q>.22&&q<.45)emoji('👆',86,93,20)}
+ else if(mode===3){const got=q>.5;door(130,56,.95,got);if(!got){c.fillStyle='#54deff';circ(c,74,56,17);emoji('🔑',74,57,24);emoji('🔒',130,42,20)}else emoji('🔓',130,24,18);kid(got?74+(q-.5)*108:18+q*100,74,34);if(got)emoji('🔑',74+(q-.5)*108,30,16)}
+ else if(mode===4){c.save();c.globalAlpha=.65;kid(50,76,32,PI/2,false);c.restore();c.save();c.globalAlpha=.82;table(16,44);c.restore();emoji('🐶',122+Math.sin(t*2)*14,66,34);emoji('❓',122+Math.sin(t*2)*14,30,18);emoji('🙈',30,24,22)}
+ else if(mode===5){const red=q<.5;c.fillStyle=red?'#ff2050':'#28e09a';c.fillRect(78,12,7,78);circ(c,81.5,12,8);circ(c,81.5,90,8);kid(red?46:46+(q-.5)*170,72,36,0,!red);emoji(red?'✋':'👍',red?28:130,24,24)}
+ else if(mode===6){giant(112,86,78,PI/2,'sleep');emoji('💤',146,24+Math.sin(t*2)*4,24);kid(14+q*50,82,32);emoji('🤫',34,24,24)}
+ else if(mode===7){const f=clamp(q*2.2,0,1);kid(26,82,34,-.4,false);giant(94,88,66,q>.5?0:PI/2);c.fillStyle='#62ffcd';circ(c,36+f*108,62-Math.sin(PI*f)*44+f*14,8);if(q>.5)emoji('❓',94,18,20)}
+ else if(mode===8){door(134,58,.85);kid(14+(t%2)/2*110,76,34);c.fillStyle='#fff';circ(c,46,28,18);c.fillStyle='#ff4fa3';c.beginPath();c.moveTo(46,28);c.arc(46,28,15,-PI/2,-PI/2+TAU*(1-q));c.fill();c.strokeStyle='#261735';c.lineWidth=3;c.beginPath();c.arc(46,28,18,0,TAU);c.stroke()}
+ else if(mode===9){giant(80,92,84);['🔑','🌙','🐶','⏱️','🟢','🐤'].forEach((e,i)=>emoji(e,i<3?22:138,20+i%3*30+Math.sin(t*3+i)*2,22))}
+ T=keep;c.restore()
+}
+function stepPlay(){
+ cancelAnimationFrame(stepRaf);const own=LV,card=$('#ov').firstElementChild;card?.classList.toggle('split',!!card.querySelector('.steps.one'));const list=[...document.querySelectorAll('#ov canvas[data-step]')].map(e=>[e.dataset.step,...fitCanvas(e)]);if(!list.length||!own)return;
+ const still=matchMedia('(prefers-reduced-motion: reduce)').matches,box=$('#ov').firstElementChild,at=performance.now();let was=-99;
+ const frame=n=>{if(!box.isConnected||LV!==own||cur!=='play'||!$('#ov').classList.contains('on'))return;if(n-was>30){was=n;for(const [k,c,w,h] of list)stepArt(c,w,h,k,own.th,still?2.6:Math.max(0,n-at)/1000)}if(!still)stepRaf=requestAnimationFrame(frame)};
+ frame(at)
+}
+const stepVoice=I=>I.tier?'lv-'+I.tier:'lv-steps',stepBack='<button class="ghost stepBack" data-a="hub" aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+// للأهل: نفس الشرح القديم كامل، مع مصدر الصوت وكتمه.
+const stepText=(I,h)=>`<details class="stepText"><summary>👪 الشرح للأهل</summary>${h}<small class="mut">صوت الرفيق مولّد بالذكاء الاصطناعي</small><button type="button" class="link" data-guide-toggle></button></details>`;
+function stepCard(L){
+ const I=L.info,th=I.th,again=!L.weekly&&I.L<=S.done,keys=coarse?'اسحب بأي مكان بالشاشة عشان تمشي، ولآخر الدائرة تركض. الزر الوردي للأخذ والتغطية.':'امش بالأسهم أو WASD، والركض بـShift، والأخذ والتغطية بالمسافة أو E.';
+ if(L.lesson)ovShow(`<h2>يلا نلعب!</h2><div class="steps one">${stepTile('go','امش ورا النجوم ⭐','new')}</div><button class="big" data-a="start">▶️ يلا!</button><div class="stepRow">${stepBack}</div>${stepText(I,`<p>يتبع النجوم مع رفيقه، ويختبي إذا قرّب العملاق. وإذا شاف اللمعة يضغط مطوّل عشان ياخذ الطين.</p><p>${coarse?'يسحب بإصبعه عشان يمشي.':'يتحرّك بالأسهم ويستخدم المسافة للأخذ.'}</p>`)}`);
+ else ovShow(`<h2>${esc(I.name)}</h2>${again?'<p class="kick">🔁 إعادة · بدون جائزة</p>':''}${stepTiles(I)}<button class="big" data-a="start">▶️ يلا!</button><div class="stepRow">${stepBack}<button class="hear" data-voice="${stepVoice(I)}" aria-label="اسمع">🔊</button></div>${stepText(I,`${I.tier?`<p>${tasks[I.tier]}${I.tier<9&&(I.L-1)%20>=15?' ومعاه التحديات اللي قبل.':''}</p>`:''}<ol><li>روح للأماكن اللي تلمع (${I.spots}) واضغط مطوّل: ${esc(th.act)} ب${esc(th.tool)}.</li><li>اضغط مطوّل مرة ثانية عشان تغطي الأثر بالزولية.</li><li>ارجع لفتحة الباب واهرب.</li><li>الجواهر المخباية تنحسب إذا هربت.</li></ol><p>${keys} الركض والأخذ يسوون صوت. اختبي تحت الطاولات والسرير. الضوء الأصفر هو نظر العملاق.</p>`)}`);
+ prepareGuide();guideControls();stepPlay();
+ // أول مرة يشوف التحدي ينسمع الشرح بروحه، وبعدها بزر السماعة.
+ if(!L.lesson&&!again&&((I.L-1)%TIER===0||I.L<4)&&stepSaid!==I.L+''){stepSaid=I.L+'';setTimeout(()=>{if(LV===L&&L.paused&&cur==='play')playName(stepVoice(I))},350)}
+}
+const stepLost=(L,kind,title)=>{ovShow(`<div class="steps one">${stepTile(kind,title,'new')}</div>${kind==='caught'?`<div class="steps tipRow">${stepTile('hide','المرة الجاية اختبي')}</div>`:''}<button class="big" data-a="retry">🔁 مرة ثانية</button><div class="stepRow"><button class="ghost" data-a="hub">🗺️ الخريطة</button></div>`);stepPlay();const key='lost'+L.info.L;if(stepSaid!==key){stepSaid=key;playName(kind==='caught'?'lv-caught':'lv-late')}};
 function ovShow(h){const o=$('#ov');o.innerHTML=`<div class="card">${h}</div>`;o.classList.add('on')}
 $('#ov').addEventListener('click',e=>{
  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
@@ -2230,13 +2286,14 @@ $('#ov').addEventListener('click',e=>{
 });
 $('#quit').addEventListener('click',()=>{if(!LV)return;
  if(MP){ovShow(`<h2>تبي تطلع من الغرفة؟</h2><p>${MP.role==='host'?'انت صاحب الغرفة، إذا طلعت اللعب يخلص للكل.':'بتطلع من اللعب وأصحابك يكملون.'}</p><div class="row"><button class="big" data-a="spect">كمّل</button><button class="ghost" data-a="mpleave">اطلع</button></div>`);return}
- if(LV.over)return;stopGuide();LV.paused=true;ovShow(`<h2>تبي تطلع؟</h2><p>إذا طلعت بتخسر هالمحاولة وترجع تبدأ البيت من أوله.</p><div class="row"><button class="big" data-a="resume">كمّل</button><button class="ghost" data-a="hub">اطلع</button></div>`)});
+ if(LV.over)return;stopGuide();LV.paused=true;ovShow(`<h2>تبي تطلع؟</h2><button class="big" data-a="resume">▶️ كمّل اللعب</button><button class="ghost" data-a="hub">🚪 اطلع</button><p class="mut">إذا طلعت تبدأ البيت من أوله.</p>`)});
 function resize(){
  if(cur!=='play')return;
  DPR=Math.min(2,devicePixelRatio||1);const w=innerWidth,h=innerHeight;
  cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR);
  T=clamp(Math.round(Math.min(w,h)/9),34,60);
  if(LV){LV.bar=0;buildMini();playRoom();roomNow=roomTop}
+ if($('#ov').classList.contains('on'))stepPlay();
 }
 // Room for the top bar and small map above, and for the thumbs below, so nobody walks under them.
 // The bar only grows during a level, so a label that comes and goes does not shake the view.
@@ -2297,12 +2354,12 @@ function stepGiant(g,dt,live){
   if(g.path.length)moveG(g,sp,dt,5);
   else{const was=g.st;g.st='look';g.base=g.a;g.sw=0;g.t=was==='patrol'?.7+Math.random()*1.3:was==='inv'?2.2:3.2}}
 }
-function chase(g,q){g.st='chase';g.tg=q;g.rp=0;tell(q.id,`${g.skin.giant} شافك! يلحقك وهو أسرع منك`,`${g.skin.giant} شاف ${q.name}! يلحقه`);for(const o of LV.gs)if(o!==g&&o.st!=='chase'&&o.st!=='sleep'&&!o.distract){o.st='inv';o.path=bfsPath(LV.m,Math.floor(o.x),Math.floor(o.y),Math.floor(q.x),Math.floor(q.y),gwalk)}}
+function chase(g,q){g.st='chase';g.tg=q;g.rp=0;tell(q.id,'🏃 شافك! اهرب!',`🏃 يلحق ${q.name}!`);for(const o of LV.gs)if(o!==g&&o.st!=='chase'&&o.st!=='sleep'&&!o.distract){o.st='inv';o.path=bfsPath(LV.m,Math.floor(o.x),Math.floor(o.y),Math.floor(q.x),Math.floor(q.y),gwalk)}}
 function caught(g,q){
  const L=LV;
- if(q===L.p)surprise(g);if(!MP){stopGuide();endStats(L,true);L.over=2;L.ct=0;L.cg=L.surprised?g:null;setTimeout(()=>{if(LV!==L)return;ovShow(`<h2>مسكك ${esc(L.th.giant)}!</h2><p>شافك وهو أسرع منك. خسرت الجولة ولازم تعيد البيت كله من أوله.</p><div class="row"><button class="big" data-a="retry">عيد المرحلة</button><button class="ghost" data-a="hub">ارجع للغرفة</button></div>`)},1000);return}
+ if(q===L.p)surprise(g);if(!MP){stopGuide();endStats(L,true);L.over=2;L.ct=0;L.cg=L.surprised?g:null;setTimeout(()=>{if(LV!==L)return;stepLost(L,'caught',`مسكك ${esc(L.th.giant)}!`)},1000);return}
  q.caught=true;if(LV.vs)q.pts-=3;g.st='look';g.t=2;g.base=g.a;g.sw=0;g.al=0;g.tg=null;
- tell(q.id,`مسكك ${g.skin.giant}! تقدر تتفرج على أصحابك`,`${L.th.giant} مسك ${q.name}!`);
+ tell(q.id,'👀 مسكك! تفرّج على ربعك',`😱 مسك ${q.name}!`);
 }
 function win(){
  const L=LV,I=L.info;if(L.over)return;L.over=1;stopGuide();sound('win');
@@ -2320,8 +2377,8 @@ function moveLocal(dt){
  if(p.mv){p.a=Math.atan2(iy,ix);const nx=p.x+ix*spd*dt;if(freeAt(nx,p.y,p.r))p.x=nx;const ny=p.y+iy*spd*dt;if(freeAt(p.x,ny,p.r))p.y=ny;p.t+=dt*spd}
  const tx=Math.floor(p.x),ty=Math.floor(p.y),fi=m.F[ty]?.[tx];p.hid=fi>=0&&m.furn[fi].hide;
  L.warn-=dt;
- if(L.key&&m.g[ty]?.[tx]===2&&L.warn<=0){say('الباب مقفّل! خذ المفتاح الأزرق بالخريطة');L.warn=3}
- if(!L.vs&&m.g[ty]?.[tx]===2&&!L.sp.every(s=>s.s===2)&&L.warn<=0){say('لازم تاخذ من كل الأماكن وتغطيها قبل لا تطلع');L.warn=3}
+ if(L.key&&m.g[ty]?.[tx]===2&&L.warn<=0){say('🔒 جيب المفتاح 🔑');L.warn=3}
+ if(!L.vs&&m.g[ty]?.[tx]===2&&!L.sp.every(s=>s.s===2)&&L.warn<=0){say('✨ باقي مكان يلمع!');L.warn=3}
 }
 function simulate(dt){
  const L=LV,I=L.info,m=L.m;
@@ -2329,17 +2386,17 @@ function simulate(dt){
  for(const q of allP()){
   if(!alive(q))continue;
   onTile(L,q);if(q!==L.p&&q.mv)q.t+=dt*2.3;
-  for(const gm of L.gm)if(!gm.got&&hyp(q.x-gm.x-.5,q.y-gm.y-.5)<.6){gm.got=q.id;q.gm++;if(L.vs)q.pts+=2;if(q===L.p)say(L.vs?'جوهرة! +2':'لقيت جوهرة! تنحسب لك إذا هربت')}
+  for(const gm of L.gm)if(!gm.got&&hyp(q.x-gm.x-.5,q.y-gm.y-.5)<.6){gm.got=q.id;q.gm++;if(L.vs)q.pts+=2;if(q===L.p)say(L.vs?'💎 +2':'💎 +1')}
   const shoes=q===L.p?S.perk.p_shoes:q.shoes,drill=q===L.p?S.perk.p_drill:q.drill;
   if(q.run&&q.mv){q.nT-=dt;if(q.nT<=0){q.nT=.35;noise(q.x,q.y,shoes?1.7:3.4)}}
   const nr=q.hold?nearSpot(q):null;
   if(nr){
    if(nr.s===0){nr.dig+=dt/(I.dig*(drill?.75:1));q.dn-=dt;if(q.dn<=0){q.dn=.55;noise(nr.x+.5,nr.y+.5,I.noise)}
-    if(nr.dig>=1){nr.s=1;nr.dig=1;if(L.vs)q.pts+=3;tell(q.id,`أخذت ${L.th.mat}! الحين غطّ الأثر بالزولية`,`${q.name} أخذ ${L.th.mat}! لازم يتغطى الأثر بالزولية`)}}
-   else if(nr.s===1){nr.cov+=dt/.9;if(nr.cov>=1){nr.s=2;if(L.vs)q.pts+=1;const all=L.sp.every(s=>s.s===2);if(all&&L.key)tell(null,'خذوا المفتاح الأزرق قبل الهروب','خذوا المفتاح الأزرق قبل الهروب');else tell(q.id,all?'غطيته! يلا اهرب لفتحة الباب':'غطيته! روح للمكان الثاني',all?'تغطى كل شي! اهربوا لفتحة الباب':`${q.name} غطى الأثر`)}}
+    if(nr.dig>=1){nr.s=1;nr.dig=1;if(L.vs)q.pts+=3;tell(q.id,'✅ الحين غطّه!',`✅ ${q.name} أخذه! غطّوه`)}}
+   else if(nr.s===1){nr.cov+=dt/.9;if(nr.cov>=1){nr.s=2;if(L.vs)q.pts+=1;const all=L.sp.every(s=>s.s===2);if(all&&L.key)tell(null,'🔑 جيب المفتاح!','🔑 جيبوا المفتاح!');else tell(q.id,all?'🚪 كفو! للباب!':'✨ كفو! المكان الثاني',all?'🚪 كلكم للباب!':`✅ ${q.name} غطّاه`)}}
   }
   const tx=Math.floor(q.x),ty=Math.floor(q.y);
-  if(!L.key&&m.g[ty]?.[tx]===2&&(L.vs||L.sp.every(s=>s.s===2))){if(!MP)return win();q.esc=true;if(L.vs){q.pts+=L.fe?2:3;L.fe=true}tell(q.id,'هربت! انتظر أصحابك',`${q.name} هرب!`)}
+  if(!L.key&&m.g[ty]?.[tx]===2&&(L.vs||L.sp.every(s=>s.s===2))){if(!MP)return win();q.esc=true;if(L.vs){q.pts+=L.fe?2:3;L.fe=true}tell(q.id,'🎉 هربت! انتظر ربعك',`🎉 ${q.name} هرب!`)}
  }
  if(MP){const live=allP().filter(alive);if(L.vs){L.vsT-=dt;if(L.vsT<=0)return finishMP()}if(!live.length)return finishMP();for(const g of L.gs)stepGiant(g,dt,live)}
  else for(const g of L.gs){stepGiant(g,dt,[L.p]);if(L.over)break}
@@ -2358,18 +2415,18 @@ let hudK='';
 function hud(){
  const L=LV,p=L.p,n=L.sp.length,dug=L.sp.filter(s=>s.s>0).length,cov=L.sp.filter(s=>s.s===2).length;
  const ch=L.gs.some(g=>g.st==='chase'),al=Math.max(...L.gs.map(g=>g.st==='chase'?1:g.al));
- const nr=alive(p)?nearSpot(p):null;let lab='—',pr=0,off=true;
- if(!alive(p))lab=p.esc?'هربت':'تتفرج';
- else if(nr){off=false;if(nr.s===0){lab=L.th.act;pr=nr.dig}else{lab='غطّ بالزولية';pr=nr.cov}}
- else if(cov===n)lab=L.key?'خذ المفتاح':'اهرب لفتحة الباب';
+ const nr=alive(p)?nearSpot(p):null;let lab='',icon='✋',pr=0,off=true;
+ if(!alive(p)){lab=p.esc?'هربت':'تتفرج';icon=p.esc?'🎉':'👀'}
+ else if(nr){off=false;if(nr.s===0){lab=L.th.act;pr=nr.dig}else{lab='غطّ';icon=rugIcon;pr=nr.cov}}
+ else if(cov===n){lab=L.key?'المفتاح':'للباب';icon=L.key?'🔑':'🚪'}
  const mates=MP?[...L.others.values()].filter(alive).length:-1;
- let vsTxt='';if(L.vs){const ld=allP().slice().sort((a,b)=>b.pts-a.pts)[0],t=Math.max(0,Math.ceil(L.vsT));vsTxt=`نقاطك ${p.pts} · الأول ${ld.name} ${ld.pts} · الوقت ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`}
- if(hasTask(L,2)){const b=$('#lantern'),txt=(darkNow(L)?'شغّل النور':'طفّ النور')+(L.lampUntil>L.t?' · '+Math.ceil(L.lampUntil-L.t):'');b.disabled=!alive(p)||L.coolLamp>L.t;if(b.textContent!==txt)b.textContent=txt}
- const mission=[L.key?'🔑 '+(L.opened+1)+' / '+L.locks.length+' · '+(L.key.pair?'الغرفة':'الخروج'):'',L.clock>0?'⏱ '+Math.ceil(L.clock)+' ث':'',L.gs.some(g=>g.st==='sleep')?'نايم 🤫':''].filter(Boolean).join(' · ');
+ let vsTxt='';if(L.vs){const ld=allP().slice().sort((a,b)=>b.pts-a.pts)[0],t=Math.max(0,Math.ceil(L.vsT));vsTxt=`⭐ ${p.pts} · 👑 ${ld.name} ${ld.pts} · ⏱️ ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`}
+ if(hasTask(L,2)){const b=$('#lantern'),dark=darkNow(L),txt=(dark?'💡':'🌙')+(L.lampUntil>L.t?' '+Math.ceil(L.lampUntil-L.t):'');b.disabled=!alive(p)||L.coolLamp>L.t;if(b.textContent!==txt){b.textContent=txt;b.setAttribute('aria-label',dark?'شغّل النور':'طفّ النور')}}
+ const mission=[L.key?'🔑 '+(L.opened+1)+'/'+L.locks.length+' '+(L.key.pair?'🔒':'🚪'):'',L.clock>0?'⏱️ '+Math.ceil(L.clock):'',L.gs.some(g=>g.st==='sleep')?'😴 🤫':''].filter(Boolean).join(' · ');
  if($('#mission').textContent!==mission)$('#mission').textContent=mission;
- if(hasTask(L,7)){const b=$('#toss'),txt=p.ready>L.t?'انتظر '+Math.ceil(p.ready-L.t):'ارمِ 🟢';b.disabled=!alive(p)||p.ready>L.t;if(b.textContent!==txt)b.textContent=txt}
+ if(hasTask(L,7)){const b=$('#toss'),txt=p.ready>L.t?'⏳ '+Math.ceil(p.ready-L.t):'🟢 ارمِ';b.disabled=!alive(p)||p.ready>L.t;if(b.textContent!==txt)b.textContent=txt}
  const k=[dug,cov,lab,Math.round(pr*100),off,p.hid,mates,vsTxt].join('|');
- if(k!==hudK){hudK=k;$('#obj').textContent=vsTxt||(`أخذتوا ${dug}/${n} · غطيتوا ${cov}/${n}`.replace(/وا /g,MP?'وا ':' ')+(MP?` · أصحابك: ${mates}`:''));const a=$('#act');a.textContent=lab;a.style.setProperty('--p',Math.round(pr*100));a.classList.toggle('off',off);$('#hid').style.display=p.hid&&alive(p)?'inline-block':'none'}
+ if(k!==hudK){hudK=k;const o=$('#obj');o.textContent=vsTxt||(n<3?'✨':'')+L.sp.map(s=>s.s===2?'✅':s.s?'🟠':'⚪').join('')+(MP?' · 👫 '+mates:'');o.setAttribute('aria-label',vsTxt||`أخذت ${dug} وغطيت ${cov} من ${n}`);const a=$('#act');a.innerHTML=`<i>${icon}</i>${lab?`<small>${esc(lab)}</small>`:''}`;a.setAttribute('aria-label',lab||'خذ وغطّ');a.classList.toggle('tip',off&&!!lab);a.style.setProperty('--p',Math.round(pr*100));a.classList.toggle('off',off);$('#hid').style.display=p.hid&&alive(p)?'inline-block':'none'}
  const e=$('#eye i');e.style.width=Math.round(al*100)+'%';e.style.background=ch?'#ff2d55':al>.5?'#ff8a3c':'#ffd23f';
 }
 function drawFurn(c,f,th){
@@ -2408,6 +2465,7 @@ function draw(){
  drawTasks(L);for(const g of L.gs){if(g.st==="sleep")continue;const n=26,a0=g.a-I.fov/2;cx.beginPath();cx.moveTo(g.x*T,g.y*T);for(let i=0;i<=n;i++){const a=a0+I.fov*i/n,d=ray(g.x,g.y,a,sightRange(L));cx.lineTo((g.x+Math.cos(a)*d)*T,(g.y+Math.sin(a)*d)*T)}cx.closePath();cx.fillStyle=g.st==='chase'?'rgba(255,45,85,.3)':g.st==='search'?'rgba(255,120,60,.3)':g.st==='inv'?'rgba(255,170,60,.26)':'rgba(255,236,140,.22)';cx.fill()}
  for(const q of L.rings){cx.strokeStyle=`rgba(255,255,255,${.5*(1-q.t/.7)})`;cx.lineWidth=2;cx.beginPath();cx.arc(q.x*T,q.y*T,q.R*T*(q.t/.7),0,TAU);cx.stroke()}
  if(L.lesson){coach(L);if(!L.over)for(const [x,y] of (L.trail||[]).slice(0,9))drawShape(cx,'star',(x+.5)*T,(y+.5)*T,T*(.12+.027*Math.sin(L.t*5+x+y)),'#ffdf51')}
+ if(!MP&&alive(p)&&!L.over&&!L.lesson&&!L.weekly&&L.info.L<=10)leadStars(L,p);
  if(!MP&&alive(p))companion(L,p);
  const ks=L.surprised&&L.over===2?Math.max(.2,1-L.ct):1;
  const lbl=q=>{cx.font=`600 ${Math.round(T*.3)}px 'Baloo Bhaijaan 2',sans-serif`;cx.textAlign='center';cx.strokeStyle='#1f0a36';cx.lineWidth=3;cx.fillStyle='#fff';cx.strokeText(q.name,q.x*T,q.y*T-T*.95);cx.fillText(q.name,q.x*T,q.y*T-T*.95)};
@@ -2434,7 +2492,7 @@ const act=$('#act');
 act.addEventListener('pointerdown',e=>{actHeld=true;try{act.setPointerCapture(e.pointerId)}catch(_){}});
 ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>act.addEventListener(ev,()=>actHeld=false));
 act.addEventListener('contextmenu',e=>e.preventDefault());
-if(!coarse)$('#jhint').textContent='امش بالأسهم، Shift للركض، المسافة للحفر';
+if(!coarse){$('#jhint').className='keys';$('#jhint').textContent='امش بالأسهم، Shift للركض، المسافة للحفر'}
 
 /* ---------- اللعب الجماعي ---------- */
 let MP=null,MPERR='';
@@ -2525,7 +2583,7 @@ function applyState(d){
  syncTasks(L,d.task);if(L.vs&&d.tl!=null)L.vsT=+d.tl||0;
  (d.g||[]).forEach((a,i)=>{const g=L.gs[i];if(!g||!Array.isArray(a))return;g.tx=+a[0];g.ty=+a[1];g.ta=+a[2];g.st=ST.includes(a[3])?a[3]:'look';g.al=+a[4]||0});
  (d.sp||[]).forEach((a,i)=>{const x=L.sp[i];if(x&&Array.isArray(a)){x.s=a[0]|0;x.dig=+a[1]||0;x.cov=+a[2]||0}});
- (d.gm||[]).forEach((id,i)=>{const q=L.gm[i];if(q&&!q.got&&id){q.got=String(id);if(q.got===MP.me)say('لقيت جوهرة! تنحسب لك إذا هربت')}});
+ (d.gm||[]).forEach((id,i)=>{const q=L.gm[i];if(q&&!q.got&&id){q.got=String(id);if(q.got===MP.me)say('💎 +1')}});
  (d.pl||[]).forEach(a=>{if(!Array.isArray(a))return;const id=String(a[0]);
   if(id===MP.me){const p=L.p;p.pts=a[8]|0;if(a[6]){p.caught=true;surprise()};if(a[7])p.esc=true;return}
   const q=L.others.get(id);if(!q)return;q.tx=+a[1];q.ty=+a[2];q.a=+a[3];q.mv=!!a[4];q.hid=!!a[5];q.caught=!!a[6];q.esc=!!a[7];q.pts=a[8]|0;const em=hasK(EMOS,a[9])?a[9]:'';if(em&&q.em!==em)q.ems=0;q.em=em;q.emT=+a[10]||0});
@@ -2542,7 +2600,7 @@ function endVS(r){
  const sc=(r.sc||[]).filter(Array.isArray).map(a=>({id:String(a[0]),n:String(a[1]).slice(0,14),p:a[2]|0,e:a[3]?1:0,c:!!a[4]})).sort((a,b)=>b.p-a.p||b.e-a.e);
  const me=L.p.id,top=sc[0],tie=!!(sc[1]&&top&&sc[1].p===top.p&&sc[1].e===top.e),iWin=!!(top&&top.id===me&&!tie),coins=iWin?50:15,gems=iWin?1:0;
  S.coins+=coins;S.gems+=gems;MP.players.filter(x=>x.id!==me).forEach(x=>recFriend(x,iWin?1:0,!tie&&top&&top.id===x.id?1:0,0));save();
- ovShow(`<h2>${iWin?'فزت بالتحدي!':tie?'تعادل!':`فاز ${esc(top?top.n:'')}!`}</h2><div style="display:flex;flex-direction:column;gap:6px">${sc.map((x,i)=>`<div class="pl"><b>${i+1}</b>${esc(x.n)}${x.id===me?' (انت)':''}<small class="mut" style="margin-inline-start:auto">${x.p} نقطة · ${x.e?'هرب':x.c?'انمسك':'ما هرب'}</small></div>`).join('')}</div><p class="gain">+${coins} عملة${gems?` · <span style="color:#7ef3ff">+${gems} جوهرة</span>`:''}</p>`+(MP.role==='host'?`<div class="row"><button class="big" data-a="mpagain">تحدي ثاني</button><button class="ghost" data-a="mplobby">ارجعوا للغرفة</button></div>`:`<p class="mut">انتظر صاحب الغرفة يبدأ الجولة الجاية.</p><div class="row"><button class="ghost" data-a="mpleave">اطلع من الغرفة</button></div>`));
+ ovShow(`<h2>${iWin?'فزت بالتحدي!':tie?'تعادل!':`فاز ${esc(top?top.n:'')}!`}</h2><div style="display:flex;flex-direction:column;gap:6px">${sc.map((x,i)=>`<div class="pl"><b>${i+1}</b>${esc(x.n)}${x.id===me?' (انت)':''}<small class="mut" style="margin-inline-start:auto">${x.p} نقطة · ${x.e?'هرب':x.c?'انمسك':'ما هرب'}</small></div>`).join('')}</div><p class="gain loot"><span>🪙 <b dir="ltr">+${coins}</b></span>${gems?`<span>💎 <b dir="ltr">+${gems}</b></span>`:''}</p>`+(MP.role==='host'?`<div class="row"><button class="big" data-a="mpagain">تحدي ثاني</button><button class="ghost" data-a="mplobby">ارجعوا للغرفة</button></div>`:`<p class="mut">انتظر صاحب الغرفة يبدأ الجولة الجاية.</p><div class="row"><button class="ghost" data-a="mpleave">اطلع من الغرفة</button></div>`));
 }
 function handleEnd(r){
  const L=LV;if(!L||L.over||!MP)return;endStats(L,!r.win||!(r.esc||[]).map(String).includes(L.p.id));if(r.caught?.includes?.(L.p.id))surprise();if(r.mode==='vs')return endVS(r);L.over=r.win?1:3;MP.inGame=false;
@@ -2550,11 +2608,11 @@ function handleEnd(r){
  const I=L.info,me=L.p.id,mine=(r.esc||[]).map(String).includes(me),gems=Math.max(0,Math.min(9,(r.gm&&+r.gm[me])||0));
  let h;
  if(r.win&&mine){markIsland('team');markIsland('escape');sound('win');const curL=S.done+1===I.L,coins=curL?I.reward:Math.round(I.reward/2),earned=gems+(curL?keepMaterial(I.L):0);S.coins+=coins;S.gems+=gems;save();
-  h=`<h2>هربتوا!</h2><p>أخذتوا <b>${esc(L.th.mat)}</b> و${esc(L.th.giant)} ما درى عنكم.</p><p class="gain">+${coins} عملة${earned?` · <span style="color:#7ef3ff">+${earned} جوهرة</span>`:''}</p><p>${curL?`انحسبت لك المرحلة ${I.L} وحفظنا المادة بالمصنع. ${I.L<TOTAL?'انفتحت المرحلة '+(I.L+1):'خلّصت اللعبة!'}`:'هذي مو مرحلتك الحالية، فأخذت نص العملات بس.'}</p>`}
+  h=`<div class="steps one win">${stepTile('win','هربتوا! كفو! 🎉','new')}</div><p class="gain loot"><span>🪙 <b dir="ltr">+${coins}</b></span>${earned?`<span>💎 <b dir="ltr">+${earned}</b></span>`:''}<span>🥣 ${esc(L.th.mat)}</span></p><p class="stepSoon">${curL?I.L<TOTAL?`🔓 انفتحت المرحلة ${I.L+1}`:'👑 خلّصت اللعبة!':'🔁 مو مرحلتك، فأخذت نص الذهب'}</p>`}
  else if(r.win)h=`<h2>أصحابك هربوا!</h2><p>بس انت انمسكت، فما أخذت شي هالمرة.</p>`;
- else if(r.timeout)h='<h2>خلص الوقت!</h2><p>جرّبوا مرة ثانية.</p>';else h=`<h2>مسككم ${esc(L.th.giant)} كلكم!</h2><p>خسرتوا الجولة. جرّبوا مرة ثانية.</p>`;
- h+=MP.role==='host'?`<div class="row"><button class="big" data-a="mpagain">العبوا مرة ثانية</button><button class="ghost" data-a="mplobby">ارجعوا للغرفة</button></div>`:`<p class="mut">انتظر صاحب الغرفة يبدأ الجولة الجاية.</p><div class="row"><button class="ghost" data-a="mpleave">اطلع من الغرفة</button></div>`;
- ovShow(h);
+ else if(r.timeout)h=`<div class="steps one">${stepTile('late','خلص الوقت!','new')}</div>`;else h=`<div class="steps one">${stepTile('caught',`مسككم ${esc(L.th.giant)}!`,'new')}</div>`;
+ h+=MP.role==='host'?`<button class="big" data-a="mpagain">🔁 مرة ثانية</button><div class="stepRow"><button class="ghost" data-a="mplobby">👫 الغرفة</button></div>`:`<p class="stepSoon">⏳ ننتظر صاحب الغرفة</p><div class="stepRow"><button class="ghost" data-a="mpleave">🚪 اطلع</button></div>`;
+ ovShow(h);stepPlay();
 }
 function lobbyMove(id,key,relay){
  if(!MP||MP.inGame||!hasK(EMOS,key))return;
@@ -2623,7 +2681,7 @@ const CAT={o:OUTS,h:HATS,a:ACCS,e:EMOS},PART={o:'out',h:'hat',a:'acc'},CLT=[['ou
 const LOOKT=[['mine','👕','لبسي'],['new','🛍️','جديد'],['hero','🌟','شخصيات'],['face','🙂','وجهي'],['pets','🐾','رفيقي'],['home','🏠','بيتي']],LOOKSAY={hero:'العب وتنفتح لك شخصيات',mine:'اضغط القطعة تلبسها، ومرة ثانية تشيلها',new:'اضغط الصورة تجربها عليك',face:'اضغط اللي يعجبك وينحفظ بروحه'};
 const setParts=st=>[['o',st.o],['h',st.h],['a',st.a]].filter(x=>x[1]);
 function setCost(st){let c=0,g=0;setParts(st).forEach(([t,k])=>{if(owns(t+':'+k))return;const it=CAT[t][k];if(it.gp)g+=it.gp;else c+=it.p||0});return{c:Math.ceil(c*.7),g:Math.ceil(g*.7)}}
-const priceTxt=(c,g)=>[c?c+' ذهب':'',g?g+' جوهرة':''].filter(Boolean).join(' + ')||'ببلاش';
+const priceTxt=(c,g)=>[c?'🪙 '+c:'',g?'💎 '+g:''].filter(Boolean).join(' ')||'ببلاش';
 const SRC={play:'🌟 تنفتح باللعب',road:'من درب الجوائز',trader:'عند التاجر المتجول',box:'من صندوق النجوم'};
 function openLook(tab='mine',kind=''){lookNext=tab;if(kind)clTab=kind;if(cur==='closet'){lookTab=tab;lookNext='';clTry=null;return renderCloset()}show('closet')}
 // Newest first: what a child just bought is the first thing they see.
@@ -2848,13 +2906,13 @@ function renderMe(){
  <button class="big" data-go="hub">العب الآن</button>
  ${isBoss()?`<button class="bossAsks" data-boss-asks><b>👑 طلبات الشحن</b><small id="bossNote">${bossNote()}</small></button>`:''}
  ${oldSite?profileActions():''}${!cloud||syncConflicts.has(AID)?cloudPanel():''}
- <button class="ghost" id="medal" data-isle="vip">${vipLevel()?'👑 VIP '+vipLevel():'✦'} · ${badgesSG[vipLevel()][0]}</button>
+ <button class="ghost" id="medal" data-isle="vip">${vipLevel()?'👑 VIP '+vipLevel()+' ·':'🌟'} ${badgesSG[vipLevel()][0]}</button>
  <div class="mePair"><button class="ghost" id="meEdit">✏️ عدّل بياناتي</button><button class="ghost" id="meSwitch">🔄 بدّل اللاعب</button></div>
  <button class="ghost" data-nap="open">⏰ وقت اللعب · ${S.pt?.m?napName(S.pt.m)+' كل يوم':'بدون حد'}</button>
  ${oldSite?'':fold('meGifts','🎟️','أكواد الهدايا',`<span id="giftNote">${giftNote()}</span>`,`<div id="giftPanel">${giftHTML()}</div>`,pendingGift||freshGifts()?' open':'')}
  ${sl.length?`<section class="sec meSlimes"><h3>آخر سلايماتي</h3><div>${sl.map((x,i)=>`<figure><canvas data-i="${i}"></canvas><figcaption>${esc(x.n)}<small>${+x.q||0}%</small></figcaption></figure>`).join('')}</div></section>`:''}
  ${(S.friends||[]).length?`<section class="sec"><h3>لعبت معاهم</h3><div style="display:flex;flex-direction:column;gap:8px">${S.friends.slice(0,12).map(f=>`<div class="pl"><canvas class="pav" data-fi="${S.friends.indexOf(f)}"></canvas><span>${esc(f.n)}<br><small class="mut">${RANKS[rankOf(f.done|0)][1]} · ${f.done|0}/${TOTAL}${f.tot?` · ${f.tot|0} سلايم`:''}</small></span><small class="mut" style="margin-inline-start:auto;text-align:end">${f.w||f.l?`فزت ${f.w|0} · خسرت ${f.l|0}`:''}${f.co?`${f.w||f.l?'<br>':''}فريق ${f.co|0} مرة`:''}</small></div>`).join('')}</div></section>`:''}
- ${fold('meAccount','⚙️','الحساب والأجهزة',cloud?`<span data-sync-status role="status">${esc(syncLabel(AID))}</span>`:'محفوظ على هالجهاز',`${cloud&&!syncConflicts.has(AID)?'<button class="ghost" id="manageCloud">ربط جهاز ثاني</button><button class="ghost" data-sync-now>زامن الآن</button>':''}
+ ${fold('meAccount','⚙️','الحساب والأجهزة',cloud?`<span data-sync-status role="status">${esc(syncLabel(AID))}</span>`:'محفوظ على هالجهاز',`${cloud&&!syncConflicts.has(AID)?'<button class="ghost" id="manageCloud">ربط جهاز ثاني</button><button class="ghost" data-sync-now>احفظ الحين</button>':''}
  <div id="portalPanel">${panelHTML()}</div>
  <button class="ghost" id="meMove">${cloud?'خذ نسخة برمز نقل':'انقل حسابي لجهاز ثاني'}</button><button class="ghost" id="meDel" style="color:#ffc2d6">احذف الحساب</button><p class="mut">${where}${a.created?` معانا من ${fmtD(a.created)}.`:''}</p>`)}
  ${cloud?'<button class="link" data-rate>قيّم اللعبة ★</button>':''}`;
@@ -3032,7 +3090,7 @@ function boxDialog(){
  <div class="prizes">${[['orbit','نجوم المدار','10%'],['aurora','أجنحة الشفق','4%'],['comet','مذنّب الفجر','1%']].map(([id,name,p])=>`<div><canvas data-prize="${id}"></canvas>${name}<br><b>${p}</b></div>`).join('')}</div>
  <p>باقي الاحتمالات · 60% تحصل على 25 ذهب، و25% تحصل على 3 جواهر.</p>
  <p class="mut">الإكسسوارات الثلاثة حصرية للصندوق. إذا تكررت قطعة عندك تاخذ 5 جواهر بدلها.</p>
- ${n>=2?'<b>خلّصت صندوقين اليوم</b>':`<button class="big" id="openBox" data-turn="${n}" ${n&&S.coins<35?'disabled':''}>${n?'افتح بـ 35 ذهب':'افتح مجانًا'}</button>`}<button class="ghost" data-close>رجوع</button>`);
+ ${n>=2?'<b>خلّصت صندوقين اليوم</b>':`<button class="big" id="openBox" data-turn="${n}" ${n&&S.coins<35?'disabled':''}>${n?'🎁 افتح · 🪙 35':'🎁 افتح'}</button>`}<button class="ghost" data-close>رجوع</button>`);
  document.querySelectorAll('[data-prize]').forEach(cv=>avatar(cv,myCol(),{...S.look,acc:cv.dataset.prize}));
 }
 function persistReward(next){
@@ -3082,7 +3140,7 @@ async function claimGift(){
  const code=$('#giftCode').value.trim().split('#gift=').pop().toLowerCase(),id=AID,btn=$('#claimGift'),msg=$('#giftMsg');
  if(!validGift(code))return msg.textContent='تأكد من رمز الهدية.';
  if(claiming||!id)return;
- if(secretOf(id)&&syncLabel(id)!==syncedText)return msg.textContent='ارجع لـ«حسابي» واضغط «زامن الآن» قبل استلام الهدية.';
+ if(secretOf(id)&&syncLabel(id)!==syncedText)return msg.textContent='ارجع لـ«حسابي» واضغط «احفظ الحين» قبل استلام الهدية.';
  claiming=btn.disabled=true;
  try{
   const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(code))),b=>b.toString(16).padStart(2,'0')).join('');
@@ -3181,13 +3239,13 @@ function statusFor(id,msg){
 function cloudPanel(){
  if(!cloudSite)return '';
  if(!secretOf(AID))return '<div class="sky"><b>حساب واحد للتلفون والآيباد</b><button class="big" id="linkCloud">سجّل حسابي</button><button class="link" data-join-cloud>عندي حساب بجهاز ثاني</button></div>';
- return '<div class="sky"><b data-sync-status role="status">'+esc(syncLabel(AID))+'</b><div class="row"><button class="sm ok" data-sync-now>زامن الآن</button><button class="sm ghost" id="manageCloud">ربط جهاز ثاني</button></div></div>'
+ return '<div class="sky"><b data-sync-status role="status">'+esc(syncLabel(AID))+'</b><div class="row"><button class="sm ok" data-sync-now>احفظ الحين</button><button class="sm ghost" id="manageCloud">ربط جهاز ثاني</button></div></div>'
 }
 function markChange(){
  if(!secretOf(AID))return;
  const meta=S._sync;
  if(!meta)return;
- meta.dirty=sessionCode();statusFor(AID,'بانتظار المزامنة…')
+ meta.dirty=sessionCode();statusFor(AID,'بينحفظ بعد شوي…')
 }
 function queueSync(id,delay=180){
  if(!secretOf(id))return;
@@ -3232,7 +3290,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cur==='hu
 function refreshCloud(){
  if(!AID)return;
  const on=!!secretOf(AID);$('#syncHub').hidden=!on;
- if(on){statusFor(AID,syncConflicts.has(AID)?'حفظين مختلفين · اضغط زامن الآن':'نتأكد من آخر حفظ…');queueSync(AID,0)}
+ if(on){statusFor(AID,syncConflicts.has(AID)?'عندك حفظين · اضغط احفظ الحين':'نتأكد من آخر حفظ…');queueSync(AID,0)}
 }
 function writeVersion(id,st){
  localStorage.setItem(skey(id),JSON.stringify(st));
@@ -3261,7 +3319,7 @@ function applyCloud(id,rec,rev){
 const cloudSafe=id=>id===AID&&(cur==='me'||cur==='hub')&&!MP&&!claiming&&!$('#gov').classList.contains('on');
 function onConflict(id,other,rev){
  syncConflicts.set(id,{other,rev});
- statusFor(id,'حفظين مختلفين · اضغط زامن الآن');
+ statusFor(id,'عندك حفظين · اضغط احفظ الحين');
  if(cloudSafe(id))conflictDialog(id)
 }
 function conflictDialog(id){
@@ -3280,14 +3338,14 @@ function chooseVersion(local){
 }
 async function syncAccount(id,manual=false){
  const code=secretOf(id);if(!code)return;
- if(syncConflicts.has(id)){statusFor(id,'حفظين مختلفين · اضغط زامن الآن');if(manual)conflictDialog(id);return}
+ if(syncConflicts.has(id)){statusFor(id,'عندك حفظين · اضغط احفظ الحين');if(manual)conflictDialog(id);return}
  if(syncJobs.has(id)){if(manual)queueSync(id,450);return}
  syncJobs.set(id,true);
  let repeat=false;
  try{
   const st=loadSave(id),m=st?._sync;
   if(!m||!accOf(id))throw Error('missing');
-  statusFor(id,'جاري المزامنة…');
+  statusFor(id,'نحفظ…');
   const {auth,key}=await vaultKeys(code);
   if(secretOf(id)!==code)return;
   if(m.dirty){
@@ -3298,7 +3356,7 @@ async function syncAccount(id,manual=false){
     if(secretOf(id)!==code||!now?._sync||now._sync.rev!==m.rev)return;
     now._sync.rev=r.revision;
     if(now._sync.dirty===m.dirty)delete now._sync.dirty;else repeat=true;
-    writeVersion(id,now);statusFor(id,repeat?'بانتظار المزامنة…':syncedText);
+    writeVersion(id,now);statusFor(id,repeat?'بينحفظ بعد شوي…':syncedText);
     return
    }catch(e){if(e.message!=='409')throw e}
   }
@@ -3306,7 +3364,7 @@ async function syncAccount(id,manual=false){
   if(!r.body){
    // Only migrate a clean cloud version once we know a newer device has not changed it.
    if(id===AID&&st.pend?.L===st.done+1&&S.done===st.pend.L&&!loadSave(id)?._sync?.dirty&&S._sync?.rev===m.rev){save();return}
-   statusFor(id,loadSave(id)?._sync?.dirty?'بانتظار المزامنة…':syncedText);if(loadSave(id)?._sync?.dirty)repeat=true;return}
+   statusFor(id,loadSave(id)?._sync?.dirty?'بينحفظ بعد شوي…':syncedText);if(loadSave(id)?._sync?.dirty)repeat=true;return}
   const rec=await unseal(key,r.body),now=loadSave(id);
   if(secretOf(id)!==code||now?._sync?.rev!==m.rev)return;
   if(now._sync.dirty){
@@ -3316,7 +3374,7 @@ async function syncAccount(id,manual=false){
   if(!cloudSafe(id)){statusFor(id,'حفظ أحدث بانتظار رجوعك للرئيسية');return}
   applyCloud(id,rec,r.revision);flash('وصل تقدّمك من الجهاز الثاني')
  }catch(e){
-  statusFor(id,e.message==='404'?'الحساب غير موجود · حفظك على الجهاز':e.message==='413'?'الحفظ كبير · محفوظ محليًا فقط':'ما تزامن · بنحاول مرة ثانية');
+  statusFor(id,e.message==='404'?'الحساب غير موجود · حفظك على الجهاز':e.message==='413'?'الحفظ كبير · محفوظ محليًا فقط':'ما فيه إنترنت · بنحفظ بعد شوي');
   if(id===AID&&e.message!=='404'&&e.message!=='413'&&!document.hidden)queueSync(id,18000)
  }finally{
   syncJobs.delete(id);settleHome(id);
@@ -3330,7 +3388,7 @@ function startCloud(quiet){
  const st={...S,nameOk:1,_sync:{rev:0,dirty:sessionCode()}};
  localStorage.setItem(skey(AID),JSON.stringify(st));
  localStorage.setItem(cloudSlot(AID),code);S=st;
- statusFor(AID,'جاري المزامنة…');if(!quiet){renderMe();manageCloud()}syncAccount(AID)
+ statusFor(AID,'نحفظ…');if(!quiet){renderMe();manageCloud()}syncAccount(AID)
 }
 // The QR carries a short-lived random ticket, never the persistent recovery code.
 let activeLink=null;
@@ -3384,7 +3442,7 @@ async function showLink(){
    }catch{}finally{checking=false}
   };
   current.timer=setInterval(tick,500);tick()
- }catch(e){finish(e.message==='409'?'رجع لـ«حسابي» واضغط «زامن الآن» أول.':'تعذّر تجهيز الباركود. تأكد من الإنترنت وجرّب مرة ثانية.')}
+ }catch(e){finish(e.message==='409'?'رجع لـ«حسابي» واضغط «احفظ الحين» أول.':'تعذّر تجهيز الباركود. تأكد من الإنترنت وجرّب مرة ثانية.')}
 }
 const pairLink=t=>{const at=String(t).indexOf('#pair='),v=String(t).slice(at+6).trim();return at>=0&&String(t).trim().startsWith(homeURL)&&/^[a-f0-9]{32}$/.test(v)?v:''};
 function readPair(){
@@ -3569,7 +3627,7 @@ document.addEventListener('click',async e=>{
  if(!['linkCloud','createCloud','manageCloud','showKey','copyKey','fetchCloud','takeLocal','takeRemote','previousCloud','unlinkCloud','eraseCloud'].includes(b.id))return;
  b.disabled=true;
  try{await cloudAction(b)}catch(err){
-  const msg=({code:'تأكد من رمز الحساب.',404:'ما لقينا الحساب. تأكد من الرمز.',previous:'ما فيه نسخة سابقة.',409:'تغيّر الحفظ. زامن الحساب أول.',busy:'انتظر اكتمال المزامنة.',stale:'حدّث الصفحة أول.'})[err.message]||'تعذّر إكمال العملية. تأكد من الإنترنت ومساحة الجهاز.';
+  const msg=({code:'تأكد من رمز الحساب.',404:'ما لقينا الحساب. تأكد من الرمز.',previous:'ما فيه نسخة سابقة.',409:'تغيّر الحفظ. اضغط «احفظ الحين» أول.',busy:'انتظر لين يخلص الحفظ.',stale:'حدّث الصفحة أول.'})[err.message]||'تعذّر إكمال العملية. تأكد من الإنترنت ومساحة الجهاز.';
   if($('#cloudError')&&$('#gov').classList.contains('on'))$('#cloudError').textContent=msg;else flash(msg)
  }finally{b.disabled=false}
 });
@@ -3729,7 +3787,7 @@ async function gameInbox(){
  const id=AID,from=cur;await loadPanel(id,true);if(AID!==id||cur!==from)return;
  const inbox=panels.get(id)?.gifts;
  const list=inbox?.filter(g=>!S.delivered?.includes(g.id))||[];
- govShow(`<h2>صندوق الهدايا</h2><p>${list.length?'هداياك الخاصة · '+esc(S.name):inbox?'ما عندك هدايا جديدة.':'تأكد من المزامنة والاتصال وجرب مرة ثانية.'}</p><div id="giftList"></div><button class="ghost" data-close>تم</button>`);
+ govShow(`<h2>صندوق الهدايا</h2><p>${list.length?'هداياك الخاصة · '+esc(S.name):inbox?'ما عندك هدايا جديدة.':'تأكد من الإنترنت وجرّب مرة ثانية.'}</p><div id="giftList"></div><button class="ghost" data-close>تم</button>`);
  const titles={wavelet:'لبس بحّار اللؤلؤ',flower:'تاج ورد',jelly:'سلايم غيمة الفجر',shoes:'حذاء القطوة',drill:'الحفارة',royal:'طقم الأميرة',galaxy:'طقم المجرة',moves:'كل الحركات'};
  for(const g of list){
   const b=document.createElement('button');b.className='big';b.textContent='استلم · '+[g.coins&&g.coins+' ذهب',g.gems&&g.gems+' جواهر',...g.extras.split(',').map(k=>titles[k])].filter(Boolean).join(' · ');
@@ -3749,7 +3807,7 @@ function ratingDialog(){
   try{
    const res=await vaultCall('rate',(await vaultKeys(secretOf(id))).auth,{stars,note:$('#ratingNote').value});
    if(m)Object.assign(m,res);if(b.isConnected){$('#gov').classList.remove('on');flash('وصل تقييمك، شكرًا!')}
-  }catch{flash('تأكد من الاتصال والمزامنة');b.disabled=false}
+  }catch{flash('تأكد من الإنترنت');b.disabled=false}
  }
 }
 // Google sign-in for the parent or founder: a full-page trip to Google and back, no outside script in the game.
@@ -4080,7 +4138,7 @@ function tasksNow(){
 function discover(slime){
  const k=slime.secret;if(!Number.isInteger(k)||!secretsSG[k])return;
  markIsland('rare');const a=worldData();
- if(!(a.album&1<<k)){a.album=(a.album|0)|1<<k;S.gems+=2;flash('اكتشاف جديد! '+secretsSG[k][0]+' · +٢ جوهرة')}
+ if(!(a.album&1<<k)){a.album=(a.album|0)|1<<k;S.gems+=2;flash('اكتشاف جديد! '+secretsSG[k][0]+' · 💎 +2')}
 }
 function petArt(c,x,y,size,index,t,stage=0){
  if(index<0)return;
@@ -4224,7 +4282,7 @@ async function loadRace(){
   const x=await isleApi('board');if(!box.isConnected)return;
   box.innerHTML=(x.reward?'<p>جائزتك من الأسبوع الماضي في صندوق الهدايا</p>':'')+(x.rows.map((v,i)=>`<p class="lineup"><b>${i+1} · ${esc(v.label)} ${v.mine?'(أنت)':''}</b><span>${(v.ms/1000).toFixed(2)} ث</span></p>`).join('')||'منو بيكون الأول؟');
   if(x.mine)box.insertAdjacentHTML('beforeend','<p>ترتيبك '+x.mine.place+' · '+(x.mine.ms/1000).toFixed(2)+' ث</p>')
- }catch{box.textContent='تأكد من مزامنة حسابك وحاول مرة ثانية.'}
+ }catch{box.textContent='تأكد من الإنترنت وحاول مرة ثانية.'}
 }
 function weeklyStart(ranked){
  const w=islandWeek();runReady={week:w,ranked};try{startLevel(weeklyLevel(w),null,'weekly')}finally{runReady=null}
@@ -4262,6 +4320,12 @@ function coach(l,force=false){
  }
  const [tx,ty]=spot.s===2?l.m.ex:[spot.x,spot.y],sx=Math.floor(l.p.x),sy=Math.floor(l.p.y),key=[sx,sy,step].join('/');
  if(l.guideKey!==key){l.guideKey=key;l.trail=near&&step<3?[]:bfsPath(l.m,sx,sy,tx,ty,(x,y)=>!blockedP(x,y))}
+}
+// بعد الدرس الأول: أربع نجوم قدام اللاعب لأقرب مكان باقي، وبعدها للباب. لين المرحلة ١٠.
+function leadStars(l,p){
+ const left=l.sp.filter(q=>q.s<2).sort((a,b)=>hyp(a.x-p.x,a.y-p.y)-hyp(b.x-p.x,b.y-p.y))[0],[tx,ty]=left?[left.x,left.y]:l.m.ex,sx=Math.floor(p.x),sy=Math.floor(p.y),key=[sx,sy,tx,ty].join('/');
+ if(l.guideKey!==key){l.guideKey=key;l.trail=nearSpot(p)?[]:bfsPath(l.m,sx,sy,tx,ty,(x,y)=>!blockedP(x,y))}
+ for(const [x,y] of l.trail.slice(0,4))drawShape(cx,'star',(x+.5)*T,(y+.5)*T,T*(.1+.025*Math.sin(l.t*5+x+y)),'#ffdf51')
 }
 function companion(l,p){
  const a=worldData(),v=l.follower??={x:p.x,y:p.y};const dx=p.x-v.x,dy=p.y-v.y,d=hyp(dx,dy);
@@ -4379,8 +4443,8 @@ const itemOf=k=>CAT[k[0]][k.slice(2)],lookWith=k=>({...sanLook(S.look),[{o:'out'
 // One place adds prizes, so every screen gives and names them the same way.
 function give(p){
  const T=trData(),out=[];
- if(p.c){S.coins+=p.c;out.push('+'+digits(p.c)+' ذهب')}
- if(p.g){S.gems+=p.g;out.push('+'+digits(p.g)+(p.g>2&&p.g<11?' جواهر':' جوهرة'))}
+ if(p.c){S.coins+=p.c;out.push('🪙 +'+digits(p.c))}
+ if(p.g){S.gems+=p.g;out.push('💎 +'+digits(p.g))}
  if(p.e!=null){T.eg.push(p.e);out.push(TR.eggs[p.e].n)}
  if(p.k){if(owns(p.k)){S.gems+=5;out.push('+5 جواهر بدل '+itemOf(p.k).n)}else{S.own[p.k]=1;out.push(itemOf(p.k).n)}}
  for(const [id,n] of Object.entries(p.i||{})){S.inv[id]=(S.inv[id]||0)+n;out.push(IT[id].n+(n>1?' ×'+digits(n):''))}
@@ -4390,10 +4454,11 @@ let trNews=[];
 function trAct(k,stars){
  const r=TR.act(trData(),k,Date.now(),stars);
  if(['escape','team','boss','mix','again'].includes(k)||k==='arcade'&&stars)petGrow(1);
- if(r.p)trNews.push('+'+digits(r.p)+' نجمة لدرب الجوائز');
+ if(r.p)trNews.push('⭐ +'+digits(r.p));
  if(r.egg>=0)trNews.push('كنز نهاية الأسبوع: '+TR.eggs[r.egg].n+'!');
  return r
 }
+const takeStars=()=>{const n=trNews.filter(x=>/^⭐ \+/.test(x));trNews=trNews.filter(x=>!n.includes(x));return n.map(x=>`<span>⭐ <b dir="ltr">${x.slice(2)}</b></span>`).join('')};
 const takeNews=()=>{const n=trNews;trNews=[];return n.length?'<p class="trNews">'+n.join('<br>')+'</p>':''};
 
 function eggArt(c,x,y,r,kind,t=0,ready=false){
@@ -4509,7 +4574,7 @@ function treasurePage(host){
  picLoop(host)
 }
 function jobsTab(){
- const list=tasksNow();return ['day','week'].map((p,j)=>wpart(j?'📆 مهمات الأسبوع':'☀️ مهمات اليوم',list.map((m,i)=>m.period===p?`<div class="lineup"><b>${({escape:'🏃',mix:'🥣',sell:'🪙',team:'🤝',rare:'🤫'})[m.key]} ${m.title} · ${Math.min(m.n,m.goal)}/${m.goal}</b>${m.taken?'<small>استلمت ✓</small>':wbtn('task-'+i+'-'+m.tag,(m.n>=m.goal?'استلم · ':'')+[m.coins&&m.coins+' ذهب',m.gems&&m.gems+' جواهر'].filter(Boolean).join(' + '),'sm ok',m.n<m.goal)}</div><progress value="${Math.min(m.goal,m.n)}" max="${m.goal}"></progress>`:'').join(''))).join('')
+ const list=tasksNow();return ['day','week'].map((p,j)=>wpart(j?'📆 مهمات الأسبوع':'☀️ مهمات اليوم',list.map((m,i)=>m.period===p?`<div class="lineup"><b>${({escape:'🏃',mix:'🥣',sell:'🪙',team:'🤝',rare:'🤫'})[m.key]} ${m.title} · ${Math.min(m.n,m.goal)}/${m.goal}</b>${m.taken?'<small>استلمت ✓</small>':wbtn('task-'+i+'-'+m.tag,(m.n>=m.goal?'استلم · ':'')+[m.coins&&'🪙 '+m.coins,m.gems&&'💎 '+m.gems].filter(Boolean).join(' '),'sm ok',m.n<m.goal)}</div><progress value="${Math.min(m.goal,m.n)}" max="${m.goal}"></progress>`:'').join(''))).join('')
 }
 function picLoop(host){
  const T=trData();
@@ -4551,7 +4616,7 @@ function eggsTab(T,now){
  ${kinds.length?`<div class="eggBag">${kinds.map(k=>`<button data-tr="nest-${k}" ${T.in.length>2?'disabled':''}><canvas data-pic="egg:${k}"></canvas><b>${TR.eggs[k].n} ×${digits(T.eg.filter(x=>x===k).length)}</b><small>${T.in.length>2?'الأعشاش مليانة':'حطها بالعش · '+['ربع ساعة','ساعتين','8 ساعات'][k]}</small></button>`).join('')}</div>`:'<p class="mut">🏃 العب 3 مراحل وخذ بيضة 🥚</p>'}
  <details><summary>شنو ممكن يطلع من كل بيضة؟</summary><table class="odds"><tr><th></th>${RARE.map((n,i)=>`<th style="color:${RAREC[i]}">${n}</th>`).join('')}</tr>${TR.eggs.map(e=>`<tr><th>${e.n}</th>${e.odds.map(o=>`<td>${digits(o)}٪</td>`).join('')}</tr>`).join('')}</table><p>كل بيضة تعطيك كائن جديد مو عندك. إذا كمّلت نوع، نعطيك من اللي فوقه. وملحمي أو أعلى مضمون خلال ${digits(Math.max(1,8-T.pe))} بيضات، وأسطوري خلال ${digits(Math.max(1,20-T.pl))}. البيض ما ينشرى، بس تكسبه باللعب.</p></details></section>`
 }
-const prizeIcon=p=>p.k?'👑':p.e!=null?`<i class="egg e${p.e}"></i>`:p.c?'🪙':'💎',prizeText=p=>p.k?itemOf(p.k).n:p.e!=null?TR.eggs[p.e].n:p.c?digits(p.c)+' ذهب':digits(p.g)+(p.g>2?' جواهر':' جوهرة');
+const prizeIcon=p=>p.k?'👑':p.e!=null?`<i class="egg e${p.e}"></i>`:p.c?'🪙':'💎',prizeText=p=>p.k?itemOf(p.k).n:p.e!=null?TR.eggs[p.e].n:p.c?digits(p.c)+' ذهب':(p.g===1?'جوهرة':p.g===2?'جوهرتين':digits(p.g)+(p.g>10?' جوهرة':' جواهر'));
 function roadTab(T,now){
  const th=TR.theme(now),[icon,name]=TR.themes[th],list=TR.road(th),at=Math.min(TR.STEPS,Math.floor(T.pts/TR.STEP)),can=T.got<at,full=T.got>=TR.STEPS;
  return `<section class="roadTop t${th}"><h3>${icon} ${name}</h3><small>ينتهي بعد ${until(TR.seasonEnd(now))}. جوائزك تنحفظ لك، واللي ما وصلت له يرجع عند التاجر.</small><div class="roadWear">${TR.wear[th].map((k,i)=>`<div class="${owns(k)?'own':''}"><canvas data-pic="wear:${k}"></canvas><b>${itemOf(k).n}</b><small>${owns(k)?'عندك ✓':'محطة '+digits((i+1)*10)}</small></div>`).join('')}</div></section>
@@ -4569,10 +4634,10 @@ function stock(at,now){
 const cut=n=>Math.max(1,Math.round(n*.7));
 function traderTab(T,now){
  const s=TR.slot(now),o=stock(s,now),soon=stock(s+1,now),bought=T.mb.s===s?T.mb.b||[]:[],pack=packsSG[o.pack];
- const card=(slot,k,price,gem,old)=>{const it=itemOf(k),own=owns(k),can=(gem?S.gems:S.coins)>=price;return `<div class="offer rb${it.r||0}"><canvas data-pic="${picOf(k)}"></canvas><b>${it.n}</b>${it.r?`<i class="rare r${it.r}">${RARE[it.r]}</i>`:''}<small>${old?`<s>${digits(old)}</s> `:''}${digits(price)} ${gem?'جوهرة':'ذهب'}</small>${own?'<small>عندك ✓</small>':`<button class="big" data-tr="buy-${slot}" ${can?'':'disabled'}>${can?'اشتره':'ما يكفي'}</button>${can?'':`<button class="link" data-wish="${k}">♡ أبيه</button>`}`}</div>`};
+ const card=(slot,k,price,gem,old)=>{const it=itemOf(k),own=owns(k),can=(gem?S.gems:S.coins)>=price;return `<div class="offer rb${it.r||0}"><canvas data-pic="${picOf(k)}"></canvas><b>${it.n}</b>${it.r?`<i class="rare r${it.r}">${RARE[it.r]}</i>`:''}<small>${old?`<s>${digits(old)}</s> `:''}${gem?'💎':'🪙'} ${digits(price)}</small>${own?'<small>عندك ✓</small>':`<button class="big" data-tr="buy-${slot}" ${can?'':'disabled'}>${can?'اشتره':'ما يكفي'}</button>${can?'':`<button class="link" data-wish="${k}">♡ أبيه</button>`}`}</div>`};
  const R=o.rare&&itemOf(o.rare),P=o.plain&&itemOf(o.plain);
  return `<section><canvas class="seller" data-pic="seller"></canvas><h3>أهلين! بضاعتي تتغير كل 4 ساعات</h3><small>أمشي بعد ${until(TR.slotEnd(now))}. كل قطعة ترجع مرة ثانية، لا تستعجل.</small></section>
- <div class="offers">${R?card('rare',o.rare,R.gp||R.p,!!R.gp):'<div class="offer"><b>اشتريت كل النوادر!</b></div>'}${P?card('plain',o.plain,cut(P.p),false,P.p):''}<div class="offer pack"><i class="trI">🎁</i><b>${pack[0]}</b><i class="trI">${pack[1]}</i><small>ينفتح بمصنعك</small><small>${digits(packPrice(o.pack))} ذهب</small>${bought.includes('pack')||packOwned(o.pack)?'<small>عندك ✓</small>':`<button class="big" data-tr="buy-pack" ${S.coins>=packPrice(o.pack)?'':'disabled'}>اشتره</button>`}</div></div>
+ <div class="offers">${R?card('rare',o.rare,R.gp||R.p,!!R.gp):'<div class="offer"><b>اشتريت كل النوادر!</b></div>'}${P?card('plain',o.plain,cut(P.p),false,P.p):''}<div class="offer pack"><i class="trI">🎁</i><b>${pack[0]}</b><i class="trI">${pack[1]}</i><small>ينفتح بمصنعك</small><small>🪙 ${digits(packPrice(o.pack))}</small>${bought.includes('pack')||packOwned(o.pack)?'<small>عندك ✓</small>':`<button class="big" data-tr="buy-pack" ${S.coins>=packPrice(o.pack)?'':'disabled'}>اشتره</button>`}</div></div>
  ${soon.rare?`<section class="soon"><h3>النادر الجاي بعد ${until(TR.slotEnd(now))}</h3><canvas class="shade" data-pic="${picOf(soon.rare)}"></canvas><small>${RARE[itemOf(soon.rare).r]} · تعرف شنو هو؟</small></section>`:''}`
 }
 
@@ -4606,8 +4671,8 @@ function payTab(T){
  const w=wishInfo();
  return `<section class="payCard"><small>رصيد اللعب</small><b>${esc(S.name||'')}</b><div><span>🪙 ${digits(S.coins)}</span><span>💎 ${digits(S.gems)}</span></div><small>عملات لعب فقط، ما تنشرى بفلوس حقيقية</small></section>
  ${askBox()}
- ${w?`<section class="wish"><h3>♥ أمنيتي</h3><canvas data-pic="${picOf(w.k)}"></canvas><b>${w.it.n}</b><progress max="${w.cost}" value="${Math.min(w.have,w.cost)}"></progress><small>${w.have>=w.cost?'رصيدك يكفي! تقدر تشتريها':`معاك ${digits(w.have)} من ${digits(w.cost)} ${w.gem?'جوهرة':'ذهب'}`}</small>${w.have>=w.cost?'<button class="ghost" data-look="new">روح اشترها</button>':canAsk()?`<button class="big" data-tr="ask-wish">اطلب ${packName(wishAsk(w))} من المؤسس</button>`:''}</section>`:`<section><h3>♡ شنو تتمنى؟</h3><p>إذا عجبك لبس وما يكفي رصيدك، اضغط «أبيها». نحسب لك كم باقي، وتقدر تطلب الباقي.</p><button class="ghost" data-look="new">شوف اللبس</button></section>`}
- <section><h3>شلون أجمع بروحي؟</h3><p>العب المراحل وألعاب النجوم، افقس البيض، اختم كل يوم، وافتح صندوق النجوم المجاني.</p><button class="ghost" data-tr="tab-road">شوف درب الجوائز</button></section>
+ ${w?`<section class="wish"><h3>♥ أمنيتي</h3><canvas data-pic="${picOf(w.k)}"></canvas><b>${w.it.n}</b><progress max="${w.cost}" value="${Math.min(w.have,w.cost)}"></progress><small>${w.have>=w.cost?'رصيدك يكفي! تقدر تشتريها':`معاك ${digits(w.have)} من ${digits(w.cost)} ${w.gem?'جوهرة':'ذهب'}`}</small>${w.have>=w.cost?'<button class="ghost" data-look="new">روح اشترها</button>':canAsk()?`<button class="big" data-tr="ask-wish">اطلب ${packName(wishAsk(w))} من المؤسس</button>`:''}</section>`:`<section><h3>♡ شنو تتمنى؟</h3><p>إذا عجبك لبس وما يكفي رصيدك، اضغط «♡ أبيه». نحسب لك كم باقي، وتقدر تطلب الباقي.</p><button class="ghost" data-look="new">شوف اللبس</button></section>`}
+ <section><h3>شلون أجمع بروحي؟</h3><p>العب المراحل والألعاب، افقس البيض، وافتح مفاجأة كل يوم.</p><button class="ghost" data-tr="tab-road">شوف درب الجوائز</button></section>
  ${T.pu.length?`<section><h3>آخر الشحنات</h3>${T.pu.slice(0,8).map(p=>`<p class="lineup"><b>${p.k&&itemOf(String(p.k))?itemOf(p.k).n:packName([num(p.c),num(p.g)])}</b><small>${esc(payFrom[p.f]||'العائلة')} · ${esc(payWhy[p.w]||'مصروف الأسبوع')} · ${fmtD(p.d)}</small></p>`).join('')}</section>`:''}`
 }
 function topupShow(p){
@@ -4790,7 +4855,7 @@ function sampleSlime(t){return samples[t]??=Object.assign(facSlime({t}),{c:SAMPL
 function obbyEnd(r){
  if(!S||!AID)return['سوّ حسابك من الرئيسية عشان تكسب جوائز'];
  const a=TR.arcade(trData(),'obby',{score:r.stars,level:r.stage+1,stars:r.stars},Date.now()),list=give({c:a.c});
- if(a.p)list.push('+'+digits(a.p)+' نجمة لدرب الجوائز');if(a.egg>=0)list.push('كنز نهاية الأسبوع: '+TR.eggs[a.egg].n);
+ if(a.p)list.push('⭐ +'+digits(a.p));if(a.egg>=0)list.push('كنز نهاية الأسبوع: '+TR.eggs[a.egg].n);
  save();coinsUI();return list.length?list:['أخذت كل ذهب ألعاب التحدي لليوم']
 }
 const cityArt='<svg viewBox="0 0 120 64" aria-hidden="true"><g stroke="#241038" stroke-width="2.500" stroke-linejoin="round"><ellipse cx="60" cy="55" rx="55" ry="8" fill="#6fd39a"/><path d="M8 28H38V54H8Z" fill="#efeaff"/><path d="M5 20H41V28Q38 34 34 29 29 36 24 29 19 35 14 29 9 34 5 28Z" fill="#7b6bff"/><path d="M82 28H112V54H82Z" fill="#e6fff6"/><path d="M79 20H115V28Q111 34 106 29 101 36 96 29 91 35 86 29 82 34 79 28Z" fill="#2fd0a5"/><path d="M42 24H78V56H42Z" fill="#fff0f7"/><path d="M38 14H82V24Q78 32 73 25 67 33 61 25 55 32 49 25 43 31 38 24Z" fill="#ff7fbe"/><path d="M51 56V42a9 9 0 0 1 18 0V56Z" fill="#3a1468"/><path d="M17 54V45a6 6 0 0 1 12 0V54Z" fill="#3a1468"/><path d="M91 54V45a6 6 0 0 1 12 0V54Z" fill="#3a1468"/><path d="M60 1 62.500 6.500 68 7 64 11 65 16.500 60 13.500 55 16.500 56 11 52 7 57.500 6.500Z" fill="#ffd23f"/></g></svg>';
@@ -4848,7 +4913,7 @@ async function partyOpen(id='',code=playInvite,take=null){
   face(c,p){drawKid(c,60,113,104,PI/2,0,false,partyTint(p),sanLook(p.face))},table:square.party,
   gain({place,played,game}){
    if(!S||!AID)return['سوّ حسابك من الرئيسية عشان تكسب جوائز'];
-   const a=TR.arcade(trData(),'party',{score:0,stars:!played?0:place===1?3:2},Date.now()),got=give({c:a.c});if(a.p)got.push('+'+digits(a.p)+' نجمة لدرب الجوائز');if(a.egg>=0)got.push('كنز نهاية الأسبوع: '+TR.eggs[a.egg].n);if(game==='boss'&&place===1)bossWin();save();coinsUI();return got
+   const a=TR.arcade(trData(),'party',{score:0,stars:!played?0:place===1?3:2},Date.now()),got=give({c:a.c});if(a.p)got.push('⭐ +'+digits(a.p));if(a.egg>=0)got.push('كنز نهاية الأسبوع: '+TR.eggs[a.egg].n);if(game==='boss'&&place===1)bossWin();save();coinsUI();return got
   },
   jump(link,room){partyStop(true);obbyOpen(false,[link,room])},go(kind,c){if(kind==='play')return partyOpen('',c);raceInvite=c;obbyOpen()}
  });
@@ -4865,7 +4930,7 @@ function arcadeEnd(id,r){
  arcadeStop();const lv=TR.levels.includes(id),stars=r.stars??arcadeMod.starsFor(id,r.score);let gain='',best=false;
  if(S&&AID){
   const a=TR.arcade(trData(),id,{score:num(r.score),level:r.level,stars},Date.now());best=a.best&&stars>0;const list=give({c:a.c});
-  if(r.won)bossWin();if(a.p)list.push('+'+digits(a.p)+' نجمة لدرب الجوائز');if(a.egg>=0)list.push('كنز نهاية الأسبوع: '+TR.eggs[a.egg].n);if(a.bonus)list.push('🎁 تحدي اليوم: '+give(a.bonus).join(' · '));
+  if(r.won)bossWin();if(a.p)list.push('⭐ +'+digits(a.p));if(a.egg>=0)list.push('كنز نهاية الأسبوع: '+TR.eggs[a.egg].n);if(a.bonus)list.push('🎁 تحدي اليوم: '+give(a.bonus).join(' · '));
   save();coinsUI();gain=list.length?`<p class="trNews">${list.join('<br>')}</p>`:stars?'<p class="mut">أخذت كل ذهب ألعاب التحدي لليوم. كمّل للمتعة ورقمك ينحفظ.</p>':'<p class="mut">جيب نجمة وحدة على الأقل عشان تكسب ذهب.</p>'
  }else gain='<p class="mut">سوّ حسابك من الرئيسية عشان تنحفظ نتيجتك وتكسب جوائز.</p>';
  if(stars>1||best)sound('win');
@@ -5003,7 +5068,7 @@ async function friendsPage(action='list'){
    wpart('الخصوصية',x.blocks.map((p,i)=>clubBtn('unblock','فك حظر '+(p.length===10?friendTitle(p):'ضيف '+(i+1)),p)).join('')+clubBtn('off','إيقاف المشاركة وحذف الصداقات'));
   host.querySelectorAll('[data-palface]').forEach(c=>palFace(c,yes[+c.dataset.palface]));
   $('#leagueChoice').onchange=e=>$('#leagueRows').innerHTML=leagueHTML(+e.target.value)
- }catch{if(current())host.innerHTML=wpart('ما قدرنا نفتح القائمة','<p>تأكد من الاتصال واضغط «زامن الآن» من «حسابي».</p>'+goIsland('me','حسابي')+clubBtn('list','حاول مرة ثانية'))}
+ }catch{if(current())host.innerHTML=wpart('ما قدرنا نفتح القائمة','<p>📶 ما فيه إنترنت الحين.</p>'+clubBtn('list','🔁 مرة ثانية')+goIsland('me','👤 حسابي'))}
 }
 function inviteGame(to){
  govShow(`<h2>وش نلعب؟</h2><p>بنفتح ساحة خاصة. الدعوة داخل اللعبة لمدة ١٠ دقايق، وتوافق على دخول صاحبك.</p><div class="isleGrid">${clubGames.map((n,i)=>clubBtn('pick'+i,n,to)).join('')}</div><button class="link" data-close>رجوع</button>`)
@@ -5140,7 +5205,7 @@ const square=(()=>{
  const quick=['هلا 👋','يلا نلعب','تعالوا هني','كفو!','دوري','باي 👋','😂','👏','💜','🤩','جاهزين؟','انتظروني','عيدها!','حظ أوفر','شكرًا 🌷','أشك فيه 🤔','مو أنا!','ثقوا فيني','خلّونا نفكّر','نصوّت الحين'];
  const games=['أحلى لبس','أحلى بيت','أحلى حركة','سباق النجمة'];
  const moves=Object.keys(EMOS),modes={open:'عامة',ask:'بالموافقة',private:'خاصة'};
- const errors={check:'تأكد من مزامنة الحساب ثم جرّب',expired:'انتهت مهلة الرجوع أو انتهت الجولة',blocked:'تم الحظر وغادرت الساحة',league:'تعذر تسجيل نقطة الدوري',tables:'طلعوا من مجموعات اللعب أول',finishRound:'خلّصوا تحدّي الساحة أول',locked:'الساحة مقفلة حاليًا',missing:'ما لقينا ساحة بهالرقم. تأكد منه.',full:'الساحة اكتملت',denied:'تم رفض الدخول أو إخراجك من الساحة',busy:'جرّب مرة ثانية بعد شوي',closed:'انتهت الساحة',slow:'شوي شوي، جرّب بعد لحظة',filter:'بدّل الرسالة، بدون أرقام أو روابط أو معلومات شخصية.'};
+ const errors={check:'تأكد من الإنترنت وجرّب مرة ثانية',expired:'انتهت مهلة الرجوع أو انتهت الجولة',blocked:'تم الحظر وغادرت الساحة',league:'تعذر تسجيل نقطة الدوري',tables:'طلعوا من مجموعات اللعب أول',finishRound:'خلّصوا تحدّي الساحة أول',locked:'الساحة مقفلة حاليًا',missing:'ما لقينا ساحة بهالرقم. تأكد منه.',full:'الساحة اكتملت',denied:'تم رفض الدخول أو إخراجك من الساحة',busy:'جرّب مرة ثانية بعد شوي',closed:'انتهت الساحة',slow:'شوي شوي، جرّب بعد لحظة',filter:'بدّل الرسالة، بدون أرقام أو روابط أو معلومات شخصية.'};
  let room=null,sock=null,raf=0,prev=0,camX=0,camY=0,tab='',invite='',waiting=false,connecting=0;
  const muted=new Set(),blocks=new Set(),speaking=new Map();
  const live=$('#sqLive'),entryBox=$('#sqEntry'),back=$('#sqBack'),people=$('#sqPeople'),manage=$('#sqManage');
@@ -5360,7 +5425,7 @@ function nickname(raw){
    const pass=secretOf(AID)?(await socialCall('pass')).pass:undefined;
    if(old!==sock)return;
    send(t,{...style(),resume:true,pass,device:device(),nick:nickname(S.plazaNick),...data})
-  }catch{waiting=false;joiningGame=null;return flash('اضغط «زامن الآن» من «حسابي» وتأكد من الاتصال')}
+  }catch{waiting=false;joiningGame=null;return flash('📶 تأكد من الإنترنت وجرّب مرة ثانية')}
   setTimeout(()=>{if($('#sqList'))waiting=false},1300)
  }
  function setRoom(next){
