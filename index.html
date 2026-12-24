@@ -2238,7 +2238,7 @@ function stepArt(c,w,h,kind,th,t){
  else if(kind==='take'){const p=clamp((q-.15)/.6,0,1);spot(82,48,p>=1);kid(46,64,36,0,false);if(p>=1){drawShape(c,th.shape,82,48-(q-.75)*80,12,th.glc);c.strokeStyle='#fff';c.lineWidth=2}press(134,72,'✋',p)}
  else if(kind==='cover'){const p=clamp((q-.15)/.6,0,1);spot(82,50,true);if(p>0)drawRug(c,82,50,p<1?p*.8:1);kid(46,64,36,0,false);press(134,72,'rug',p)}
  else if(kind==='run'){door(124,56,1);kid(12+q*108,74,34,0)}
- else if(kind==='hide'){const on=q>.3,a=PI-.5+Math.sin(t*1.6)*.35;if(!on){den(16,46);kid(104-q*180,84,32,PI)}else{hideMat(c,{x:16/34,y:46/34,w:2,h:1.35},t);kid(50,84,32,PI/2,false);den(16,46,true)}cone(118,56,a,52);giant(130,86,64,PI/2)}
+ else if(kind==='hide'){const on=q>.3,a=PI-.5+Math.sin(t*1.6)*.35;if(!on){den(16,46);kid(94-q*147,84,32,PI)}else{hideMat(c,{x:16/34,y:46/34,w:2,h:1.35},t);kid(50,84,32,PI/2,false);den(16,46,true)}cone(118,56,a,52);giant(130,86,64,PI/2)}
  else if(kind==='gem'){c.fillStyle='rgba(126,243,255,.35)';circ(c,80,48,28);drawShape(c,'gem',80,48+Math.sin(t*3)*3,19,'#7ef3ff')}
  else if(kind==='caught'){const x=88+Math.sin(t*9)*1.5;giant(x,94,92,PI/2,'chase');kid(38,92,34,PI/2,false);emoji('😱',38,38,20)}
  else if(kind==='win'){door(126,54,1);const j=Math.abs(Math.sin(t*4))*12;kid(66,86-j,46,PI/2);petArt(c,102,88-Math.abs(Math.sin(t*4+1))*9,13,myPet(),t,petStage());drawShape(c,th.shape,28,52-j*.4,13,th.mc);for(let i=0;i<14;i++){c.fillStyle=['#ff4fa3','#ffd23f','#5ef0bf','#7ef3ff'][i%4];c.fillRect((i*37+t*9)%170-5,(i*23+t*(26+i%5*5))%112-6,4,6)}}
