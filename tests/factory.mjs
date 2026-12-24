@@ -52,6 +52,9 @@ assert(gold>=9000&&gems>=100&&top===5000,`${gold} ${gems} ${top}`);
  // حفظ غريب.
  for(const v of [1,'x',[],{k:99,t:'x',q:[{i:1,s:0},null],pics:[{p:'zz',s:[]},5],till:-5,at:'x',st:'gold',pl:'sea'},{k:-1,t:[{c:'red'}],pics:'x'}]){const c=F.clean({v},now,5).v;assert(c.k<=F.MAXK&&c.k>=0&&c.t.length===4&&c.t.every(s=>s===null)&&!c.q.length&&!c.pics.length&&!c.till&&c.at===now&&!c.st&&!c.pl)}
  const w=F.clean({o2:['c:gold','p:sea'],v:{k:2,st:'gold',pl:'sea',t:[null,L('jelly','#ff0000')],q:[{i:5,s:1},{i:5,s:1},{i:7,s:0}],pics:[{p:'sea',s:[L('jelly','#ff0000'),null],x:[.5,'x']}],at:now+H}},now,5).v;assert.deepEqual([w.st,w.pl,w.q,w.pics.length,w.pics[0].x,w.at],['gold','sea',[{i:5,s:1}],1,[.5],now])}
+// سلايم جديد على الطاولة: يجي له زبون يبيه، وما يزيد عدد زباين اليوم.
+{const o=F.clean(null,now,5),s={c:'#ff0000',t:'jelly',seed:1};o.v.k=1;assert.equal(F.shelve(o,2,s,now),2);assert.deepEqual(o.v.q.map(q=>q.s),[2,2]);assert.equal(o.v.at,now);assert.equal(F.shelve(o,0,s,now),0);o.v.q=[];assert.equal(F.shelve(o,1,s,now),1);assert.equal(o.v.q[0].s,1);
+ o.v.q=[];o.d.v=F.shopDay(o);assert.equal(F.shelve(o,3,s,now),0);assert(o.v.t.every(Boolean));}
 // مع الربع: القلوب تجيب زباين بحد باليوم، والمحل اللي يطلع لهم ما فيه إلا المعروف.
 {const o=F.clean(null,now,5),r=Math.random;assert.deepEqual(F.hearts(o,4,r),[4,0]);assert.deepEqual(F.hearts(o,4,r),[0,0]);o.v.k=4;o.v.t[0]={c:'#ff0000',t:'jelly',seed:1};F.shopTick(o,now);o.v.q=[];
  assert.deepEqual(F.hearts(o,6,r),[2,2]);assert.equal(o.d.h,2);o.v.q=[];assert.deepEqual(F.hearts(o,60,r),[54,3]);assert.equal(o.d.h,F.HEARTS);o.v.q=[];assert.deepEqual(F.hearts(o,90,r),[30,0]);assert.equal(F.shopDay(o),F.DAYQ+F.EXTRA*3+F.HEARTS);

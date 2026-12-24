@@ -10,7 +10,7 @@ const sizes=[[320,568],[390,844],[820,1180],[1180,820],[844,390]].filter(s=>!pro
   const ctx=await browser.newContext({viewport:{width:w,height:h},hasTouch:true,isMobile:true,locale:'ar-KW'}),p=await ctx.newPage(),errors=[],clips=new Set,tag=`${w}x${h}`;p.setDefaultTimeout(12000);
   p.on('pageerror',e=>errors.push(e.message));
   await p.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin!==new URL(url).origin||u.pathname.startsWith('/api/'))return r.abort();const f=path.join(root,u.pathname==='/'?'index.html':u.pathname);if(u.pathname.includes('/say/')){clips.add(path.basename(f,'.mp3'));assert(fs.existsSync(f),'صوت ناقص '+f)}return fs.existsSync(f)?r.fulfill({contentType:mime[f.split('.').pop()]||'application/octet-stream',body:fs.readFileSync(f)}):r.fulfill({status:404,body:''})});
-  const S=(f,a)=>p.evaluate(f,a),tap=q=>p.locator(q).first().dispatchEvent('click'),touch=async q=>{const b=await p.locator(q).first().boundingBox();await p.touchscreen.tap(b.x+b.width/2,b.y+b.height/2)},coins=()=>S(()=>__sg.S.coins),V=k=>S(k=>__sg.S.fac.v[k],k),yes=()=>tap('.fAsk [data-yes]');
+  const S=(f,a)=>p.evaluate(f,a),tap=q=>p.locator(q).first().dispatchEvent('click'),touch=async q=>{/* الأزرار ترسم نفسها من جديد مع كل زبون */let b=null;for(let i=0;i<20&&!(b=await p.locator(q).first().boundingBox());i++)await p.waitForTimeout(50);await p.touchscreen.tap(b.x+b.width/2,b.y+b.height/2)},coins=()=>S(()=>__sg.S.coins),V=k=>S(k=>__sg.S.fac.v[k],k),yes=()=>tap('.fAsk [data-yes]');
   const fits=async(q,what)=>{for(const b of await p.locator(q).all()){const r=await b.boundingBox()||await b.boundingBox();assert(r&&r.x>=-1&&r.x+r.width<=w+1&&r.y>=-1&&r.y+r.height<=h+1,`${tag} ${what} خارج الشاشة ${JSON.stringify(r)}`);assert(r.width>=43&&r.height>=43,`${tag} ${what} صغير ${JSON.stringify(r)}`)}};
   await p.goto(url);await p.tap('[data-isle=quick]');await p.waitForSelector('#hub.on');
   await S(()=>{const s=__sg.S,L=(t,c,x={})=>({n:'سلايم',c,t,q:100,g:[],a:1,gl:1,w:0,seed:7,...x});Object.assign(s,{coins:300,gems:9,done:7});s.sl=[L('jelly','#ff66aa',{m:'cat'}),L('fluffy','#9fe0ff'),L('butter','#ffe06a',{h:['tiara']}),L('classic','#7ee07f'),L('glitter','#c58bff'),L('fluffy','#ffb3dd',{big:20,m:'bear'})];__sg.show('factory')});
@@ -25,7 +25,8 @@ const sizes=[[320,568],[390,844],[820,1180],[1180,820],[844,390]].filter(s=>!pro
   // علبة ما أحد يبيها: ما يصير شي.
   {const c=await coins();const j=await S(()=>[0,1,2,3].find(i=>!__sg.S.fac.v.q.slice(0,3).some(q=>q.s===i)));if(j!==undefined){await tap(`[data-tub="${j}"]`);await p.waitForTimeout(300);assert.equal(await coins(),c)}}
   // يغيّر اللي بالعلبة. السلايم الكبير ما يدخل علبة صغيرة.
-  await touch('[data-mroom=shelf]');await p.waitForSelector('.mTub.edit');await tap('[data-tub="3"]');await p.waitForSelector('.mShelf');assert.equal(await p.locator('[data-put]').count(),5);await fits('[data-put]','سلايمات');await tap('[data-put="3:4"]');assert.equal(await S(()=>__sg.S.fac.v.t[3].t),'glitter');assert.equal(await p.locator('.mSheet,.mTub.edit').count(),0);
+  // «ضيف»: يختار سلايم، وإذا العلب مليانة يختار العلبة. اللي على الطاولة عليه صح.
+  await touch('[data-mroom=shelf]');await p.waitForSelector('.mShelf');assert.deepEqual([await p.locator('[data-put]').count(),await p.locator('[data-put].on').count(),await p.locator('.mShelf .new').count()],[5,4,1]);await fits('[data-put],.mShelf .new','سلايمات');await tap('[data-put="-1:4"]');await p.waitForSelector('.mTub.edit');assert.equal(await S(()=>__sg.S.fac.v.t.some(t=>t.t==='glitter')),false);await tap('[data-tub="3"]');assert.equal(await S(()=>__sg.S.fac.v.t[3].t),'glitter');assert.equal(await p.locator('.mSheet,.mTub.edit').count(),0);
   // التصوير: خلفية بـ٥٠٠ مرة وحدة، يختار السلايمات، ويجونه زباين لين يمتلئ المكان.
   await touch('[data-mroom=shoot]');await p.waitForSelector('.mShut');await fits('.mShut,[data-spot=park]','تصوير');let c=await coins();await tap('[data-spot=sea]');await yes();assert.equal(await coins(),c-500);await tap('[data-spot=park]');await tap('[data-spot=sea]');assert.equal(await coins(),c-500);
   for(let i=0;i<5;i++)await tap(`[data-star="${i}"]`);const stars=await p.locator('[data-star][aria-pressed=true]').count();assert(stars>=1&&stars<=3,String(stars));
@@ -48,8 +49,8 @@ const sizes=[[320,568],[390,844],[820,1180],[1180,820],[844,390]].filter(s=>!pro
   await S(()=>__sg.show('factory'));await tap('.fNav [data-room=mine]');await p.waitForSelector('.mTub');assert.deepEqual(await S(()=>{const F=__sg.S.fac;return[F.v.k,F.v.st,F.v.pl,F.v.pics.length,F.o2.length,F.d.s,F.d.z]}),keep);
   // المكاين داخل محلي، والصور بالألبوم.
   await touch('[data-mroom=mach]');await p.waitForSelector('.fLots');await fits('.mBack','رجوع');await touch('.mBack');await p.waitForSelector('.mTub');await tap('[data-room=book]');await p.waitForSelector('[data-photo="1"]');await tap('[data-photo="0"]');await p.waitForSelector('.mPic');await tap('.mPic button');assert.equal(await p.locator('.mPic').count(),0);
-  // بلا ولا سلايم: يوديه يخلط بدل ما يوقف.
-  await S(()=>{__sg.S.sl=[];__sg.S.fac.v.t=[null,null,null,null];__sg.S.fac.v.q=[]});await tap('.fNav [data-room=mine]');await tap('[data-tub="0"]');await p.waitForSelector('[data-pick^="g:"]');
+  // بلا ولا سلايم: يطلع له زر الخلط، ومنه يخلط لمحله.
+  await S(()=>{__sg.S.sl=[];__sg.S.fac.v.t=[null,null,null,null];__sg.S.fac.v.q=[]});await tap('.fNav [data-room=mine]');await tap('[data-tub="0"]');await tap('.mShelf.none .new');await p.waitForSelector('[data-pick^="g:"]');
   assert.equal(await S(()=>document.documentElement.scrollWidth),w);
   for(const k of ['v-open','v-snap','v-full','v-job','v-giant2','v-yum'])assert(clips.has(k),`${tag} ${k} ${[...clips]}`);
   assert.deepEqual(errors,[]);console.log(tag,'shop: kiosk, sales, photo crowd, second kiosk, staff, giant, till, save OK');await ctx.close()

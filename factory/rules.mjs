@@ -110,6 +110,8 @@ export const shopOpen=f=>f.v.k>0&&f.v.t.some(Boolean),shopDay=f=>DAYQ+EXTRA*Math
 export const shopPay=(f,s)=>5+(s?.m?1:0)+(s?.e?1:0)+(s?.h?.length?1:0)+(hired(f,'mix')?1:0);
 export const firstTubs=list=>{const t=[],seen=new Set;for(const s of list){const k=s.c+s.t+(s.m||'');if(s.big||seen.has(k))continue;seen.add(k);t.push(slim(s));if(t.length===4)break}return[0,1,2,3].map(i=>t[i]||null)};
 export function lure(f,n,r=Math.random){const v=f.v,tubs=[0,1,2,3].filter(i=>v.t[i]);let a=0;if(!tubs.length)return 0;while(a<n&&v.q.length<Math.min(shopRoom(f),shopRest(f))){let i;do i=Math.floor(r()*1e6);while(v.q.some(q=>q.i%FOLK===i%FOLK));/* ما يوقفون اثنين بنفس اللبس */v.q.push({i,s:pick(tubs,r)});a++}return a}
+// سلايم جديد على الطاولة: يجي زبون يبيه هو، من نفس عدد زباين اليوم.
+export function shelve(f,i,s,now,r=Math.random){const v=f.v,was=shopOpen(f);v.t[i]=slim(s);if(!was)v.at=v.ex=now;const n=v.q.length?0:lure(f,was?1:2,r);for(const q of n?v.q.slice(-n):[])q.s=i;return n}
 // زبون كل نص دقيقة والمحل مفتوح قدامه. وإذا طلع: البايع يبيع لين ٨ زباين، والأكشاك الزيادة تجمع ذهبها.
 export function shopTick(f,now,r=Math.random){
  const v=f.v;if(!shopOpen(f)){v.at=v.ex=now;return}
