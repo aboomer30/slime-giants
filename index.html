@@ -3251,8 +3251,8 @@ async function unseal(key,body){
  if(rec?.S?.v!==1||!Array.isArray(rec.S.sl)||typeof rec.name!=='string'||!ACOLS.includes(rec.col))throw Error('format');
  delete rec.S._sync;return rec
 }
-async function vaultCall(path,auth,extra={}){
- const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),14000);
+async function vaultCall(path,auth,extra={},ms=14000){
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),ms);
  try{
   const body=JSON.stringify({auth,...extra});
   if(body.length>601024)throw Error('413');
@@ -4722,7 +4722,8 @@ function askTopup(what){
  $('#askSend').onclick=async e=>{
   const b=e.currentTarget;b.disabled=true;b.textContent='⏳ ثواني…';
   try{
-   const {auth}=await vaultKeys(secretOf(id)),r=await vaultCall('ask',auth,{op,name:askName(),coins:need[0],gems:need[1],why:11+i,wish:what==='wish'});
+   // A dropped connection tries once more by itself. The same op never makes a second request.
+   const {auth}=await vaultKeys(secretOf(id)),body={op,name:askName(),coins:need[0],gems:need[1],why:11+i,wish:what==='wish'},r=await vaultCall('ask',auth,body,6000).catch(x=>{if(/^4/.test(x?.message))throw x;return vaultCall('ask',auth,body)});
    const m=panels.get(id);if(m)m.ask=r.ask;if(AID!==id)return;
    sound('bell');askLine();if(b.isConnected){askWaiting(need);playName('pay-sent')}
    setTimeout(()=>loadPanel(id,true),3000)

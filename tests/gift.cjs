@@ -10,7 +10,7 @@ const sha=x=>crypto.createHash('sha256').update(x).digest('hex');
  const env={GIFTS:{prepare:wrap},SG_PARENT_WRAP:crypto.randomBytes(32).toString('hex')},secret=crypto.randomBytes(32).toString('hex');
  const worker=(await import('data:text/javascript;base64,'+fs.readFileSync('_worker.js').toString('base64'))).default;
  db.prepare('INSERT INTO admins(device) VALUES(?)').run(sha('device:'+secret));
- const b=await chromium.launch(),errors=[],voices=[];let down=false,auth='';
+ const b=await chromium.launch(),errors=[],voices=[];let down=false,drop=0,auth='';
  async function open(w=390,h=844,admin=false){
   const c=await b.newContext({viewport:{width:w,height:h},hasTouch:true,isMobile:!admin,deviceScaleFactor:shots?2:1});
   if(admin)await c.addCookies([{name:'__Host-sgOwner',url,value:secret,secure:true,httpOnly:true,sameSite:'Strict'}]);
@@ -20,7 +20,7 @@ const sha=x=>crypto.createHash('sha256').update(x).digest('hex');
    if(u===url||u===url+'admin')return route.fulfill({path:u===url?'index.html':'admin.html',contentType:'text/html'});
    if(!u.startsWith(url))return route.abort();
    if(f.startsWith('api/')){
-    if(down&&!admin)return route.abort();
+    if(down&&!admin||f==='api/cloud/ask'&&drop-->0)return route.abort();
     const body=q.postData()||'';if(f==='api/cloud/save')auth=JSON.parse(body).auth;const r=await worker.fetch(new Request(u,{method:'POST',headers:{Origin:url.slice(0,-1),'Content-Type':'application/json','Content-Length':String(Buffer.byteLength(body)),cookie:(await c.cookies(url)).map(x=>x.name+'='+x.value).join('; ')},body}),env);
     return route.fulfill({status:r.status,contentType:'application/json',body:await r.text()})
    }
@@ -67,10 +67,12 @@ const sha=x=>crypto.createHash('sha256').update(x).digest('hex');
   await poke(p);await p.waitForFunction(()=>document.querySelector('#askLine').dataset.k==='pick',null,{timeout:20000});await p.tap('#hub .coins');await p.tap('[data-tr=ask-5]');await p.tap('#askSend');await p.waitForSelector('.askBig.wait');
   await answer('no','نورة');await poke(p);await p.waitForSelector('#gov.on .askGrid',{timeout:20000});assert((await p.innerText('.askNo')).includes('ما مشى'));await snap(p,'no');assert.deepEqual(await coins(p),[c0+200,g0+4]);assert.equal(db.prepare('SELECT count(*) AS n FROM inbox').get().n,1);
   // The owner may send another amount. Then no price is shown, because it would not match.
-  await p.tap('[data-tr=ask-0]');await p.tap('#askSend');await p.waitForSelector('.askBig.wait');await answer('yes','نورة',{coins:70,gems:0});await poke(p);await opens(p);await take(p);assert(!(await p.innerText('#gov')).includes('$'));assert.deepEqual(await coins(p),[c0+270,g0+4]);await still(p);
+  drop=1;await p.tap('[data-tr=ask-0]');await p.tap('#askSend');await p.waitForSelector('.askBig.wait');/* the first try was dropped, the second went by itself */await answer('yes','نورة',{coins:70,gems:0});await poke(p);await opens(p);await take(p);assert(!(await p.innerText('#gov')).includes('$'));assert.deepEqual(await coins(p),[c0+270,g0+4]);await still(p);
   // The server knows its own packs: a changed amount, an unknown pack or a second waiting request is refused.
   const call=o=>p.evaluate(async([auth,o])=>{const r=await fetch('/api/cloud/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({auth,op:crypto.randomUUID().replaceAll('-',''),name:'نورة',coins:50,gems:1,why:11,wish:false,...o})});return r.status},[auth,o]);
-  for(const o of [{coins:51},{gems:50},{why:16},{why:17},{why:10},{why:7},{why:-1},{why:'11'}])assert.equal(await call(o),400,JSON.stringify(o));assert.equal(await call({}),200);assert.equal(await call({}),409);
+  for(const o of [{coins:51},{gems:50},{why:16},{why:17},{why:10},{why:7},{why:-1},{why:'11'}])assert.equal(await call(o),400,JSON.stringify(o));const same={op:'d'.repeat(32)};assert.equal(await call(same),200);assert.equal(await call({}),409);assert.equal(await call(same),200);
+  // The same request again after its answer does not open it again.
+  await answer('yes','نورة');assert.equal(await call(same),200);assert.equal(db.prepare('SELECT state FROM asks').get().state,1);
   for(const v of ['pay-ask','gift-send','pay-sent','pay-in','pay-got'])assert(voices.includes(v)&&fs.existsSync('guide/say/'+v+'.mp3'),'voice '+v);
   console.log('pack with a pretend price, approve, arrives by itself, once, open all day, refusal, server limits OK')
  },

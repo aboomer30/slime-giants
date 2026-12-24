@@ -103,7 +103,7 @@ async function askAPI(db,account,d){
  if(!voucher(d.op)||!nick(d.name)||!valid(d.why,16)||!fits||typeof d.wish!=='boolean')return error(400);
  await db.prepare(`INSERT INTO asks(account,id,name,coins,gems,why,wish) SELECT account,?,?,?,?,?,? FROM player_profiles WHERE account=?
   ON CONFLICT(account) DO UPDATE SET id=excluded.id,name=excluded.name,coins=excluded.coins,gems=excluded.gems,why=excluded.why,wish=excluded.wish,created=unixepoch(),state=0,decided=NULL
-  WHERE asks.state!=0`).bind(d.op,d.name,d.coins,d.gems,d.why,+d.wish,account).run();
+  WHERE asks.state!=0 AND asks.id!=excluded.id`).bind(d.op,d.name,d.coins,d.gems,d.why,+d.wish,account).run();
  const ask=await askOf(db,account);
  return !ask?error(403):ask.id===d.op?reply({ask}):error(409)
 }
