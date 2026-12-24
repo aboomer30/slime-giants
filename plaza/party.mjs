@@ -1,7 +1,7 @@
 // غرفة الربع: رقم واحد لكل الألعاب، لين ٤ لاعبين. تشتغل داخل خدمة غرف السباق (race.mjs) وبنفس حمايتها.
 // ألعاب الوقت: الكل يلعب نفس اللعبة بنفس الثانية ونفس الترتيب، وما ينرسل إلا الرقم. ألعاب الطاولة: نفس قواعد الساحات (tables.mjs).
 import {action,leftTable,tables} from './tables.mjs';
-import {TIMED,TABLED,NEWER,MOVES,FIN,isGame,isTeam,goal} from './games.mjs';
+import {TIMED,TABLED,NEWER,MOVES,FIN,span,isGame,isTeam,goal} from './games.mjs';
 export const READY=3500,GRACE=2500;
 const TOP=99999,int=(n,max,min=0)=>Number.isInteger(n)&&n>=min&&n<=max?n:min;
 const hush=()=>{};
@@ -31,7 +31,7 @@ export function message(R,s,c,d,now,emit){
  if(d.t==='sc'){
   // النتيجة ما تنزل، وما تنحسب قبل البداية ولا بعد ما يخلص الوقت.
   if(c.phase!=='race'||!v.on||v.fin||now<c.at||now>c.end+GRACE||!d.f&&now-s.scored<350)return;
-  s.scored=now;v.n=Math.max(v.n||0,int(d.n,TOP));if(d.f===true&&(now>=c.end-1500||c.game==='track'&&v.n>=FIN))v.fin=true;R.keep(s);
+  s.scored=now;v.n=Math.max(v.n||0,int(d.n,TOP));if(d.f===true&&(now>=c.end-1500||c.game==='track'&&v.n>=FIN||c.game==='seek'))v.fin=true;R.keep(s);
   R.cast(code,{t:'sc',i:v.slot,n:v.n},s);if(isTeam(c.game)&&beaten(R.group(code),c.len,c.game))return R.finish(code);if(v.fin)R.settle(code);return
  }
  // مكان السيارة: أرقام صحيحة بس، وقت اللعب بس، وما يزيد عن ٦ بالثانية.
@@ -58,7 +58,7 @@ export function message(R,s,c,d,now,emit){
   const all=R.group(code),on=all.filter(x=>!x.off&&!x.v.away);if(!on.includes(s)||on.length<2)return emit(s,{t:'error',reason:'alone'});
   clear(R,all);c.round++;
   if(TIMED[c.game]){
-   c.phase='race';c.seed=crypto.getRandomValues(new Uint32Array(1))[0];c.at=now+READY;c.len=TIMED[c.game]/R.fast;c.end=c.at+c.len*1000;
+   c.phase='race';c.seed=crypto.getRandomValues(new Uint32Array(1))[0];c.at=now+READY;c.len=span(c.game,on.length)/R.fast;c.end=c.at+c.len*1000;
    for(const x of on){x.v.on=true;x.v.fin=false;R.keep(x)}R.clock(code,c.end+GRACE-now);return R.state(code)
   }
   const kind=TABLED.indexOf(c.game),keep=x=>R.keep(x),order=[s,...on.filter(x=>x!==s)];
