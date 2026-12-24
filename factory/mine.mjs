@@ -1,7 +1,7 @@
 // «محلي»: اللاعب واقف داخل كشكه، والزباين يجونه. يحط سلايماته بالعلب، يصورها، يبيع، ويوظف ويكبر.
 // القواعد والأسعار بـrules.mjs، والرسم بـstall.mjs، والأدوات المشتركة تجي من المصنع.
 import {KIOSK,MAXK,JOBS,STALLS,PLACES,shopTick,serve,snap,snapReady,shopRest,shopOpen,firstTubs,lure,hired,giantUp,giantPay,slim,thing,shopRoom,hearts,shelve,servLeft,onShelf,twin,SERV,LURE} from './rules.mjs';
-import {placeArt,awning,sign,stallArt,tubArt,cameraArt,photoArt,shotZ} from './stall.mjs';
+import {placeArt,awning,sign,drapes,stallArt,tubArt,cameraArt,photoArt,shotZ} from './stall.mjs';
 import {bowlBack,bowlFront} from './art.mjs';
 const TAU=Math.PI*2,INK='#33174e',clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const CAM='<svg class="ic" viewBox="0 0 44 38" aria-hidden="true"><rect x="15" y="3" width="14" height="9" rx="3" fill="#5d4a86" stroke="#33174e" stroke-width="2.500"/><rect x="3" y="9" width="38" height="26" rx="6" fill="#ff6fae" stroke="#33174e" stroke-width="2.500"/><circle cx="22" cy="22" r="9.500" fill="#33174e"/><circle cx="22" cy="22" r="7" fill="#8fe3ff"/><circle cx="19.500" cy="19.500" r="2.200" fill="#fff"/><circle cx="36" cy="14.500" r="2.200" fill="#ffd23f"/></svg>';
@@ -49,11 +49,11 @@ export function openMine(K){
   G=geo();const {CT,sg,aw,HZ,top}=G,s=Math.max(2,Math.min(w,h)*.006),id=style();
   back=layer(w,h,k=>{placeArt(k,w,h,place(),HZ);G.stalls.slice(0,v().k-1).forEach((q,i)=>stallArt(k,q.x,q.y,q.W,id,font(),(c,x,y,z)=>K.kidOf(c,x,y+z*.3,z,i+7)))});
   front=layer(w,h,k=>{
-   const wood={galaxy:['#5a3a9a','#472c80'],gold:['#f0b92e','#c98f10'],ice:['#b9e4fa','#8fc4e8']}[id]||['#e2965f','#c97b4a'],pw=Math.max(10,w*.035);
+   const wood={galaxy:['#5a3a9a','#472c80'],gold:['#f0b92e','#c98f10'],ice:['#b9e4fa','#8fc4e8'],tent:['#c08048','#96602f']}[id]||['#e2965f','#c97b4a'],pw=Math.max(10,w*.035);
    for(const x of [pw*.5,w-pw*1.5]){k.fillStyle=wood[1];k.strokeStyle=INK;k.lineWidth=s;k.beginPath();k.rect(x,top,pw,CT-top+4);k.fill();k.stroke()}
    k.fillStyle=wood[0];k.fillRect(0,CT,w,h-CT);k.fillStyle='#ffffff38';k.fillRect(0,CT,w,(h-CT)*.07);k.fillStyle=wood[1];k.fillRect(0,CT+(h-CT)*.86,w,h);k.strokeStyle=INK;k.lineWidth=s;k.beginPath();k.moveTo(0,CT);k.lineTo(w,CT);k.moveTo(0,CT+(h-CT)*.86);k.lineTo(w,CT+(h-CT)*.86);k.stroke();
    k.strokeStyle='#00000014';k.lineWidth=2;for(let i=0;i<6;i++){k.beginPath();k.moveTo(w*(.03+i*.17),CT+(h-CT)*(.2+i%3*.2));k.lineTo(w*(.16+i*.17),CT+(h-CT)*(.2+i%3*.2));k.stroke()}
-   awning(k,-w*.03,top,w*1.06,aw,id,Math.max(9,Math.round(w/46)),s);
+   awning(k,-w*.03,top,w*1.06,aw,id,Math.max(9,Math.round(w/46)),s);if(id==='tent')drapes(k,pw*1.4,top+aw*.74,w-pw*2.8,(CT-top)*.42,s);
    // آخر صورة صورها معلقة على العمود.
    const p=v().pics[0];if(p){const z=Math.min(w*.17,h*.15);photoArt(k,G.wide?w*.1:z*.68,top+aw+z*.74,z,p,(c,s,x,y,Z)=>api.paint(c,s,x,y,Z,0),-.07)}
   })
@@ -168,7 +168,7 @@ export function openMine(K){
  function jobArt(k,W,H,id){const z=Math.min(H*.74,W*.95);crew(k,id,W/2,H*.97,z);if(id==='shot')cameraArt(k,W/2+z*.36,H*.6,z*.34,0);else if(id==='sell'){tubArt(k,W/2+z*.36,H*.92,z*.42,(c,x,y,Q)=>{c.fillStyle='#ff7ac0';c.beginPath();c.ellipse(x,y-Q*.2,Q*.42,Q*.28,0,0,TAU);c.fill()})}else{const b=z*.2,X=W/2+z*.34,Y=H*.7;bowlBack(k,X,Y,b,'pink');k.strokeStyle=INK;k.lineCap='round';k.lineWidth=b*.28;k.beginPath();k.moveTo(X,Y);k.lineTo(X+b*.5,Y-b*1.5);k.stroke();k.strokeStyle='#ffb35c';k.lineWidth=b*.16;k.stroke();bowlFront(k,X,Y,b,'pink')}}
  function kiosk(){
   const V=v(),item=(k,x,on)=>{const ok=own(k,x.id);return`<button data-fit="${k}:${x.id}" class="${ok?'mine':''}${on?' on':''}" aria-label="${x.n}"><canvas data-g="${k}:${x.id}"></canvas><b>${ok?'✓':K.cost(x)}</b></button>`};
-  const d=sheet(`<div class="fShop" style="clear:both;margin-top:10px">${V.k<MAXK?`<button data-kiosk style="background:#5a7d2f" aria-label="افتح كشك ثاني"><canvas data-g="c:${style()}"></canvas><span>+ كشك</span><b>${K.gold(KIOSK)}</b></button>`:''}${STALLS.map(x=>item('c',x,x.id===style())).join('')}${PLACES.map(x=>item('p',x,x.id===place())).join('')}</div>`);d.querySelectorAll('canvas').forEach(x=>{const [k,W,H]=K.fit(x),[a,b]=x.dataset.g.split(':');K.picture(k,W,H,a,b)})
+  const d=sheet(`<div class="fShop" style="clear:both;margin-top:10px">${V.k<MAXK?`<button data-kiosk style="background:#5a7d2f" aria-label="افتح كشك ثاني"><canvas data-g="c:${style()}"></canvas><span>+ كشك</span><b>${K.gold(KIOSK)}</b></button>`:''}${STALLS.filter(x=>K.sale('c',x)).map(x=>item('c',x,x.id===style())).join('')}${PLACES.filter(x=>K.sale('p',x)).map(x=>item('p',x,x.id===place())).join('')}</div>`);d.querySelectorAll('canvas').forEach(x=>{const [k,W,H]=K.fit(x),[a,b]=x.dataset.g.split(':');K.picture(k,W,H,a,b)})
  }
  function giant(){
   const all=K.huge().filter(s=>!s.pal);if(!all.length){api.say('v-giant');return K.show('big')}
@@ -193,7 +193,7 @@ export function openMine(K){
  }
  function strips(){
   const list=api.slimes().slice(0,24),same=(a,b)=>a.seed===b.seed&&a.c===b.c&&a.t===b.t,p=$('[data-places]'),s=$('[data-slimes]');
-  p.innerHTML=PLACES.map(x=>`<button data-spot="${x.id}" class="${own('p',x.id)?'':'lock'}" aria-pressed="${pic.p===x.id}" aria-label="${x.n}"><canvas></canvas>${own('p',x.id)?'':`<b>${K.cost(x)}</b>`}</button>`).join('');p.querySelectorAll('canvas').forEach((x,i)=>{const [k,W,H]=K.fit(x);placeArt(k,W,H,PLACES[i].id)});
+  const spots=PLACES.filter(x=>K.sale('p',x));p.innerHTML=spots.map(x=>`<button data-spot="${x.id}" class="${own('p',x.id)?'':'lock'}" aria-pressed="${pic.p===x.id}" aria-label="${x.n}"><canvas></canvas>${own('p',x.id)?'':`<b>${K.cost(x)}</b>`}</button>`).join('');p.querySelectorAll('canvas').forEach((x,i)=>{const [k,W,H]=K.fit(x);placeArt(k,W,H,spots[i].id)});
   s.innerHTML=list.map((x,i)=>`<button data-star="${i}" aria-pressed="${pic.s.some(y=>same(x,y))}" aria-label="${x.n.replace(/["<>&]/g,'')}"><canvas></canvas></button>`).join('');s.querySelectorAll('canvas').forEach((x,i)=>{const [k,W,H]=K.fit(x);api.draw(k,W,H,list[i],0,true)});studio.list=list;studio.same=same
  }
  function studioArt(){if(!back||back.k!==pic.p+w+h){back=layer(w,h,k=>placeArt(k,w,h,pic.p,h*.5));back.k=pic.p+w+h}c.drawImage(back,0,0,w,h);const n=pic.s.length,Z=shotZ(n,w,h);c.fillStyle='#0002';c.beginPath();c.ellipse(w/2,h*.93,w*.46,h*.07,0,0,TAU);c.fill();

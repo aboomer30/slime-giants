@@ -4,7 +4,7 @@ import {World,STAGES,at,fistAt,FIST,DT,SEA} from './world.mjs';
 import {makeKid,makePet} from './kid.mjs';
 import {madeStage,isMade,split,DRAFT,MOST,LEAST} from './maker.mjs';
 import {PANEL,CSS as MAKE,mapArt,skyFace,hammer} from './build.mjs';
-import {CITY,DOORS,doorAt,buildCity} from './city.mjs';
+import {CITY,DOORS,doorAt,buildCity,season} from './city.mjs';
 import {makeLink,Track,pack,digits,COLORS,PHRASES,WHY} from './friends.mjs';
 const PI=Math.PI,TAU=PI*2,mix=(a,b,k)=>a+(b-a)*k,ease=(r,dt)=>1-Math.exp(-r*dt),turn=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 // اللي بغرفة ودخل باب لعبة ثانية: اتصاله يبقى لين يرجع للمدينة، ٢٠ دقيقة بالكثير.
@@ -511,7 +511,7 @@ export function openObby(root,{look:wear={},stars=()=>'',muted=null,onMute=null,
   if(real<.2){slow=mix(slow,real,.03);if(++frames>120&&slow>1/42&&dpr>1){dpr=Math.max(1,dpr-.35);frames=0;slow=0;size()}}
  }
  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();cancelAnimationFrame(raf);card('<h2>وقفت الصورة</h2><p>سكّر الصفحة وافتحها مرة ثانية.</p>')},{signal:stop.signal});
- sound();size();if(city?.open)enterCity(lastDoor);else menu();raf=requestAnimationFrame(loop);
+ season(city?.camp);sound();size();if(city?.open)enterCity(lastDoor);else menu();raf=requestAnimationFrame(loop);
  return{join(code){PAL.pals();join(code)},adopt(l,r){PAL.pals();link=l;l.listen(news);news(r)},visit(code){if(isMade(code))visit(code)},close(){if(link){link.close();friends?.onRoom?.(null)}cancelAnimationFrame(raf);stop.abort();clearTimeout(hud.t);ac?.close().catch(()=>{});gl.dispose();gl.forceContextLoss();root.innerHTML='';root.className=''},
   test:{get world(){return w},get maker(){return mk},build(n){build(n)},get memory(){return{...gl.info.memory}},get race(){return race},get link(){return link},get pals(){return pals},get town(){return town},get held(){return held},get yaw(){return yaw},get near(){return near},door(i){openDoor(i)},aim(a){yaw=a;seat=null},play(n,pilot){load(n);card('');auto=pilot||null},pilot(p){auto=p},get info(){return{dpr,calls:gl.info.render.calls,triangles:gl.info.render.triangles,ms:slow*1000}},feet(){V.set(w.p.x,w.p.y,w.p.z).project(cam);return(1-V.y)/2*root.clientHeight},frame(sec){for(let i=0;i<sec/DT;i++){step(DT);if(i%3===0)draw(DT*3)}}}}
 }

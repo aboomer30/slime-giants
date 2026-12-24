@@ -13,6 +13,9 @@ const TREES=[.42,-.42,1.26,-1.26,2.1,-2.1,2.86,-2.86].map((k,i)=>({...spot(PI-k,
 const STEPS=[0,1,2,3,4].map(i=>{const p=spot(PI*.75-i*1.05,4.5);return disc(p.x,3.3+i*.95,p.z,1.45)});
 export const CITY={name:'مدينة السلايم',sky:'day',free:true,spawn:[0,0,9.6],path:[disc(0,0,0,EDGE,{island:1,bare:1,color:'#6fd39a'}),disc(0,.35,0,2.1,{spring:1}),...STEPS,disc(0,8.6,0,1.9,{color:'#ffd23f'})],
  solids:[...DOORS.map(d=>({x:d.x,z:d.z,a:d.a,...(d.car?{w:1.7,d:2.9,h:1.7}:{w:5.2,d:3.8,h:4})})),...TREES.map(t=>({x:t.x,z:t.z,a:0,w:.7,d:.7,h:3}))]};
+// موسم المخيم: خيمة سدو ونار، وبابها يفتح أغراض المخيم.
+const CAMP={id:'camp',name:'المخيم',camp:true,c:'#c2323a',wall:'#fff3dc',a:.5,x:-6.38,z:-11.67,top:3.9,pad:{x:-4.55,z:-8.34}};
+export function season(camp){if(camp&&!DOORS.includes(CAMP)){DOORS.push(CAMP);CITY.solids.push({x:CAMP.x,z:CAMP.z,a:CAMP.a,w:3.9,d:2.6,h:2.8})}}
 export const doorAt=p=>p.y>.6?-1:DOORS.findIndex(d=>Math.hypot(p.x-d.pad.x,p.z-d.pad.z)<1.35);
 
 export function buildCity(T,{mesh,lined,toon,flat,slab,puck,ball,small,tube,cone,geo,paint,steps,stripes,swirl,giant},to){
@@ -54,6 +57,19 @@ export function buildCity(T,{mesh,lined,toon,flat,slab,puck,ball,small,tube,cone
    two(s=>mesh(small,flat('#fff3b0'),b,s*.5,.78,1.44,.17,.17,.08));
    const jar=group(b,0,1.06,-.82);lined(ball,toon('#5ef0bf'),jar,0,.36,0,.52,.42,.46,.04);two(s=>mesh(small,flat('#241038'),jar,s*.19,.42,-.44,.06,.08,.04));moving.push(t=>{const h=Math.abs(Math.sin(t*3));jar.scale.set(1.06-h*.1,.9+h*.18,1.06-h*.1);b.position.y=Math.abs(Math.sin(t*9))*.025});
    const board=mesh(geo('carSign',()=>new T.PlaneGeometry(2.3,.54)),sign(d.name,d.c),to,d.x,2.75,d.z);moving.push(t=>{board.position.y=2.75+Math.sin(t*2)*.08});return
+  }
+  if(d.camp){
+   // خيمة بيضا بحزام سدو، ونار جنبها وسلايمات متدفية.
+   const tent=geo('campTent',()=>{const s=new T.Shape();[[-1.95,0],[-1.95,1.75],[-1,2.45],[0,3.1],[1,2.45],[1.95,1.75],[1.95,0]].forEach(([x,y],i)=>s[i?'lineTo':'moveTo'](x,y));return new T.ExtrudeGeometry(s,{depth:2.6,bevelEnabled:false}).translate(0,0,-1.3)}),flap=geo('campFlap',()=>new T.ShapeGeometry(new T.Shape([[-.85,0],[0,1.55],[.85,0]].map(([x,y])=>new T.Vector2(x,y)))));
+   const band=geo('saduMat',()=>new T.MeshBasicMaterial({map:paint('sadu',512,64,c=>{c.fillStyle='#b3262e';c.fillRect(0,0,512,64);c.fillStyle='#2a1a20';c.fillRect(0,0,512,9);c.fillRect(0,55,512,9);c.fillStyle='#ffd27a';c.fillRect(0,9,512,3);c.fillRect(0,52,512,3);for(let i=0;i<16;i++)for(const [f,q] of [['#fff3dc',1],['#2a1a20',.45]]){c.fillStyle=f;c.beginPath();c.moveTo(i*32+16,32-18*q);c.lineTo(i*32+16+14*q,32);c.lineTo(i*32+16,32+18*q);c.lineTo(i*32+16-14*q,32);c.fill()}})}));
+   mesh(tent,flat('#241038',{side:T.BackSide}),b,0,-.03,0,1.03,1.03,1.04);mesh(tent,toon(d.wall),b);mesh(geo('saduFront',()=>new T.PlaneGeometry(3.9,.62)),band,b,0,1.42,1.32);two(s=>{const p=mesh(geo('saduSide',()=>new T.PlaneGeometry(2.6,.62)),band,b,s*1.97,1.42,0);p.rotation.y=s*PI/2});
+   mesh(flap,flat('#3a1420'),b,0,0,1.33);mesh(flap,flat('#ffc96a'),b,0,0,1.34,.55,.62,1);
+   const pole=mesh(tube,toon('#8a5a34'),b,0,3.45,0,.05,.9,.05),flag=mesh(geo('campFlag',()=>new T.ShapeGeometry(new T.Shape([[0,0],[.75,.22],[0,.45]].map(([x,y])=>new T.Vector2(x,y))))),flat('#b3262e',{side:T.DoubleSide}),b,.04,3.45,0);moving.push(t=>flag.rotation.y=Math.sin(t*3)*.35);
+   two(s=>two(z=>{const r=mesh(tube,toon('#c9a06a'),b,s*2.3,.85,z*1.1,.025,1.9,.025);r.rotation.z=s*.38}));
+   const fire=group(g,2.9,0,1.3);mesh(geo('glow',()=>new T.CircleGeometry(1,30).rotateX(-PI/2)),flat('#ffb14a',{transparent:true,opacity:.28,depthWrite:false}),fire,0,.03,0,1.25);[0,1.05,2.1].forEach(a=>{const l=mesh(tube,toon('#7a4a2b'),fire,0,.12,0,.1,.95,.1);l.rotation.set(PI/2,0,a)});
+   [['#ff6a2b',.34,.95],['#ffb02e',.24,.7],['#fff0a0',.13,.42]].forEach(([c,r,h],i)=>{const f=mesh(cone,flat(c),fire,0,.2+h/2,i*.05,r,h,r);moving.push(t=>{f.scale.y=h*(1+Math.sin(t*11+i*2)*.13);f.rotation.z=Math.sin(t*7+i)*.07})});
+   [['#5ef0bf',-.95,.55],['#ff9ecb',.95,.5]].forEach(([c,x,z],i)=>{const s=group(fire,x,0,z);s.rotation.y=-Math.sign(x)*.5;lined(ball,toon(c),s,0,.26,0,.34,.28,.33,.03);two(q=>mesh(small,flat('#241038'),s,q*.11,.32,.3,.04,.055,.025));const st=mesh(tube,toon('#9a6238'),s,-Math.sign(x)*.32,.42,.1,.02,.6,.02);st.rotation.z=Math.sign(x)*1.1;mesh(ball,toon('#fffaf0'),s,-Math.sign(x)*.6,.55,.1,.1,.08,.08);moving.push(t=>{const h=Math.abs(Math.sin(t*2.4+i));s.scale.set(1.05-h*.08,.92+h*.12,1.05-h*.08)})});
+   const board=mesh(geo('carSign',()=>new T.PlaneGeometry(2.3,.54)),sign('⛺ '+d.name,d.c),g,0,3.95,.6);moving.push(t=>{board.position.y=3.95+Math.sin(t*2)*.08});return
   }
   lined(slab(5.2,3.8,3.2,.7,.22),toon(d.wall),b,0,3.2,0,1,1,1,.018);lined(slab(5.9,4.5,.62,.95,.26),toon(d.c),b,0,3.75,0,1,1,1,.014);
   const n=11,drip=new T.InstancedMesh(small,toon(d.c),n);for(let k=0;k<n;k++){const l=.2+(k*37%10)*.035;M.compose(V.set(-2.6+k*.52,3.2-l,2.08),Q.identity(),W.set(.19,l+.12,.17));drip.setMatrixAt(k,M)}b.add(drip);
