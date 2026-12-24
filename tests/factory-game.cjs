@@ -72,7 +72,7 @@ const sizes=[[320,568],[390,844],[820,1180],[1180,820],[844,390]].filter(s=>!pro
   // زر الصورة بالرئيسية ينطق اسمه بلمسة حقيقية، وكتم الصوت يسكته.
   await tap('.fBack');await p.waitForSelector('#hub.on');let said=await S(()=>window.spoken);await p.tap('#tiles [data-go=closet]');await p.waitForFunction(n=>window.spoken>n,said);assert(clips.has('look'));await tap('#lookBack');
   await p.waitForSelector('#hub.on');await tap('#sound');await p.waitForTimeout(150);said=await S(()=>window.spoken);await p.tap('#tiles [data-go=closet]');await p.waitForTimeout(500);assert.equal(await S(()=>window.spoken),said,'مكتوم');await tap('#lookBack');await tap('#sound');await tap('#tiles [data-go=factory]');await p.waitForSelector('.fNav');
-  assert(['f-glue','f-stir','f-dress','m-foam','f-shop'].every(k=>clips.has(k)),'الأصوات انطلبت: '+[...clips]);
+  assert(['f-glue','f-stir','f-dress','m-foam','f-shop'].every(k=>clips.has(k))&&!clips.has('.mp3')&&!clips.has(''),'الأصوات انطلبت: '+[...clips]);
   // هداياي: كل الجاهز بمكان واحد، والنقطة بالرئيسية تنقص.
   await tap('.fBack');await p.waitForSelector('#hub.on');const dot=+await p.locator('#giftDot').textContent();assert(dot>=2,'نقطة الهدايا');
   await tap('#tiles [data-tr=open-eggs]');await p.waitForSelector('.picks.ready');await tap('.picks.ready [data-tr=surprise]');for(let i=0;i<3;i++)await p.click('#giftTap',{force:true});await p.waitForSelector('.giftGot');await tap('#gov [data-close]');assert.equal(await p.locator('.picks.ready [data-tr=surprise]').count(),0);

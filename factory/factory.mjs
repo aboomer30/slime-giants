@@ -179,7 +179,7 @@ export function openFactory(root,api,start='mix'){
   api.sound('squish');if(body2)poke(body2,0,-.6,k==='m'?6:3);api.save();line();tray()
  }
  function pickTool(k,id){
-  if('gak'.includes(k)&&f().w<12)api.say(k==='g'?'':k==='a'?'m-'+id:'');
+  if(k==='a'&&id&&f().w<12)api.say('m-'+id);
   if(k==='g'){if(ph!=='glue')return;R.u=id;fillTo=.55;want=slimeCol=FLOW[id];return tip('g',id,()=>step('add','f-add'))}
   if(k==='a'){if(ph!=='add')return;R.x=id;fillTo=.7;return tip('a',id,()=>{want=colorNow();step('color','f-color')})}
   if(k==='k'){if(ph!=='act')return;R.k=id;return tip('k',id,()=>{for(let i=0;i<10;i++)fx.push({k:'star',x:(Math.random()-.5)*.8,y:0,vx:(Math.random()-.5)*1.4,vy:-1-Math.random(),r:.03+Math.random()*.03,c:'#fff3a8',t:.5});step('stir','f-stir')})}
