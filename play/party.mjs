@@ -29,7 +29,7 @@ export function openParty(root,api){
   end();if(room)api.onRoom?.(null);room=null;gain=null;wave.clear();waved.clear();top.hidden=say.hidden=true;api.table.close();const g=game(wants);api.title('العب مع ربعك 👫');
   paint('door',`<div class="ptNear" hidden></div>${g?`<span class="ptArt">${g.art}</span><h3>${g.name}</h3>`:'<span class="ptArt">👫</span>'}${again?btn('again',`🚪 ارجع للغرفة ${again}`,'ptBig',`data-code="${again}"`):btn('open','➕ افتح غرفة')}<p class="ptOr">أو ادخل عند صاحبك</p>${btn('scan','📷 امسح الكود','ptBig alt')}<input inputmode="numeric" autocomplete="off" maxlength="4" dir="ltr" placeholder="اكتب الرقم" aria-label="رقم الغرفة، 4 أرقام"><p class="ptNote" role="status">${esc(note)}</p>`);note||api.voice(near.some(f=>f.room)?'pt-near':'pt-door');note='';drawNear();look()
  }
- const enter=(t,d)=>{tell('نوصلك بالغرفة…');link||(link=makeLink({url:api.url,hello:async()=>({maps:1,pour:1,car:1,...await api.hello()}),heard:news}));link.enter(t,{party:true,...d})};
+ const enter=(t,d)=>{tell('نوصلك بالغرفة…');link||(link=makeLink({url:api.url,hello:async()=>({maps:1,pour:1,car:1,sea:1,...await api.hello()}),heard:news}));link.enter(t,{party:true,...d})};
  const join=code=>{if(/^\d{4}$/.test(code)&&!room)enter('enter',{code:want=code})};
  // بطاقة الغرفة: قبل اللعب وبعد النتيجة.
  function lobby(){

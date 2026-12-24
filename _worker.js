@@ -296,7 +296,7 @@ function shopOf(v){
  if(!v||typeof v!=='object')return null;const k=valid(v.k,4)?v.k:0,b=slimeOf(v.b),word=x=>typeof x==='string'&&WORD.test(x)?x:'';
  return k||b?.big?{k,st:word(v.st),pl:word(v.pl),t:[0,1,2,3].map(i=>slimeOf(v.t?.[i])),b:b?.big?b:null}:null
 }
-const ROOMGAMES=['slime','','fruit','tune','hide','spy','swap','tag','city','ludo','cards','run','stack','math','merge','blocks','ice','sort','boss','car','obby','race','town'];
+const ROOMGAMES=['slime','','fruit','tune','hide','spy','swap','tag','city','ludo','cards','run','stack','math','merge','blocks','ice','sort','boss','car','obby','race','town','sea','beat','track','seek'];
 async function crewAPI(db,account,d){
  const one=(q,...a)=>db.prepare(q).bind(...a).first(),all=async(q,...a)=>(await db.prepare(q).bind(...a).all()).results;
  const id=(await one('SELECT player FROM player_profiles WHERE account=?',account))?.player;

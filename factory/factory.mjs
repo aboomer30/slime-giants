@@ -32,7 +32,8 @@ const CSS=`
 .fac .fJar canvas,.fac .fJar>svg{width:100%;height:50px;display:block}.fac .fJar.pick{min-height:82px}.fac .fJar.lock>svg,.fac .fJar.lock canvas{opacity:.5}.fac .fJar.go2shop{background:#ffd23f;color:#33174e;font-size:14px}.fac .fJar.go2shop i{font-style:normal;font-size:34px;line-height:1.25}.fac .fJar em{position:absolute;top:0;inset-inline-start:2px;font-style:normal;font-size:16px}.fac .fJar.on{border-color:#5ef0bf;background:#5f3a96}
 .fac .fJar span{max-width:100%;overflow:hidden;white-space:nowrap}.fac .fJar.lock{background:#2f1a50}.fac .fJar.lock span{color:#ffd23f}.fac .c .fJar{min-height:112px;font-size:15px}.fac .c .fJar svg{width:54px;max-width:92%;height:64px}
 .fac .fJar.house{background:#ffd23f;color:#33174e}.fac .fJar.house svg{height:46px;width:46px}
-.fac .fTray.dress{flex-direction:column;gap:7px;align-items:stretch}.fac .fTray.dress .fJars{flex:none;width:100%;margin:auto;max-height:min(27dvh,300px)}.fac .fTabs{display:flex;gap:7px;width:100%;max-width:760px;margin:auto}.fac .fTabs button{flex:1;min-width:0;height:54px;border-radius:17px;background:#47266f;color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;gap:5px}.fac .fTabs i{font-style:normal;font-size:25px;line-height:1}.fac .fTabs [aria-selected=true]{background:#ffd23f;color:#33174e}.fac .fTabs .ok{background:#5ef0bf;color:#123;flex:1.15}.fac .fTabs svg{width:34px}
+.fac .fTray.dress{flex-direction:column;gap:7px;align-items:stretch}.fac .fTray.dress .fJars{flex:none;width:100%;margin:auto;max-height:min(27dvh,300px)}.fac .fTabs{display:flex;gap:7px;width:100%;max-width:760px;margin:auto}.fac .fTabs button{flex:1;min-width:0;height:54px;border-radius:17px;background:#47266f;color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;gap:5px}.fac .fTabs i{font-style:normal;font-size:25px;line-height:1}.fac .fTabs [aria-selected=true]{background:#ffd23f;color:#33174e}.fac .fTabs .ok{background:#5ef0bf;color:#123;flex:1.15}.fac .fTabs svg{width:34px}.fac .fTabs button{min-width:0}@media(max-width:430px){.fac .fTabs{gap:5px}.fac .fTabs button{gap:2px;font-size:13px;flex-direction:column;line-height:1.05}.fac .fTabs i{font-size:22px}}
+.fac .fTray.dress.pens{justify-content:center;gap:10px}.fac .fTray.pens :is(.fTabs,.fPens){margin-block:0}.fac .fPens{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;width:100%;max-width:640px;margin:auto}.fac .fPens button{height:46px;min-width:0;border-radius:15px;background:#4a2b78;border:3px solid transparent;font-size:24px;display:grid;place-items:center}.fac .fPens [data-pen]{background:var(--c);border-color:#ffffff55}.fac .fPens .on{border-color:#ffd23f;box-shadow:0 0 0 2px #33174e,0 0 0 5px #ffd23f}.fac .fPens.two{grid-template-columns:repeat(6,1fr)}.fac .fPens.two .on{box-shadow:none}.fac .fPens u{width:var(--z);height:var(--z);border-radius:50%;background:#fff}.fac .fPens .off{opacity:.45;filter:grayscale(1)}@media(max-width:560px),(max-height:480px){.fac .fPens{grid-template-columns:repeat(5,1fr)}}@media(max-height:480px){.fac .fPens{gap:4px}.fac .fPens button{height:44px}}
 .fac .fTool{position:absolute;z-index:4;pointer-events:none;transform:rotate(150deg);animation:fTool .95s ease-in-out both;filter:drop-shadow(0 6px 4px #0007)}.fac .fTool svg{width:100%;height:100%;display:block}
 .fac .fRecipe{position:absolute;right:2%;width:55%;bottom:5px;height:27%;display:flex;gap:2px;justify-content:center;align-items:center;pointer-events:none}.fac .fRecipe svg,.fac .fRecipe canvas{height:100%;width:0;flex:1 1 0;min-width:0;max-width:26px;object-fit:contain}.fac .fRecipe u{flex:0 1 16px;min-width:0;aspect-ratio:1;border-radius:50%;border:2px solid #33174e}
 .fac .gemp{direction:ltr}.fac .fChips{display:flex;gap:7px;padding:4px 12px 8px;overflow-x:auto;scrollbar-width:none;flex:none}.fac .fChips button{flex:1 0 66px;height:72px;border-radius:18px;background:#1f0a36b8;color:#fff;font-weight:800;font-size:13px;display:grid;justify-items:center;align-content:center;gap:1px}.fac .fChips svg,.fac .fChips canvas{width:44px;height:40px}.fac .fChips [aria-selected=true]{background:#ffd23f;color:#33174e}
@@ -71,7 +72,7 @@ const CSS=`
 const OK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>',NO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>';
 const dropSvg=c=>`<svg viewBox="0 0 40 48" aria-hidden="true"><path d="M20 3C30 17 36 24 36 32a16 14 0 0 1-32 0C4 24 10 17 20 3Z" fill="${c}" stroke="#fff" stroke-width="2.500"/><ellipse cx="13" cy="31" rx="3.500" ry="6" fill="#fff" opacity=".6" transform="rotate(20 13 31)"/></svg>`;
 const TABS=[['mix','🥣','اخلط'],['big',TUB,'كبير'],['shop','🛒','المتجر'],['mine',KIO,'محلي'],['book','📖','ألبومي']],STEPS=[['glue',pic('g','white')],['add',pic('a','clay')],['color','💧'],['bits','⭐'],['act',pic('k','norm')],['stir','🥄'],['dress','🎀']];
-const AISLES=[['x','بوكسات','b30'],['s','ملاعق','star'],['g','غراء','white'],['a','إضافات','clay'],['k','منشط','norm'],['m','أشكال','cat'],['e','وجوه','cool'],['h','راسه','tiara'],['b','زينة','gl_bfly'],['w','أوعية','cat'],['r','المكان','candy'],['c','الكشك','pink'],['p','خلفيات','sea']],DRESS=[['m','🐱','شكل'],['e','😎','وجه'],['h','🍒','راسه']];
+const AISLES=[['x','بوكسات','b30'],['s','ملاعق','star'],['g','غراء','white'],['a','إضافات','clay'],['k','منشط','norm'],['m','أشكال','cat'],['e','وجوه','cool'],['h','راسه','tiara'],['b','زينة','gl_bfly'],['w','أوعية','cat'],['r','المكان','candy'],['c','الكشك','pink'],['p','خلفيات','sea']],DRESS=[['m','🐱','شكل'],['e','😎','وجه'],['h','🍒','راسه'],['d','✏️','ارسم']],PENCOLS=['أسود','أبيض','أحمر','برتقالي','أصفر','أخضر','أزرق','بنفسجي','وردي','قوس قزح'],pen={c:0,w:1};
 // كل نوع له إحساس باللمس: قساوة، وتهدئة، وطول المط.
 
 export function openFactory(root,api,start='mix'){
@@ -144,8 +145,9 @@ export function openFactory(root,api,start='mix'){
    host.innerHTML=shelf('b',R.g,want,h?`<button class="fJar pick house${R.house?' on':''}" data-house>${h.svg}<span>${h.n}</span></button>`:'')+go;if(!want)$('.fGo').classList.add('hint')
   }else if(ph==='act')host.innerHTML=shelf('k',[],'norm');
   else if(ph==='dress'){
+   if(dress==='d')return draw(host);
    const on={m:[made.m||'blob'],e:[made.e||'smile'],h:made.h||[]}[dress],want=q?.m&&(made.m||'blob')!==q.m&&fits(made,{...q,m:''})?q.m:'';
-   host.innerHTML=`<div class="fTabs" role="tablist">${DRESS.map(([k,i,n])=>`<button role="tab" data-dress="${k}" aria-selected="${k===dress}"><i>${i}</i>${n}</button>`).join('')}<button class="ok" data-next aria-label="خلصت">${OK}</button></div>`+shelf(dress,on,dress==='m'?want:'');if(!want)host.querySelector('.ok').classList.add('hint')
+   host.innerHTML=tabs()+shelf(dress,on,dress==='m'?want:'');if(!want)host.querySelector('.ok').classList.add('hint')
   }else if(ph==='stir'){host.innerHTML='';$('.fStage').insertAdjacentHTML('beforeend','<div class="fStir" aria-hidden="true">👆</div>')}
   else if(ph==='done'){
    const store=f().v.k&&dest!=='mach'&&servLeft(made),mega=made.big&&!made.pal&&giantUp(f()),cake=dest!=='mine'&&party()?feastFor(f(),made):-1,g=made.big||dest==='mine'||dest==='party'?[]:guests(),best=g.map((q,i)=>({q,i,n:q.vip?0:pay(f(),made,q,api.boost)})).filter(x=>!x.q.vip).sort((a,b)=>b.n-a.n)[0];
@@ -154,6 +156,20 @@ export function openFactory(root,api,start='mix'){
   }
   paint(host)
  }
+ const tabs=()=>`<div class="fTabs" role="tablist">${DRESS.map(([k,i,n])=>`<button role="tab" data-dress="${k}" aria-selected="${k===dress}" aria-label="${n}"><i>${i}</i><span>${n}</span></button>`).join('')}<button class="ok" data-next aria-label="خلصت">${OK}</button></div>`;
+ // ارسم سلايمك: ألوان، ثلاث أقلام، تراجع، ممسحة، والوجه يطلع أو يختفي. الرسم بالإصبع على السلايم نفسه.
+ function draw(host){
+  const a=api.art.of(made),n=a?.s.length||0;host.classList.add('pens');
+  host.innerHTML=tabs()+`<div class="fPens">${api.art.colors.map((c,i)=>`<button data-pen="${i}" class="${i===pen.c?'on':''}" aria-label="${PENCOLS[i]}" style="--c:${c==='rb'?'conic-gradient(#ff3b5c,#ffd21f,#35c96a,#2f8dff,#9b4dff,#ff3b5c)':c}"></button>`).join('')}</div><div class="fPens two">${api.art.sizes.map((w,i)=>`<button data-nib="${i}" class="${i===pen.w?'on':''}" aria-label="${['قلم رفيع','قلم وسط','قلم عريض'][i]}"><u style="--z:${[9,17,28][i]}px"></u></button>`).join('')}<button data-undo aria-label="تراجع" ${n?'':'disabled'}>↩️</button><button data-wash aria-label="امسح الرسم" ${n?'':'disabled'}>🧽</button><button data-smile aria-label="الوجه" class="${a&&!a.f?'off':'on'}">🙂</button></div>`;
+  if(!n&&!$('.fStir'))$('.fStage').insertAdjacentHTML('beforeend','<div class="fStir" aria-hidden="true">👆</div>')
+ }
+ let line1=null;
+ function ink(x,y,start){
+  if(Math.hypot(x,y)>1.75)return;const a=api.art.of(made)||api.art.fresh(made),X=Math.round(x*100),Y=Math.round(y*100);
+  if(start||!line1){if(a.s.length>=60){api.sound('tick');return}line1=[pen.c,pen.w,X,Y];a.s.push(line1);return}
+  const n=line1.length;if(Math.hypot(X-line1[n-2],Y-line1[n-1])<4)return;line1.push(X,Y);if(line1.length>160&&a.s.length<60){line1=[pen.c,pen.w,X,Y];a.s.push(line1)}
+ }
+ const inked=()=>{line1=null;if(!api.art.save())api.sound('catch');api.save();if(ph==='dress'&&dress==='d'){const n=api.art.of(made)?.s.length;el.querySelectorAll('[data-undo],[data-wash]').forEach(b=>b.disabled=!n)}};
  function hintColor(){
   const q=guests()[sel];if(!q?.d)return $('.fGo')?.classList.add('hint');
   const need=q.d.split(''),have=R.d.split('');for(const h of have){const i=need.indexOf(h);if(i>=0)need.splice(i,1)}
@@ -343,9 +359,9 @@ export function openFactory(root,api,start='mix'){
  }
  const playLine=()=>made?.t==='stretchy'?'f-two':made&&popsOf(made)?'f-pop':'f-feel',playSay=()=>say(playLine());
  function stageEvents(cv){
-  cv.addEventListener('pointerdown',e=>{idle=0;try{cv.setPointerCapture(e.pointerId)}catch{}const p=pt(e);if(ph==='stir'){touch=p;$('.fStir')?.remove();stirBy(.03)}else if((ph==='done'||ph==='dress')&&body2){hand(null);const x=(p.x-geo.X)/geo.Z,y=(p.y-geo.Y)/geo.Z;if(Math.hypot(x,y)>1.7)return;body2.used=1;pops(x,y)||feel.sing(made.t,'poke');poke(body2,x,y,3.2);sparkle(x,y,8);bits(x,y,6);body2.grab.set(e.pointerId,{sx:x,sy:y,x,y,w:body2.p.map((_,i)=>{const [a,b]=rest(i);return Math.exp(-((a-x)**2+(b-y)**2)/.42)})})}});
-  cv.addEventListener('pointermove',e=>{const p=pt(e);if(ph==='stir'&&touch){stirBy(Math.min(.05,Math.hypot(p.x-touch.x,p.y-touch.y)/(geo.Z*17)));touch=p;idle=0}else{const g=body2?.grab.get(e.pointerId);if(g){const x=(p.x-geo.X)/geo.Z,y=(p.y-geo.Y)/geo.Z;if(Math.hypot(x-(g.lx??g.sx),y-(g.ly??g.sy))>.12){g.lx=x;g.ly=y;sparkle(x,y,2);pops(x,y)||feel.sing(made.t,'drag',Math.hypot(x-g.sx,y-g.sy)/body2.feel[2]);if(Math.random()<.5)bits(x,y,1)}g.x=x;g.y=y;idle=0}}});
-  const up=e=>{if(ph==='stir')touch=null;const g=body2?.grab.get(e.pointerId);if(g){body2.grab.delete(e.pointerId);if(made&&Math.hypot(g.x-g.sx,g.y-g.sy)>.35)feel.sing(made.t,'snap')}};
+  cv.addEventListener('pointerdown',e=>{idle=0;try{cv.setPointerCapture(e.pointerId)}catch{}const p=pt(e);if(ph==='stir'){touch=p;$('.fStir')?.remove();stirBy(.03)}else if(ph==='dress'&&dress==='d'){if(touch)return;touch={id:e.pointerId};$('.fStir')?.remove();ink((p.x-geo.X)/geo.Z,(p.y-geo.Y)/geo.Z,true)}else if((ph==='done'||ph==='dress')&&body2){hand(null);const x=(p.x-geo.X)/geo.Z,y=(p.y-geo.Y)/geo.Z;if(Math.hypot(x,y)>1.7)return;body2.used=1;pops(x,y)||feel.sing(made.t,'poke');poke(body2,x,y,3.2);sparkle(x,y,8);bits(x,y,6);body2.grab.set(e.pointerId,{sx:x,sy:y,x,y,w:body2.p.map((_,i)=>{const [a,b]=rest(i);return Math.exp(-((a-x)**2+(b-y)**2)/.42)})})}});
+  cv.addEventListener('pointermove',e=>{const p=pt(e);if(ph==='stir'&&touch){stirBy(Math.min(.05,Math.hypot(p.x-touch.x,p.y-touch.y)/(geo.Z*17)));touch=p;idle=0}else if(ph==='dress'&&dress==='d'){if(touch?.id===e.pointerId){idle=0;for(const q of e.getCoalescedEvents?.()||[e]){const r=pt(q);ink((r.x-geo.X)/geo.Z,(r.y-geo.Y)/geo.Z)}}}else{const g=body2?.grab.get(e.pointerId);if(g){const x=(p.x-geo.X)/geo.Z,y=(p.y-geo.Y)/geo.Z;if(Math.hypot(x-(g.lx??g.sx),y-(g.ly??g.sy))>.12){g.lx=x;g.ly=y;sparkle(x,y,2);pops(x,y)||feel.sing(made.t,'drag',Math.hypot(x-g.sx,y-g.sy)/body2.feel[2]);if(Math.random()<.5)bits(x,y,1)}g.x=x;g.y=y;idle=0}}});
+  const up=e=>{if(ph==='stir')touch=null;else if(touch?.id===e.pointerId){touch=null;inked();return}const g=body2?.grab.get(e.pointerId);if(g){body2.grab.delete(e.pointerId);if(made&&Math.hypot(g.x-g.sx,g.y-g.sy)>.35)feel.sing(made.t,'snap')}};
   for(const k of ['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(k,up)
  }
 
@@ -445,7 +461,10 @@ export function openFactory(root,api,start='mix'){
   if(d.aisle){aisle=d.aisle;return room==='shop'?shop():show('shop')}
   if(d.item)return item(...d.item.split(':'));
   if(d.pick){const [k,id]=d.pick.split(':');if(own(k,id))return pickTool(k,id);return buy(k,id,()=>{if(room==='big')return bigRoom.tray();tray();if('meh'.includes(k))wear(k,id)})}
-  if(d.dress){dress=d.dress;api.sound('plop');return tray()}
+  if(d.dress){dress=d.dress;touch=null;api.sound('plop');tray();if(dress==='d')say('f-draw');return}
+  if(d.pen||d.nib){if(d.pen)pen.c=+d.pen;else pen.w=+d.nib;api.sound('plop');return tray()}
+  if('undo'in d||'wash'in d){const a=api.art.of(made);if(a){'wash'in d?a.s.length=0:a.s.pop();api.sound('squish');inked();tray()}return}
+  if('smile'in d){const a=api.art.of(made)||api.art.fresh(made);a.f=a.f?0:1;api.sound('plop');inked();return tray()}
   if('bow'in d)return step('dress','f-dress');
   if(d.drop){if(ph!=='color'||R.d.length>2)return;R.d+=d.drop;fillTo=Math.min(1,fillTo+.15);want=colorNow();pour(DROPS.find(x=>x.id===d.drop).c,11);hand(null);if(R.d.length>2){ph='wait';return later(620,()=>step('bits','f-bits'))}return hintColor()}
   if('house'in d){R.house=!R.house;api.sound('plop');return tray()}

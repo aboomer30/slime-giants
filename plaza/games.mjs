@@ -1,6 +1,6 @@
 // ألعاب غرفة الربع. نفس القائمة للخدمة وللعبة.
 // ثواني كل لعبة وقت.
-export const TIMED={boss:75,slime:90,run:60,stack:60,math:60,merge:90,blocks:90,ice:100,sort:120,car:75};
+export const TIMED={boss:75,slime:90,run:60,stack:60,math:60,merge:90,blocks:90,ice:100,sort:120,car:75,sea:75,beat:60};
 // «اغلبوا العملاق»: الفريق كله ضد عملاق واحد. صحته على قد عدد اللاعبين وطول الجولة، وكل ضرباتهم تنجمع.
 export const GIANT=2100;
 export const giantHP=(n,len=TIMED.boss)=>Math.round(GIANT*Math.max(1,n)*len/TIMED.boss);
@@ -11,4 +11,4 @@ export const goal=(g,n,len)=>g==='slime'?Math.round(POUR*Math.max(1,n)*(len||TIM
 export const TABLED=['fruit','tune','hide','spy','swap','tag','city','ludo','cards'];
 export const isGame=g=>typeof g==='string'&&(Object.hasOwn(TIMED,g)||TABLED.includes(g)||g==='obby');
 // ألعاب انضافت بعدين: كل لعبة والعلامة اللي ترسلها النسخة اللي تعرفها.
-export const NEWER={slime:'pour',car:'car'};
+export const NEWER={slime:'pour',car:'car',sea:'sea',beat:'sea'};

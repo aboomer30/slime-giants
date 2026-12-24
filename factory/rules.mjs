@@ -14,9 +14,9 @@ export const GLUES=list(['white','أبيض',0,0,'classic'],['clear','شفاف',0
  ['rainbow','قوس قزح',150,0],['lava','بركان',250,0],['gold','ذهب',400,0],['galaxy','مجرة',0,8],['crystal','كريستال',0,12]);
 export const ADDS=list(['foam','رغوة',0,0,'fluffy'],['clay','صلصال',0,0,'butter'],['beads','فوم',0,0,'crunchy'],['lotion','لوشن',20,0,'stretchy'],['snow','ثلج',25,0,'snow'],['cloud','غيمة',30,0,'cloud'],['cubes','مكعبات',60],['fruit','فواكه',90],['loops','حلقات',120]);
 export const ACTS=list(['norm','منشط',0],['bub','فقاعات',60],['star','نجوم',120],['hue','يغيّر لونه',200],['gold','ذهبي',0,10]);
-export const MOULDS=list(['blob','كورة',0],['heart','قلب',30],['star','نجمة',40],['cloud','غيمة',50],['flower','وردة',60],['cat','قطوة',90],['bear','دب',90],['bunny','أرنب',110],['fish','سمكة',130],['ghost','شبح',140],['cake','كب كيك',160],['bfly','فراشة',200],['dino','ديناصور',280],['uni','يونيكورن',350],['castle','قلعة',500],['gem','ألماسة',0,8],['dragon','تنين',0,15]);
+export const MOULDS=list(['blob','كورة',0],['heart','قلب',30],['star','نجمة',40],['cloud','غيمة',50],['flower','وردة',60],['cat','قطوة',90],['bear','دب',90],['bunny','أرنب',110],['fish','سمكة',130],['shell','صدفة',240],['ghost','شبح',140],['cake','كب كيك',160],['bfly','فراشة',200],['dino','ديناصور',280],['uni','يونيكورن',350],['castle','قلعة',500],['gem','ألماسة',0,8],['dragon','تنين',0,15]);
 export const FACES=list(['smile','مبتسم',0],['joy','فرحان',0],['sleep','نعسان',20],['wink','يغمز',25],['tongue','لسان',30],['love','يحب',50],['stars','مبهور',60],['kitty','قطوة',70],['fang','أنياب',90],['mono','عين وحدة',100],['cool','نظارة',150],['rich','غني',0,6]);
-export const TOPS=list(['cherry','كرزة',15],['berry','فراولة',20],['sprout','ورقة',20],['bow','فيونكة',30],['party','طرطور',40],['donut','دونات',50],['cone','آيسكريم',60],['wings','جناح',90],['bowr','قوس قزح',110],['teddy','دبدوب',140],['tiara','تاج',250],['horn','قرن',180],['gem','ألماسة',0,5],['ufo','صحن طاير',0,9],['tea','استكانة',40],['marsh','مارشميلو',35]);
+export const TOPS=list(['cherry','كرزة',15],['berry','فراولة',20],['sprout','ورقة',20],['bow','فيونكة',30],['party','طرطور',40],['donut','دونات',50],['cone','آيسكريم',60],['wings','جناح',90],['bowr','قوس قزح',110],['teddy','دبدوب',140],['tiara','تاج',250],['horn','قرن',180],['gem','ألماسة',0,5],['ufo','صحن طاير',0,9],['pearl','لؤلؤة',160],['tea','استكانة',40],['marsh','مارشميلو',35]);
 export const BOWLS=list(['pink','وردي',0],['cat','قطوة',150],['shell','صدفة',250],['witch','قدر الساحر',400],['gold','ذهبي',800],['ice','كريستال',0,12]);
 export const ROOMS=list(['base','المصنع',0],['candy','حلاوة',300],['sea','بحر',450],['space','فضاء',900],['royal','القصر',1500],['aurora','ليل ملون',0,25]);
 /* أكبر سلايم: بوكس بلاستيك يكفي كم علبة غراء، ومعلقة كبيرة. البوكس والمعلقة ينشرون مرة، والأغراض كل خلطة: كل علبة ١٠ ذهب ومعها الرغوة والمنشط. */
@@ -35,6 +35,8 @@ export const STALLS=list(['mint','أخضر',0],['pink','وردي',150],['sky','�
 export const PLACES=list(['park','الحديقة',0],['sea','البحر',500],['camp','البر',500],['city','الديرة بالليل',500],['candy','أرض الحلاوة',500],['castle','القصر',500],['snow','الثلج',500],['space','الفضاء',500],['spring','بر الربيع',500]);
 // موسم المخيم: ينباعون بالشتاء بس، واللي اشتراهم يبقون له كل السنة.
 export const CAMP=[['c','tent'],['p','spring'],['h','tea'],['h','marsh']];
+// انضافوا بعدين: ينحفظون بـo2 عشان صفحة قديمة مفتوحة ما تشيلهم.
+export const LATE=['h:pearl','m:shell'];
 export const seasonal=(sec,id)=>CAMP.some(([k,x])=>k===sec&&x===id);
 // أقسام المتجر: الحرف اللي ينحفظ قدام رقم الغرض، والقائمة.
 export const SHELF={g:GLUES,a:ADDS,k:ACTS,b:BITS,m:MOULDS,e:FACES,h:TOPS,w:BOWLS,r:ROOMS,x:BOXES,s:SPOONS,c:STALLS,p:PLACES,j:JOBS};
@@ -44,7 +46,7 @@ export const brew=(g,a)=>thing('a',a)?.k||thing('g',g)?.k||{lava:'glow',gold:'gl
 export const recipe=t=>{const a=ADDS.find(x=>x.k===t);return a?['white',a.id]:[GLUES.find(x=>x.k===t)?.id||'white','']};
 // مفتوح؟ أنواع الغراء والإضافات القديمة محفوظة مع الأنواع، والزينة بمكانها، والباقي كله بـo.
 export const owns=(f,sec,id,have)=>{const x=thing(sec,id);return!!x&&(!x.p&&!x.gp||(x.k?f.u.includes(x.k)||have(sec,x):(f.o.includes(sec+':'+id)||f.o2.includes(sec+':'+id))||sec==='b'&&(f.b.includes(id)||have(sec,x))))};
-export function gain(f,sec,id){const x=thing(sec,id);if(!x)return;const [to,v]=x.k?[f.u,x.k]:'xscpj'.includes(sec)?[f.o2,sec+':'+id]:[f.o,sec+':'+id];/* الزينة بعد هني: صفحة قديمة مفتوحة تشيل من f.b اللي ما تعرفه */if(!to.includes(v))to.push(v)}
+export function gain(f,sec,id){const x=thing(sec,id);if(!x)return;const [to,v]=x.k?[f.u,x.k]:'xscpj'.includes(sec)||LATE.includes(sec+':'+id)?[f.o2,sec+':'+id]:[f.o,sec+':'+id];/* الزينة بعد هني: صفحة قديمة مفتوحة تشيل من f.b اللي ما تعرفه */if(!to.includes(v))to.push(v)}
 
 /* الألوان تختلط مثل ألوان الرسم: أصفر + أزرق = أخضر. */
 const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),out=v=>'#'+v.map(x=>Math.round(Math.max(0,Math.min(255,x))).toString(16).padStart(2,'0')).join('');
@@ -107,7 +109,7 @@ function bigSave(q){
    باليوم: ١٤ زبون، و٦ لكل كشك زيادة، و٨ لكل صورة. الأكشاك الزيادة تبيع بروحها شوي شوي، والبايع يبيع حتى والطفل طالع. */
 export const DAYQ=14,EXTRA=6,LURE=8,GAP=3e4,AWAY=15*MIN,AWAYMAX=8,EXGAP=15*MIN,EXPAY=4,EXDAY=12,SEATS=9,FOLK=24;
 export const hired=(f,id)=>f.o2.includes('j:'+id);
-export const slim=s=>JSON.parse(JSON.stringify({c:s.c,t:s.t,g:s.g||[],gl:s.gl,a:s.a,w:s.w,seed:s.seed,m:s.m,e:s.e,h:s.h,gk:s.gk,x:s.x,dy:s.dy,big:s.big,pal:s.pal}));
+export const slim=s=>JSON.parse(JSON.stringify({c:s.c,t:s.t,g:s.g||[],gl:s.gl,a:s.a,w:s.w,seed:s.seed,m:s.m,e:s.e,h:s.h,gk:s.gk,x:s.x,dy:s.dy,big:s.big,pal:s.pal,dr:s.dr}));
 export const shopOpen=f=>f.v.k>0&&f.v.t.some(Boolean),shopDay=f=>DAYQ+EXTRA*Math.max(0,f.v.k-1)+LURE*f.d.s+f.d.h,shopRest=f=>f.v.k?Math.max(0,shopDay(f)-f.d.v):0,shopRoom=f=>Math.min(SEATS,3+2*f.v.k);
 // السلايم الملبّس يدفعون فيه أكثر: شكل، وجه، وشي على راسه. ومع الخلّاط ذهبة زيادة.
 export const shopPay=(f,s)=>5+(s?.m?1:0)+(s?.e?1:0)+(s?.h?.length?1:0)+(hired(f,'mix')?1:0);

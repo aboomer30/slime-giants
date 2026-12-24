@@ -563,6 +563,7 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
 #toCity{position:fixed;z-index:14;bottom:calc(14px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);min-height:52px;padding:0 22px;border-radius:999px;background:#ffd23f;color:#1f0a36;font-weight:800;font-size:17px;white-space:nowrap;box-shadow:0 4px 0 #c08a12,0 8px 22px #0007}#toCity[hidden],body.arcOn #toCity{display:none}#pgPanel .arcList .cityTile{order:-3}#pgPanel .arcList button.cityTile{background:linear-gradient(180deg,#6bcbf7,#d6f6e6 60%,#8fe6b4)}
 #arcade{background:radial-gradient(ellipse at top,#5a37a3,transparent 60%),#190d34;min-height:100dvh}#arcHost{max-width:520px;margin:auto;padding:8px 10px 14px;text-align:center}#arcBox{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:8px}#arcade h2{font-size:clamp(17px,5vw,24px);white-space:nowrap}.arcDigits{padding:10px;font-size:15px;color:#dccbf4;text-decoration:underline}.arcOn #arcHost:has(.arcCanvas){max-width:1120px}#arcHost:has(.arcQ,.arcBand){max-width:680px}.arcOn #arcHost :is(.arcHud,.arcFoot){max-width:640px}
 @media(orientation:landscape) and (max-height:499px){.arcOn :is(#arcHost,#ptHost) .arcFoot{position:fixed;left:14px;top:50%;transform:translateY(-30%);width:92px;grid-template-columns:1fr}.arcOn .arcQ{font-size:34px;padding:4px}.arcOn .arcPic{min-height:52px}.arcOn .arcA{grid-template-columns:repeat(4,1fr)}.arcOn .arcA button{min-height:74px}.arcOn .arcBand{min-height:66px}}
+.seaGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;width:100%}.seaGrid button{display:grid;justify-items:center;border-radius:18px;background:#173e78;border:2px solid #2f6cb0;padding:6px 2px;min-height:104px;line-height:1.2}.seaGrid .on{background:linear-gradient(#bff3ff,#58bfe6);border-color:#fff;color:#12325c}.seaGrid canvas{width:100%;max-width:120px}.seaGrid b{font-size:14px}.seaGrid small{font-weight:800}.seaPearls{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap}.seaPearls>b{font-size:24px}.seaPearls span{display:grid;justify-items:center;width:62px;padding:4px;border-radius:16px;background:#2b1650;opacity:.75}.seaPearls .on{opacity:1;background:#2f7a5c}.seaPearls img,.seaBowl{width:50px;height:50px}.seaBowl{font:normal 38px/50px sans-serif}.seaHaul{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}.seaHaul span{display:grid;justify-items:center;background:#1f5c9c;border-radius:14px;padding:2px 6px}.seaHaul canvas{width:58px}.seaHaul i{font:normal 34px/43px sans-serif}.seaHaul b{font-size:15px;color:#fff}.hop{animation:hopSG .4s}@keyframes hopSG{40%{transform:translateY(-9px) scale(1.06)}}
 .arcOn{overscroll-behavior:none}.arcOn #arcHost{user-select:none;-webkit-user-select:none}.arcCanvas{touch-action:none;display:block;border-radius:20px;-webkit-touch-callout:none}
 .arcHud{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;color:#dccbf4;min-height:34px}.arcScore{font-size:27px;color:#ffe26a;line-height:1}.arcMid{font-size:17px;font-weight:800;color:#fff}
 .arcFoot{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;width:100%}.arcFoot button{min-height:50px;border-radius:15px;background:#4b2f7d;border:1px solid #8a68c4;font-weight:800;font-size:16px}.arcFoot button:disabled{opacity:.45}
@@ -1609,6 +1610,7 @@ const SHAPES={
  bear:{d:'M-78 50C-106 50 -106 -14 -86 -46C-114 -64 -104 -112 -72 -110C-56 -109 -46 -98 -42 -85C-16 -94 16 -94 42 -85C46 -98 56 -109 72 -110C104 -112 114 -64 86 -46C106 -14 106 50 78 50Z',f:[0,-26,.95],top:[0,-88],x:[['+','M-72 -96A15 15 0 1 0 -72 -66A15 15 0 1 0 -72 -96Z'],['+','M72 -96A15 15 0 1 0 72 -66A15 15 0 1 0 72 -96Z'],['+','M0 -30A33 24 0 1 0 0 18A33 24 0 1 0 0 -30Z']]},
  bunny:{d:'M-78 50C-106 50 -104 -8 -78 -34C-66 -46 -62 -52 -60 -60C-80 -100 -74 -146 -50 -146C-28 -146 -18 -104 -18 -68C-8 -71 8 -71 18 -68C18 -104 28 -146 50 -146C74 -146 80 -100 60 -60C62 -52 66 -46 78 -34C104 -8 106 50 78 50Z',f:[0,-14,1],top:[0,-66],x:[[EAR,'M-49 -130C-62 -112 -60 -84 -46 -68C-32 -76 -34 -114 -49 -130Z'],[EAR,'M49 -130C62 -112 60 -84 46 -68C32 -76 34 -114 49 -130Z'],['#fff','M-8 14H8V27H-8Z']]},
  fish:{d:'M-100 -22C-92 -66 -50 -88 -8 -84C26 -82 46 -62 60 -44L90 -78C100 -88 112 -80 106 -66L92 -22L106 24C112 38 100 46 90 36L60 2C42 32 8 50 -24 50C-64 50 -92 18 -100 -22Z',f:[-38,-26,.8],top:[-12,-80],pw:.6,b:[['+','M-34 -76C-20 -112 22 -112 30 -70Z'],['+','M-20 40C-14 66 14 60 18 36Z']],x:[['+','M6 -50C28 -34 28 -4 6 12',6],['+','M26 -40C42 -28 42 -10 26 2',6],['-','M70 -36L92 -58M72 -22H94M70 -6L92 16',5]]},
+ shell:{d:'M-40 50L-60 24C-106 8 -114 -46 -84 -74C-72 -104 -34 -118 0 -118C34 -118 72 -104 84 -74C114 -46 106 8 60 24L40 50Z',f:[0,-36,.9],top:[0,-114],pw:.75,x:[['+','M-22 34L-70 -78M-8 34L-26 -106M8 34L26 -106M22 34L70 -78',5]]},
  ghost:{d:'M-80 52C-88 14 -98 2 -84 -14C-78 -20 -80 -44 -76 -58C-66 -102 -36 -122 0 -122C36 -122 66 -102 76 -58C80 -44 78 -20 84 -14C98 2 88 14 80 52C66 34 52 34 40 48C28 62 12 62 0 46C-12 62 -28 62 -40 48C-52 34 -66 34 -80 52Z',f:[0,-52,1],top:[0,-116],pw:.85},
  cake:{d:'M-62 50L-80 -10C-110 -16 -106 -54 -80 -54C-86 -86 -58 -92 -46 -86C-42 -112 -16 -124 0 -128C16 -124 42 -112 46 -86C58 -92 86 -86 80 -54C106 -54 110 -16 80 -10L62 50Z',f:[0,-46,.85],top:[0,-120],pw:.6,x:[['-','M-78 -10H78L60 48H-60Z'],['+','M-52 -8L-40 48M-26 -8L-20 48M0 -8V48M26 -8L20 48M52 -8L40 48',6],['+','M-74 -56C-30 -70 30 -70 74 -56M-42 -88C-14 -98 14 -98 42 -88',6]]},
  bfly:{d:'M0 -58C-12 -108 -98 -130 -104 -76C-108 -38 -78 -22 -58 -18C-96 -8 -94 52 -52 52C-24 52 -10 30 0 8C10 30 24 52 52 52C94 52 96 -8 58 -18C78 -22 108 -38 104 -76C98 -130 12 -108 0 -58Z',f:[0,-30,.62],top:[0,-78],pw:.7,b:[[INK,'M-6 -52C-10 -84 -22 -98 -34 -100M6 -52C10 -84 22 -98 34 -100',5]],x:[['+','M-68 -94A19 19 0 1 0 -68 -56A19 19 0 1 0 -68 -94Z'],['+','M68 -94A19 19 0 1 0 68 -56A19 19 0 1 0 68 -94Z'],['-','M-54 6A13 13 0 1 0 -54 32A13 13 0 1 0 -54 6Z'],['-','M54 6A13 13 0 1 0 54 32A13 13 0 1 0 54 6Z'],['+','M0 -68C-34 -68 -36 -34 -26 -10C-18 14 -8 34 0 34C8 34 18 14 26 -10C36 -34 34 -68 0 -68Z']]},
@@ -1635,6 +1637,7 @@ const TOPART={
  gem:[['#7fe9ff','M4 18L13 6H35L44 18L24 45Z'],['#d6f9ff','M13 6L17 18H4ZM24 6L17 18H31Z'],['#35bfe0','M44 18H31L24 45Z'],['#fff','M4 18H44M17 18L24 45L31 18',1.8]],
  ufo:[['#9df5ff','M12 24C12 8 36 8 36 24Z'],['#5fe08a','M24 14A5 5 0 1 0 24 24A5 5 0 1 0 24 14Z'],['#a7a2c8','M2 28C8 20 40 20 46 28C40 40 8 40 2 28Z'],['#ffd23f','M10 27A2.500 2.500 0 1 0 10 32ZM22 30A2.500 2.500 0 1 0 26 30A2.500 2.500 0 1 0 22 30ZM38 27A2.500 2.500 0 1 1 38 32Z'],['#fff7b0','M16 38L10 47H38L32 38Z']],
  tea:[['#ffffff','M3 41A21 5.500 0 1 0 45 41A21 5.500 0 1 0 3 41Z'],['#c2323a','M12 41A12 2.600 0 1 0 36 41A12 2.600 0 1 0 12 41Z'],['#e6f6ff','M13 6H35C34 18 30 19 30 24C30 30 35 32 33 41H15C13 32 18 30 18 24C18 19 14 18 13 6Z'],['#c9481c','M14.500 14H33.500C32 20 30 20 30 24C30 30 34 32 32.500 39H15.500C14 32 18 30 18 24C18 20 16 20 14.500 14Z'],['#fff','M18 17Q20 21 21 23',2.4]],
+ pearl:[['#d68bb2','M3 24C3 7 45 7 45 24L30 41H18Z'],['#ffd9ea','M8 24C8 12 40 12 40 24L28 37H20Z'],['#f7a9cb','M24 15V36M14 18L21 36M34 18L27 36',2],['#fff','M24 18A9 9 0 1 0 24 36A9 9 0 1 0 24 18Z'],['#e6d3f2','M31 23A9 9 0 0 1 17 33A11 11 0 0 0 31 23Z'],['#ffffff','M21 21A3 3 0 1 0 21 27A3 3 0 1 0 21 21Z'],['#b26a93','M16 41Q24 46 32 41L30 37H18Z']],
  marsh:[['#9a6238','M24 47V26',4.5],['#fffaf0','M11 9Q11 4 24 4Q37 4 37 9V27Q37 32 24 32Q11 32 11 27Z'],['#e0a35c','M11 9Q11 4 24 4Q37 4 37 9Q37 14 24 14Q11 14 11 9Z'],['#c9824a','M15 9Q19 7 23 9M27 8Q31 8 33 10',2.4],['#24103c','M19 19A2 2.500 0 1 0 19 24A2 2.500 0 1 0 19 19ZM29 19A2 2.500 0 1 0 29 24A2 2.500 0 1 0 29 19Z'],['#ff9ec4','M21 26Q24 29 27 26',2.2]]
 };
 function drawTop(c,id,x,y,z,rot=0){
@@ -1671,6 +1674,30 @@ function drawFace(c,id,x,y,z,held,t){
 }
 // رسام واحد للسلايم بكل مكان. def يعطي إزاحة كل نقطة لما الطفل يمطه.
 const GLOWS={rainbow:['#ff5f7e','#ffb13d','#ffe94d','#5fe08a','#4db8ff','#a77bff','#ff5f7e'],gold:['#fff6c2','#ffd23f','#c98300','#ffe98a','#f0ab00','#a86a00'],galaxy:['#1a1150','#4a2fa0','#b04be0','#2b1c7c','#120a3a'],lava:['#ffe14d','#ff9a1f','#ff4a1c','#8f1408'],crystal:['#ffffff','#bff3ff','#7fd4ff','#dffaff','#8fc7ff']};
+/* رسم الطفل بإصبعه: ينحفظ على هالجهاز بس. بالحساب رقم الرسمة فقط، وما يروح شي منها للسحابة ولا لربعه. */
+const ARTC=['#24103c','#ffffff','#ff3b5c','#ff8a1f','#ffd21f','#35c96a','#2f8dff','#9b4dff','#ff8cc6','rb'],ARTW=[.045,.09,.17];
+let artBox=null,artFor='';
+function artAll(){if(!AID)return{};if(artFor!==AID){artFor=AID;try{artBox=JSON.parse(localStorage.getItem('sg-art-'+AID))}catch{artBox=null}if(!artBox||typeof artBox!=='object'||Array.isArray(artBox))artBox={}}return artBox}
+const artOf=s=>{if(!s?.dr||!AID)return null;const a=artAll()[s.dr];return a&&Array.isArray(a.s)?a:null};
+// رسمة يديدة لها رقم، والرسمات اللي سلايمها راح تنشال. لين ٦٠ رسمة.
+function artNew(s){
+ const all=artAll();let id;do id=1+Math.floor(Math.random()*1e9);while(all[id]);
+ const used=new Set([...S.sl,...(S.fac?.v?.t||[]),...(S.fac?.m||[]).map(m=>m.s),...(S.fac?.pt?.s||[])].map(x=>x?.dr).filter(Boolean)),keys=Object.keys(all);
+ for(const k of keys)if(!used.has(+k))delete all[k];for(const k of Object.keys(all).sort((a,b)=>(all[a].at||0)-(all[b].at||0)).slice(0,Math.max(0,Object.keys(all).length-59)))delete all[k];
+ s.dr=id;return all[id]={at:Date.now(),f:1,s:[]}
+}
+function artSave(){try{localStorage.setItem('sg-art-'+AID,JSON.stringify(artAll()));return true}catch{return false}}
+// خط: [لون، عرض، س، ص، س، ص…] بالمية من حجم السلايم.
+function paintArt(c,a,at,Z){
+ c.save();c.lineCap=c.lineJoin='round';
+ for(const q of a.s){
+  const w=ARTW[q[1]]*Z,n=(q.length-2)/2,P=i=>at(q[2+i*2]/100,q[3+i*2]/100),rb=ARTC[q[0]]==='rb';c.lineWidth=w;
+  if(n===1){c.fillStyle=rb?'#ff5fa8':ARTC[q[0]];circ(c,...P(0),w*.62);continue}
+  if(rb){for(let i=1;i<n;i++){c.strokeStyle=`hsl(${i*17%360},95%,62%)`;c.beginPath();c.moveTo(...P(i-1));c.lineTo(...P(i));c.stroke()}continue}
+  c.strokeStyle=ARTC[q[0]];c.beginPath();let p=P(0);c.moveTo(...p);for(let i=1;i<n;i++){const e=P(i);c.quadraticCurveTo(p[0],p[1],(p[0]+e[0])/2,(p[1]+e[1])/2);p=e}c.lineTo(...p);c.stroke()
+ }
+ c.restore()
+}
 function paintSlime(c,s,X,Y,Z,t=0,{def,held=false,face=true}={}){
  const M=shapeOf(s.m),T=s.t,G=hasK(GLOWS,s.gk)?s.gk:'',soft=['fluffy','cloud','snow'].includes(T),matte=soft||T==='butter',N=M.pts.length,col=s.c;
  const at=(x,y)=>{const o=def?def(x,y):null,w=1+.018*Math.sin(x*5+y*4+t*2.3);return[X+(x*w+(o?o[0]:0))*Z,Y+((y-.5)*w+.5+(o?o[1]:0))*Z]};
@@ -1709,10 +1736,11 @@ function paintSlime(c,s,X,Y,Z,t=0,{def,held=false,face=true}={}){
  (s.g||[]).forEach((q,k)=>{const dot=q[0]==='dot',cnt=dot?26:9;for(let i=0;i<cnt;i++){const [x,y]=spot(),ink=q[2]?`hsl(${Math.floor(r()*360)},90%,65%)`:q[1];if(dot){c.fillStyle=ink;circ(c,x,y,Z*(.02+r()*.018))}else{const z=Z*.095*(.75+r()*.5);drawShape(c,q[0],x,y+z*.14,z*1.06,'rgba(36,16,60,.28)');drawShape(c,q[0],x,y+Math.sin(t*1.5+i+k)*1.1,z,ink)}}});
  extra(M.x);
  if(s.secret!=null)for(let j=0;j<5;j++)drawShape(c,'star',X+Z*.74*Math.cos(j*1.25+t),Y-Z*.15+Z*.45*Math.sin(j*1.25+t),Z*.07,'#fff');
+ const art=artOf(s);if(art)paintArt(c,art,at,Z);
  // لمعة السلايم الرطبة.
  const hy=M.hi*.62,[hx0,hy0]=at(-.5,hy);c.fillStyle=`rgba(255,255,255,${matte?.3:s.gl?.85:.62})`;c.beginPath();c.ellipse(hx0,hy0,Z*.17,Z*.075,-.75,0,TAU);c.fill();const [h2,h3]=at(-.71,hy+.26);circ(c,h2,h3,Z*.045);c.restore();
  c.strokeStyle=line;c.lineWidth=L;c.lineJoin='round';if(!soft||T==='snow')c.stroke(path);
- const fo=at(M.f[0]/100,M.f[1]/100);if(face)drawFace(c,s.e||'smile',fo[0],fo[1],Z*M.f[2],held,t);
+ const fo=at(M.f[0]/100,M.f[1]/100);if(face&&!(art&&!art.f))drawFace(c,s.e||'smile',fo[0],fo[1],Z*M.f[2],held,t);
  (Array.isArray(s.h)?s.h:[]).slice(0,3).forEach((id,i)=>{const [x,y]=i?at(i>1?-.8:.8,.3):at(M.top[0]/100,M.top[1]/100-.17);drawTop(c,id,x,y,Z*(i?.46:.6),i?0:Math.sin(t*2)*.05)})
 }
 // كم يرتفع فوق نصه، مع اللي على راسه: عشان ما ينقص من فوق.
@@ -3106,7 +3134,7 @@ $('#gov').addEventListener('click',e=>{const t=e.target;
   a.name=n;a.col=accCol;if(pin)a.pin=ph(a.id,pin);else if($('#edNoPin')&&$('#edNoPin').checked)a.pin='';
   S.name=n;saveAcc();save();$('#gov').classList.remove('on');flash('انحفظ');return renderMe()}
  if(t.closest('#mvCopy')){const ta=$('#mvCode');const done=()=>flash('تم نسخ الرمز ✓');const fb=()=>{ta.focus();ta.select();flash('ظلّل الرمز وانسخه')};try{navigator.clipboard.writeText(ta.value).then(done,fb)}catch(_){fb()}return}
- if(t.closest('#delYes')){if(secretOf(AID))return;if(enrolled()){flash('انسحب من الأبطال أول عشان تنحذف بطاقتك');return}const id=AID;ACC.list=ACC.list.filter(a=>a.id!==id);if(ACC.last===id)ACC.last=null;saveAcc();try{localStorage.removeItem(skey(id))}catch(_){}$('#gov').classList.remove('on');mpLeave();flash('انحذف الحساب');return entry()}
+ if(t.closest('#delYes')){if(secretOf(AID))return;if(enrolled()){flash('انسحب من الأبطال أول عشان تنحذف بطاقتك');return}const id=AID;ACC.list=ACC.list.filter(a=>a.id!==id);if(ACC.last===id)ACC.last=null;saveAcc();try{localStorage.removeItem(skey(id));localStorage.removeItem('sg-art-'+id)}catch(_){}$('#gov').classList.remove('on');mpLeave();flash('انحذف الحساب');return entry()}
 });
 
 /* ---------- تشغيل ---------- */
@@ -4221,7 +4249,7 @@ const TR=(()=>{
   const choose=(list,seed)=>{const n=list.length;if(!n)return null;const o=mix([...list],rng(seed+Math.floor(at/n)*977));for(let i=0;i<n;i++){const k=o[(at+i)%n];if(!has(k))return k}return null};
   return {rare:choose(rare,11),plain:choose(plain,47),pack:at%4}
  }
- const levels=['sort','ice'],games=['run','merge','blocks','sort','stack','ice','math','car'];
+ const levels=['sort','ice'],games=['run','merge','blocks','sort','stack','ice','math','car','sea'];
  const daily=now=>games[day(now)%games.length];
  // Coins for the solo games stop at 90 a day, so stages and slimes stay the main way to earn.
  function arcade(T,id,{score,level,stars},now){
@@ -4975,6 +5003,7 @@ document.addEventListener('click',e=>{
 const arcadeGames=[
  ['boss','👹','اغلبوا العملاق','6+','حرّك إصبعك تحت العملاق وارمِ عليه السلايم. ابتعد عن الدواير الحمرا، ومع ربعك تغلبونه أسرع.'],
  ['car','🚗','سيارة التوصيل','6+','سوق السيارة واتبع السهم، ووصل السلايم للبيوت قبل لا يخلص الوقت.'],
+ ['sea','🎣','صيد البحر','6+','اضغط على السمك والشبكة تصيده. المحار إذا انفتح فيه لؤلؤة، وابتعد عن القنديل!'],
  ['run','🏃','نطّة السلايم','6+','اضغط عشان تنط، واضغط بالهوا نطة ثانية. اجمع النجوم وتفادى الصناديق.'],
  ['merge','🫧','دمج السلايم','6+','نزّل سلايمين نفس الشكل فوق بعض يصيرون أكبر. لا تخلي الحوض يمتلي.'],
  ['stack','🎂','برج الكيك','6+','اضغط لما تصير الطبقة فوق البرج بالضبط. كل ما ضبطت أكثر يكبر برجك.'],
@@ -5080,6 +5109,7 @@ async function factoryOpen(){
    const vip=!!bankSlime(s,coins,gems);takeNews();return{s,coins,gems,fresh,vip}
   },
   sell(s,n){const i=S.sl.indexOf(s);if(i>=0)S.sl.splice(i,1);S.coins+=n;S.sold=(S.sold||0)+1;trNews=[];markIsland('sell');takeNews()},
+  art:{colors:ARTC,sizes:ARTW,of:artOf,fresh:artNew,save:artSave},
   treat(p){give(p);trAct('order');takeNews()},look:o=>Object.assign(facSlime(o),{seed:7}),sample:sampleSlime,name:t=>TYPES[t],slimes:()=>S.sl,item:k=>({shape:IT[k].fx.shape,c:IT[k].c,rb:IT[k].fx.rb,s:shortBit[k]}),shape:drawShape,
   draw:(c,w,h,s,t,keep)=>drawSlime(c,w,h,s,t,0,keep),paint:paintSlime,tall:slimeUp,top:drawTop,spin:spinHue,
   kid(c,x,y,z,q){let L=guestLooks.get(q.i??q.who);if(!L){L={look:q.vip?{...randLook(),hat:'crown'}:randLook(),col:HOOD[Math.floor(Math.random()*HOOD.length)]};guestLooks.set(q.i??q.who,L)}drawKid(c,x,y,z,PI/2,0,false,L.col,L.look)},
@@ -5121,12 +5151,15 @@ function arcadeOpen(id,level){
  arcadeStop();arcadeNow=id;show('arcade');$('#arcade h2').textContent=g[2];
  const lv=TR.levels.includes(id),at=level||arcLevel(id),max=arcLevel(id),today=TR.daily(Date.now())===id&&!(S&&AID&&trData().dc===TR.day(Date.now()));
  setTimeout(()=>cur==='arcade'&&arcadeNow===id&&playName('g-'+id));
- $('#arcHost').innerHTML=`<div class="arcCard"><span class="pgArt">${g[1]}</span><h3>${g[2]}</h3><button class="hear" data-voice="g-${id}" aria-label="اسمع الشرح">🔊</button><p>${g[4]}</p>${today?`<p class="trNews">🎁 تحدي اليوم: ${lv?'خلّص مرحلة جديدة':'جيب نجمتين'} وخذ 30 ذهب وجوهرة وبيضة خضراء</p>`:''}${lv&&max>1?`<label>المرحلة <select id="arcLv">${Array.from({length:Math.min(max,arcMax(id))},(_,i)=>i+1).reverse().map(n=>`<option value="${n}" ${n===at?'selected':''}>${digits(n)}${n<max?' '+'★'.repeat(+arcOf(id).st[n-1]):''}</option>`).join('')}</select></label>`:lv?'':num(arcOf(id).b)?`<p class="mut">أفضل نتيجة عندك: ${digits(num(arcOf(id).b))}</p>`:''}<button class="big" id="arcGo">▶ العب</button>${palsBig(id)}${champions(id)}</div>`;
+ $('#arcHost').innerHTML=`<div class="arcCard"><span class="pgArt">${g[1]}</span><h3>${g[2]}</h3><button class="hear" data-voice="g-${id}" aria-label="اسمع الشرح">🔊</button><p>${g[4]}</p>${today?`<p class="trNews">🎁 تحدي اليوم: ${lv?'خلّص مرحلة جديدة':'جيب نجمتين'} وخذ 30 ذهب وجوهرة وبيضة خضراء</p>`:''}${lv&&max>1?`<label>المرحلة <select id="arcLv">${Array.from({length:Math.min(max,arcMax(id))},(_,i)=>i+1).reverse().map(n=>`<option value="${n}" ${n===at?'selected':''}>${digits(n)}${n<max?' '+'★'.repeat(+arcOf(id).st[n-1]):''}</option>`).join('')}</select></label>`:lv?'':num(arcOf(id).b)?`<p class="mut">أفضل نتيجة عندك: ${digits(num(arcOf(id).b))}</p>`:''}<button class="big" id="arcGo">▶ العب</button>${palsBig(id)}${id==='sea'?seaBtn:''}${champions(id)}</div>`;
+ if(id==='sea')$('#seaBook').onclick=seaAlbum;
  $('#arcGo').onclick=()=>arcadeStart(id,+$('#arcLv')?.value||at)
 }
+const seaBtn='<button class="ghost" id="seaBook" data-voice="sea-book">📖 ألبوم البحر</button>';
 const arcMax=id=>id==='ice'?60:80;
 function arcTone(f){if(!ac||quiet||ac.state!=='running')return;const t=ac.currentTime,o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f;o.type='sine';v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(.06,t+.008);v.gain.exponentialRampToValueAtTime(.0001,t+.14);o.connect(v);v.connect(ac.destination);o.start(t);o.stop(t+.16)}
 async function arcadeStart(id,level){
+ if(id==='sea'){loadSea().catch(()=>{});if(S&&AID)import('./factory/rules.mjs').then(m=>facRules??=m).catch(()=>{})}
  const host=$('#arcHost');host.innerHTML='<div id="arcBox"><p>نجهّز اللعبة…</p></div>';scrollTo(0,0);
  try{arcadeMod??=await import('./play/arcade.mjs')}catch{arcadeMod=null;if(cur==='arcade'){host.innerHTML='<p>ما تحمّلت اللعبة. تأكد من الاتصال.</p><button class="big" id="arcGo">جرّب مرة ثانية</button>';$('#arcGo').onclick=()=>arcadeStart(id,level)}return}
  if(cur!=='arcade'||arcadeNow!==id)return;
@@ -5141,15 +5174,34 @@ function arcCtx(more){
   kid(c,x,y,z,t,run){drawKid(c,x,y,z,PI/2,run?t*3:t,run,more.col||col,look)},
   // زباين المحل وسلايمات الطفل نفسها تركب سيارة التوصيل.
   folk:shopGuest,goods(c,x,y,z,t,i){const l=(S&&AID?S.sl:[]).filter(s=>s&&!s.big).slice(0,8);if(!l.length)return false;paintSlime(c,l[i%l.length],x,y,z,t);return true},
-  pickBand,...more}
+  pickBand,fish:seaData().f,haul(f,p){if(S&&AID){seaBank(f,p);save()}},...more}
 }
 function pickBand(b){if(S&&AID){trData().band=b;save()}else guestBand=b}
 /* ---------- كل الألعاب مع الربع ---------- */
 let party=null;
+// ألبوم البحر: كم مرة صاد كل نوع، وكم لؤلؤة، وأي هدايا انفتحت.
+let seaMod=null;const loadSea=()=>seaMod?Promise.resolve(seaMod):import('./play/sea.mjs').then(m=>seaMod=m);
+function seaData(){const a=S&&AID?trData().arc:{},A=a.sea&&typeof a.sea==='object'?a.sea:{};if(S&&AID)a.sea=A;A.f=Array.from({length:12},(_,i)=>num(A.f?.[i],999));A.p=num(A.p,9999);A.m=num(A.m,31);return A}
+const seaHas=([,sec,id])=>{const F=facData();return F.o.includes(sec+':'+id)||F.o2.includes(sec+':'+id)||F.b.includes(id)};
+function seaBank(f,p){
+ const A=seaData(),got=[];f=f.map(n=>num(n,99));A.f=A.f.map((n,i)=>Math.min(999,n+f[i]));A.p=Math.min(9999,A.p+num(p,99));
+ if(facRules)seaMod?.PEARLS.forEach((q,i)=>{if(A.p<q[0]||A.m&1<<i)return;A.m|=1<<i;if(!seaHas(q)){facRules.gain(facData(),q[1],q[2]);got.push('⚪ '+q[3]+' صار عندك بالمصنع!')}else got.push('⚪ '+give({c:50}).join(' · '))});
+ if(A.f.every(Boolean)&&!(A.m&16)){A.m|=16;got.push('📖 كمّلت ألبوم البحر! '+give({c:100,g:5}).join(' · '))}
+ return got
+}
+const seaPic=(id,n)=>`<canvas width="150" height="110" data-fish="${id}" data-n="${n}"></canvas>`;
+function seaPaint(host){for(const c of host.querySelectorAll('[data-fish]')){const x=c.getContext('2d'),i=+c.dataset.fish;+c.dataset.n?seaMod.fish(x,i,75,i===8?58:55,i===9?34:40,1):seaMod.shade(x,i,75,55,i===9?34:40,300)}}
+async function seaAlbum(){
+ const host=$('#arcHost');try{await loadSea();facRules??=await import('./factory/rules.mjs')}catch{return flash('تأكد من الاتصال')}
+ const A=seaData(),n=A.f.filter(Boolean).length,has=S&&AID;arcadeStop();scrollTo(0,0);
+ host.innerHTML=`<div class="arcCard seaBook"><h3>📖 ${digits(n)} / 12</h3><div class="seaGrid">${seaMod.FISH.map((f,i)=>`<button data-seafish="${i}" class="${A.f[i]?'on':''}" aria-label="${A.f[i]?f.n:'ما انصاد بعد'}">${seaPic(i,A.f[i])}${A.f[i]?`<b>${f.n}</b><small>×${digits(A.f[i])}</small>`:'<b>؟</b>'}</button>`).join('')}</div><div class="seaPearls"><b>⚪ ${digits(A.p)}</b>${seaMod.PEARLS.map(([k,sec,id,name],i)=>`<span class="${A.m&1<<i?'on':''}" aria-label="${name}">${seaGift(sec,id)}<small>${A.m&1<<i?'✓':'⚪ '+digits(k)}</small></span>`).join('')}</div><button class="big" id="seaGo">🎣 ▶</button></div>`;
+ seaPaint(host);host.querySelectorAll('[data-seafish]').forEach(b=>b.onclick=()=>{const i=+b.dataset.seafish;A.f[i]?playName('fi-'+i):sound('tick');b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop')});$('#seaGo').onclick=()=>arcadeStart('sea',1)
+}
+function seaGift(sec,id){const c=document.createElement('canvas');c.width=c.height=120;const x=c.getContext('2d');if(sec==='w')return '<i class="seaBowl">🐚</i>';paintSlime(x,Object.assign(facSlime({t:'classic',d:'rww',g:sec==='b'?['gl_pearl']:[],m:sec==='m'?'shell':''}),sec==='h'?{h:['pearl']}:{}),60,sec==='h'?74:68,sec==='h'?52:58,1);return `<img alt="" src="${c.toDataURL()}">`}
 // اللي ما غيّر شكله يلبس لون مكانه بالغرفة، عشان ما يتشابهون.
 const partyTint=p=>{const l=sanLook(p.face);return !p.face?.col&&l.hd==='cat'&&l.out==='hoodie'?['#ffd23f','#5ef0bf','#ff9ecb','#8fe3ff'][p.slot]:COLS[p.face?.col]||COLS[0]};
 const partyGames=()=>[...arcadeGames.map(([id,art,name])=>({id,art,name,say:'g-'+id})),{id:'slime',art:'🫙',name:'سلايم الربع',say:'g-slime'},...['fruit','tune','hide','spy','swap','tag','city','ludo','cards'].map((id,i)=>({id,art:square.games[i][0],name:square.games[i][1],say:'g-'+i})),{id:'obby',art:'🏝️',name:'تحدي القفز',say:'g-obby'}];
-const partyOrder=['slime','boss','car','cards','ludo','obby','run','merge','stack','fruit','tune','tag','hide','swap','spy','blocks','sort','ice','math','city'];
+const partyOrder=['slime','boss','car','sea','cards','ludo','obby','run','merge','stack','fruit','tune','tag','hide','swap','spy','blocks','sort','ice','math','city'];
 async function partyOpen(id='',code=playInvite,take=null){
  playInvite='';partyStop();show('party');$('#party h2').textContent='العب مع ربعك 👫';const host=$('#ptHost');host.innerHTML='<p>نجهّز الغرفة…</p>';let mod;
  try{[mod,facRules]=await Promise.all([import('./play/party.mjs'),import('./factory/rules.mjs')])}catch{take?.[0].close();if(cur==='party')host.innerHTML='<p>ما تحمّلت الصفحة. تأكد من الاتصال.</p><button class="big" data-party="'+id+'">جرّب مرة ثانية</button>';return}
@@ -5187,12 +5239,12 @@ function arcadeEnd(id,r){
  arcadeStop();const lv=TR.levels.includes(id),stars=r.stars??arcadeMod.starsFor(id,r.score);let gain='',best=false;
  if(S&&AID){
   const a=TR.arcade(trData(),id,{score:num(r.score),level:r.level,stars},Date.now());best=a.best&&stars>0;const list=give({c:a.c});
-  if(r.won)bossWin();if(a.p)list.push('⭐ +'+digits(a.p));if(a.egg>=0)list.push('كنز نهاية الأسبوع: '+TR.eggs[a.egg].n);if(a.bonus)list.push('🎁 تحدي اليوم: '+give(a.bonus).join(' · '));
+  if(r.won)bossWin();if(id==='sea')list.push(...seaBank(r.fish,r.pearls));if(a.p)list.push('⭐ +'+digits(a.p));if(a.egg>=0)list.push('كنز نهاية الأسبوع: '+TR.eggs[a.egg].n);if(a.bonus)list.push('🎁 تحدي اليوم: '+give(a.bonus).join(' · '));
   save();coinsUI();gain=list.length?`<p class="trNews">${coined(list.join('<br>'))}</p>`:stars?'<p class="mut">أخذت كل ذهب ألعاب التحدي لليوم. كمّل للمتعة ورقمك ينحفظ.</p>':'<p class="mut">جيب نجمة وحدة على الأقل عشان تكسب ذهب.</p>'
  }else gain='<p class="mut">سوّ حسابك من الرئيسية عشان تنحفظ نتيجتك وتكسب جوائز.</p>';
  if(stars>1||best)sound('win');
  const next=lv&&r.level<arcMax(id);
- $('#arcHost').innerHTML=`<div class="arcCard end"><div class="arcStars">${[1,2,3].map(n=>`<i class="${n<=stars?'on':''}" style="--d:${n*.14}s">★</i>`).join('')}</div><h3>${lv?'خلّصت المرحلة '+digits(r.level)+'!':id==='boss'?r.won?'غلبت العملاق! 🎉':'قرّبت! مرة ثانية 💪':digits(r.score)}</h3>${best?'<p class="arcNew">رقم جديد لك!</p>':''}${gain}${next?'<button class="big" id="arcNext">المرحلة الجاية</button>':''}<button class="${next?'ghost':'big'}" id="arcAgain">مرة ثانية</button>${palsBig(id)}<button class="ghost" data-go="games">لعبة ثانية</button>${champions(id)}</div>`;
+ $('#arcHost').innerHTML=`<div class="arcCard end"><div class="arcStars">${[1,2,3].map(n=>`<i class="${n<=stars?'on':''}" style="--d:${n*.14}s">★</i>`).join('')}</div><h3>${lv?'خلّصت المرحلة '+digits(r.level)+'!':id==='boss'?r.won?'غلبت العملاق! 🎉':'قرّبت! مرة ثانية 💪':digits(r.score)}</h3>${best?'<p class="arcNew">رقم جديد لك!</p>':''}${id==='sea'?`<div class="seaHaul">${r.fish.map((n,i)=>n?`<span>${seaPic(i,n)}<b>×${digits(n)}</b></span>`:'').join('')}${r.pearls?`<span><i>⚪</i><b>×${digits(r.pearls)}</b></span>`:''}</div>`:''}${gain}${next?'<button class="big" id="arcNext">المرحلة الجاية</button>':''}<button class="${next?'ghost':'big'}" id="arcAgain">مرة ثانية</button>${palsBig(id)}${id==='sea'?seaBtn:''}<button class="ghost" data-go="games">لعبة ثانية</button>${champions(id)}</div>`;if(id==='sea'){$('#seaBook').onclick=seaAlbum;loadSea().then(()=>seaPaint($('#arcHost')))}
  if(next)$('#arcNext').onclick=()=>arcadeStart(id,r.level+1);$('#arcAgain').onclick=()=>arcadeStart(id,r.level);scrollTo(0,0);
  const host=$('#arcHost');host.inert=true;setTimeout(()=>host.inert=false,500) // the last tap of the game must not press a button here
 }

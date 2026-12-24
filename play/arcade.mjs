@@ -1,11 +1,12 @@
 // Solo challenge games. Loaded only when a player opens one. No network, no storage.
 // Rules are plain classes so tests/arcade.mjs can play thousands of rounds without a screen.
 import {TIMED,GIANT} from '../plaza/games.mjs';
+import {Sea,FISH,PEARLS,fish,pearl,oyster,jellyfish,litter,dhow,net,sea,waves} from './sea.mjs';
 import {HUES,dark,rr,dot,star,face,word,hand,tapAt,WORLDS,WORLD,worldAt,backdrop,gate,obstacle,spring,magnet,rainbow,wall,heights,snowy,penguin} from './art.mjs';
 export const seeded=seed=>{let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),TAU=Math.PI*2;
 // Score needed for one, two and three stars. Tuned with tests/arcade.mjs.
-export const STARS={blocks:[120,400,1000],merge:[500,1500,3000],run:[250,700,1500],stack:[8,18,32],math:[70,140,220],car:[150,450,850]};
+export const STARS={blocks:[120,400,1000],merge:[500,1500,3000],run:[250,700,1500],stack:[8,18,32],math:[70,140,220],car:[150,450,850],sea:[250,600,1100]};
 export const starsFor=(id,score)=>STARS[id].filter(n=>score>=n).length;
 
 /* ---------- مكعبات السلايم ---------- */
@@ -486,6 +487,57 @@ function block(c,x,y,kind,n,t){
 const GIANTS=[{c:'#7ddf5b',h:'#ffd98a'},{c:'#ff7b4d',h:'#5a1c2c'},{c:'#79cdfd',h:'#f2fbff'},{c:'#ff8ccb',h:'#fff2a0'},{c:'#b58bff',h:'#ffd23f'}];
 const LANDS=[['#3b2a78','#4b2a86','#7a50c4'],['#5a1c2c','#7a2a1c','#ff8a4d'],['#5a8fd6','#9fd0f5','#ffffff'],['#8a3f86','#b0559f','#ffb3dd'],['#33205f','#4a2f86','#b58bff']];
 const MAKERS={
+ sea(host,ctx){
+  const wide=lying(),W=wide?640:360,top=hud(host,ctx),H=wide?372:tall(host,500,720),secs=TIMED.sea,R=relay(ctx,q=>new Sea(q,W,H,ctx.party?1e9:secs)),had=ctx.fish||[];let s,shake=0,threw=0,fresh=null,held=0;const heard={},bag=[];
+  const tell=k=>{if(!heard[k]){heard[k]=1;ctx.say?.(k)}},boom=k=>wide?.62*k:.8*k;
+  const end=finish(ctx,()=>({score:R.g.score,fish:R.g.got,pearls:R.g.pearls}),900);
+  s=stage(host,W,H,{label:'صيد البحر',id:'sea',state:()=>R.g,
+   down(x,y){threw++;R.g.cast(x,y);s.ring={x,y,t:s.time}},
+   key(k){const g=R.g;if(k==='ArrowLeft'||k==='ArrowRight'){g.cast(g.bx+(k==='ArrowLeft'?-70:70),g.depth(.5));threw++;return true}if(k===' '){g.cast(g.bx,g.depth(.6));threw++;return true}return false},
+   step(dt){
+    const g=R.g;if(!threw&&!ctx.party){g.t=0;}shake=Math.max(0,shake-dt);held=Math.max(0,held-dt);
+    g.step(dt,(k,q)=>{
+     if(k==='cast')ctx.tone(300);
+     else if(k==='catch'){ctx.tone(520);s.burst(q.x,q.y,'#e8fbff',8,110)}
+     else if(k==='empty'){ctx.tone(200);s.burst(q.x,q.y,'#e8fbff',4,70)}
+     else if(k==='sting'){ctx.sound('catch');shake=.35;s.note('⚡',q.x,q.y,'#ffe26a',40);tell('a-jelly')}
+     else if(k==='big'){ctx.sound('bell');s.note('💪',q.x,q.y,'#fff',40);tell('a-net')}
+     else if(k==='fish'){bag.push({id:q.f.id,x:g.bx,t:-bag.length*.09});if(q.fresh&&!had[q.f.id]&&!ctx.party){fresh={f:q.f,t:0};ctx.sound('win');ctx.say?.('fi-'+q.f.id)}}
+     else if(k==='pearl'){ctx.sound('win');s.burst(g.bx,g.top-14,'#fff',18,200);tell('a-pearl')}
+     else if(k==='clean'){ctx.sound('bell');s.note('♻️',g.bx+44,g.top-30,'#fff',28);tell('a-clean')}
+     else if(k==='many')s.note('×'+ar(q.n)+' 🎉',g.bx,g.top-86,'#fff3a0',30);
+     else if(k==='land'){ctx.tone(700);s.note('+'+ar(q.p),g.bx,g.top-50,'#fff3a0',26)}
+    });
+    for(const b of bag)b.t+=dt*1.7;while(bag[0]?.t>1)bag.shift();if(fresh&&(fresh.t+=dt)>2.2)fresh=null;
+    top.score(R.score());top.mid((ctx.party?'':'⏱️ '+ar(Math.max(0,Math.ceil(secs-g.t))))+(g.pearls?' ⚪ '+ar(g.pearls):'')+(g.big?' 💪':''));if(g.over)R.end(end)
+   },
+   draw(c,t){
+    const g=R.g,n=g.net,S=wide?.72:.95;c.save();rr(c,0,0,W,H,24);c.clip();if(shake)c.translate(Math.sin(t*70)*4,0);
+    sea(c,W,H,g.top,g.floor,t);
+    for(const q of g.shells)oyster(c,q.x,g.floor+12,wide?20:24,q,t);
+    for(const q of g.junk)litter(c,q.x,q.y,q.k,q.t);
+    for(const q of g.fish)fish(c,q.f.id,q.x,q.y,q.f.s,q.t,q.d);
+    for(const q of g.jelly)jellyfish(c,q.x,q.y,15,q.t);
+    if(g.gift){const y=g.gift.y,b=1+Math.sin(t*6)*.06;c.fillStyle='#ffffff40';dot(c,g.gift.x,y,24*b);c.strokeStyle='#fff';c.lineWidth=2.5;c.beginPath();c.arc(g.gift.x,y,24*b,0,TAU);c.stroke();net(c,g.gift.x,y-14,y+2,15,1,t,true)}
+    if(n.s==='down'||n.s==='up'){net(c,n.x,g.top-20,n.y,g.R,n.s==='down'?.25+.75*clamp((n.y-g.top)/70,0,1):.45,t,g.big>0);
+     n.held.forEach((q,i)=>{const x=n.x+(i%3-1)*g.R*.42,y=n.y+(i%2?6:-6)+Math.floor(i/3)*10;q.f?fish(c,q.f.id,x,y,q.f.s*.72,t*2+i,i%2?1:-1,-.6):q.pearl?pearl(c,x,y,9,t,q.pearl>1):litter(c,x,y,q.junk,t)})}
+    if(g.stun){c.strokeStyle='#ffe26a';c.lineWidth=3;for(let i=0;i<4;i++){const a=t*20+i*1.6;c.beginPath();c.moveTo(n.x+Math.cos(a)*14,n.y+Math.sin(a)*14);c.lineTo(n.x+Math.cos(a+.3)*30,n.y+Math.sin(a+.3)*30);c.stroke()}}
+    ctx.kid(c,g.bx+(wide?38:49),g.top-(wide?6:7)+Math.sin(t*1.8)*2.5,wide?42:52,t,false);dhow(c,g.bx,g.top,t,'#ff5d8f',boom(1));
+    for(const b of bag){if(b.t<0)continue;const k=b.t;fish(c,b.id,b.x+(k-.5)*26,g.top-10-Math.sin(k*Math.PI)*62,FISH[b.id].s*.8,t,1,k*4)}
+    waves(c,W,g.top,t);
+    if(s.ring&&t-s.ring.t<.5){const k=(t-s.ring.t)*2;c.globalAlpha=1-k;c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.arc(s.ring.x,s.ring.y,12+k*26,0,TAU);c.stroke();c.globalAlpha=1}
+    // الإصبع يلحق سمكة ويضغط عليها لين يرمي الطفل أول شبكة.
+    if(!threw&&!ctx.party){const q=[...g.fish].filter(q=>q.x>50&&q.x<W-50).sort((a,b)=>Math.abs(a.x-W/2)+Math.abs(a.y-H*.55)-Math.abs(b.x-W/2)-Math.abs(b.y-H*.55))[0];if(q){const p=tapAt(t,1.2);c.strokeStyle='#ffe26a';c.lineWidth=4;c.globalAlpha=.6+.4*Math.sin(t*7);c.beginPath();c.arc(q.x,q.y,q.f.s+12,0,TAU);c.stroke();c.globalAlpha=1;hand(c,q.x+4,q.y+6,p,1.1)}}
+    // نوع يديد: كرت كبير وصوت باسمه.
+    if(fresh){const k=Math.min(1,fresh.t*5,(2.2-fresh.t)*5),y=H*(wide?.5:.42);c.globalAlpha=k;c.save();c.translate(W/2,y);c.scale(.6+.4*k,.6+.4*k);c.fillStyle='#fff6df';rr(c,-86,-66,172,132,26);c.fill();c.strokeStyle='#ffc928';c.lineWidth=6;c.stroke();fish(c,fresh.f.id,0,-12,42,t);for(let i=0;i<5;i++)star(c,-64+i*32,-56,9,'#ffc928');c.restore();c.globalAlpha=1;if(k>.9)word(c,fresh.f.n,W/2,y+46,22,'#5a2c86')}
+    c.restore();
+    if(g.over)word(c,'🎣 '+ar(g.got.reduce((a,b)=>a+b,0)),W/2,H*.4,44,'#fff3a0')
+   }
+  },ctx);
+  // مع الربع: اللي صاده ينحفظ بألبومه لما تخلص الجولة.
+  if(ctx.party){const stop=s.stop;s.stop=()=>{stop();ctx.haul?.(R.g.got,R.g.pearls)}}
+  return s
+ },
  boss(host,ctx){
   const p=ctx.party,wide=innerWidth>innerHeight*1.2,W=wide?640:360,top=hud(host,ctx),H=wide?372:tall(host,500,720),rand=p?p.rand(0):Math.random,kind=Math.floor((p?rand():(ctx.wins||0)/GIANTS.length)*GIANTS.length+1e-6)%GIANTS.length,look=GIANTS[kind],g=new Boss(rand,W,H,kind);
   const secs=TIMED.boss,solo=Math.round(GIANT*(.8+.05*Math.min(8,ctx.wins||0))/10)*10,team=()=>p?p.team():{hp:solo,done:g.score,mates:[]};
