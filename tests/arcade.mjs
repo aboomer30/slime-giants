@@ -83,13 +83,14 @@ for(const band of [0,1,2])for(let i=0;i<4000;i++){
 console.log('12000 sums OK')
 // «اغلبوا العملاق»: لاعب واقف، وطفل يتأخر شوي، ولاعب شاطر. الصحة لازم تكون تنغلب بوقتها.
 {
- const play=(seed,kind,W=360,H=520)=>{
-  const r=seeded(seed),g=new Boss(seeded(seed+500),W,H);let past=[],at=0,hurt=0;
+ const play=(seed,kind,W=360,H=520,who=0)=>{
+  const r=seeded(seed),g=new Boss(seeded(seed+500),W,H,who);let past=[],at=0,hurt=0;
   for(let t=0;t<TIMED.boss;t+=1/60){
    past.push(g.gx+(kind==='good'?g.wx:0));const lag=kind==='good'?6:26;
    if(kind!=='still'){
     let x=past[Math.max(0,past.length-1-lag)];
     const near=g.goo.find(q=>q.t<1.15&&q.t>(kind==='good'?.15:.4)&&Math.abs(q.x-x)<44&&(kind==='good'||Math.floor(q.x)%3));if(near)x=near.x+(near.x>x&&near.x>60||near.x>W-60?-50:50);
+    const a=g.act;if(a?.at&&a.t<a.at&&a.t>(kind==='good'?.15:.6))x=a.k==='half'?W*(a.side?.25:.75):a.x;
     if(kind==='good'&&g.gift&&g.gift.y>g.floor-170&&!g.goo.length)x=g.gift.x;
     if(Math.abs(x-g.to)>(kind==='good'?3:16))g.aim(x+(kind==='kid'?(r()-.5)*34:0))
    }
@@ -101,6 +102,9 @@ console.log('12000 sums OK')
  const say=(n,l)=>{const s=l.map(q=>q.score).sort((a,b)=>a-b),w=l.filter(q=>q.at);console.log('giant',n,'low',s[0],'middle',s[s.length>>1],'high',s.at(-1),'beat',w.length+'/'+l.length,'in',Math.round(w.reduce((n,q)=>n+q.at,0)/Math.max(1,w.length))+'s','hurt',(l.reduce((n,q)=>n+q.hurt,0)/l.length).toFixed(1));return w.length/l.length};
  const many=(k,...z)=>Array.from({length:40},(_,i)=>play(i+1,k,...z));
  const still=say('still',many('still')),kid=say('kid',many('kid')),good=say('good',many('good')),kidW=say('kid wide',many('kid',640,372)),goodW=say('good wide',many('good',640,372));
+ // كل عملاق وحركته، بالتلفون الطويل بعد: الطفل يغلبه، والشاطر ما ينضرب إلا نادر.
+ for(let who=1;who<5;who++){const k=say('kid '+who,many('kid',360,520,who)),t=say('kid tall '+who,many('kid',360,700,who)),w=say('kid wide '+who,many('kid',640,372,who)),b=many('good',360,520,who);assert(k>.85&&t>.85&&w>.75,'عملاق '+who);assert(b.every(q=>q.at),'الشاطر يغلب '+who);assert(b.reduce((n,q)=>n+q.hurt,0)/b.length<4,'التنبيه يكفي '+who)}
+ assert(say('kid tall 0',many('kid',360,700))>.85);
  assert(still<.5,'الوقوف ما يكفي');assert(kid>.85&&kidW>.8,'الطفل يغلبه أغلب المرات');assert(good===1&&goodW===1)
 }
 
