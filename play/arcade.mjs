@@ -2,11 +2,12 @@
 // Rules are plain classes so tests/arcade.mjs can play thousands of rounds without a screen.
 import {TIMED,GIANT} from '../plaza/games.mjs';
 import {Sea,FISH,PEARLS,fish,pearl,oyster,jellyfish,litter,dhow,net,sea,waves} from './sea.mjs';
+import {Beat,band,stageArt,drum,balls,drumAt,LANES,LEAD} from './beat.mjs';
 import {HUES,dark,rr,dot,star,face,word,hand,tapAt,WORLDS,WORLD,worldAt,backdrop,gate,obstacle,spring,magnet,rainbow,wall,heights,snowy,penguin} from './art.mjs';
 export const seeded=seed=>{let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),TAU=Math.PI*2;
 // Score needed for one, two and three stars. Tuned with tests/arcade.mjs.
-export const STARS={blocks:[120,400,1000],merge:[500,1500,3000],run:[250,700,1500],stack:[8,18,32],math:[70,140,220],car:[150,450,850],sea:[250,600,1100]};
+export const STARS={blocks:[120,400,1000],merge:[500,1500,3000],run:[250,700,1500],stack:[8,18,32],math:[70,140,220],car:[150,450,850],sea:[250,600,1100],beat:[300,700,1300]};
 export const starsFor=(id,score)=>STARS[id].filter(n=>score>=n).length;
 
 /* ---------- مكعبات السلايم ---------- */
@@ -420,7 +421,7 @@ function stage(host,W,H,game,ctx){
  }
  const at=e=>{const b=cv.getBoundingClientRect();return [(e.clientX-b.left)/scale,(e.clientY-b.top)/scale]};
  let pointer=null;
- cv.onpointerdown=e=>{if(pointer!==null||ctx.party?.wait())return;pointer=e.pointerId;idle=0;told=true;try{cv.setPointerCapture(pointer)}catch{}e.preventDefault();game.down?.(...at(e))};
+ cv.onpointerdown=e=>{if(game.multi){if(ctx.party?.wait())return;idle=0;told=true;e.preventDefault();return game.down?.(...at(e))}if(pointer!==null||ctx.party?.wait())return;pointer=e.pointerId;idle=0;told=true;try{cv.setPointerCapture(pointer)}catch{}e.preventDefault();game.down?.(...at(e))};
  cv.onpointermove=e=>{if(e.pointerId===pointer||e.pointerType==='mouse')game.move?.(...at(e),e.pointerId===pointer)};
  cv.onpointerup=e=>{if(e.pointerId!==pointer)return;pointer=null;game.up?.(...at(e))};
  cv.onpointercancel=e=>{if(e.pointerId!==pointer)return;pointer=null;(game.cancel||game.up)?.(...at(e))};
@@ -487,6 +488,47 @@ function block(c,x,y,kind,n,t){
 const GIANTS=[{c:'#7ddf5b',h:'#ffd98a'},{c:'#ff7b4d',h:'#5a1c2c'},{c:'#79cdfd',h:'#f2fbff'},{c:'#ff8ccb',h:'#fff2a0'},{c:'#b58bff',h:'#ffd23f'}];
 const LANDS=[['#3b2a78','#4b2a86','#7a50c4'],['#5a1c2c','#7a2a1c','#ff8a4d'],['#5a8fd6','#9fd0f5','#ffffff'],['#8a3f86','#b0559f','#ffb3dd'],['#33205f','#4a2f86','#b58bff']];
 const MAKERS={
+ // إيقاع السلايم: سلايمات الطفل ترمي الكور على الطبول، واللحن من ضغطته.
+ beat(host,ctx){
+  const wide=lying(),W=wide?640:360,top=hud(host,ctx),H=wide?372:tall(host,460,720),secs=TIMED.beat,R=relay(ctx,q=>new Beat(q,ctx.party?1e9:secs)),snd=band(()=>ctx.audio?.()),hit=[9,9,9],toss=[9,9,9];let s,pulse=0,shake=0,cheer=0;const thrown=new WeakSet;
+  const end=finish(ctx,()=>({score:R.g.score,combo:R.g.best}),900),ROOT=[0,0,7,5,0,0,5,7];
+  // أول كورتين: الأغنية تنتظر الطفل لين يضغط.
+  const wait=()=>{const g=R.g,q=!ctx.party&&g.hits<2&&g.notes.find(n=>!n.s);return q&&q.t-g.t<=.02?q:null};
+  const play=l=>{
+   const g=R.g,x=g.hit(l),p=drumAt(W,H,l);hit[l]=0;if(!x)return;
+   if(x.k==='air')return snd.dum(.6);
+   snd.note(x.n.d,x.fine);s.burst(p.x,p.y-8,x.n.gold?'#ffd84a':LANES[l],x.fine?14:7,x.fine?210:130);s.note(x.n.gold?'⭐ +'+ar(x.p):x.fine?'✨ +'+ar(x.p):'+'+ar(x.p),p.x,p.y-52,x.fine?'#fff3a0':'#fff',x.fine?25:20);
+   if(x.lit){ctx.sound('win');cheer=1.2;s.burst(W/2,H*.4,'#ffd84a',30,300)}
+  };
+  s=stage(host,W,H,{label:'إيقاع السلايم',id:'beat',multi:true,state:()=>R.g,
+   down(x){play(clamp(Math.floor((x-W/2)/(drumAt(W,H,1).x-drumAt(W,H,0).x)+1.5),0,2))},
+   key(k){const l={ArrowLeft:0,ArrowDown:1,' ':1,ArrowRight:2}[k];if(l===undefined)return false;play(l);return true},
+   step(dt){
+    const g=R.g;pulse=Math.max(0,pulse-dt*4);shake=Math.max(0,shake-dt);cheer=Math.max(0,cheer-dt);for(let i=0;i<3;i++){hit[i]+=dt;toss[i]+=dt}
+    if(!wait())g.step(dt,(k,q)=>{
+     if(k==='beat'){const i=((q%8)+8)%8;if(i%2===0)pulse=1;if(i===0||i===3||i===5)snd.dum(i?.6:1);if(i===2||i===6)snd.tak();if(i===6&&(g.fever>0||g.t>34))snd.clap();if(i===0)snd.bass(ROOT[((q>>3)%8+8)%8]);if(g.fever>0&&i%2)snd.tak(.5)}
+     else if(k==='miss')shake=.18;
+    });
+    for(const n of g.notes)if(n.t-g.t<LEAD&&!thrown.has(n)){thrown.add(n);toss[n.lane]=0}
+    top.score(R.score());top.mid((ctx.party?'':'⏱️ '+ar(Math.max(0,Math.ceil(secs-Math.max(0,g.t)))))+(g.combo>2?' 🔥 '+ar(g.combo):''));if(g.over)R.end(end)
+   },
+   draw(c,t){
+    const g=R.g;c.save();rr(c,0,0,W,H,24);c.clip();if(shake&&!ctx.reduce)c.translate(Math.sin(t*70)*2.5,0);
+    stageArt(c,W,H,g,t,pulse);
+    const Ty=Math.min(120,H*.2),r0=drumAt(W,H,1).r;
+    // سلايماته فوق، كل واحد يرمي كور طبله وينط على الدقة.
+    for(let l=0;l<3;l++){const x=W/2+(l-1)*r0*1.95,j=Math.max(0,1-toss[l]*3.4),z=r0*.62,b=Math.sin(pulse*Math.PI)*.08+j*.16;c.save();c.translate(x,Ty+z*.2);c.scale(1+b,1-b);if(!ctx.goods?.(c,0,-z*.55,z,t+l,l))face(c,0,-z*.6,z*.8,LANES[l],t+l,g.fever>0?'wow':'');c.restore()}
+    balls(c,W,H,g,t);
+    if(wide){ctx.kid?.(c,W*.09,H-34,H*.36,t,g.fever>0||hit.some(h=>h<.3))}
+    const hold=wait();for(let l=0;l<3;l++)drum(c,W,H,l,t,hit[l],g.notes.some(n=>!n.s&&n.lane===l&&Math.abs(n.t-g.t)<.2));
+    if(hold){const p=drumAt(W,H,hold.lane),k=tapAt(t,.9);c.strokeStyle='#ffe26a';c.lineWidth=5;c.beginPath();c.arc(p.x,p.y,p.r+14+Math.sin(t*6)*4,0,TAU);c.stroke();hand(c,p.x+12,p.y+8,k,1.1)}
+    if(g.t<0&&!hold){c.globalAlpha=clamp(-g.t*3,0,1);word(c,'🥁',W/2,H*.46,74);c.globalAlpha=1}
+    if(cheer){c.globalAlpha=Math.min(1,cheer*2);word(c,'🎉 ×'+ar(2),W/2,H*.42,46,'#fff3a0');c.globalAlpha=1}
+    if(g.fever>0){c.fillStyle='#0004';rr(c,W/2-70,Ty+14,140,9,5);c.fill();c.fillStyle='#ffd84a';rr(c,W/2-70,Ty+14,140*g.fever/8,9,5);c.fill()}
+    c.restore()
+   }},ctx);
+  return s
+ },
  sea(host,ctx){
   const wide=lying(),W=wide?640:360,top=hud(host,ctx),H=wide?372:tall(host,500,720),secs=TIMED.sea,R=relay(ctx,q=>new Sea(q,W,H,ctx.party?1e9:secs)),had=ctx.fish||[];let s,shake=0,threw=0,fresh=null,held=0;const heard={},bag=[];
   const tell=k=>{if(!heard[k]){heard[k]=1;ctx.say?.(k)}},boom=k=>wide?.62*k:.8*k;
