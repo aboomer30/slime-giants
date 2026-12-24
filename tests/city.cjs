@@ -42,8 +42,8 @@ try{
   // اللي توه دخل يشوف الواقفين على طول، بدون ما ينتظر حركتهم.
   for(const p of all)await p.waitForFunction(()=>[...__obby.test.pals.values()].every(f=>f.track.q.length&&f.body.visible),null,{timeout:3000});for(const p of all)assert.deepEqual(await fits(p),[],'top bar with friends');assert(await k.evaluate(()=>[...__obby.test.pals.values()].every(f=>!f.track.q.length||Math.hypot(f.track.q.at(-1).x-__obby.test.world.p.x,f.track.q.at(-1).z-__obby.test.world.p.z)>.9)),'standing inside each other');
   // يشوفون بعض يمشون.
-  await k.evaluate(()=>{const q=__obby.test.world.p;__obby.test.pilot(()=>[3-q.x,6-q.z,false])});const id=await k.evaluate(()=>__obby.test.race.room.me),seen=(p,id)=>p.evaluate(id=>{const f=__obby.test.pals.get(id);return f&&{x:f.g.position.x,z:f.g.position.z,body:f.body.visible,shown:f.g.visible}},id);
-  await a.waitForFunction(id=>{const f=__obby.test.pals.get(id);return f.body.visible&&Math.hypot(f.g.position.x-3,f.g.position.z-6)<.8},id);await shot(a,'friends');await shot(c,'friends-pad');
+  await k.evaluate(()=>{const q=__obby.test.world.p;__obby.test.pilot(()=>[-3-q.x,6-q.z,false])});const id=await k.evaluate(()=>__obby.test.race.room.me),seen=(p,id)=>p.evaluate(id=>{const f=__obby.test.pals.get(id);return f&&{x:f.g.position.x,z:f.g.position.z,body:f.body.visible,shown:f.g.visible}},id);
+  await a.waitForFunction(id=>{const f=__obby.test.pals.get(id);return f.body.visible&&Math.hypot(f.g.position.x+3,f.g.position.z-6)<.8},id);await shot(a,'friends');await shot(c,'friends-pad');
   await tap(k,'talk');await tap(k,'say1');await a.waitForFunction(id=>!!__obby.test.pals.get(id).say,id);
   // فهد دخل باب لعبة: اتصاله باقي، واسمه فوق البيت، ويرجع لنفس الغرفة.
   await go(k,'lab');await k.waitForFunction(()=>window.went==='lab');await a.waitForFunction(id=>__obby.test.race.room.players.find(p=>p.id===id).in===5&&!__obby.test.pals.get(id).body.visible,id);await a.waitForTimeout(300);assert((await seen(a,id)).shown,'name above the house');await shot(a,'busy');

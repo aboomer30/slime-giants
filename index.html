@@ -5077,7 +5077,7 @@ async function factoryOpen(){
   vip(){const T=trData();if(!TR.orders(T,S.done))return null;const o=TR.order(T);return{t:o.t,who:o.who}},
   house:()=>S.pend?{svg:matSvg(lvInfo(S.pend.L).th),n:'من البيت'}:null,
   secrets:()=>secretWays.map(([t,d,g],k)=>({t,d,g,got:!!(worldData().album&1<<k),paint:secretPaint(facSlime({t,d,g:[g]}),k)})),
-  say:playName,sound,tone:arcTone,save:()=>save(),saveHere:()=>saveHere(),back:()=>cityFrom?cityOpen():show('hub')
+  say:playName,sound,tone:arcTone,audio:()=>!ac||quiet||document.hidden||ac.state!=='running'?null:ac,save:()=>save(),saveHere:()=>saveHere(),back:()=>cityFrom?cityOpen():show('hub')
  },facRoom)
 }
 const samples={},SAMPLEC={classic:'#ff5fa8',fluffy:'#b79bff',clear:'#8fe3ff',jelly:'#ff7a8a',butter:'#ffdf6b',crunchy:'#ff9f55',stretchy:'#5fe0a0',snow:'#d8f0ff',cloud:'#9fc4ff',glitter:'#ff8ce0',pearl:'#f1d9ff',glow:'#c6ff5a'};
@@ -6738,7 +6738,7 @@ function boot(d){
 }
 if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data||{});
 setupPhoneGuide();
-window.__sg={get S(){return S},set S(v){S=v},show,startLevel,get LV(){return LV},get game(){return arcadeRun?.game}};
+window.__sg={get fac(){return factory},get S(){return S},set S(v){S=v},show,startLevel,get LV(){return LV},get game(){return arcadeRun?.game}};
 }
 </script>
 </body>

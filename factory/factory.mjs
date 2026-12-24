@@ -4,6 +4,7 @@ import {KINDS,DROPS,BITS,SHELF,CROWD,LOTS,UPS,HOLD,JARS,lerp,newWish,fits,pay,st
 import {openBig,bigCss,boxPic,spoonArt,TUB} from './big.mjs';
 import {openMine,mineCss,KIO} from './mine.mjs';
 import {openStreet,streetCss} from './street.mjs';
+import {openFeel,feelOf,popsOf} from './feel.mjs';
 import {stallArt,placeArt,photoArt} from './stall.mjs';
 import {pic,FLOW,BLOBS,MIXED,bowlBack,bowlFront,roomArt} from './art.mjs';
 const TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -71,7 +72,6 @@ const dropSvg=c=>`<svg viewBox="0 0 40 48" aria-hidden="true"><path d="M20 3C30 
 const TABS=[['mix','🥣','اخلط'],['big',TUB,'كبير'],['shop','🛒','المتجر'],['mine',KIO,'محلي'],['book','📖','ألبومي']],STEPS=[['glue',pic('g','white')],['add',pic('a','clay')],['color','💧'],['bits','⭐'],['act',pic('k','norm')],['stir','🥄'],['dress','🎀']];
 const AISLES=[['x','بوكسات','b30'],['s','ملاعق','star'],['g','غراء','white'],['a','إضافات','clay'],['k','منشط','norm'],['m','أشكال','cat'],['e','وجوه','cool'],['h','راسه','tiara'],['b','زينة','gl_bfly'],['w','أوعية','cat'],['r','المكان','candy'],['c','الكشك','pink'],['p','خلفيات','sea']],DRESS=[['m','🐱','شكل'],['e','😎','وجه'],['h','🍒','راسه']];
 // كل نوع له إحساس باللمس: قساوة، وتهدئة، وطول المط.
-const FEEL={jelly:[190,4.500,1.3],stretchy:[55,6,2.600],butter:[95,20,1.2],fluffy:[110,13,1.1],cloud:[100,13,1.2],snow:[120,15,1],crunchy:[150,12,1],clear:[150,7,1.4]};
 
 export function openFactory(root,api,start='mix'){
  const legacy=(k,x)=>{if(k==='b')return api.have(x.id);const q=kindOf(x.k);return q.adds.length?q.adds.some(api.have):api.have(q.base)};
@@ -172,7 +172,7 @@ export function openFactory(root,api,start='mix'){
  function step(to,voice){ph=to;if(to==='dress')dress='m';tray();if(to==='glue')line();if(voice)say(voice)}
  function next(){
   if(ph==='add')step('color','f-color');else if(ph==='color')step('bits','f-bits');else if(ph==='bits')step('act','f-act');
-  else if(ph==='dress'){ph='done';api.save();api.sound('win');pop=.6;tray();line();if(!old)say(dest==='mine'&&!made.big?'v-put':guests().some(q=>fits(made,q))?'f-sell':'f-play');else say('f-play')}
+  else if(ph==='dress'){ph='done';api.save();api.sound('win');pop=.6;tray();line();if(!old)say(dest==='mine'&&!made.big?'v-put':guests().some(q=>fits(made,q))?'f-sell':'f-play');else playSay()}
  }
  function finish(){
   const got=api.make({t:kindNow(),d:R.d,g:R.g,house:R.house,u:R.u,x:R.x,k:R.k});made=got.s;f().w=Math.min(99,f().w+1);api.save();pop=1;body2=null;api.sound('win');coins();
@@ -218,15 +218,20 @@ export function openFactory(root,api,start='mix'){
  }
 
  /* سلايم ينمط: ٣٠ نقطة على الحافة، كل وحدة مربوطة بمكانها وباللي جنبها. */
- const N=30;
+ const N=30,feel=openFeel(api.audio);
  function soft(s){
-  return{s,p:Array.from({length:N},()=>({x:0,y:0,vx:0,vy:0})),grab:new Map,feel:FEEL[s.t]||[140,9,1.3]}
+  return{s,p:Array.from({length:N},()=>({x:0,y:0,vx:0,vy:0,mx:0,my:0})),grab:new Map,feel:feelOf(s.t),bubs:popsOf(s)?[[-.58,.02,.14],[.57,-.02,.15],[-.3,-.34,.13],[.27,-.36,.15],[-.02,-.52,.1],[-.66,.34,.1],[.64,.33,.11]].map(([x,y,r])=>({x,y,r,at:tm-9})):[],used:0}
  }
  const rest=i=>{const a=i/N*TAU,s=Math.sin(a);return[Math.cos(a)*(s>0?1:.94),s*(s>0?.5:.86)]};
  function wobble(B,dt){
-  const [k,damp,far]=B.feel,P=B.p,n=Math.max(1,Math.ceil(dt*120)),h=dt/n;
+  const [k,damp,far,keep]=B.feel,P=B.p,n=Math.max(1,Math.ceil(dt*120)),h=dt/n;
   for(let q=0;q<n;q++){
-   const T=P.map(()=>[0,0]);for(const g of B.grab.values())for(let i=0;i<N;i++){T[i][0]+=clamp(g.x-g.sx,-far,far)*g.w[i];T[i][1]+=clamp(g.y-g.sy,-far,far)*g.w[i]}
+   const T=P.map(()=>[0,0]);for(const g of B.grab.values()){const gx=clamp(g.x-g.sx,-far,far),gy=clamp(g.y-g.sy,-far,far),d=Math.hypot(gx,gy);
+    // المطاطي: الطرف اللي صوب الإصبع يروح معاه كله، والباقي مكانه.
+    if(B.s.t==='stretchy'&&d>.05){for(let i=0;i<N;i++){const [a,b]=rest(i),u=Math.max(0,(a*gx+b*gy)/d/(Math.hypot(a,b)||1)),w=.18*g.w[i]+.9*u**1.6;T[i][0]+=gx*w;T[i][1]+=gy*w}}
+    else for(let i=0;i<N;i++){T[i][0]+=gx*g.w[i];T[i][1]+=gy*g.w[i]}}
+   // الزبدة والغيمة والثلج: مكان الإصبع يبقى شوي وبعدين يرجع.
+   if(keep)P.forEach((p,i)=>{let w=0;for(const g of B.grab.values())w=Math.max(w,g.w[i]);const u=w>.05?2.6*h:.34*h;p.mx+=((w>.05?p.x*keep:0)-p.mx)*u;p.my+=((w>.05?p.y*keep:0)-p.my)*u;T[i][0]+=p.mx*(1-w);T[i][1]+=p.my*(1-w)});
    const F=P.map((p,i)=>{const a=P[(i+1)%N],b=P[(i+N-1)%N];return[k*(T[i][0]-p.x)+k*.9*((a.x+b.x)/2-p.x)-damp*p.vx,k*(T[i][1]-p.y)+k*.9*((a.y+b.y)/2-p.y)-damp*p.vy]});
    P.forEach((p,i)=>{p.vx+=F[i][0]*h;p.vy+=F[i][1]*h;p.x+=p.vx*h;p.y+=p.vy*h})
   }
@@ -236,7 +241,10 @@ export function openFactory(root,api,start='mix'){
  function slimeArt(c,B,X,Y,Z,t){
   const mx=B.p.reduce((a,p)=>a+p.x,0)/N,my=B.p.reduce((a,p)=>a+p.y,0)/N;
   const def=(x,y)=>{const vy=y+.18,u=Math.min(1,Math.hypot(x,vy)/.8),q=((Math.atan2(vy,x)/TAU*N)%N+N)%N,i=Math.floor(q),k=q-i,A=B.p[i%N],D=B.p[(i+1)%N];return[mx+(A.x+(D.x-A.x)*k-mx)*u,my+(A.y+(D.y-A.y)*k-my)*u]};
-  api.paint(c,hue?{...B.s,c:api.spin(B.s.c,hue)}:B.s,X,Y,Z,t,{def,held:B.grab.size>0})
+  const glow=B.s.t==='glow'&&B.grab.size;if(glow){const g=c.createRadialGradient(X,Y,0,X,Y,Z*1.9);g.addColorStop(0,B.s.c+'cc');g.addColorStop(1,B.s.c+'00');c.fillStyle=g;c.fillRect(X-Z*2,Y-Z*2,Z*4,Z*4)}
+  api.paint(c,hue?{...B.s,c:api.spin(B.s.c,hue)}:B.s,X,Y,Z,t,{def,held:B.grab.size>0});
+  // فقاعات تنفقع بالإصبع وترجع تكبر.
+  for(const q of B.bubs){const g=clamp((tm-q.at)/1.2,0,1);if(g<=0)continue;const [ox,oy]=def(q.x,q.y),r=Z*q.r*g*(1+.05*Math.sin(tm*3+q.x*9)),x=X+(q.x+ox)*Z,y=Y+(q.y+oy)*Z;c.fillStyle='#ffffff3d';c.strokeStyle='#ffffffe0';c.lineWidth=Math.max(1.5,r*.12);c.beginPath();c.arc(x,y,r,0,TAU);c.fill();c.stroke();c.fillStyle='#ffffffe0';c.beginPath();c.ellipse(x-r*.35,y-r*.4,r*.26,r*.15,-.7,0,TAU);c.fill()}
  }
 
  /* الوعاء */
@@ -298,9 +306,12 @@ export function openFactory(root,api,start='mix'){
   }else if(R){
    const Z=Math.min(w*(ph==='stir'?.31:.34),h*(ph==='stir'?.36:.38));geo={X:w/2,Y:h*(ph==='stir'?.38:.42),Z};if(ph!=='stir')stirA+=dt*.5;bowlArt(c,geo.X,geo.Y,Z,tm,dt);if(flow?.k==='stream')streamArt(c)
   }
-  for(const q of fx){q.t+=dt;if(q.k==='bub'){q.y+=q.vy*dt;q.x+=Math.sin(q.t*5+q.a)*dt*.12}else if(q.k!=='star'){q.vy+=dt*5;q.y+=q.vy*dt;if(q.y>.02)q.t=9}else{q.vy+=dt*3.4;q.x+=q.vx*dt;q.y+=q.vy*dt}
-   if(q.t>1.6||q.y<-1.3&&q.k==='drop')continue;c.globalAlpha=q.k==='star'||q.k==='bub'?clamp(1.6-q.t,0,1):1;if(q.k==='star')api.shape(c,'star',geo.X+q.x*geo.Z,geo.Y+q.y*geo.Z,q.r*geo.Z*2,q.c);else if(q.k==='drop'){c.fillStyle=q.c;c.beginPath();c.ellipse(geo.X+q.x*geo.Z,geo.Y+q.y*geo.Z,q.r*geo.Z,q.r*geo.Z*1.6,0,0,TAU);c.fill()}else bitOf(c,q,geo.X+q.x*geo.Z,geo.Y+q.y*geo.Z,q.r*geo.Z)}
+  for(const q of fx){q.t+=dt;if(q.k==='bub'){q.y+=q.vy*dt;q.x+=Math.sin(q.t*5+q.a)*dt*.12}else if(q.k==='ring'){}else if(q.k==='air'){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=1-dt*1.5}else if(q.k!=='star'){q.vy+=dt*5;q.x+=(q.vx||0)*dt;q.y+=q.vy*dt;if(q.y>(q.fl??.02))q.t=9}else{q.vy+=dt*3.4;q.x+=q.vx*dt;q.y+=q.vy*dt}
+   if(q.t>1.6||q.y<-1.3&&q.k==='drop')continue;if(q.k==='ring'){const e=q.t/.3;if(e<1){c.globalAlpha=1-e;c.strokeStyle='#ffffff';c.lineWidth=geo.Z*.03;for(let i=0;i<8;i++){const a=i*TAU/8,r=geo.Z*q.r*(1+e*.7);c.beginPath();c.moveTo(geo.X+q.x*geo.Z+Math.cos(a)*r,geo.Y+q.y*geo.Z+Math.sin(a)*r);c.lineTo(geo.X+q.x*geo.Z+Math.cos(a)*r*1.25,geo.Y+q.y*geo.Z+Math.sin(a)*r*1.25);c.stroke()}}continue}
+   c.globalAlpha=q.k==='star'||q.k==='bub'||q.k==='air'?clamp((q.k==='air'?1.1:1.6)-q.t,0,1):1;if(q.k==='air'){const r=q.r*geo.Z*(1+q.t);c.fillStyle=q.c;c.globalAlpha*=.75;c.beginPath();c.arc(geo.X+q.x*geo.Z,geo.Y+q.y*geo.Z,r,0,TAU);c.fill()}else if(q.k==='star')api.shape(c,q.sh||'star',geo.X+q.x*geo.Z,geo.Y+q.y*geo.Z,q.r*geo.Z*2,q.c);else if(q.k==='drop'){c.fillStyle=q.c;c.beginPath();c.ellipse(geo.X+q.x*geo.Z,geo.Y+q.y*geo.Z,q.r*geo.Z,q.r*geo.Z*1.6,0,0,TAU);c.fill()}else bitOf(c,q,geo.X+q.x*geo.Z,geo.Y+q.y*geo.Z,q.r*geo.Z)}
   c.globalAlpha=1;if(fx.length)fx=fx.filter(q=>q.t<1.6);
+  // سلايم من سلايماتي: يد تعلّمه يضغط، والمطاطي يدين تمطه.
+  if(ph==='done'&&old&&body2&&!body2.used&&idle>.8&&!$('.fAsk')){const {X,Y,Z}=geo,q=made.t==='stretchy'?.35+.3*(1-Math.cos(tm*2.4)):0;c.font=`${Math.min(58,Z*.42)}px sans-serif`;c.textAlign='center';c.textBaseline='top';for(const i of q?[-1,1]:[0])c.fillText('👆',X+i*q*Z,Y-Z*.05+(q?0:Math.abs(Math.sin(tm*3))*Z*.2))}
   // أول مرات اليد تبين بسرعة، وبعدها بس إذا وقف الطفل محتار.
   if(!$('.fHand')&&!busy&&idle>(f().w<3?1.1:6)&&!['stir','wait'].includes(ph)&&!$('.fAsk')){const slow=idle>(f().w<3?4:9),t=ph==='done'?(slow||dest==='mine'?$('.fActs .hint')||$('[data-sell]')||$('[data-again]'):null):ph==='dress'?(slow?$('.fTray .hint'):null):$('.fTray .hint')||$('.fTray .fJar:not(.lock)');if(t&&!t.matches('.toshop'))hand(t)}
  }
@@ -311,10 +322,23 @@ export function openFactory(root,api,start='mix'){
   const k=made?.ac;if(!k)return;if(k==='hue'){hue=(hue+n*9)%360;return}
   for(let i=0;i<n;i++)fx.push(k==='bub'?{k:'bub',x:x+(Math.random()-.5)*.5,y:y-.1,vy:-.7-Math.random()*.6,r:.05+Math.random()*.09,a:Math.random()*6,t:0}:{k:'star',x,y,vx:(Math.random()-.5)*2.4,vy:-.8-Math.random()*1.5,r:.04+Math.random()*.05,c:k==='gold'?i%2?'#ffd23f':'#fff3a8':['#ffd23f','#ff8cc6','#8fe3ff','#5ef0bf'][i%4],t:.3})
  }
+ // اللي يطير من السلايم باللمس: حبات، ثلج، رغوة، لمعة، أو قطرات من لونه.
+ function bits(x,y,n){
+  const k=made?.t,r=Math.random,ink=hue?api.spin(made.c,hue):made.c;if(api.reduce||fx.length>70||k==='butter'||k==='clear')return;
+  for(let i=0;i<n;i++){const o={x:x+(r()-.5)*.25,y,vx:(r()-.5)*2.6,t:.2};
+   fx.push(k==='crunchy'?{...o,k:'bead',vy:-1.2-r()*1.3,r:.045+r()*.03,c:MIXED[Math.floor(r()*5)],a:i,fl:.62}:k==='fluffy'||k==='cloud'?{...o,k:'air',vx:o.vx*.35,vy:-.25-r()*.4,r:.05+r()*.06,c:lerp(ink,'#ffffff',.55)}:k==='snow'?{...o,k:'star',sh:'flake',vy:-.7-r(),r:.035+r()*.03,c:'#ffffff'}
+    :['glitter','pearl','glow'].includes(k)?{...o,k:'star',sh:'spark',vy:-.8-r()*1.2,r:.03+r()*.04,c:k==='glow'?lerp(ink,'#ffffff',.4):['#ffffff','#fff3a8','#ffd0ef','#c9f4ff'][i%4]}:{...o,k:'drop',vy:-1-r()*1.1,r:.022+r()*.03,c:ink,fl:.6})}
+ }
+ // فقاعة تحت الإصبع تنفقع. إذا فقع الكل يحتفل.
+ function pops(x,y){
+  const B=body2,q=B?.bubs.find(q=>tm-q.at>.7&&Math.hypot(q.x-x,q.y-y)<q.r+.09);if(!q)return false;
+  q.at=tm+2.6;feel.sing(made.t,'pop');fx.push({k:'ring',x:q.x,y:q.y,r:q.r,t:0});if(B.bubs.every(q=>q.at>tm)){api.sound('bell');for(let i=0;i<14;i++)fx.push({k:'star',x:0,y:-.3,vx:(Math.random()-.5)*3.4,vy:-1.4-Math.random()*1.4,r:.05,c:['#ffd23f','#ff8cc6','#8fe3ff','#5ef0bf'][i%4],t:0})}return true
+ }
+ const playLine=()=>made?.t==='stretchy'?'f-two':made&&popsOf(made)?'f-pop':'f-feel',playSay=()=>say(playLine());
  function stageEvents(cv){
-  cv.addEventListener('pointerdown',e=>{idle=0;try{cv.setPointerCapture(e.pointerId)}catch{}const p=pt(e);if(ph==='stir'){touch=p;$('.fStir')?.remove();stirBy(.03)}else if((ph==='done'||ph==='dress')&&body2){hand(null);const x=(p.x-geo.X)/geo.Z,y=(p.y-geo.Y)/geo.Z;if(Math.hypot(x,y)>1.7)return;api.sound('squish');poke(body2,x,y,3.2);sparkle(x,y,8);body2.grab.set(e.pointerId,{sx:x,sy:y,x,y,w:body2.p.map((_,i)=>{const [a,b]=rest(i);return Math.exp(-((a-x)**2+(b-y)**2)/.42)})})}});
-  cv.addEventListener('pointermove',e=>{const p=pt(e);if(ph==='stir'&&touch){stirBy(Math.min(.05,Math.hypot(p.x-touch.x,p.y-touch.y)/(geo.Z*17)));touch=p;idle=0}else{const g=body2?.grab.get(e.pointerId);if(g){const x=(p.x-geo.X)/geo.Z,y=(p.y-geo.Y)/geo.Z;if(Math.hypot(x-(g.lx??g.sx),y-(g.ly??g.sy))>.12){g.lx=x;g.ly=y;sparkle(x,y,2)}g.x=x;g.y=y;idle=0}}});
-  const up=e=>{if(ph==='stir')touch=null;const g=body2?.grab.get(e.pointerId);if(g){body2.grab.delete(e.pointerId);if(Math.hypot(g.x-g.sx,g.y-g.sy)>.35)api.sound('boing')}};
+  cv.addEventListener('pointerdown',e=>{idle=0;try{cv.setPointerCapture(e.pointerId)}catch{}const p=pt(e);if(ph==='stir'){touch=p;$('.fStir')?.remove();stirBy(.03)}else if((ph==='done'||ph==='dress')&&body2){hand(null);const x=(p.x-geo.X)/geo.Z,y=(p.y-geo.Y)/geo.Z;if(Math.hypot(x,y)>1.7)return;body2.used=1;pops(x,y)||feel.sing(made.t,'poke');poke(body2,x,y,3.2);sparkle(x,y,8);bits(x,y,6);body2.grab.set(e.pointerId,{sx:x,sy:y,x,y,w:body2.p.map((_,i)=>{const [a,b]=rest(i);return Math.exp(-((a-x)**2+(b-y)**2)/.42)})})}});
+  cv.addEventListener('pointermove',e=>{const p=pt(e);if(ph==='stir'&&touch){stirBy(Math.min(.05,Math.hypot(p.x-touch.x,p.y-touch.y)/(geo.Z*17)));touch=p;idle=0}else{const g=body2?.grab.get(e.pointerId);if(g){const x=(p.x-geo.X)/geo.Z,y=(p.y-geo.Y)/geo.Z;if(Math.hypot(x-(g.lx??g.sx),y-(g.ly??g.sy))>.12){g.lx=x;g.ly=y;sparkle(x,y,2);pops(x,y)||feel.sing(made.t,'drag',Math.hypot(x-g.sx,y-g.sy)/body2.feel[2]);if(Math.random()<.5)bits(x,y,1)}g.x=x;g.y=y;idle=0}}});
+  const up=e=>{if(ph==='stir')touch=null;const g=body2?.grab.get(e.pointerId);if(g){body2.grab.delete(e.pointerId);if(made&&Math.hypot(g.x-g.sx,g.y-g.sy)>.35)feel.sing(made.t,'snap')}};
   for(const k of ['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(k,up)
  }
 
@@ -406,7 +430,7 @@ export function openFactory(root,api,start='mix'){
   if(d.room){if(d.room==='mix'&&room==='mix')return;placing=null;dest='';return show(d.room)}
   if(room==='street'&&street?.click(d))return;if('car'in d){api.sound('plop');return api.car()}if('street'in d){api.sound('plop');return show('street')}
   if(room==='big'&&bigRoom?.click(d)||room==='mine'&&mineRoom?.click(d))return;
-  if('say'in d)return say({glue:'f-glue',add:'f-add',color:'f-color',bits:'f-bits',act:'f-act',stir:'f-stir',dress:'f-dress',done:'f-play'}[ph]||'f-stir',true);
+  if('say'in d)return say({glue:'f-glue',add:'f-add',color:'f-color',bits:'f-bits',act:'f-act',stir:'f-stir',dress:'f-dress',done:playLine()}[ph]||'f-stir',true);
   if('wipe'in d){if(ph==='wait')return;api.sound('mix');return reset()}
   if(d.guest){if(ph==='done')return guests()[+d.guest]?.vip?0:sell(+d.guest);sel=+d.guest;line();return tray()}
   if(d.aisle){aisle=d.aisle;return room==='shop'?shop():show('shop')}
@@ -425,12 +449,12 @@ export function openFactory(root,api,start='mix'){
   if(d.up){const i=+d.up,m=f().m[i];return ask((c,w,h)=>machArt(c,w,h,{...m,l:m.l+1},0),UPS[m.l],()=>{const n=collect(f(),m,Date.now());if(n)api.earn(n);m.l++;m.at=Date.now();machines()})}
   if(d.swap)return pick(+d.swap);if(d.lot)return lot(+d.lot);
   if(d.photo)return shopRoom().photo(f().v.pics[+d.photo]);
-  if(d.mine||d.huge){made=d.huge?huge()[+d.huge]:mine()[+d.mine];old=true;R={u:'white',x:'',d:'',g:[],k:'',house:false};hue=0;ph='done';pop=0;body2=null;return show('mix')}
+  if(d.mine||d.huge){made=d.huge?huge()[+d.huge]:mine()[+d.mine];old=true;R={u:'white',x:'',d:'',g:[],k:'',house:false};hue=0;ph='done';pop=0;body2=null;show('mix');return playSay()}
   if(d.try||d.secret){R=null;show('mix');const [g,a]=recipe(d.try||d.secret);if(!own('g',g)||a&&!own('a',a)){aisle=own('g',g)?'a':'g';return show('shop')}const t=$(`[data-pick="g:${g}"]`);if(t)hand(t)}
  });
  const beat=setInterval(()=>{if(dead||document.hidden)return;if(room==='mix'){if(!busy&&!['done','dress'].includes(ph)&&crowd()){line();api.saveHere();if(ph==='color'&&!$('.fAsk'))hintColor()}}else if(room==='mach'&&!$('.fAsk')&&!placing){const now=Date.now(),s=f().m.map(m=>stock(f(),m,now)).join();if(s!==tally){tally=s;machines()}}else if(room==='mine')mineRoom?.tick();badge()},1000);
  f().k|=KINDS.reduce((a,k,i)=>a|(api.slimes().some(s=>s.t===k.id)?1<<i:0),0);
  show(start);raf=requestAnimationFrame(frame);
  return{close(){dead=true;bigRoom?.close();mineRoom?.close();street?.close();cancelAnimationFrame(raf);clearInterval(beat);timers.forEach(clearTimeout);el.remove()},
-  test:{get big(){return bigRoom?.test},get mine(){return mineRoom?.test},get street(){return street?.test},get ph(){return ph},get R(){return R},get made(){return made},get room(){return room},get spun(){return spun},guests,body:()=>body2,stir:stirBy,get geo(){return geo}}}
+  test:{get big(){return bigRoom?.test},get mine(){return mineRoom?.test},get street(){return street?.test},get ph(){return ph},get R(){return R},get made(){return made},get room(){return room},get spun(){return spun},guests,body:()=>body2,feel,stir:stirBy,get geo(){return geo}}}
 }
