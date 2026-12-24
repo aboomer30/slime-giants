@@ -43,8 +43,8 @@ const folds=p=>p.evaluate(()=>document.querySelectorAll('.meFold').forEach(d=>d.
   await b.click('[data-club=list]');await b.click('[data-club=accept]');await b.waitForSelector('[data-club=visit]');
   await a.click('[data-club=list]');await a.click('[data-club=visit]');await a.waitForSelector('#friendHouse');await a.click('#gov [data-close]');
   await a.click('[data-club=gift]');await a.click('[data-club=send2]');await a.waitForSelector('#gov',{state:'hidden'});await shot(a,'friends');
-  await b.click('#worldBack');await b.click('#hub .mechip');await folds(b);await b.click('[data-inbox]');await b.click('#giftList button');
-  await b.waitForFunction(()=>__sg.S.sl.some(s=>s.n==='سلايم غيمة الفجر'));await b.click('#gov [data-close]');await b.click('#meBody [data-go=hub]');
+  await b.click('#worldBack');await b.click('#hub .mechip');await folds(b);await b.click('[data-inbox]');await b.waitForSelector('.giftFrom:has-text("من ربعك")');await b.click('#giftTake',{force:true});
+  await b.waitForFunction(()=>__sg.S.sl.some(s=>s.n==='سلايم غيمة الفجر'));await b.waitForFunction(()=>/استلمت هديتك/.test(document.querySelector('#gov .card').textContent));await b.click('#gov [data-close]');await b.click('#meBody [data-go=hub]');
   console.log('Cloud enrollment, mutual friends, home and receiving gift OK');
   const splash=process.argv.includes('--splash'),screen=splash?'.paintHand':'.ludoPlay';
   await a.click('[data-club=party]');await a.click(splash?'[data-club=pick8]':'[data-club=pick7]');await a.waitForSelector(splash?'.paintFan':'.ludoModes');await a.waitForSelector('#gtoast:has-text("دعوة داخل")');

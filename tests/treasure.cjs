@@ -51,9 +51,9 @@ const HOUR=36e5,at=s=>Date.parse(s+'+03:00');
  async family(){
   const p=await open(at('2026-12-22T10:00:00'));await p.click('[data-isle=quick]:visible');await close(p);await set(p,{coins:0,gems:0});
   await p.click('#hub [data-go=closet]:visible');await p.click('#lookTabs [data-lookt=new]');await p.click('[data-clt=out]');await p.locator('[data-wish]:visible').first().click();let s=await S(p);const wish=s.tr.wish;assert(wish);
-  await p.evaluate(()=>__sg.show('hub'));await p.click(tr('open-eggs'));await p.click(tr('tab-pay'));s=await S(p);
+  await p.evaluate(()=>__sg.show('hub'));await p.click('#askLine');await p.waitForSelector('#gov.on .card[data-ask=save]');s=await S(p);
   // A local account cannot reach the founder, and nothing on this device adds coins
-  assert.equal(await p.locator('[data-tr^=ask],[data-tr=parent],[data-tr=take]').count(),0);assert(wish&&(await p.locator('.askBox').textContent()).includes('مؤسس اللعبة'));
+  assert.equal(await p.locator('[data-tr^=ask],[data-tr=tab-pay]').count(),0);assert(wish&&await p.locator('#gov #linkCloud').count());await close(p);
   // An allowance saved by the earlier version no longer pays
   await p.evaluate(()=>{__sg.S.tr.pa={c:100,g:2,f:1,w:0};__sg.S.tr.pinNew=5});await p.clock.fastForward(8*24*HOUR);await p.evaluate(()=>__sg.show('hub'));s=await S(p);
   assert.equal(s.coins,0);assert.equal(s.gems,0);assert(!('pa' in s.tr)&&!('pinNew' in s.tr));assert.equal(await p.isVisible('#ownerAsks'),false);

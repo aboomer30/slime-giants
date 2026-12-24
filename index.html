@@ -244,7 +244,7 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
 #scanPhoto[hidden]{display:none!important}#scanNote small{display:block;opacity:.7;direction:ltr;text-align:right}
 #scanPhoto{position:relative;display:grid;place-items:center;min-height:48px;border-radius:16px}#scanPhoto input{position:absolute;inset:0;width:100%;height:100%;opacity:0}
 #showPair{width:100%}#showPair:disabled{opacity:.5}
-#parentForm,#parentProfiles,#giftList,#giftHits{display:grid;gap:10px}
+#parentForm,#parentProfiles,#giftHits{display:grid;gap:10px}
 #parentForm[hidden]{display:none}#stars{display:flex;justify-content:center}#stars button{font-size:34px;width:18%;height:48px}
 #mailMsg{color:#95ffda}#portalPanel:empty{display:none}.sky .row{justify-content:center}
 #easyList{max-height:38dvh;overflow:auto}#easyList .accc{min-height:100px}
@@ -508,7 +508,7 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
 .fallStar{border-radius:17px;padding:10px;font-weight:800;font-size:17px;color:#3b2100;background:linear-gradient(95deg,#ffe98c,#ffc24f,#ffe98c);background-size:200%;box-shadow:0 3px #a5691f}
 @media(prefers-reduced-motion:no-preference){.fallStar{animation:trShine 2.4s linear infinite}@keyframes trShine{to{background-position:200%}}}
 .trNews{background:#ffe08a22;border:1px solid #ffdf6b66;color:#ffeeb8;border-radius:14px;padding:8px 11px;line-height:1.5}
-.trTabs i{display:block;font-style:normal;font-size:25px;line-height:1.2}.trTabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;position:sticky;top:66px;z-index:4;background:#231342e8;padding:6px;border-radius:19px;margin:-4px 0 0}
+.trTabs i{display:block;font-style:normal;font-size:25px;line-height:1.2}.trTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;position:sticky;top:66px;z-index:4;background:#231342e8;padding:6px;border-radius:19px;margin:-4px 0 0}
 #worldBody .trTabs button{padding:9px 0;border-radius:14px;font-weight:800;font-size:clamp(13px,3.6vw,16px);background:#3a2362;color:#e7dbff;white-space:nowrap}
 #worldBody .trTabs [aria-selected=true]{background:var(--sun);color:#33174e}
 .stamps{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
@@ -536,12 +536,19 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
 .offer{display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px;background:#412564;border-radius:20px;padding:10px 8px;border:2px solid transparent}.offer canvas{width:100%;height:118px}.offer .big{margin-top:auto;min-height:46px;width:100%;font-size:18px}.offer s{opacity:.65}.offer.pack{grid-column:1/-1}
 .egg{display:inline-block;width:17px;height:22px;border-radius:50%/62% 62% 40% 40%;background:radial-gradient(circle at 34% 30%,#fff 0 12%,transparent 14%),#63e6b2;box-shadow:inset -3px -3px #0003;vertical-align:middle}.egg.e1{background:radial-gradient(circle at 34% 30%,#fff 0 12%,transparent 14%),#62b8ff}.egg.e2{background:radial-gradient(circle at 34% 30%,#fff 0 12%,transparent 14%),#ffce4a}
 .soon{text-align:center}.soon canvas{width:120px;height:116px;margin:auto}.shade{filter:brightness(.08)}
-.payCard{text-align:center;color:#fff;background:linear-gradient(125deg,#ff6fa8,#8d5bff 55%,#36c9e8)!important;border-radius:22px;padding:15px;display:grid;gap:7px;box-shadow:inset 0 1px #ffffff77,0 5px #1a0b30}
-.payCard small{color:#fff!important}.payCard>b{font-size:23px}.payCard div{display:flex;justify-content:center;gap:20px;font-size:21px;font-weight:800}.payBig{font-size:38px!important}.payCard canvas{width:100%;height:140px}
-@media(prefers-reduced-motion:no-preference){.payCard.drop{animation:payDrop .6s cubic-bezier(.2,1.5,.5,1)}@keyframes payDrop{from{transform:translateY(-90px) rotate(-9deg);opacity:0}}}
-.packs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.packs button{min-height:50px;border-radius:14px;background:#27143f;border:2px solid #6d549b;font-weight:800;color:#ffe9b0}.packs .wide{grid-column:1/-1}
-.payChips{display:flex;flex-wrap:wrap;gap:6px}.payChips button{border-radius:20px;padding:7px 13px;background:#27143f;border:2px solid #6d549b;font-size:15px}:is(.payChips,.packs) [aria-pressed=true]{background:#5ef0bf;color:#1f0a36;border-color:#fff}
-.wish{text-align:center}.wish canvas{width:100%;height:130px}.hatch{width:100%;height:210px;border-radius:20px;background:radial-gradient(circle,var(--g),#24123d 72%)}
+#askLine{display:flex;align-items:center;justify-content:center;gap:9px;min-height:54px;padding:6px 14px;border-radius:20px;background:linear-gradient(100deg,#ff4f93,#ff8a4c);color:#fff;font-weight:900;font-size:20px;text-shadow:0 1px 2px #0006;box-shadow:0 5px 0 #0004,inset 0 2px 0 #fff8}#askLine[hidden]{display:none}#askLine i{font-style:normal;font-size:28px;line-height:1}#askLine:is([data-k=wait],[data-k=done]){background:#3c2466;color:#e9dcff;box-shadow:0 4px 0 #0004,inset 0 1px 0 #fff3}#askLine[data-k=gift]{background:linear-gradient(100deg,#ffd23f,#ffb03a);color:#3a1600;text-shadow:none}
+#gov .card[data-ask]{text-align:center}.loot{width:100%;height:auto;display:block}.askGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.askGrid button{padding:4px 6px 7px;border-radius:20px;background:var(--c);color:#2c164c;font-size:24px;font-weight:900;line-height:1.15;box-shadow:0 5px 0 #0005,inset 0 2px 0 #fff}.askGrid button:active{transform:translateY(3px)}.askGrid b{display:block}
+.askWish{display:grid;grid-template-columns:104px 1fr;gap:10px;align-items:center;text-align:start;padding:8px 12px;border-radius:20px;background:#ff9ecb;color:#3a0f33;font-weight:800;box-shadow:0 5px 0 #0005,inset 0 2px 0 #fff8}.askWish canvas{width:104px;height:104px}.askWish span{display:grid;gap:5px;min-width:0}.askWish b{font-size:18px}.askWish small{font-size:16px;color:inherit}.askWish progress{width:100%}
+.askBig{position:relative;width:min(210px,56vw);margin:0 auto}.askBig i{position:absolute;inset-inline-end:-6px;top:0;font-style:normal;font-size:46px}.askSum{font-size:24px;color:#ffe26a}.askOld summary{color:#cdbbe8;cursor:pointer;padding:6px}
+.giftIn{position:relative;overflow:hidden;text-align:center;align-items:center;background:radial-gradient(circle at 50% 45%,#8a4be0,#3a1d6b 72%)!important;border:4px solid #ffd23f;box-shadow:0 0 0 6px #ffffff22,0 14px 40px #000a}.giftIn>*{position:relative}.giftIn>:is(.big,.ghost){width:100%}
+.giftRays{position:absolute!important;left:50%;top:46%;width:900px;height:900px;margin:-450px;border-radius:50%;background:repeating-conic-gradient(#ffe26a2e 0 10deg,transparent 10deg 30deg);-webkit-mask:radial-gradient(circle,#000 12%,transparent 52%);mask:radial-gradient(circle,#000 12%,transparent 52%)}
+.giftRibbon{display:inline-block;white-space:nowrap;padding:9px clamp(22px,7vw,34px);font-size:clamp(20px,6.5vw,31px);font-weight:900;line-height:1.3;color:#fff;background:linear-gradient(#ff6fa8,#e0357f);clip-path:polygon(0 0,100% 0,calc(100% - 16px) 50%,100% 100%,0 100%,16px 50%);text-shadow:0 2px 0 #8e1450}
+.giftIn .giftTap{position:relative;width:min(220px,54vw)}.giftHand{position:absolute;inset-inline-end:-4px;bottom:-14px;font-size:52px;line-height:1;pointer-events:none}.giftHand[hidden]{display:none}.giftFrom{font-size:19px;font-weight:800;color:#ffe9b0;margin:8px 0 0}.giftIn .giftGot{flex-wrap:nowrap;gap:9px;margin:6px 0;width:100%}.giftIn .giftGot span{min-width:0;flex:0 1 164px;padding:10px 8px}.giftIn .giftGot .loot{max-width:128px}.giftIn .giftGot b{font-size:clamp(23px,7vw,30px)}
+.giftRain{position:absolute!important;inset:0;overflow:hidden;pointer-events:none;z-index:1}.giftRain i{position:absolute;top:-16px;width:9px;height:15px;border-radius:3px;animation:giftFall 2.3s linear 2 both}
+@media(prefers-reduced-motion:no-preference){.giftRays{animation:giftTurn 26s linear infinite}.giftIn{animation:giftPop .5s cubic-bezier(.2,1.5,.5,1)}.giftHand{animation:giftPoint .8s ease-in-out infinite alternate}#askLine[data-k=gift]{animation:giftPulse 1s ease-in-out infinite alternate}.askBig.wait i{animation:giftShake 2.4s infinite}}
+@keyframes giftTurn{to{transform:rotate(1turn)}}@keyframes giftPop{from{transform:translateY(-60px) scale(.7);opacity:0}}@keyframes giftPoint{to{transform:translate(-8px,-12px)}}@keyframes giftPulse{to{transform:scale(1.03)}}@keyframes giftFall{to{transform:translateY(760px) rotate(560deg)}}
+@media(max-height:500px) and (orientation:landscape){#gov .card[data-ask],#gov .giftIn{max-width:min(680px,100%);padding:12px 16px;gap:7px}.askGrid{grid-template-columns:repeat(6,minmax(0,1fr))}.askBig{width:118px}.giftIn .giftTap{width:128px}.giftIn .giftGot{margin:4px 0}.giftIn .giftGot .loot{max-width:92px}.giftHand{font-size:38px}}
+.hatch{width:100%;height:210px;border-radius:20px;background:radial-gradient(circle,var(--g),#24123d 72%)}
 .arcList{display:grid;gap:3px;text-align:center}.arcList>b i{font-style:normal;font-size:13px;background:#e0357f;border-radius:12px;padding:2px 9px;margin-inline-start:5px}
 .arcList>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px 7px;margin:5px 0 10px}
 #pgPanel .arcList button{position:relative;display:grid;align-content:center;gap:1px;min-height:96px;padding:8px 3px;border-radius:19px;color:#241039;background:linear-gradient(140deg,#c9b6ff,#8ed8ff);box-shadow:0 4px #22113d,inset 0 1px #ffffff85;line-height:1.25}
@@ -952,6 +959,7 @@ button[data-phone-guide]{display:block;margin:0 auto;color:#aaeedf;font-size:15p
   <button data-tr="open-eggs" data-voice="f-go" style="--c:#8ff0c0"><canvas data-tile="gifts"></canvas>هداياي<i id="giftDot" hidden></i></button>
   <button data-club="open" data-voice="pals" style="--c:#ffb98a"><canvas data-tile="pals"></canvas>ربعي<i id="friendAlert" hidden></i></button>
  </nav>
+ <button id="askLine" data-tr="open-pay" hidden></button>
 </section>
   <div class="hero">
     <section id="trailZone" aria-label="خريطة المراحل">
@@ -1263,7 +1271,7 @@ async function cloud(){
 let gtT=0;
 let toastAt=0;
 function flash(m){toastAt=Date.now();const t=$('#gtoast');t.textContent=m;t.classList.add('show');clearTimeout(gtT);gtT=setTimeout(()=>t.classList.remove('show'),2600)}
-function coinsUI(){if(!S)return;for(const [k,n] of [['coins','ذهب'],['gems','جوهرة']])document.querySelectorAll(`[data-${k}]`).forEach(e=>{e.textContent=S[k];if(e.dataset.tr)e.setAttribute('aria-label',`${S[k]} ${n}، اضغط للشحن`)})}
+function coinsUI(){if(!S)return;for(const [k,n] of [['coins','ذهب'],['gems','جوهرة']])document.querySelectorAll(`[data-${k}]`).forEach(e=>{e.textContent=S[k];if(e.dataset.tr)e.setAttribute('aria-label',`${S[k]} ${n}، اضغط تطلب هدية`)})}
 // مكان واحد لكل شي: المختبر والمتجر القديم ومحلّي ومجموعتي صاروا «مصنع السلايم».
 const backIcon=$('#lookBack').innerHTML;
 const MOVED={craft:'mix',guide:'mix',shop:'mix',myshop:'mix',coll:'book'};let facRoom='mix';
@@ -3621,12 +3629,12 @@ async function cloudAction(b){
  const id=AID;
  switch(b.id){
  // الاسم موجود؟ ضغطة وحدة وينحفظ. ينسأل عن اسمه بس اللي دخل بدون اسم.
- case 'linkCloud':if(S.name&&S.name!==guestName){startCloud();return renderMe()}
+ case 'linkCloud':askWant=!!b.closest('#gov');if(S.name&&S.name!==guestName){startCloud();return askWant?askOpen():renderMe()}
   return govShow(`<h2>شنو اسمك؟</h2><input class="inp" id="regName" maxlength="14" placeholder="✏️ اكتب الاسم هني" aria-label="اسمك باللعبة" autocomplete="off"><button id="createCloud" class="big">☁️ احفظ</button><button class="ghost" data-close>رجوع</button>`);
  case 'createCloud':{
   const n=$('#regName').value.trim().slice(0,14);if(!n)return flash('✏️ اكتب اسمك أول');
   if(n!==S.name){accOf(AID).name=S.name=n;saveAcc();save()}
-  $('#gov').classList.remove('on');startCloud();return renderMe()
+  $('#gov').classList.remove('on');startCloud();return askWant?askOpen():renderMe()
  }
  case 'manageCloud':return manageCloud();
  case 'showKey':$('#recovery').value=secretOf(id).match(/.{4}/g).join('-').toUpperCase();$('#recovery').hidden=$('#copyKey').hidden=false;b.hidden=true;return;
@@ -3736,7 +3744,9 @@ function refreshPanel(id){
   const next=gifts.querySelector('#eventCode');if(next&&value)next.value=value;if(focused)next?.focus({preventScroll:true})
  }
  if(id===AID&&cur==='hub')treasureLine();
- if(id===AID&&cur==='world'&&islandPage==='treasure'&&trTab==='pay')worldRender()
+ if(id!==AID)return;
+ const step=$('#gov.on .card')?.dataset.ask;if(step&&step!=='gift'&&step!==askKey())return askOpen();
+ giftCheck()
 }
 async function loadPanel(id,force=false){
  const code=secretOf(id),st=loadSave(id);
@@ -3772,28 +3782,20 @@ function receiptRoute(){
  else if(location.hash==='#login'){history.replaceState(null,'',location.pathname);accMode='have';show('acc')}
  else if(location.hash==='#email'){history.replaceState(null,'',location.pathname);parentDialog(false)}
 }
-function takeGift(id,g){
- if(!g)return;
- if(AID!==id||S.delivered?.includes(g.id)||!secretOf(id)||syncLabel(id)!==syncedText)return flash('ثواني يخلص الحفظ وجرّب مرة ثانية');
- const st=JSON.parse(JSON.stringify(S)),ask=panels.get(id)?.ask,paid=ask?.id===g.id&&{d:Date.now(),f:3,w:ask.why,c:g.coins,g:g.gems};
+// Adds one gift to the save and returns what was inside. null: the last save has not reached the cloud yet.
+function grantGift(id,g){
+ if(AID!==id||S.delivered?.includes(g.id)||!secretOf(id)||syncLabel(id)!==syncedText)return null;
+ const st=JSON.parse(JSON.stringify(S)),ask=panels.get(id)?.ask;
  st.delivered=[...(Array.isArray(st.delivered)?st.delivered:[]),g.id];
- const parts=addGiftContents(st,g);if(paid&&st.tr)st.tr.pu=[paid,...(Array.isArray(st.tr.pu)?st.tr.pu:[])].slice(0,20);
- try{persistReward(st)}catch{return flash('تعذّر الحفظ، حدّث الصفحة وجرّب مرة ثانية')}
+ const parts=addGiftContents(st,g);if(ask?.id===g.id&&st.tr)st.tr.pu=[{d:Date.now(),c:g.coins,g:g.gems},...(Array.isArray(st.tr.pu)?st.tr.pu:[])].slice(0,20);
+ persistReward(st);
  if(cur==='hub')treasureLine();if(cur==='world')worldRender();
- if(paid)return topupShow(paid);
- sound('win');govShow('<h2>وصلت هديتك!</h2><p>'+esc(parts.join(' · '))+'</p><button class="big" data-close>حلو!</button>')
+ return parts
 }
 async function gameInbox(){
  const id=AID,from=cur;await loadPanel(id,true);if(AID!==id||cur!==from)return;
- const inbox=panels.get(id)?.gifts;
- const list=inbox?.filter(g=>!S.delivered?.includes(g.id))||[];
- govShow(`<h2>صندوق الهدايا</h2><p>${list.length?'هداياك الخاصة · '+esc(S.name):inbox?'ما عندك هدايا جديدة.':'تأكد من الإنترنت وجرّب مرة ثانية.'}</p><div id="giftList"></div><button class="ghost" data-close>تم</button>`);
- const titles={wavelet:'لبس بحّار اللؤلؤ',flower:'تاج ورد',jelly:'سلايم غيمة الفجر',shoes:'حذاء القطوة',drill:'الحفارة',royal:'طقم الأميرة',galaxy:'طقم المجرة',moves:'كل الحركات'};
- for(const g of list){
-  const b=document.createElement('button');b.className='big';b.textContent='استلم · '+[g.coins&&g.coins+' ذهب',g.gems&&g.gems+' جواهر',...g.extras.split(',').map(k=>titles[k])].filter(Boolean).join(' · ');
-  b.onclick=()=>takeGift(id,g);
-  $('#giftList').append(b)
- }
+ if(newGifts().length)return giftShow();
+ govShow(`<h2>صندوق الهدايا</h2><p>${panels.has(id)?'ما عندك هدايا جديدة. أول ما توصلك هدية تطلع لك بروحها.':'تأكد من الإنترنت وجرّب مرة ثانية.'}</p><button class="ghost" data-close>تم</button>`)
 }
 function ratingDialog(){
  const id=AID,m=panels.get(id);let stars=m?.stars||0;
@@ -4558,6 +4560,7 @@ function surpriseGive(){
  govShow(`<h2>طلع لك!</h2>${gifts}<button class="big" data-close>حلو!</button><p class="mut">🎁 باجر مفاجأة ثانية</p>`)
 }
 function treasureLine(){
+ askLine();
  {const g=$('#dayGift'),on=!!S&&!!AID&&(S.done>0||S.tot>0)&&surpriseOn();g.hidden=!on;if(on&&!g.firstChild)g.innerHTML=giftArt}
  const dot=$('#giftDot');if(!dot||!S||!AID)return;const n=readyGifts().length;dot.textContent=n;dot.hidden=!n;$('#facDot').hidden=!TR.orders(trData(),S.done)
 }
@@ -4565,7 +4568,7 @@ function hubTreasure(){
  const T=trData();treasureLine();ownerAsks();if(settling)return;
  if(panels.get(AID)?.ask?.state===0)loadPanel(AID);
  if(T.late.length&&!$('#gov').classList.contains('on')){const got=T.late.splice(0).flatMap(give);save();coinsUI();govShow(`<h2>موسم جديد بدا!</h2><p>جوائزك اللي ما استلمتها من الموسم اللي راح انحفظت لك:</p><p class="trNews">${got.join('<br>')}</p><button class="big" data-close>حلو!</button>`)}
- if($('#gov').classList.contains('on'))return;
+ if($('#gov').classList.contains('on')||newGifts().length)return;
  if(petNews)return growShow();
  const fresh=heroCheck();if(fresh.length){save();sound('win');wearDialog(fresh[0],'شخصية جديدة! 🌟',fresh.map(k=>itemOf(k).n).join('<br>'));playName('new-hero')}
 }
@@ -4573,9 +4576,9 @@ function hubTreasure(){
 const picOf=k=>(k[0]==='e'?'emo:':'wear:')+k;
 function treasurePage(host){
  const T=trData(),now=Date.now();
- const tabs=[['eggs','🥚','البيض'],['road','🏆','الدرب'],['jobs','✅','المهام'],['trader','🛍️','التاجر'],['pay','💳','الشحن']],ready=readyGifts(),fest=festivalsSG[seasonIndex()];
+ const tabs=[['eggs','🥚','البيض'],['road','🏆','الدرب'],['jobs','✅','المهام'],['trader','🛍️','التاجر']],ready=readyGifts(),fest=festivalsSG[seasonIndex()];
  if(!worldData().day.season)ready.push(['data-isle="season"',fest[0],'المهرجان']);
- host.innerHTML=(trTab==='pay'?'':`<nav class="picks ready" aria-label="جاهز الحين">${ready.map(([act,icon,n])=>`<button ${act}><i>${icon}</i>${n}</button>`).join('')||'<p>✓ أخذت كل هدايا اليوم</p>'}</nav>`)+`<div class="trTabs" role="tablist">${tabs.map(([k,i,n])=>`<button role="tab" aria-selected="${k===trTab}" data-tr="tab-${k}"><i>${i}</i>${n}</button>`).join('')}</div>`+({eggs:eggsTab,road:roadTab,jobs:jobsTab,trader:traderTab,pay:payTab}[trTab]||eggsTab)(T,now);
+ host.innerHTML=`<nav class="picks ready" aria-label="جاهز الحين">${ready.map(([act,icon,n])=>`<button ${act}><i>${icon}</i>${n}</button>`).join('')||'<p>✓ أخذت كل هدايا اليوم</p>'}</nav><div class="trTabs" role="tablist">${tabs.map(([k,i,n])=>`<button role="tab" aria-selected="${k===trTab}" data-tr="tab-${k}"><i>${i}</i>${n}</button>`).join('')}</div>`+({eggs:eggsTab,road:roadTab,jobs:jobsTab,trader:traderTab}[trTab]||eggsTab)(T,now);
  picLoop(host)
 }
 function jobsTab(){
@@ -4646,62 +4649,117 @@ function traderTab(T,now){
  ${soon.rare?`<section class="soon"><h3>النادر الجاي بعد ${until(TR.slotEnd(now))}</h3><canvas class="shade" data-pic="${picOf(soon.rare)}"></canvas><small>${RARE[itemOf(soon.rare).r]} · تعرف شنو هو؟</small></section>`:''}`
 }
 
-/* شحن الرصيد: هدية داخل اللعبة من الأهل. ما فيه دفع ولا بطاقات حقيقية. */
-const payPacks=[[50,0],[100,0],[200,0],[0,2],[0,5],[0,10]],ASKMAX=[200,10],payWhy=['ترتيب الغرفة','شطارة بالدراسة','حفظ قرآن','مساعدة بالبيت','نوم بدري','مناسبة حلوة'],payFrom=['بابا','ماما','العائلة','مؤسس اللعبة'];
+/* طلب الهدية: صورة وزر إرسال. أول ما يوافق المؤسس تطلع الهدية للطفل بروحها. ما فيه دفع ولا بطاقات حقيقية. */
+const payPacks=[[50,0],[100,0],[200,0],[0,2],[0,5],[0,10]],ASKMAX=[200,10];
 const packName=([c,g])=>[c&&digits(c)+' ذهب',g&&(g===1?'جوهرة':g===2?'جوهرتين':digits(g)+(g>10?' جوهرة':' جواهر'))].filter(Boolean).join(' و');
+// كومة صغيرة أو وسط أو كبيرة عشان اللي ما يقرا يعرف الأكثر. الجواهر بعددها لين عشر.
+function lootArt(c,g){
+ const n=c?c<=50?3:c<=100?6:10:Math.min(g,10),rows=n<3?[n]:n<5?[2,1]:n<6?[3,2]:n<10?[3,2,1]:[4,3,2,1],big=rows[0]>3;let out='';
+ rows.forEach((k,r)=>{for(let i=0;i<k;i++)out+=`<g transform="translate(${60+(i-(k-1)/2)*(big?26:30)} ${84-r*(big?20:24)})${big?' scale(.9)':''}">${c?'<circle r="14" fill="#ffc62e"/><path d="M0-7L2-2 7-2 3 2 5 7 0 4-5 7-3 2-7-2-2-2Z" fill="#fff3b0" stroke="none"/>':'<path d="M-13-4L-7-13H7L13-4 0 13Z" fill="#6fe9ff"/><path d="M-13-4H13M-5-4L0 13 5-4 0-13Z" fill="#c9f8ff" stroke-width="2"/>'}</g>`});
+ return `<svg class="loot" viewBox="0 0 120 102" aria-hidden="true"><g stroke="${c?'#7a4300':'#12506e'}" stroke-width="3" stroke-linejoin="round">${out}</g></svg>`
+}
 // A wish may need a few requests: each one is capped, and the server checks the same cap.
 const wishAsk=w=>{const n=Math.min(w.cost-w.have,ASKMAX[+w.gem]);return n>0&&(w.gem?[0,n]:[n,0])};
 function wishInfo(){const k=S.tr?.wish;if(typeof k!=='string'||!/^[ohae]:[a-z]+$/.test(k)||!itemOf(k)||owns(k))return null;const it=itemOf(k),gem=!!it.gp,cost=it.gp||it.p;return cost?{k,it,gem,cost,have:gem?S.gems:S.coins}:null}
 function makeWish(k){
  trData();S.tr.wish=S.tr.wish===k?'':k;save();
  if(cur==='closet')renderCloset();else if(cur==='world')worldRender();
- flash(S.tr.wish?'حطيناها أمنيتك! تلقاها في هداياي · الشحن':'شلنا الأمنية')
+ flash(S.tr.wish?'حطيناها أمنيتك! تلقاها في «اطلب هدية»':'شلنا الأمنية')
 }
 // Nobody can add coins on this device: the player asks, and only the founder's dashboard can approve.
 const newGifts=()=>(panels.get(AID)?.gifts||[]).filter(g=>!S.delivered?.includes(g.id));
 const askDay=a=>TR.day(a.created*1000);
 const canAsk=()=>{const m=panels.get(AID);return !!(m&&secretOf(AID)&&(!m.ask||m.ask.state&&askDay(m.ask)<TR.day(Date.now())))};
-function askBox(){
- const m=panels.get(AID),a=m?.ask,box=body=>`<section class="askBox"><h3>👑 اطلب شحن</h3>${body}</section>`;
- if(!secretOf(AID))return box('<p>مؤسس اللعبة هو اللي يوافق على الشحن. عشان يوصله طلبك، احفظ حسابك من «حسابي» مع أهلك.</p><button class="ghost" data-go="me">افتح حسابي</button>');
- if(isBoss())return box('<p>أنت مؤسس اللعبة، والطلبات توصلك أنت.</p><button class="big" data-boss-asks>افتح طلبات الشحن</button>');
- if(!m)return box('<p>نتأكد من طلبك… إذا طوّلنا تأكد من الاتصال.</p><button class="ghost" data-tr="tab-pay">حدّث</button>');
- const what=a&&packName([a.coins,a.gems]);
- if(a?.state===1&&newGifts().some(g=>g.id===a.id))return box(`<p class="trNews">وافق لك مؤسس اللعبة!</p><button class="big" data-tr="take">استلم ${what}</button>`);
- if(a&&!a.state)return box(`<p class="trNews">⏳ طلبك وصل: ${what}</p><p>ننتظر موافقة مؤسس اللعبة. أول ما يوافق يطلع لك زر الاستلام بالرئيسية.</p><small>رقمك باللعبة: <b dir="ltr">${esc(m.player)}</b></small><button class="ghost" data-tr="tab-pay">شوف وصل الرد؟</button>`);
- if(!canAsk())return box(`<p>${a.state===1?`وافق لك اليوم على ${what} 🎉`:'مو هالمرة. لا تزعل، جمّع من البيض والدرب والنجوم.'}</p><small>تقدر تطلب مرة ثانية بعد ${until((TR.day(Date.now())+1)*864e5-3*TR.HOUR)}</small>`);
- return box(`<small>اختار كم تبي، والطلب يوصل لمؤسس اللعبة. طلب واحد باليوم.</small><div class="packs">${payPacks.map((p,i)=>`<button data-tr="ask-${i}"><b>${packName(p)}</b></button>`).join('')}</div>`)
+// Every top-up entry opens this one window. The key says which step is on screen, so a panel refresh redraws only when the answer changed.
+const askKey=()=>{const m=panels.get(AID),a=m?.ask;return newGifts().length?'gift':!m?'load':a&&!a.state?'wait':canAsk()?'pick':'done'};
+function askCard(key,html){govShow(html+'<button class="ghost" data-close>رجوع</button>');$('#gov .card').dataset.ask=key}
+let askWant=false;
+const askWaiting=what=>askCard('wait',`<h2>طلبك وصل ✓</h2><div class="askBig wait">${lootArt(...what)}<i>⏳</i></div><b class="askSum">${packName(what)}</b><p>إذا وافق مؤسس اللعبة، تطلع لك الهدية هني بروحها.</p>`);
+function askOpen(){
+ const id=AID,m=panels.get(id),a=m?.ask,key=askKey();askWant=false;
+ if(isBoss()&&key!=='gift')return openAsks();
+ if(!cloudSite||!secretOf(id))return askCard('save',`<h2>☁️ احفظ حسابك أول</h2><p>عشان يوصل طلبك، وتعرف الهدية طريقها لك.</p>${cloudSite?`<button class="big" id="linkCloud">احفظه على الإنترنت</button><small class="mut">${signText}</small>`:''}`);
+ if(key==='gift')return giftShow();
+ if(key==='load'){
+  askCard(key,'<h2>⏳ ثواني…</h2>');loadPanel(id,true);const h=$('#gov h2');
+  return setTimeout(()=>{if(h.isConnected)h.textContent='تأكد من الإنترنت وجرّب مرة ثانية'},9000)
+ }
+ const what=a&&[a.coins,a.gems];
+ if(key==='wait')return askWaiting(what);
+ if(key==='done')return askCard(key,`<h2>${a.state===1?'أخذت هدية اليوم 🎉':'مو هالمرة 💛'}</h2><p>تقدر تطلب هدية ثانية بعد ${until((TR.day(Date.now())+1)*864e5-3*TR.HOUR)}</p><button class="big" data-close data-tr="open-eggs">🎁 شوف هداياي</button>`);
+ const w=wishInfo(),T=trData(),rich=w&&w.have>=w.cost;
+ askCard(key,`<h2>شنو تبي هدية؟</h2>${w?`<button class="askWish" ${rich?'data-close data-look="new"':'data-tr="ask-wish"'}><canvas id="askWear"></canvas><span><b>♥ ${w.it.n}</b><progress max="${w.cost}" value="${Math.min(w.have,w.cost)}"></progress><small>${rich?'رصيدك يكفي! روح اشترها':'أبي '+packName(wishAsk(w))}</small></span></button>`:''}
+ <div class="askGrid">${payPacks.map((p,i)=>`<button data-tr="ask-${i}" aria-label="${packName(p)}" style="--c:${p[0]?'#ffe9a8':'#c6f3ff'}">${lootArt(...p)}<b>${digits(p[0]||p[1])}</b></button>`).join('')}</div>
+ ${T.pu.length?`<details class="askOld"><summary>هداياي قبل</summary>${T.pu.slice(0,6).map(p=>`<p class="lineup"><b>${p.k&&itemOf(String(p.k))?itemOf(p.k).n:packName([num(p.c),num(p.g)])}</b><small>${fmtD(p.d)}</small></p>`).join('')}</details>`:''}`);
+ if(w)avatar($('#askWear'),myCol(),w.k[0]==='e'?sanLook(S.look):lookWith(w.k));
+ playName('gift-ask')
 }
-function payTab(T){
- const w=wishInfo();
- return `<section class="payCard"><small>رصيد اللعب</small><b>${esc(S.name||'')}</b><div><span>🪙 ${digits(S.coins)}</span><span>💎 ${digits(S.gems)}</span></div><small>عملات لعب فقط، ما تنشرى بفلوس حقيقية</small></section>
- ${askBox()}
- ${w?`<section class="wish"><h3>♥ أمنيتي</h3><canvas data-pic="${picOf(w.k)}"></canvas><b>${w.it.n}</b><progress max="${w.cost}" value="${Math.min(w.have,w.cost)}"></progress><small>${w.have>=w.cost?'رصيدك يكفي! تقدر تشتريها':`معاك ${digits(w.have)} من ${digits(w.cost)} ${w.gem?'جوهرة':'ذهب'}`}</small>${w.have>=w.cost?'<button class="ghost" data-look="new">روح اشترها</button>':canAsk()?`<button class="big" data-tr="ask-wish">اطلب ${packName(wishAsk(w))} من المؤسس</button>`:''}</section>`:`<section><h3>♡ شنو تتمنى؟</h3><p>إذا عجبك لبس وما يكفي رصيدك، اضغط «♡ أبيه». نحسب لك كم باقي، وتقدر تطلب الباقي.</p><button class="ghost" data-look="new">شوف اللبس</button></section>`}
- <section><h3>شلون أجمع بروحي؟</h3><p>العب المراحل والألعاب، افقس البيض، وافتح مفاجأة كل يوم.</p><button class="ghost" data-tr="tab-road">شوف درب الجوائز</button></section>
- ${T.pu.length?`<section><h3>آخر الشحنات</h3>${T.pu.slice(0,8).map(p=>`<p class="lineup"><b>${p.k&&itemOf(String(p.k))?itemOf(p.k).n:packName([num(p.c),num(p.g)])}</b><small>${esc(payFrom[p.f]||'العائلة')} · ${esc(payWhy[p.w]||'مصروف الأسبوع')} · ${fmtD(p.d)}</small></p>`).join('')}</section>`:''}`
-}
-function topupShow(p){
- sound('win');
- govShow(`<div class="payCard drop"><small>شحن من مؤسس اللعبة 👑</small><b class="payBig">+${packName([p.c,p.g])}</b><small>عشان ${payWhy[p.w]||payWhy[5]}</small></div><h2>وصلك شحن!</h2><button class="big" data-close>شكرًا!</button>`)
+// زر الرئيسية: نفس المكان للطلب والانتظار والاستلام.
+function askLine(){
+ const b=$('#askLine');b.hidden=!cloudSite||!S||!AID||isBoss()&&!newGifts().length;if(b.hidden)return;
+ const k=secretOf(AID)?askKey():'';b.dataset.k=k;
+ b.innerHTML={gift:'<i>🎁</i><span>وصلتك هدية! افتحها</span>',wait:'<i>⏳</i><span>طلبك وصل</span>',done:'<i>💌</i><span>باجر تطلب هدية ثانية</span>'}[k]||'<i>💌</i><span>اطلب هدية</span>'
 }
 const askName=(id=AID,st=S)=>String((accOf(id)||{}).name||st.name||'').slice(0,14).replace(/[\p{C}<>]/gu,'').trim()||'لاعب';
 function askTopup(what){
  const w=wishInfo(),need=what==='wish'?w&&wishAsk(w):payPacks[what];if(!need||!canAsk())return;
- const id=AID,op=crypto.randomUUID().replaceAll('-','');let why=0;
- govShow(`<h2>تبي ${packName(need)}؟</h2>${what==='wish'?`<p>عشان «${w.it.n}»</p>`:''}<b>شنو سويت عشان تستاهلها؟</b><div class="payChips">${payWhy.map((n,i)=>`<button data-why="${i}" aria-pressed="${!i}">${n}</button>`).join('')}</div><button class="big" id="askSend">أرسل للمؤسس 👑</button><small class="mut">يوصله اسمك باللعبة «${esc(askName())}» ورقمك وطلبك.</small><button class="link" data-close>رجوع</button>`);
- $('#gov .payChips').onclick=e=>{const b=e.target.closest('[data-why]');if(!b)return;why=+b.dataset.why;$('#gov').querySelectorAll('[data-why]').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+ const id=AID,op=crypto.randomUUID().replaceAll('-','');
+ govShow(`<h2>تبي ${packName(need)}؟</h2>${what==='wish'?`<p>عشان «${w.it.n}»</p>`:''}<div class="askBig">${lootArt(...need)}</div><button class="big" id="askSend">💌 أرسل الطلب</button><small class="mut">يوصل لمؤسس اللعبة اسمك «${esc(askName())}» ورقمك وطلبك. طلب واحد باليوم.</small><button class="ghost" data-tr="open-pay">رجوع</button>`);
+ $('#gov .card').dataset.ask='pick';playName('gift-send');
  $('#askSend').onclick=async e=>{
-  const b=e.currentTarget;b.disabled=true;
+  const b=e.currentTarget;b.disabled=true;b.textContent='💌 ثواني…';
   try{
-   const {auth}=await vaultKeys(secretOf(id)),r=await vaultCall('ask',auth,{op,name:askName(),coins:need[0],gems:need[1],why,wish:what==='wish'});
+   const {auth}=await vaultKeys(secretOf(id)),r=await vaultCall('ask',auth,{op,name:askName(),coins:need[0],gems:need[1],why:6,wish:what==='wish'});
    const m=panels.get(id);if(m)m.ask=r.ask;if(AID!==id)return;
-   sound('bell');if(b.isConnected)govShow('<h2>وصل طلبك! 👑</h2><p>أول ما يوافق مؤسس اللعبة يطلع لك زر الاستلام بالرئيسية.</p><button class="big" data-close>تمام</button>');if(cur==='world')worldRender()
+   sound('bell');askLine();if(b.isConnected){askWaiting(need);playName('gift-sent')}
+   setTimeout(()=>loadPanel(id,true),3000)
   }catch(x){
-   if(AID!==id)return;b.disabled=false;
+   if(AID!==id)return;b.disabled=false;b.textContent='💌 أرسل الطلب';
    if(x?.message==='409'){$('#gov').classList.remove('on');loadPanel(id,true);return flash('عندك طلب اليوم')}
    flash('ما وصل الطلب، تأكد من الاتصال وجرّب مرة ثانية')
   }
  }
+}
+/* ---------- الهدية توصل بروحها ---------- */
+// The gift opens over calm screens only: never mid-level, in a room, while typing, or during a touch.
+let giftTold='';
+const giftCalm=()=>!document.hidden&&!napOn&&!MP&&!claiming&&!settling&&Date.now()-napTouch>900&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'')&&(['hub','me','world','closet','factory'].includes(cur)||cur==='plaza'&&!!$('#plaza .palsTop')||cur==='play'&&$('#ov').classList.contains('on'));
+function giftCheck(){
+ if(!S||!AID||!newGifts().length)return;
+ const up=$('#gov').classList.contains('on');
+ if(!up&&giftCalm())return giftShow();
+ if(up||cur==='acc'||napOn||document.hidden||giftTold===newGifts()[0].id)return;
+ if(['play','party','arcade','plaza'].includes(cur)){giftTold=newGifts()[0].id;sound('bell');flash('🎁 وصلتك هدية! تفتحها بعد اللعب')}
+}
+setInterval(giftCheck,1500);
+document.addEventListener('click',e=>{if(e.target.closest('#gov [data-close]'))setTimeout(giftCheck,950)});
+// While a request waits, ask for the answer on every screen. The home and the profile already do it with each save check.
+setInterval(()=>{const a=S&&AID&&!document.hidden&&panels.get(AID)?.ask;if(a&&!a.state&&Date.now()-a.created*1000<108e5&&!cloudSafe(AID))loadPanel(AID)},25000);
+const giftRays='<i class="giftRays" aria-hidden="true"></i>',giftRain=()=>reduceWorld.matches?'':`<div class="giftRain" aria-hidden="true">${Array.from({length:26},(_,i)=>`<i style="left:${(i*37+9)%100}%;background:${['#ff5f9e','#ffd23f','#5ef0bf','#7ab8ff','#b79bff'][i%5]};animation-delay:${(i*13%17)/12}s"></i>`).join('')}</div>`;
+function giftShow(){
+ const id=AID,g=newGifts()[0];if(!g)return;
+ const pal=!g.coins&&!g.gems&&/^(wavelet|flower|jelly)$/.test(g.extras);let busy=false;
+ govShow(`${giftRays}<b class="giftRibbon">وصلتك هدية!</b><button id="giftTake" class="giftTap" aria-label="افتح الهدية">${giftArt}<span class="giftHand">👆</span></button><p class="giftFrom" role="status">${pal?'💛 من ربعك':'👑 من مؤسس اللعبة'}</p>`);
+ $('#gov .card').classList.add('giftIn');$('#gov .card').dataset.ask='gift';sound('win');playName('gift-in');
+ $('#giftTake').onclick=async e=>{
+  const b=e.currentTarget,wait=t=>new Promise(r=>setTimeout(r,t));if(busy)return;busy=true;$('#gov .giftHand').hidden=true;
+  // The last save has to reach the cloud first, or an older copy could take its place.
+  for(let i=0;i<20;i++){
+   if(AID!==id||!b.isConnected)return;
+   b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');sound('dig');await wait(reduceWorld.matches?60:460);if(AID!==id||!b.isConnected)return;
+   if(S.delivered?.includes(g.id))return $('#gov').classList.remove('on');
+   let parts=null;try{parts=grantGift(id,g)}catch{break}
+   if(parts){b.classList.add('pop');sound('win');await wait(reduceWorld.matches?0:600);if(AID===id&&b.isConnected)giftGot(g,parts);return}
+   if(i%5===0)queueSync(id,0);await wait(400)
+  }
+  busy=false;$('#gov .giftFrom').textContent='هديتك محفوظة. تأكد من الإنترنت واضغط مرة ثانية.';if(!$('#gov [data-close]'))$('#gov .card').insertAdjacentHTML('beforeend','<button class="ghost" data-close>بعدين</button>')
+ }
+}
+function giftGot(g,parts){
+ const loot=[g.coins&&[g.coins,0],g.gems&&[0,g.gems]].filter(Boolean).map(p=>`<span>${lootArt(...p)}<b dir="ltr">+${digits(p[0]||p[1])}</b></span>`).join(''),more=parts.slice(loot?(g.coins?1:0)+(g.gems?1:0):0).map(esc).join(' · '),wear=g.extras.split(',').map(k=>({wavelet:'o:wavelet',flower:'h:flower',royal:'o:princess',galaxy:'o:galaxy'})[k]).find(Boolean),body=`${loot?`<div class="giftGot">${loot}</div>`:''}${more?`<p class="trNews">${more}</p>`:''}`;
+ if(wear)wearDialog(wear,'<span class="giftRibbon">استلمت هديتك! ✓</span>',parts.map(esc).join(' · '));
+ else govShow(`${giftRays}<b class="giftRibbon">استلمت هديتك! ✓</b>${body}<button class="big" data-close>حلو!</button>`);
+ $('#gov .card').classList.add('giftIn');$('#gov .card').insertAdjacentHTML('afterbegin',giftRain());playName('gift-got')
 }
 // Shown only in a browser the dashboard marked as the founder's. The server checks the device on every call.
 let ownerAt=0;try{localStorage.removeItem('sg-parent-code')}catch{}
@@ -4731,11 +4789,11 @@ function hatchShow(h){
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-tr]');if(!b||b.disabled||!S||!AID)return;
  const [k,v]=b.dataset.tr.split('-'),n=+v,T=trData(),now=Date.now();
- if(k==='open'||k==='tab'){trTab=v;if(v==='pay')loadPanel(AID,true);return k==='open'?islandOpen('treasure'):worldRender()}
+ if(k==='open'&&v==='pay')return askOpen();
+ if(k==='open'||k==='tab'){trTab=v;return k==='open'?islandOpen('treasure'):worldRender()}
  if(k==='order')return show('factory');
- if(k==='take')return takeGift(AID,newGifts().find(g=>g.id===panels.get(AID)?.ask?.id));
  if(k==='back')return takeRefund();
- if(k==='gifts')return gameInbox();
+ if(k==='gifts')return giftShow();
  if(k==='ask')return askTopup(v==='wish'?v:n);
  if(k==='box')return boxDialog();
  if(k==='surprise')return surpriseOpen();

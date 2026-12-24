@@ -145,10 +145,10 @@ async function asks(data={}){
    const gold=document.createElement('input'),gems=document.createElement('input'),boxes=node('div','','amounts');
    for(const [box,txt,v,max] of [[gold,'ذهب',r.coins,50000],[gems,'جواهر',r.gems,5000]]){box.type='number';box.min=0;box.max=max;box.value=v;box.inputMode='numeric';const l=node('label',txt);l.append(box);boxes.append(l)}
    const sum=()=>({coins:Math.floor(+gold.value),gems:Math.floor(+gems.value)}),good=x=>x.coins>=0&&x.gems>=0&&x.coins<=50000&&x.gems<=5000&&x.coins+x.gems>0,text=x=>[x.coins&&x.coins+' ذهب',x.gems&&gemText(x.gems)].filter(Boolean).join(' و');
-   card.append(node('h3','👑 '+justName(r.player,r.name)+' · '+amount(r)),node('p','عشان: '+whys[r.why]+(r.wish?' · للبس يتمناه':'')),node('p','عنده الحين '+r.gold+' ذهب و'+gemText(r.jewels),'money'),node('small',(r.approved?'وافقت له قبل '+r.approved:'أول طلب له')+' · '+r.done+' مرحلة · رقمه '+r.player+' · '+when(r.created)),boxes);
+   card.append(node('h3','👑 '+justName(r.player,r.name)+' · '+amount(r)),...(whys[r.why]||r.wish?[node('p',[whys[r.why]&&'عشان: '+whys[r.why],r.wish&&'♥ للبس يتمناه'].filter(Boolean).join(' · '))]:[]),node('p','عنده الحين '+r.gold+' ذهب و'+gemText(r.jewels),'money'),node('small',(r.approved?'وافقت له قبل '+r.approved:'أول طلب له')+' · '+r.done+' مرحلة · رقمه '+r.player+' · '+when(r.created)),boxes);
    const yes=node('button',''),no=node('button','لا، مو الحين','no'),label=()=>{const x=sum();yes.disabled=!good(x);yes.textContent=good(x)?'✓ وافق · '+text(x):'اكتب مبلغ'};label();
    boxes.oninput=()=>{host.dataset.edited=1;label()};
-   const send=async(op,x)=>{for(const b of [yes,no,gold,gems])b.disabled=true;if(await asks({id:r.id,op,...x}))el('askNote').textContent=op==='yes'?'تم! أرسلت '+text(x)+' إلى '+justName(r.player)+' ✓':'بلّغنا '+justName(r.player)+' إنه مو هالمرة.'};
+   const send=async(op,x)=>{for(const b of [yes,no,gold,gems])b.disabled=true;if(await asks({id:r.id,op,...x}))el('askNote').textContent=op==='yes'?'تم! أرسلت '+text(x)+' إلى '+justName(r.player)+' ✓ تطلع له بروحها باللعبة':'بلّغنا '+justName(r.player)+' إنه مو هالمرة.'};
    yes.onclick=()=>{const x=sum();if((x.coins>1000||x.gems>50)&&!confirm('ترسل '+text(x)+' إلى '+justName(r.player)+'؟'))return;send('yes',x)};no.onclick=()=>send('no');
    act.append(yes,no);card.append(act,tagBtn(r.player,()=>asks()));host.append(card)
   }

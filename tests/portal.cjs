@@ -73,9 +73,9 @@ const folds=p=>p.evaluate(()=>document.querySelectorAll('.meFold').forEach(d=>d.
  }
  // A new gift opens its own fold and says so
  await a.evaluate(()=>{document.querySelector('#meGifts').open=false;document.querySelector('[data-inbox]').click()});await a.waitForSelector('#meGifts[open] #giftNote:has-text("وصلتك هدية")');
- await a.waitForSelector('#giftList button');assert.equal(await a.locator('#giftList button').count(),1);
- await a.click('#giftList button');await a.waitForFunction(()=>__sg.S.coins===348&&!__sg.S._sync.dirty&&__sg.S.own['o:princess']);
- await a.click('#gov [data-close]');await folds(a);await a.click('[data-inbox]');await a.waitForSelector('#gov:has-text("ما عندك هدايا")');await a.click('#gov [data-close]');
+ const take=async()=>{await a.waitForSelector('#gov.on #giftTake',{timeout:40000});await a.click('#giftTake',{force:true});await a.waitForFunction(()=>/استلمت هديتك/.test(document.querySelector('#gov .card').textContent));await a.evaluate(()=>document.querySelector('#gov [data-close]').click())};
+ await take();await a.waitForFunction(()=>__sg.S.coins===348&&!__sg.S._sync.dirty&&__sg.S.own['o:princess']);
+ await folds(a);await a.click('[data-inbox]');await a.waitForSelector('#gov:has-text("ما عندك هدايا")');await a.click('#gov [data-close]');
  await owner.click('#reload');await owner.waitForFunction(id=>[...document.querySelectorAll('#direct article')].some(row=>row.textContent.includes(id)&&row.textContent.includes('مستلمة')),player);
  console.log('admin blocked for guest, rank/stats/inventory/rating, direct delivery + duplicate prevention + receipt OK');
  if(!live){
@@ -85,24 +85,24 @@ const folds=p=>p.evaluate(()=>document.querySelectorAll('.meFold').forEach(d=>d.
   const auth=[...auths].at(-1),op=()=>crypto.randomBytes(16).toString('hex'),good={auth,op:op(),name:'QA-player',coins:100,gems:0,why:1,wish:false};
   for(const bad of [{coins:201},{coins:0,gems:11},{gems:5},{coins:0},{coins:-5},{why:9},{wish:1},{op:'x'},{name:''},{name:' x'},{name:'<b>x'},{name:'x'.repeat(15)},{name:5}])assert.equal(await post('cloud/ask',{...good,...bad}),400);
   assert.equal(await post('cloud/ask',{...good,auth:'f'.repeat(64)}),403);assert.equal(db.prepare('SELECT count(*) AS n FROM asks').get().n,0);
-  const hub=()=>a.evaluate(()=>__sg.show('hub')),pay=async()=>{await hub();await a.click('#hub .gems');await a.waitForSelector('.askBox')},coins=()=>a.evaluate(()=>__sg.S.coins),fresh=async()=>{await a.reload({waitUntil:'domcontentloaded'});await a.click('.accs [data-acc]').catch(()=>{});if(await a.locator('#accPinIn').count())await a.fill('#accPinIn','1234');await a.waitForSelector('#hub.on')};
+  const hub=()=>a.evaluate(()=>__sg.show('hub')),pay=async()=>{await hub();await a.click('#hub .gems');await a.waitForSelector('#gov.on .card:is([data-ask=pick],[data-ask=wait],[data-ask=done])')},shut=()=>a.evaluate(()=>document.querySelector('#gov').classList.remove('on')),waiting=()=>a.waitForSelector('#gov.on .askBig.wait'),coins=()=>a.evaluate(()=>__sg.S.coins),fresh=async()=>{await a.reload({waitUntil:'domcontentloaded'});await a.click('.accs [data-acc]').catch(()=>{});if(await a.locator('#accPinIn').count())await a.fill('#accPinIn','1234');await a.waitForSelector('#hub.on')};
   const keep=async()=>{const rev=await a.evaluate(()=>__sg.S._sync.rev);await a.click('#meEdit');await a.click('#edSave');await a.waitForFunction(n=>__sg.S._sync.rev>n&&!__sg.S._sync.dirty,rev)};
-  const start=await coins();await pay();await a.click('[data-tr=ask-1]');await a.click('[data-why="3"]');await a.click('#askSend');await a.waitForSelector('#gov:has-text("وصل طلبك")');await a.click('#gov [data-close]');
-  await a.waitForSelector('.askBox:has-text("100 ذهب")');assert.equal(await a.locator('[data-tr^=ask-]').count(),0);assert.equal(await coins(),start);
+  const start=await coins();await pay();await a.click('[data-tr=ask-1]');await a.click('#askSend');await waiting();
+  await a.waitForSelector('#gov .askSum:has-text("100 ذهب")');assert.equal(await a.locator('[data-tr^=ask-]').count(),0);assert.equal(await coins(),start);
   assert.equal(await post('cloud/ask',{...good,op:op()}),409);
   await owner.click('#checkAsks');const req=owner.locator('#askRows article');await req.waitFor();assert.equal(await req.count(),1);assert.equal(await owner.innerText('#askCount'),'1');
-  const seen=await req.innerText();assert(seen.includes('QA-player · 100 ذهب')&&seen.includes(player)&&seen.includes('مساعدة بالبيت'));
+  const seen=await req.innerText();assert(seen.includes('QA-player · 100 ذهب')&&seen.includes(player)&&!seen.includes('عشان'));
   const id=db.prepare('SELECT id FROM asks').get().id;await req.locator('button').first().click();await owner.waitForSelector('#askNote:has-text("أرسلت 100 ذهب إلى QA-player")');assert.equal(await owner.innerText('#askCount'),'0');
   const again=(op2,coins=100)=>owner.evaluate(async([id,op,coins])=>(await fetch('/api/asks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,op,coins,gems:0})})).status,[id,op2,coins]);
   assert.equal(await again('yes',50001),400);assert.equal(await again('yes',900),409);
   assert.equal(await again('yes'),200);assert.equal(await again('no'),409);assert.equal(db.prepare('SELECT count(*) AS n FROM inbox WHERE id=?').get(id).n,1);
-  await fresh();await a.click('#tiles [data-tr=open-eggs]');await a.locator('.ready [data-tr=gifts]').dispatchEvent('click');await a.click('#giftList button');await a.waitForSelector('#gov:has-text("مؤسس اللعبة")');await a.click('#gov [data-close]');await a.waitForFunction(n=>__sg.S.coins===n&&!__sg.S._sync.dirty,start+100);
-  await a.waitForFunction(()=>!document.querySelector('[data-tr=gifts]'));await pay();await a.waitForSelector('.askBox:has-text("وافق لك اليوم")');assert.equal(await a.locator('[data-tr^=ask-]').count(),0);
+  await fresh();await take();await a.waitForFunction(n=>__sg.S.coins===n&&!__sg.S._sync.dirty,start+100);
+  await pay();await a.waitForSelector('#gov:has-text("أخذت هدية اليوم")');assert.equal(await a.locator('[data-tr^=ask-]').count(),0);
   // Next day: a wish asks only for what is missing, and a refusal adds nothing
   db.exec('UPDATE asks SET created=created-86400');await fresh();const want=await a.evaluate(()=>{const s=__sg.S;s.coins=30;s.tr.wish='o:dragon';delete s.own['o:dragon'];__sg.show('me');return s.coins});await keep();
-  await pay();const all=await a.evaluate(()=>document.querySelector('.wish progress').max)-want,left=Math.min(200,all);assert(all>200);await a.click('[data-tr=ask-wish]');await a.click('#askSend');await a.waitForSelector('#gov:has-text("وصل طلبك")');await a.click('#gov [data-close]');
+  await pay();const all=await a.evaluate(()=>document.querySelector('.askWish progress').max)-want,left=Math.min(200,all);assert(all>200);await a.click('[data-tr=ask-wish]');await a.click('#askSend');await waiting();await shut();
   await owner.click('#checkAsks');await owner.locator('#askRows article:has-text("QA-player · '+left+' ذهب")').locator('button.no').click();await owner.waitForSelector('#askNote:has-text("مو هالمرة")');
-  await fresh();await pay();await a.waitForSelector('.askBox:has-text("مو هالمرة")');assert.equal(await coins(),want);assert.deepEqual({...db.prepare('SELECT state,approved FROM asks').get()},{state:2,approved:1});
+  await fresh();await pay();await a.waitForSelector('#gov:has-text("مو هالمرة")');await shut();assert.equal(await coins(),want);assert.deepEqual({...db.prepare('SELECT state,approved FROM asks').get()},{state:2,approved:1});
   // A balance that jumps past what play can pay raises one alert; approved gifts and normal play do not
   assert.equal(db.prepare('SELECT count(*) AS n FROM odd').get().n,0);const push=async f=>{await a.evaluate(()=>__sg.show('me'));await a.evaluate(f);await keep();await a.waitForTimeout(400)};
   await push(()=>{__sg.S.coins+=700;__sg.S.gems+=20});assert.equal(db.prepare('SELECT count(*) AS n FROM odd').get().n,0);
@@ -120,19 +120,19 @@ const folds=p=>p.evaluate(()=>document.querySelectorAll('.meFold').forEach(d=>d.
   await a.evaluate(()=>localStorage.setItem('sg-owner','1'));await fresh();await a.waitForFunction(()=>!localStorage.getItem('sg-owner'));assert.equal(await a.isVisible('#ownerAsks'),false);
   assert.equal(await owner.evaluate(()=>localStorage.getItem('sg-owner')),'1');
   // Approval reaches an open game without a reload, and the founder's own home shows the count
-  db.exec('UPDATE asks SET created=created-86400');await pay();await a.click('[data-tr=ask-3]');await a.click('#askSend');await a.waitForSelector('#gov:has-text("وصل طلبك")');await a.click('#gov [data-close]');
+  db.exec('UPDATE asks SET created=created-86400');await a.waitForTimeout(300);await fresh();await pay();await a.click('[data-tr=ask-3]');await a.click('#askSend');await waiting();
   await owner.goto(url,{waitUntil:'domcontentloaded'});await owner.fill('#accName','QA-founder');await owner.click('#accMake');await owner.click('#avSave');await owner.evaluate(()=>__sg.show('hub'));
   await owner.waitForSelector('#ownerAsks.hot:has-text("جاك طلب باسم التجربة: جوهرتين")');await owner.click('#ownerAsks');
   // The founder is not held to the request: a bigger amount goes out in the same approval
   await owner.locator('#askRows .amounts input').first().fill('700');await owner.click('#askRows article button:has-text("700 ذهب وجوهرتين")');await owner.waitForSelector('#askNote:has-text("أرسلت 700 ذهب وجوهرتين")');
   for(const term of ['qa-pla',player.slice(2,7),'التجر']){await owner.fill('#search',term);await owner.click('#find');await owner.waitForFunction(id=>{const x=[...document.querySelectorAll('#players article')];return x.length===1&&x[0].textContent.includes(id)},player)}
   const rich=await coins();
-  const gem=await a.evaluate(()=>__sg.S.gems);await a.click('[data-tr=tab-pay]');await a.click('.askBox [data-tr=take]');await a.waitForSelector('#gov:has-text("وصلك شحن")');await a.click('#gov [data-close]');await a.waitForFunction(([n,c])=>__sg.S.gems===n&&__sg.S.coins===c&&!__sg.S._sync.dirty,[gem+2,rich+700]);
+  const gem=await a.evaluate(()=>__sg.S.gems);await take();await a.waitForFunction(([n,c])=>__sg.S.gems===n&&__sg.S.coins===c&&!__sg.S._sync.dirty,[gem+2,rich+700]);
   await a.evaluate(n=>{__sg.S.coins=n;__sg.S.gems-=2;__sg.show('me')},start);await keep();
   console.log('Ask, founder approval, one delivery, daily limit, refusal, tampering and guest refusal OK');
   await owner.fill('#promo','SGTEST');await owner.fill('#goldAll','8');await owner.click('#publishGift');await owner.waitForSelector('#eventRows article:has-text("SGTEST")');
-  await folds(a);await a.fill('#eventCode','sgtest');await a.click('[data-isle=code]');await a.waitForSelector('#giftList button');await a.click('#giftList button');
-  await a.waitForFunction(()=>__sg.S.coins===356&&!__sg.S._sync.dirty);await a.click('#gov [data-close]');
+  await folds(a);await a.fill('#eventCode','sgtest');await a.click('[data-isle=code]');await take();
+  await a.waitForFunction(()=>__sg.S.coins===356&&!__sg.S._sync.dirty);
   await owner.click('#eventRows article button:has-text("إيقاف")');await owner.waitForSelector('#eventRows article:has-text("موقوفة")');
   await folds(a);await a.click('#portalPanel summary');await a.click('[data-isle=metrics]');await a.click('#meBody [data-go=hub]');await a.click('#tiles [data-club=open]');await a.click('.picks [data-isle=week]');await a.click('[data-isle=race]');await a.click('#ov [data-a=start]');await a.waitForFunction(()=>__sg.LV.ticket&&!__sg.LV.paused);
   db.exec('UPDATE island_race SET start_ms=start_ms-8000');

@@ -13,7 +13,7 @@ const {chromium}=require('playwright'),{existsSync,readFileSync}=require('fs'),a
   await p.click('[data-isle=quick]');await on('hub');await p.reload();await on('hub');await fits();
   assert(await p.evaluate(()=>document.documentElement.scrollHeight)<height*2.6);
   assert.match(await p.innerText('#hub .mechip'),/^حسابي\s/);
-  for(const k of ['gems','coins']){await p.tap('#hub .'+k);await on('world');await p.waitForSelector('.askBox');assert.equal(await p.getAttribute('[data-tr=tab-pay]','aria-selected'),'true');await fits();await p.click('#worldBack');await on('hub')}
+  for(const k of ['gems','coins']){await p.tap('#hub .'+k);await p.waitForSelector('#gov.on .card[data-ask]');await on('hub');await fits();await p.tap('#gov [data-close]')}
   for(const id of ['me','closet','hub']){assert(await p.evaluate(id=>{__sg.S.coins=12450;__sg.S.gems=620;__sg.show(id);const bar=document.querySelector('#'+id+' .bar'),t=bar.querySelector('h2')||bar.querySelector('#meName'),r=document.createRange();r.selectNodeContents(t);const a=r.getBoundingClientRect(),g=bar.querySelector('.gems').getBoundingClientRect();return a.left>=g.right-1&&bar.querySelector('.coins').getBoundingClientRect().left>=0},id),id+' title covered '+width)}
   if(width>=760)assert(await p.evaluate(()=>{const r=q=>document.querySelector(q).getBoundingClientRect(),go=r('#goBtn'),t=r('#tiles'),m=r('#trailZone');return Math.abs(go.top-t.top)<30&&(go.right<=t.left+1||t.right<=go.left+1)&&m.top-Math.max(go.bottom,t.bottom)<130}),width+' play button beside the tiles, no empty gap above the map');
   // Six picture tiles, three in a row, each place once; one play button and nothing left of the old menus.
