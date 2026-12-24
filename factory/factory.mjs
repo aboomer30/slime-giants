@@ -404,7 +404,7 @@ export function openFactory(root,api,start='mix'){
   const b=e.target.closest('button');if(!b||b.closest('.fAsk')||busy)return;const d=b.dataset;idle=0;
   if(b.classList.contains('fBack'))return api.back();
   if(d.room){if(d.room==='mix'&&room==='mix')return;placing=null;dest='';return show(d.room)}
-  if(room==='street'&&street?.click(d))return;if('street'in d){api.sound('plop');return show('street')}
+  if(room==='street'&&street?.click(d))return;if('car'in d){api.sound('plop');return api.car()}if('street'in d){api.sound('plop');return show('street')}
   if(room==='big'&&bigRoom?.click(d)||room==='mine'&&mineRoom?.click(d))return;
   if('say'in d)return say({glue:'f-glue',add:'f-add',color:'f-color',bits:'f-bits',act:'f-act',stir:'f-stir',dress:'f-dress',done:'f-play'}[ph]||'f-stir',true);
   if('wipe'in d){if(ph==='wait')return;api.sound('mix');return reset()}

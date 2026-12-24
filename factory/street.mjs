@@ -4,7 +4,7 @@ import {seeCard} from './rules.mjs';
 import {placeArt,stallArt,tubArt} from './stall.mjs';
 const TAU=Math.PI*2,INK='#33174e',clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 export const streetCss=`
-.fac .mStreet{position:absolute;z-index:3;top:6px;left:6px;width:52px;height:52px;border-radius:50%;background:#5ef0bf;font-size:28px;display:grid;place-items:center;box-shadow:0 4px 0 #1f9f76}.fac .mStreet u{position:absolute;top:-4px;right:-6px;text-decoration:none;background:#ff4a8c;color:#fff;border:2px solid #fff;border-radius:99px;font-size:13px;font-weight:900;padding:0 6px;direction:ltr}
+.fac .mStreet{position:absolute;z-index:3;top:6px;left:6px;width:52px;height:52px;border-radius:50%;background:#5ef0bf;font-size:28px;display:grid;place-items:center;box-shadow:0 4px 0 #1f9f76}.fac .mStreet u{position:absolute;top:-4px;right:-6px;text-decoration:none;background:#ff4a8c;color:#fff;border:2px solid #fff;border-radius:99px;font-size:13px;font-weight:900;padding:0 6px;direction:ltr}.fac .mCar{top:66px;background:#ffd23f;box-shadow:0 4px 0 #c08a12}
 .fac .sTown{flex:1;min-height:0;overflow-y:auto;display:grid;gap:11px;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;padding:10px 12px calc(16px + env(safe-area-inset-bottom));width:100%;max-width:980px;margin:auto}
 .fac .sCard{position:relative;border-radius:24px;overflow:hidden;border:4px solid #ffffff30;background:#33174e;color:#fff;padding:0;display:block}.fac .sCard canvas{display:block;width:100%;height:clamp(150px,25dvh,250px)}.fac .sCard.me{border-color:#ffd23f}
 .fac .sCard div{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 10px;font-weight:900;font-size:17px}.fac .sCard span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fac .sCard em{font-style:normal;direction:ltr;flex:none}.fac .sCard i{position:absolute;top:8px;left:8px;width:16px;height:16px;border-radius:50%;background:#4cd964;border:3px solid #fff}
@@ -12,8 +12,8 @@ export const streetCss=`
 .fac .sName{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:2;background:#33174ee0;color:#fff;border-radius:99px;font-weight:900;font-size:19px;padding:5px 18px;display:flex;gap:10px;max-width:62%;white-space:nowrap}.fac .sName span{overflow:hidden;text-overflow:ellipsis}.fac .sName em{font-style:normal;direction:ltr;color:#ff9ecb}
 @media(max-height:480px){.fac .sNone{grid-auto-flow:column;justify-content:center;padding:8px}.fac .sNone b{font-size:76px}}
 .fac .mBar .sLove{flex:1.7 1 0;max-width:210px;background:#ff4a8c}.fac .mBar .sLove i{font-size:44px}.fac .mBar .sLove.done{background:#5f3a96}
-@media(min-width:700px){.fac .sTown{grid-template-columns:repeat(3,minmax(0,1fr))}.fac .sCard div{font-size:21px}.fac .mStreet{width:66px;height:66px;font-size:36px}.fac .sName{font-size:25px}}
-@media(max-height:480px){.fac .sTown{grid-template-columns:repeat(4,minmax(0,1fr))}.fac .mBar .sLove{flex:1.5 1 0}.fac .mBar .sLove i{font-size:32px}.fac .mStreet{width:46px;height:46px;font-size:24px}}`;
+@media(min-width:700px){.fac .sTown{grid-template-columns:repeat(3,minmax(0,1fr))}.fac .sCard div{font-size:21px}.fac .mStreet{width:66px;height:66px;font-size:36px}.fac .mCar{top:82px}.fac .sName{font-size:25px}}
+@media(max-height:480px){.fac .sTown{grid-template-columns:repeat(4,minmax(0,1fr))}.fac .mBar .sLove{flex:1.5 1 0}.fac .mBar .sLove i{font-size:32px}.fac .mStreet{width:46px;height:46px;font-size:24px}.fac .mCar{top:6px;left:60px}}`;
 export function openStreet(K){
  const {el,body,api}=K,$=q=>el.querySelector(q),font=()=>getComputedStyle(el).fontFamily;
  let list=[],at=-1,raf=0,cv=null,c,w,h,last=0,tm=0,dead=false,turn=0,back=null,fx=[],wob=0,poke=-1,G=null;

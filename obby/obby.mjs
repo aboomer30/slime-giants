@@ -309,7 +309,7 @@ export function openObby(root,{look:wear={},stars=()=>'',muted=null,onMute=null,
   if(!race)return;const now=performance.now(),r=race.room,busy=f=>town?f.in||f.off||!f.track.q.length:r.city&&f.in!==99;let k=0;
   for(const f of pals.values()){
    // داخل لعبة ثانية: اسمه فوق بيتها. ومن غاب ما يبين.
-   const gone=!!busy(f);f.body.visible=!gone;if(gone){const d=town&&!f.off&&DOORS[f.in-1];f.g.visible=!!d;f.pet.visible=f.shade.visible=false;if(d){f.g.position.set(d.x+Math.cos(d.a)*(f.slot-1.5)*1.7,5.4+(f.slot%2)*.5,d.z-Math.sin(d.a)*(f.slot-1.5)*1.7);f.tag.position.y=1.95;f.tag.visible=true}continue}
+   const gone=!!busy(f);f.body.visible=!gone;if(gone){const d=town&&!f.off&&DOORS[f.in-1];f.g.visible=!!d;f.pet.visible=f.shade.visible=false;if(d){f.g.position.set(d.x+Math.cos(d.a)*(f.slot-1.5)*1.7,(d.top||5.4)+(f.slot%2)*.5,d.z-Math.sin(d.a)*(f.slot-1.5)*1.7);f.tag.position.y=1.95;f.tag.visible=true}continue}
    const s=f.track.get(w,now),me=mineIn(r)?.slot??0;let v=s;
    if(!s){const side=((f.slot-me+4)%4);v={x:race.on?(f.slot-1.5)*1.3:w.p.x+[0,1.05,-1.05,.55][side],y:0,z:race.on?1.2:w.p.z-[0,.3,.3,1.5][side],face:race.on?PI:yaw+PI,vx:0,vy:0,vz:0,air:false}}
    const hide=v.dead&&(f.gone=(f.gone||0)+dt)>.22||race.on&&!f.on;if(!v.dead)f.gone=0;f.g.visible=f.pet.visible=!hide;f.g.position.set(v.x,v.y,v.z);
@@ -427,9 +427,12 @@ export function openObby(root,{look:wear={},stars=()=>'',muted=null,onMute=null,
  }
  on(root,'click',e=>{const b=e.target.closest('[data-door]');if(b){park(lastDoor+1);city.onDoor(b.dataset.door)}});
  // يوقف بالدايرة ثانية وحدة ويدخل. بدون زر، عشان الصغار.
+ let rest={x:0,z:0};
  function doors(dt){
   const i=playing?doorAt(w.p):-1;if(playing&&i<0)armed=true;
   if(i!==near){near=i;if(armed){clearTimeout(hud.t);say(i<0?'':`تدخل: ${DOORS[i].name}`)}}
+  // دايرة السيارة على الدرب: ما تفتح للي مار، بس للي يوقف فيها.
+  if(DOORS[i]?.car&&Math.hypot(w.p.x-rest.x,w.p.z-rest.z)>.8){rest={x:w.p.x,z:w.p.z};filled=0}
   filled=i<0||!armed?0:filled+dt/1.1;place.fill(i,filled);if(filled>=1){filled=0;armed=false;place.fill(-1,0);say('');openDoor(i)}
   if(w.p.ground===w.path.length-1&&!topped){topped=true;SFX.win();tell('وصلت فوق المدينة!');for(let k=0;k<3;k++)burst(w.p.x+k-1,w.p.y+1.5,w.p.z,14,['#ffd23f','#ff4fa3','#5ef0bf','#8fe3ff'],{up:6,spread:4,size:.13,life:1.4,g:7})}
  }

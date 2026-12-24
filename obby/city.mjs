@@ -6,11 +6,13 @@ export const DOORS=[
  ['jump','تحدي القفز',0,'#ff7fbe','#fff0f7'],['arcade','صالة الألعاب',1,'#7b6bff','#efeaff'],['giants','بيت العمالقة',-1,'#99ce61','#f3e2cf'],['wear','محل اللبس',2,'#ff5d73','#ffeee6'],
  ['lab','مصنع السلايم',-2,'#2fd0a5','#e6fff6'],['trader','التاجر',3,'#ffb52e','#fff6dc'],['ludo','اللودو',-3,'#3fa9ff','#e8f5ff']
 ].map(([id,name,k,c,wall])=>{const a=PI-k*.84;return{id,name,c,wall,a:a+PI,...spot(a,RING),pad:spot(a,PAD)}});
+// سيارة المحل واقفة قدام اللاعب، ودايرتها تفتح لعبة التوصيل. مكانها بين طريقين، عشان ما تسد أي باب.
+DOORS.push({id:'arc:car',name:'سيارة التوصيل',car:true,c:'#ff7a3d',wall:'#fff7ea',a:2.43,x:3.4,z:5.6,top:2.9,pad:{x:1.8,z:7.6}});
 const TREES=[.42,-.42,1.26,-1.26,2.1,-2.1,2.86,-2.86].map((k,i)=>({...spot(PI-k,i<6?16.4:17.4),s:1+(i%3)*.16}));
 // نطاطة بالنص، ودرج جزر يطلع لفوق المدينة.
 const STEPS=[0,1,2,3,4].map(i=>{const p=spot(PI*.75-i*1.05,4.5);return disc(p.x,3.3+i*.95,p.z,1.45)});
 export const CITY={name:'مدينة السلايم',sky:'day',free:true,spawn:[0,0,9.6],path:[disc(0,0,0,EDGE,{island:1,bare:1,color:'#6fd39a'}),disc(0,.35,0,2.1,{spring:1}),...STEPS,disc(0,8.6,0,1.9,{color:'#ffd23f'})],
- solids:[...DOORS.map(d=>({x:d.x,z:d.z,a:d.a,w:5.2,d:3.8,h:4})),...TREES.map(t=>({x:t.x,z:t.z,a:0,w:.7,d:.7,h:3}))]};
+ solids:[...DOORS.map(d=>({x:d.x,z:d.z,a:d.a,...(d.car?{w:1.7,d:2.9,h:1.7}:{w:5.2,d:3.8,h:4})})),...TREES.map(t=>({x:t.x,z:t.z,a:0,w:.7,d:.7,h:3}))]};
 export const doorAt=p=>p.y>.6?-1:DOORS.findIndex(d=>Math.hypot(p.x-d.pad.x,p.z-d.pad.z)<1.35);
 
 export function buildCity(T,{mesh,lined,toon,flat,slab,puck,ball,small,tube,cone,geo,paint,steps,stripes,swirl,giant},to){
@@ -45,6 +47,14 @@ export function buildCity(T,{mesh,lined,toon,flat,slab,puck,ball,small,tube,cone
  };
  DOORS.forEach((d,i)=>{
   const g=group(to,d.x,0,d.z),b=group(g);g.rotation.y=d.a;
+  const ring=mesh(pads,flat(d.c),to,d.pad.x,.02,d.pad.z);moving.push(t=>{const k=(t*.6+i*.13)%1;ring.position.y=.03+k*.5;ring.scale.setScalar(1-k*.25)});
+  if(d.car){
+   two(s=>two(k=>{const w=lined(tube,toon('#3a2a55'),b,s*.78,.34,k*.92,.34,.26,.34);w.rotation.z=PI/2;mesh(small,flat('#fff7ea'),b,s*.93,.34,k*.92,.13)}));
+   lined(slab(1.6,2.9,.72,.42,.16),toon(d.c),b,0,1.06,0,1,1,1,.03);lined(slab(1.34,1.05,.62,.3,.12),toon('#bfeaff'),b,0,1.62,.28,1,1,1,.03);lined(slab(1.44,1.15,.14,.34,.05),toon(d.c),b,0,1.76,.28,1,1,1,.03);
+   two(s=>mesh(small,flat('#fff3b0'),b,s*.5,.78,1.44,.17,.17,.08));
+   const jar=group(b,0,1.06,-.82);lined(ball,toon('#5ef0bf'),jar,0,.36,0,.52,.42,.46,.04);two(s=>mesh(small,flat('#241038'),jar,s*.19,.42,-.44,.06,.08,.04));moving.push(t=>{const h=Math.abs(Math.sin(t*3));jar.scale.set(1.06-h*.1,.9+h*.18,1.06-h*.1);b.position.y=Math.abs(Math.sin(t*9))*.025});
+   const board=mesh(geo('carSign',()=>new T.PlaneGeometry(2.3,.54)),sign(d.name,d.c),to,d.x,2.75,d.z);moving.push(t=>{board.position.y=2.75+Math.sin(t*2)*.08});return
+  }
   lined(slab(5.2,3.8,3.2,.7,.22),toon(d.wall),b,0,3.2,0,1,1,1,.018);lined(slab(5.9,4.5,.62,.95,.26),toon(d.c),b,0,3.75,0,1,1,1,.014);
   const n=11,drip=new T.InstancedMesh(small,toon(d.c),n);for(let k=0;k<n;k++){const l=.2+(k*37%10)*.035;M.compose(V.set(-2.6+k*.52,3.2-l,2.08),Q.identity(),W.set(.19,l+.12,.17));drip.setMatrixAt(k,M)}b.add(drip);
   mesh(arch,flat('#241038'),b,0,0,1.86,1.3,1.16,1);mesh(arch,toon(d.c),b,0,0,1.9,1.22,1.12,1);mesh(arch,flat('#3a1468'),b,0,0,1.96);
@@ -52,7 +62,6 @@ export function buildCity(T,{mesh,lined,toon,flat,slab,puck,ball,small,tube,cone
   two(s=>{mesh(round,flat('#241038'),b,s*1.92,1.75,1.92,.5);mesh(round,flat('#fff3b0'),b,s*1.92,1.75,1.94,.41)});
   mesh(geo('signFace',()=>new T.PlaneGeometry(4.3,1.01)),sign(d.name,d.c),b,0,3.28,2.36);
   TOP[d.id](group(b,0,3.75));
-  const ring=mesh(pads,flat(d.c),to,d.pad.x,.02,d.pad.z);moving.push(t=>{const k=(t*.6+i*.13)%1;ring.position.y=.03+k*.5;ring.scale.setScalar(1-k*.25)});
   shops.push({b,x:d.x,z:d.z,low:0})
  });
  // سلايمات المدينة تتمشى حوالين الساحة.

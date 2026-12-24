@@ -4208,7 +4208,7 @@ const TR=(()=>{
   const choose=(list,seed)=>{const n=list.length;if(!n)return null;const o=mix([...list],rng(seed+Math.floor(at/n)*977));for(let i=0;i<n;i++){const k=o[(at+i)%n];if(!has(k))return k}return null};
   return {rare:choose(rare,11),plain:choose(plain,47),pack:at%4}
  }
- const levels=['sort','ice'],games=['run','merge','blocks','sort','stack','ice','math'];
+ const levels=['sort','ice'],games=['run','merge','blocks','sort','stack','ice','math','car'];
  const daily=now=>games[day(now)%games.length];
  // Coins for the solo games stop at 90 a day, so stages and slimes stay the main way to earn.
  function arcade(T,id,{score,level,stars},now){
@@ -4961,6 +4961,7 @@ document.addEventListener('click',e=>{
 /* ---------- ألعاب التحدي الفردية ---------- */
 const arcadeGames=[
  ['boss','👹','اغلبوا العملاق','6+','حرّك إصبعك تحت العملاق وارمِ عليه السلايم. ابتعد عن الدواير الحمرا، ومع ربعك تغلبونه أسرع.'],
+ ['car','🚗','سيارة التوصيل','6+','سوق السيارة واتبع السهم، ووصل السلايم للبيوت قبل لا يخلص الوقت.'],
  ['run','🏃','نطّة السلايم','6+','اضغط عشان تنط، واضغط بالهوا نطة ثانية. اجمع النجوم وتفادى الصناديق.'],
  ['merge','🫧','دمج السلايم','6+','نزّل سلايمين نفس الشكل فوق بعض يصيرون أكبر. لا تخلي الحوض يمتلي.'],
  ['stack','🎂','برج الكيك','6+','اضغط لما تصير الطبقة فوق البرج بالضبط. كل ما ضبطت أكثر يكبر برجك.'],
@@ -5069,7 +5070,7 @@ async function factoryOpen(){
   draw:(c,w,h,s,t,keep)=>drawSlime(c,w,h,s,t,0,keep),paint:paintSlime,tall:slimeUp,top:drawTop,spin:spinHue,
   kid(c,x,y,z,q){let L=guestLooks.get(q.i??q.who);if(!L){L={look:q.vip?{...randLook(),hat:'crown'}:randLook(),col:HOOD[Math.floor(Math.random()*HOOD.length)]};guestLooks.set(q.i??q.who,L)}drawKid(c,x,y,z,PI/2,0,false,L.col,L.look)},
   me:(c,x,y,z,t=0)=>drawKid(c,x,y,z,PI/2,t,false,myCol(),S.look),
-  card:shopCard,friend:facFriend,loves:myLoves,love:to=>socialCall('heart',{to}),pals:()=>islandOpen('friends'),
+  card:shopCard,friend:facFriend,loves:myLoves,love:to=>socialCall('heart',{to}),pals:()=>islandOpen('friends'),car:()=>arcadeOpen('car'),
   async friends(){if(!friendly())return[];const x=await socialCall('list',{home:crewHome(),card:myCard()});heardLoves(x.loves);return x.friends.filter(f=>f.accepted).map(f=>({...f,nick:palName(f),loves:num(f.loves,1e6),loved:!!f.loved}))},
   mate:(c,x,y,z,f,t=0)=>drawKid(c,x,y,z,PI/2,t,false,partyTint({slot:0,face:f.face||{}}),sanLook(f.face)),
   guest:shopGuest,person:(c,x,y,z,look,col,t=0)=>drawKid(c,x,y,z,PI/2,t,false,col,look),giant:(c,x,y,z)=>drawGiant(c,x,y,z,TH[islandDay()%TH.length],PI/2,.4,''),
@@ -5121,6 +5122,8 @@ function arcCtx(more){
  return{band:myBand(),reduce:reduceWorld.matches,sound,latin:pref('latin-digits'),setLatin(v){try{localStorage.setItem('sg-latin-digits',v?'yes':'no')}catch{}},
   tone:arcTone,
   kid(c,x,y,z,t,run){drawKid(c,x,y,z,PI/2,run?t*3:t,run,more.col||col,look)},
+  // زباين المحل وسلايمات الطفل نفسها تركب سيارة التوصيل.
+  folk:shopGuest,goods(c,x,y,z,t,i){const l=(S&&AID?S.sl:[]).filter(s=>s&&!s.big).slice(0,8);if(!l.length)return false;paintSlime(c,l[i%l.length],x,y,z,t);return true},
   pickBand,...more}
 }
 function pickBand(b){if(S&&AID){trData().band=b;save()}else guestBand=b}
@@ -5129,7 +5132,7 @@ let party=null;
 // اللي ما غيّر شكله يلبس لون مكانه بالغرفة، عشان ما يتشابهون.
 const partyTint=p=>{const l=sanLook(p.face);return !p.face?.col&&l.hd==='cat'&&l.out==='hoodie'?['#ffd23f','#5ef0bf','#ff9ecb','#8fe3ff'][p.slot]:COLS[p.face?.col]||COLS[0]};
 const partyGames=()=>[...arcadeGames.map(([id,art,name])=>({id,art,name,say:'g-'+id})),{id:'slime',art:'🫙',name:'سلايم الربع',say:'g-slime'},...['fruit','tune','hide','spy','swap','tag','city','ludo','cards'].map((id,i)=>({id,art:square.games[i][0],name:square.games[i][1],say:'g-'+i})),{id:'obby',art:'🏝️',name:'تحدي القفز',say:'g-obby'}];
-const partyOrder=['slime','boss','cards','ludo','obby','run','merge','stack','fruit','tune','tag','hide','swap','spy','blocks','sort','ice','math','city'];
+const partyOrder=['slime','boss','car','cards','ludo','obby','run','merge','stack','fruit','tune','tag','hide','swap','spy','blocks','sort','ice','math','city'];
 async function partyOpen(id='',code=playInvite,take=null){
  playInvite='';partyStop();show('party');$('#party h2').textContent='العب مع ربعك 👫';const host=$('#ptHost');host.innerHTML='<p>نجهّز الغرفة…</p>';let mod;
  try{[mod,facRules]=await Promise.all([import('./play/party.mjs'),import('./factory/rules.mjs')])}catch{take?.[0].close();if(cur==='party')host.innerHTML='<p>ما تحمّلت الصفحة. تأكد من الاتصال.</p><button class="big" data-party="'+id+'">جرّب مرة ثانية</button>';return}

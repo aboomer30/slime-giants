@@ -1,7 +1,7 @@
 // غرفة الربع: رقم واحد لكل الألعاب، لين ٤ لاعبين. تشتغل داخل خدمة غرف السباق (race.mjs) وبنفس حمايتها.
 // ألعاب الوقت: الكل يلعب نفس اللعبة بنفس الثانية ونفس الترتيب، وما ينرسل إلا الرقم. ألعاب الطاولة: نفس قواعد الساحات (tables.mjs).
 import {action,leftTable,tables} from './tables.mjs';
-import {TIMED,TABLED,isGame,isTeam,goal} from './games.mjs';
+import {TIMED,TABLED,NEWER,isGame,isTeam,goal} from './games.mjs';
 export const READY=3500,GRACE=2500;
 const TOP=99999,int=(n,max,min=0)=>Number.isInteger(n)&&n>=min&&n<=max?n:min;
 const hush=()=>{};
@@ -45,7 +45,7 @@ export function message(R,s,c,d,now,emit){
  if(!v.cfg)return;
  if(d.t==='game'){
   // اختيار لعبة ثانية يوقف اللي قبلها عند الكل.
-  if(d.g!==''&&!isGame(d.g))return;if(d.g==='obby'&&R.group(code).some(x=>!x.v.kin)||d.g==='slime'&&R.group(code).some(x=>!x.v.pour))return emit(s,{t:'error',reason:'old'});
+  if(d.g!==''&&!isGame(d.g))return;if(d.g==='obby'&&R.group(code).some(x=>!x.v.kin)||NEWER[d.g]&&R.group(code).some(x=>!x.v[NEWER[d.g]]))return emit(s,{t:'error',reason:'old'});
   R.still(code);clear(R,R.group(code));c.phase='lobby';c.game=d.g;if(d.g==='obby'){c.party=false;c.game='';c.stage=0;c.map=''}
   return R.state(code)
  }

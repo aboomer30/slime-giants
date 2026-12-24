@@ -1,6 +1,6 @@
 // Rules of the solo challenge games, played by simple bots. No browser needed.
 import assert from 'node:assert/strict';
-import {Blocks,Merge,Runner,Stack,SHAPES,STARS,seeded,starsFor,makeSort,solveSort,pour,solvedSort,CAP,makeIce,routeIce,slide,sum,Boss} from '../play/arcade.mjs';import {TIMED,GIANT} from '../plaza/games.mjs';
+import {Blocks,Merge,Runner,Stack,SHAPES,STARS,seeded,starsFor,makeSort,solveSort,pour,solvedSort,CAP,makeIce,routeIce,slide,sum,Boss,Car,HOMES,LOOPS,TOWN,traffic} from '../play/arcade.mjs';import {TIMED,GIANT} from '../plaza/games.mjs';
 const mid=a=>a.sort((x,y)=>x-y)[Math.floor(a.length/2)],report=(n,a)=>console.log(n,'low',Math.min(...a),'middle',mid(a),'high',Math.max(...a),'stars',STARS[n].join('/'));
 
 // Blocks: a random player and one that prefers completed lines. Every new hand must be playable.
@@ -102,4 +102,26 @@ console.log('12000 sums OK')
  const many=(k,...z)=>Array.from({length:40},(_,i)=>play(i+1,k,...z));
  const still=say('still',many('still')),kid=say('kid',many('kid')),good=say('good',many('good')),kidW=say('kid wide',many('kid',640,372)),goodW=say('good wide',many('good',640,372));
  assert(still<.5,'الوقوف ما يكفي');assert(kid>.85&&kidW>.8,'الطفل يغلبه أغلب المرات');assert(good===1&&goodW===1)
+}
+
+// سيارة التوصيل: كل بيت ينوصل له، والرصيف ما يعلّق السيارة، ونفس الرقم يعطي نفس الطلبات، والنجوم على قد لعب الأطفال.
+{
+ const drive=(seed,miss,lag,secs=TIMED.car)=>{
+  const g=new Car(seeded(seed)),n=seeded(seed+99),L=TOWN.N*TOWN.P+TOWN.R,way=[];let next=0,stuck=0,far=0;
+  while(g.t<secs){
+   if(g.t>=next){next=g.t+lag;const w=g.route();let q=w[1],x=q[0]-g.x,y=q[1]-g.y;if(Math.hypot(x,y)<14&&w[2]){x=w[2][0]-g.x;y=w[2][1]-g.y}const a=Math.atan2(y,x)+(n()-.5)*miss;g.aim(Math.cos(a),Math.sin(a))}
+   const x=g.x,y=g.y;g.step(1/60,(k,q)=>{if(k==='give')way.push(q.goal.join())});
+   assert(Number.isFinite(g.x+g.y)&&g.x>=-TOWN.R&&g.y>=-TOWN.R&&g.x<=L&&g.y<=L,'السيارة داخل المدينة');
+   const i=Math.floor(g.x/TOWN.P),j=Math.floor(g.y/TOWN.P),lx=g.x-i*TOWN.P,ly=g.y-j*TOWN.P;assert(!(i>=0&&j>=0&&i<TOWN.N&&j<TOWN.N&&lx>TOWN.R&&lx<TOWN.P-TOWN.R&&ly>TOWN.R&&ly<TOWN.P-TOWN.R),'السيارة ما تدخل الرصيف');
+   stuck=Math.hypot(g.x-x,g.y-y)<.05&&!g.spin?stuck+1/60:0;far=Math.max(far,stuck)
+  }
+  return{score:g.score,n:g.n,way,far}
+ };
+ const many=(...z)=>Array.from({length:40},(_,i)=>drive(i+1,...z)),sure=many(0,.05),kid=many(1.4,.5),small=many(2.6,.8);
+ report('car',sure.map(x=>x.score));report('car',kid.map(x=>x.score));report('car',small.map(x=>x.score));
+ assert(sure.every(x=>x.n>=14&&x.far<1.5),'الطريق المرسوم يوصل دايم');assert(small.filter(x=>starsFor('car',x.score)>0).length>=36,'الصغير يطلع بنجمة');assert(kid.filter(x=>starsFor('car',x.score)>1).length>=36);assert(sure.every(x=>starsFor('car',x.score)===3));
+ const seen=new Set(Array.from({length:12},(_,i)=>drive(i+500,0,.05,200)).flatMap(x=>x.way));assert.equal(seen.size,HOMES.length,'كل البيوت تطلب');
+ const a=drive(7,0,.05).way,c=drive(7,1.4,.5).way,m=Math.min(a.length,c.length);assert.deepEqual(a.slice(0,m),c.slice(0,m),'نفس الطلبات عند كل المتسابقين');
+ for(let i=0;i<300;i++){const g=new Car(seeded(i+1));for(let k=0;k<50;k++)g.step(1/60);assert(!g.spin&&Math.hypot(g.x-550,g.y-660)<2,'البداية نظيفة '+i)}
+ for(const l of LOOPS)for(let t=0;t<30;t+=.05){const p=traffic(l,t),q=traffic(l,t+.05);assert(Math.hypot(p.x-q.x,p.y-q.y)<5)}
 }

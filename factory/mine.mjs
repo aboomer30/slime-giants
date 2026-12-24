@@ -108,7 +108,7 @@ export function openMine(K){
 
  /* الشاشات */
  const BAR=()=>[['shoot',CAM,'صوّر'],['shelf',TUBI,'ضيف'],['jobs','👷','موظفين'],['kiosk',KIO,'الكشك'],['mach','⚙️','المكاين']];
- const STREET=()=>`<button class="mStreet" data-street aria-label="محلات ربعي">👫${api.loves()?`<u>❤️${api.loves()}</u>`:''}</button>`;
+ const STREET=()=>`<button class="mStreet" data-street aria-label="محلات ربعي">👫${api.loves()?`<u>❤️${api.loves()}</u>`:''}</button><button class="mStreet mCar" data-car aria-label="سيارة التوصيل">🚗</button>`;
  function open(quiet){
   stop();const V=v();let love=0;for(const t of V.t)if(t){const s=api.slimes().find(s=>!s.big&&twin(s,t));if(s&&s.lf===undefined)s.lf=0}if(shopOpen(F())){const L=api.loves();if(L<V.hs)V.hs=L;else if(L>V.hs)love=hearts(F(),L)[0]}view=V.k?'shop':'lot';hold=null;busyTub=-1;folk.clear();fx=[];
   if(view==='lot'){
