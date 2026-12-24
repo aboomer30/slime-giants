@@ -274,8 +274,11 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
 #quickStart{text-align:center;display:grid;gap:8px;margin-bottom:10px}
 #quickStart svg{width:100%;max-height:135px}
 #quickStart small{font-size:14px;color:#d8cdef}#quickStart #isleIntro{height:clamp(84px,20vh,190px)}#quickStart .inp{text-align:center;margin:0}
-#accBody>.row{gap:6px}
-#accBody>.row button{font-size:15px;padding:6px 10px}
+#quickStart h2{font-size:24px;margin:2px 0 0}#quickStart .link{justify-self:center;font-size:14px;opacity:.85}
+.otherWay{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}.otherWay.one{grid-template-columns:minmax(0,300px);justify-content:center;margin:14px 0}
+.otherWay .ghost{display:grid;justify-items:center;text-align:center;padding:8px 6px;line-height:1.3}.otherWay i{font-style:normal;font-size:24px}.otherWay b{font-size:16px}#quickStart .otherWay small,.otherWay small{font-size:12.5px;color:#d8cdef}
+@media(min-width:700px){#quickStart,.waysIn{max-width:600px;margin-inline:auto;width:100%}}@media(max-height:500px) and (orientation:landscape){#acc.scr .acchero{display:none}#acc #quickStart #isleIntro{height:58px}#acc #quickStart .big{min-height:52px;font-size:22px}}
+.waysIn{display:grid;gap:8px;text-align:center}.waysIn small{color:#d8cdef;margin-bottom:10px}.waysIn .alt{background:#7d5bd0;color:#fff;box-shadow:0 5px 0 #4a3090}.ways{text-align:start;padding-inline-start:24px;margin:8px 0}.ways li{margin:6px 0}
 #helper{position:absolute;pointer-events:none;top:calc(var(--hud,56px) + var(--map,60px) + 12px);left:50%;transform:translateX(-50%);max-width:94%;width:max-content;padding:6px 13px;border:2px solid #fff;border-radius:22px;background:#211037ee;font-weight:700;color:#ffdf64;font-size:15px;z-index:3}
 #helper span{color:#70f5c7;padding-left:6px}
 @media(min-width:600px){#hub .hero{display:grid;grid-template-columns:1.26fr 1fr;align-items:center}}
@@ -897,7 +900,6 @@ button[data-phone-guide]{display:block;margin:0 auto;color:#aaeedf;font-size:15p
  </svg>
 </div>
   <div class="cb" id="accBody" style="padding-top:16px"></div>
-  <div class="cb" style="padding-bottom:4px"><button class="gameShelf" data-go="games">🎮 كل الألعاب <small>العب فورًا</small></button></div>
   <button data-phone-guide hidden>شلون أحط اللعبة على شاشة التلفون؟</button>
 </section>
 
@@ -2011,7 +2013,7 @@ const tasks=[
  'انتبه للألواح والبطّات! إذا دست عليها يسمعك العملاق.',
  'تحكّم بالنور ٦ ثواني بالزر أو L. بالظلام تقلّ رؤية العملاق، وبعدها ترجع الأنوار تتبدّل تلقائيًا.',
  'اتبع المفتاح الأزرق بالخريطة. كل مفتاح يفتح باب، وآخر واحد يفتح باب الهروب.',
- 'الجرو يشمّك وينبّه العملاق. اختبئ تحت الأثاث لين يبعد.',
+ 'الجرو يشمّك وينبّه العملاق. انخش عند العلامة الخضرا 🙈 لين يبعد.',
  'الليزر الأحمر يدق الجرس. عدّ لما يطفي ويصير أخضر.',
  'العمالقة نايمين. الركض والحفر قريب منهم يصحّيهم.',
  'اضغط «ارمِ» أو Q عشان ترمي كرة سلايم باتجاهك وتلهي العملاق.',
@@ -2156,7 +2158,7 @@ function checkTasks(L,dt){
   if(pet.path.length){const [x,y]=pet.path[0],dx=x+.5-pet.x,dy=y+.5-pet.y,d=hyp(dx,dy);
    if(d<.09)pet.path.shift();else{pet.x+=dx/d*dt*1.55;pet.y+=dy/d*dt*1.55}}
   if(near&&hyp(near.x-pet.x,near.y-pet.y)<2&&pet.bark<L.t&&los(pet.x,pet.y,near.x,near.y)){
-   pet.bark=L.t+6;noise(near.x,near.y,9);sound('bell');tell(null,'🐶 شمّك! اختبي!','🐶 نبّه العملاق!')
+   pet.bark=L.t+6;noise(near.x,near.y,9);sound('bell');tell(null,'🐶 شمّك! انخش 🙈','🐶 نبّه العملاق!')
   }
  }
 }
@@ -2218,7 +2220,7 @@ function startLevel(L,mp,mode){
 }
 /* المرحلة بالصور: كل خطوة صورة متحركة بنفس رسم اللعبة وصوت، والكلام الكامل مطوي للأهل. */
 const rugIcon='<svg viewBox="0 0 60 46" aria-hidden="true"><path d="M4 9h-4M4 18h-4M4 28h-4M4 37h-4M56 9h4M56 18h4M56 28h4M56 37h4" stroke="#f6e7c8" stroke-width="3"/><rect x="4" y="3" width="52" height="40" rx="4" fill="#b3263a"/><rect x="10" y="9" width="40" height="28" rx="2" fill="none" stroke="#f4c34a" stroke-width="3"/><path d="m30 12 12 11-12 11-12-11z" fill="#1f4e8c"/><circle cx="30" cy="23" r="4" fill="#f4c34a"/></svg>';
-const stepWord={take:'خذ',cover:'غطّ',run:'اهرب',hide:'اختبي'},stepNew=['','لا تدوس عليهم!','طفّ النور!','جيب المفتاح','الجرو يشمّك، اختبي','انتظر الأخضر','نايم! شوي شوي','ارمِ السلايم بعيد','بسرعة!','كلهم مع بعض!'];
+const stepWord={take:'خذ',cover:'غطّ',run:'اهرب',hide:'انخش 🙈'},stepNew=['','لا تدوس عليهم!','طفّ النور!','جيب المفتاح','الجرو يشمّك، انخش 🙈','انتظر الأخضر','نايم! شوي شوي','ارمِ السلايم بعيد','بسرعة!','كلهم مع بعض!'];
 const stepTile=(k,word,cls='')=>`<figure class="${cls}"><canvas data-step="${k}"></canvas><figcaption>${word}</figcaption></figure>`;
 const stepTiles=info=>(info.tier?`<div class="steps one">${stepTile('t'+info.tier,stepNew[info.tier],'new')}</div>`:'')+`<div class="steps${info.tier?' small':''}">${Object.keys(stepWord).map(k=>stepTile(k,stepWord[k])).join('')}</div>`;
 let stepRaf=0,stepSaid='';
@@ -2230,13 +2232,13 @@ function stepArt(c,w,h,kind,th,t){
  spot=(x,y,open)=>{if(open){c.fillStyle='#1b0f0a';ell(c,x,y,15,11);c.strokeStyle=th.mc;c.lineWidth=2.5;c.beginPath();c.ellipse(x,y,16,12,0,0,TAU);c.stroke();return}c.fillStyle=rgba(hx(th.mc),.4);circ(c,x,y,21*(1+.13*Math.sin(t*4)));c.fillStyle=th.mc;ell(c,x,y+2,14,9);drawShape(c,th.shape,x,y-2,8,th.glc)},
  door=(x,y,k,ok=true)=>{c.fillStyle=th.wall;c.fillRect(x-34,-60,68,y+40);c.fillStyle='#120420';c.beginPath();c.arc(x,y-22,19*k,PI,0);c.lineTo(x+19*k,y);c.lineTo(x-19*k,y);c.fill();c.strokeStyle=ok?'#5ef0bf':'#ffffff66';c.lineWidth=ok?4+Math.sin(t*6):2.5;c.beginPath();c.moveTo(x-21*k,y);c.arc(x,y-22,21*k,PI,0);c.lineTo(x+21*k,y);c.stroke()},
  press=(x,y,face,p)=>{const d=p>0&&p<1?2:0;c.fillStyle='#b8246f';circ(c,x,y+4,17);c.fillStyle='#ff4fa3';circ(c,x,y+d,17);if(p>0){c.strokeStyle='#ffd23f';c.lineWidth=5;c.beginPath();c.arc(x,y+d,17,-PI/2,-PI/2+TAU*Math.min(1,p));c.stroke()}if(face==='rug'){T=24;drawRug(c,x,y+d,1);T=34}else emoji(face,x,y+d+1,19)},
- cone=(x,y,a,n,col='rgba(255,226,110,.42)')=>{c.fillStyle=col;c.beginPath();c.moveTo(x,y);c.arc(x,y,n,a-.42,a+.42);c.fill()},table=(x,y)=>drawFurn(c,{k:'table',x:x/34,y:y/34,w:2,h:1.35},th),
+ cone=(x,y,a,n,col='rgba(255,226,110,.42)')=>{c.fillStyle=col;c.beginPath();c.moveTo(x,y);c.arc(x,y,n,a-.42,a+.42);c.fill()},den=(x,y,on)=>{const f={k:'table',x:x/34,y:y/34,w:2,h:1.35};if(!on)hideMat(c,f,t,true);c.save();if(on)c.globalAlpha=.3;drawFurn(c,f,th);c.restore();if(on)hideSign(c,x+34,y-10,10,t);else hideSign(c,x+34,y+23,14,t)},
  dark=(x,y)=>{const g=c.createRadialGradient(x,y,15,x,y,58);g.addColorStop(0,'rgba(10,5,32,0)');g.addColorStop(1,'rgba(10,5,32,.88)');c.fillStyle=g;c.fillRect(-160,-60,480,220)},no=(x,y)=>{c.strokeStyle='#ff2050';c.lineWidth=6;c.lineCap='round';c.beginPath();c.moveTo(x-11,y-11);c.lineTo(x+11,y+11);c.moveTo(x+11,y-11);c.lineTo(x-11,y+11);c.stroke()};
  if(kind==='go'){const x=22+q*92;for(let i=0;i<5;i++)if(38+i*23>x+6)drawShape(c,'star',38+i*23,28,5+Math.sin(t*5+i),'#ffdf51');spot(138,28);kid(x,42);petArt(c,x-17,42,7,myPet(),t,petStage());c.fillStyle='#1f0a3699';circ(c,80,76,19);c.strokeStyle='#ffffff99';c.lineWidth=2.5;c.stroke();const k=Math.min(1,q*5)*13;c.fillStyle='#5ef0bf';circ(c,80+k,76,9);emoji('👆',82+k,86,24)}
  else if(kind==='take'){const p=clamp((q-.15)/.6,0,1);spot(82,48,p>=1);kid(46,64,36,0,false);if(p>=1){drawShape(c,th.shape,82,48-(q-.75)*80,12,th.glc);c.strokeStyle='#fff';c.lineWidth=2}press(134,72,'✋',p)}
  else if(kind==='cover'){const p=clamp((q-.15)/.6,0,1);spot(82,50,true);if(p>0)drawRug(c,82,50,p<1?p*.8:1);kid(46,64,36,0,false);press(134,72,'rug',p)}
  else if(kind==='run'){door(124,56,1);kid(12+q*108,74,34,0)}
- else if(kind==='hide'){const a=PI-.5+Math.sin(t*1.6)*.35;c.save();c.globalAlpha=.65;kid(50,74,32,PI/2,false);c.restore();c.save();c.globalAlpha=.82;table(16,42);c.restore();cone(118,56,a,52);giant(126,86,64,PI/2);emoji('🙈',30,24,22)}
+ else if(kind==='hide'){const on=q>.3,a=PI-.5+Math.sin(t*1.6)*.35;if(!on){den(16,46);kid(104-q*180,84,32,PI)}else{hideMat(c,{x:16/34,y:46/34,w:2,h:1.35},t);kid(50,84,32,PI/2,false);den(16,46,true)}cone(118,56,a,52);giant(130,86,64,PI/2)}
  else if(kind==='gem'){c.fillStyle='rgba(126,243,255,.35)';circ(c,80,48,28);drawShape(c,'gem',80,48+Math.sin(t*3)*3,19,'#7ef3ff')}
  else if(kind==='caught'){const x=88+Math.sin(t*9)*1.5;giant(x,94,92,PI/2,'chase');kid(38,92,34,PI/2,false);emoji('😱',38,38,20)}
  else if(kind==='win'){door(126,54,1);const j=Math.abs(Math.sin(t*4))*12;kid(66,86-j,46,PI/2);petArt(c,102,88-Math.abs(Math.sin(t*4+1))*9,13,myPet(),t,petStage());drawShape(c,th.shape,28,52-j*.4,13,th.mc);for(let i=0;i<14;i++){c.fillStyle=['#ff4fa3','#ffd23f','#5ef0bf','#7ef3ff'][i%4];c.fillRect((i*37+t*9)%170-5,(i*23+t*(26+i%5*5))%112-6,4,6)}}
@@ -2244,7 +2246,7 @@ function stepArt(c,w,h,kind,th,t){
  else if(mode===1){const x=14+q*42;c.fillStyle='#99502c';c.fillRect(82,62,30,24);c.fillStyle='#ffce86';for(let i=0;i<3;i++)c.fillRect(85,65+i*7,24,4);emoji('🐤',97,36,26);if(t%1<.7){no(97,36);no(97,74)}kid(x,66,34);giant(142,66,44);emoji('👂',142,84,18)}
  else if(mode===2){const on=q>.35,b=on?Math.min(1,(q-.35)*9):0;if(!on)cone(112,46,PI,70);giant(122,76,62);kid(34,66,32,0,false);if(on){dark(36,54);emoji('❓',122,20,20)}c.fillStyle='#ffde7f';circ(c,80,82,14);emoji(on?'💡':'🌙',80,83,17);if(q>.22&&q<.45)emoji('👆',86,93,20)}
  else if(mode===3){const got=q>.5;door(130,56,.95,got);if(!got){c.fillStyle='#54deff';circ(c,74,56,17);emoji('🔑',74,57,24);emoji('🔒',130,42,20)}else emoji('🔓',130,24,18);kid(got?74+(q-.5)*108:18+q*100,74,34);if(got)emoji('🔑',74+(q-.5)*108,30,16)}
- else if(mode===4){c.save();c.globalAlpha=.65;kid(50,76,32,PI/2,false);c.restore();c.save();c.globalAlpha=.82;table(16,44);c.restore();emoji('🐶',122+Math.sin(t*2)*14,66,34);emoji('❓',122+Math.sin(t*2)*14,30,18);emoji('🙈',30,24,22)}
+ else if(mode===4){hideMat(c,{x:16/34,y:46/34,w:2,h:1.35},t);kid(50,84,32,PI/2,false);den(16,46,true);emoji('🐶',122+Math.sin(t*2)*14,66,34);emoji('❓',122+Math.sin(t*2)*14,30,18)}
  else if(mode===5){const red=q<.5;c.fillStyle=red?'#ff2050':'#28e09a';c.fillRect(78,12,7,78);circ(c,81.5,12,8);circ(c,81.5,90,8);kid(red?46:46+(q-.5)*170,72,36,0,!red);emoji(red?'✋':'👍',red?28:130,24,24)}
  else if(mode===6){giant(112,86,78,PI/2,'sleep');emoji('💤',146,24+Math.sin(t*2)*4,24);kid(14+q*50,82,32);emoji('🤫',34,24,24)}
  else if(mode===7){const f=clamp(q*2.2,0,1);kid(26,82,34,-.4,false);giant(94,88,66,q>.5?0:PI/2);c.fillStyle='#62ffcd';circ(c,36+f*108,62-Math.sin(PI*f)*44+f*14,8);if(q>.5)emoji('❓',94,18,20)}
@@ -2263,13 +2265,13 @@ const stepVoice=I=>I.tier?'lv-'+I.tier:'lv-steps',stepBack='<button class="ghost
 const stepText=(I,h)=>`<details class="stepText"><summary>👪 الشرح للأهل</summary>${h}<small class="mut">صوت الرفيق مولّد بالذكاء الاصطناعي</small><button type="button" class="link" data-guide-toggle></button></details>`;
 function stepCard(L){
  const I=L.info,th=I.th,again=!L.weekly&&I.L<=S.done,keys=coarse?'اسحب بأي مكان بالشاشة عشان تمشي، ولآخر الدائرة تركض. الزر الوردي للأخذ والتغطية.':'امش بالأسهم أو WASD، والركض بـShift، والأخذ والتغطية بالمسافة أو E.';
- if(L.lesson)ovShow(`<h2>يلا نلعب!</h2><div class="steps one">${stepTile('go','امش ورا النجوم ⭐','new')}</div><button class="big" data-a="start">▶️ يلا!</button><div class="stepRow">${stepBack}</div>${stepText(I,`<p>يتبع النجوم مع رفيقه، ويختبي إذا قرّب العملاق. وإذا شاف اللمعة يضغط مطوّل عشان ياخذ الطين.</p><p>${coarse?'يسحب بإصبعه عشان يمشي.':'يتحرّك بالأسهم ويستخدم المسافة للأخذ.'}</p>`)}`);
- else ovShow(`<h2>${esc(I.name)}</h2>${again?'<p class="kick">🔁 إعادة · بدون جائزة</p>':''}${stepTiles(I)}<button class="big" data-a="start">▶️ يلا!</button><div class="stepRow">${stepBack}<button class="hear" data-voice="${stepVoice(I)}" aria-label="اسمع">🔊</button></div>${stepText(I,`${I.tier?`<p>${tasks[I.tier]}${I.tier<9&&(I.L-1)%20>=15?' ومعاه التحديات اللي قبل.':''}</p>`:''}<ol><li>روح للأماكن اللي تلمع (${I.spots}) واضغط مطوّل: ${esc(th.act)} ب${esc(th.tool)}.</li><li>اضغط مطوّل مرة ثانية عشان تغطي الأثر بالزولية.</li><li>ارجع لفتحة الباب واهرب.</li><li>الجواهر المخباية تنحسب إذا هربت.</li></ol><p>${keys} الركض والأخذ يسوون صوت. اختبي تحت الطاولات والسرير. الضوء الأصفر هو نظر العملاق.</p>`)}`);
+ if(L.lesson)ovShow(`<h2>يلا نلعب!</h2><div class="steps one">${stepTile('go','امش ورا النجوم ⭐','new')}</div><button class="big" data-a="start">▶️ يلا!</button><div class="stepRow">${stepBack}</div>${stepText(I,`<p>يتبع النجوم مع رفيقه، وينخش عند العلامة الخضرا 🙈 إذا قرّب العملاق. وإذا شاف اللمعة يضغط مطوّل عشان ياخذ الطين.</p><p>${coarse?'يسحب بإصبعه عشان يمشي.':'يتحرّك بالأسهم ويستخدم المسافة للأخذ.'}</p>`)}`);
+ else ovShow(`<h2>${esc(I.name)}</h2>${again?'<p class="kick">🔁 إعادة · بدون جائزة</p>':''}${stepTiles(I)}<button class="big" data-a="start">▶️ يلا!</button><div class="stepRow">${stepBack}<button class="hear" data-voice="${stepVoice(I)}" aria-label="اسمع">🔊</button></div>${stepText(I,`${I.tier?`<p>${tasks[I.tier]}${I.tier<9&&(I.L-1)%20>=15?' ومعاه التحديات اللي قبل.':''}</p>`:''}<ol><li>روح للأماكن اللي تلمع (${I.spots}) واضغط مطوّل: ${esc(th.act)} ب${esc(th.tool)}.</li><li>اضغط مطوّل مرة ثانية عشان تغطي الأثر بالزولية.</li><li>ارجع لفتحة الباب واهرب.</li><li>الجواهر المخباية تنحسب إذا هربت.</li></ol><p>${keys} الركض والأخذ يسوون صوت. السرير والطاولة عليهم علامة خضرا 🙈: يوقف تحتهم وما يشوفه العملاق. الضوء الأصفر هو نظر العملاق.</p>`)}`);
  prepareGuide();guideControls();stepPlay();
  // أول مرة يشوف التحدي ينسمع الشرح بروحه، وبعدها بزر السماعة.
  if(!L.lesson&&!again&&((I.L-1)%TIER===0||I.L<4)&&stepSaid!==I.L+''){stepSaid=I.L+'';setTimeout(()=>{if(LV===L&&L.paused&&cur==='play')playName(stepVoice(I))},350)}
 }
-const stepLost=(L,kind,title)=>{ovShow(`<div class="steps one">${stepTile(kind,title,'new')}</div>${kind==='caught'?`<div class="steps tipRow">${stepTile('hide','المرة الجاية اختبي')}</div>`:''}<button class="big" data-a="retry">🔁 مرة ثانية</button><div class="stepRow"><button class="ghost" data-a="hub">🗺️ الخريطة</button></div>`);stepPlay();const key='lost'+L.info.L;if(stepSaid!==key){stepSaid=key;playName(kind==='caught'?'lv-caught':'lv-late')}};
+const stepLost=(L,kind,title)=>{ovShow(`<div class="steps one">${stepTile(kind,title,'new')}</div>${kind==='caught'?`<div class="steps tipRow">${stepTile('hide','المرة الجاية انخش 🙈')}</div>`:''}<button class="big" data-a="retry">🔁 مرة ثانية</button><div class="stepRow"><button class="ghost" data-a="hub">🗺️ الخريطة</button></div>`);stepPlay();const key='lost'+L.info.L;if(stepSaid!==key){stepSaid=key;playName(kind==='caught'?'lv-caught':'lv-late')}};
 function ovShow(h){const o=$('#ov');o.innerHTML=`<div class="card">${h}</div>`;o.classList.add('on')}
 $('#ov').addEventListener('click',e=>{
  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
@@ -2340,6 +2342,8 @@ function stepGiant(g,dt,live){
  if(g.st==='chase'){
   const q=g.tg;
   if(!q||!alive(q)){g.st='look';g.t=1.5;g.base=g.a;g.sw=0;g.al=0;g.tg=null;return}
+  // قاعدة وحدة سهلة: تحت العلامة الخضرا ما يمسكك. يوقف يدوّر شوي وبعدها يروح.
+  if(q.hid){g.st='search';g.al=0;g.tg=null;g.boost=3;g.path=bfsPath(L.m,Math.floor(g.x),Math.floor(g.y),Math.floor(q.x),Math.floor(q.y),gwalk).slice(0,-1);tell(q.id,'🤫 ما يشوفك! خلّك هني',`🤫 ${q.name} انخش!`);if(q===L.p&&!L.safeSaid&&I.L<=TIER){L.safeSaid=true;playName('lv-safe')}return}
   g.rp-=dt;if(g.rp<=0){g.rp=.2;g.path=bfsPath(L.m,Math.floor(g.x),Math.floor(g.y),Math.floor(q.x),Math.floor(q.y),gwalk)}
   if(!g.path.length&&!los(g.x,g.y,q.x,q.y)){g.st='look';g.t=1;g.al=0;g.tg=null;return}if(g.path.length>1||g.path.length&&!los(g.x,g.y,q.x,q.y))moveG(g,I.chase,dt,12);else{const dx=q.x-g.x,dy=q.y-g.y,d=hyp(dx,dy)||1;g.x+=dx/d*I.chase*dt;g.y+=dy/d*I.chase*dt;g.a=Math.atan2(dy,dx);g.tm+=dt}
   if(hyp(g.x-q.x,g.y-q.y)<.8&&los(g.x,g.y,q.x,q.y))caught(g,q);return;
@@ -2354,7 +2358,7 @@ function stepGiant(g,dt,live){
   if(g.path.length)moveG(g,sp,dt,5);
   else{const was=g.st;g.st='look';g.base=g.a;g.sw=0;g.t=was==='patrol'?.7+Math.random()*1.3:was==='inv'?2.2:3.2}}
 }
-function chase(g,q){g.st='chase';g.tg=q;g.rp=0;tell(q.id,'🏃 شافك! اهرب!',`🏃 يلحق ${q.name}!`);for(const o of LV.gs)if(o!==g&&o.st!=='chase'&&o.st!=='sleep'&&!o.distract){o.st='inv';o.path=bfsPath(LV.m,Math.floor(o.x),Math.floor(o.y),Math.floor(q.x),Math.floor(q.y),gwalk)}}
+function chase(g,q){g.st='chase';g.tg=q;g.rp=0;tell(q.id,'🙈 شافك! انخش!',`🏃 يلحق ${q.name}!`);for(const o of LV.gs)if(o!==g&&o.st!=='chase'&&o.st!=='sleep'&&!o.distract){o.st='inv';o.path=bfsPath(LV.m,Math.floor(o.x),Math.floor(o.y),Math.floor(q.x),Math.floor(q.y),gwalk)}}
 function caught(g,q){
  const L=LV;
  if(q===L.p)surprise(g);if(!MP){stopGuide();endStats(L,true);L.over=2;L.ct=0;L.cg=L.surprised?g:null;setTimeout(()=>{if(LV!==L)return;stepLost(L,'caught',`مسكك ${esc(L.th.giant)}!`)},1000);return}
@@ -2431,14 +2435,38 @@ function hud(){
 }
 function drawFurn(c,f,th){
  const X=f.x*T,Y=f.y*T,W=f.w*T,H=f.h*T,i=T*.08;
- if(f.k==='table'){c.fillStyle=shade(th.furn,-.4);[[X+i,Y+i],[X+W-i-T*.14,Y+i],[X+i,Y+H-i-T*.14],[X+W-i-T*.14,Y+H-i-T*.14]].forEach(([a,b])=>c.fillRect(a,b,T*.14,T*.14));
-  c.fillStyle=shade(th.furn,-.2);rr(c,X+i,Y+i+T*.08,W-2*i,H-2*i-T*.1,T*.12);c.fill();c.fillStyle=th.furn;rr(c,X+i,Y+i,W-2*i,H-2*i-T*.14,T*.12);c.fill();
-  c.fillStyle='rgba(255,255,255,.85)';circ(c,X+W*.35,Y+H*.42,T*.16);c.fillStyle=th.acc;circ(c,X+W*.68,Y+H*.38,T*.1)}
- else if(f.k==='bed'){c.fillStyle=shade(th.furn,-.25);rr(c,X+i,Y+i,W-2*i,H-2*i,T*.14);c.fill();c.fillStyle='#fff8f2';rr(c,X+i*2,Y+i*2,W-4*i,H-4*i,T*.1);c.fill();
-  c.fillStyle='#ffffff';rr(c,X+W*.15,Y+T*.2,W*.7,T*.4,T*.12);c.fill();c.fillStyle=th.acc;const v=W>H;if(v){rr(c,X+W*.45,Y+i*2,W*.55-2*i,H-4*i,T*.1)}else{rr(c,X+i*2,Y+H*.42,W-4*i,H*.58-2*i,T*.1)}c.fill();c.fillStyle='rgba(255,255,255,.3)';if(!v)c.fillRect(X+i*2,Y+H*.55,W-4*i,T*.1)}
+ // السرير والطاولة لونهم واحد بكل البيوت، لأن الطفل يدوّرهم عشان ينخش.
+ if(f.k==='table'){const cx0=X+W/2,cy=Y+H/2-T*.03,n=T*.17;c.fillStyle='#8a4a22';[[X+i,Y+i],[X+W-i-n,Y+i],[X+i,Y+H-i-n],[X+W-i-n,Y+H-i-n]].forEach(([a,b])=>{rr(c,a,b,n,n,n*.3);c.fill()});
+  c.fillStyle='#a45a2a';rr(c,X+i,Y+i+T*.08,W-2*i,H-2*i-T*.1,T*.14);c.fill();c.fillStyle='#d98a45';rr(c,X+i,Y+i,W-2*i,H-2*i-T*.14,T*.14);c.fill();
+  const a=X+T*.24,b=Y+T*.2,cw=W-T*.48,ch=H-T*.54,k=cw/Math.round(cw/(T*.27)),r=ch/Math.max(2,Math.round(ch/(T*.27)));c.fillStyle='#fff';c.fillRect(a,b,cw,ch);c.fillStyle='#ff9d3d';for(let y=0;y*r<ch-1;y++)for(let x=y%2;x*k<cw-1;x+=2)c.fillRect(a+x*k,b+y*r,k,r)}
+ else if(f.k==='bed'){const v=W>H,q=(x,y,w,h,r,col)=>{c.fillStyle=col;rr(c,X+(v?y:x),Y+(v?x:y),v?h:w,v?w:h,r);c.fill()},A=v?H:W,B=v?W:H;
+  q(i,i,A-2*i,B-2*i,T*.14,'#a45a2a');q(i,i,A-2*i,T*.24,T*.1,'#7a3f1c');q(i*2.2,T*.3,A-4.4*i,B-T*.3-2.2*i,T*.1,'#fff');
+  q(A*.16,T*.37,A*.68,T*.44,T*.15,'#cdbdf2');q(A*.16+T*.03,T*.37,A*.68-T*.06,T*.38,T*.14,'#f3edff');
+  q(i*1.7,T*.98,A-3.4*i,B-T*.98-1.7*i,T*.12,'#ff4f8b');q(i*1.7,T*.98,A-3.4*i,T*.2,T*.08,'#ffc4d8');
+  for(const [x,y] of [[.24,.32],[.76,.32],[.24,.82],[.76,.82]]){const a=A*x,b=T*1.1+(B-T*1.2)*y;drawShape(c,'star',X+(v?b:a),Y+(v?a:b),T*.1,'#ffd9e6')}}
  else if(f.k==='cab'){c.fillStyle=shade(th.furn,-.3);rr(c,X+i,Y+i,W-2*i,H-2*i,T*.08);c.fill();c.fillStyle=shade(th.furn,-.1);c.fillRect(X+i,Y+i,W-2*i,T*.22);c.fillStyle=th.acc;circ(c,X+W/2-T*.1,Y+H*.6,T*.05);circ(c,X+W/2+T*.1,Y+H*.6,T*.05);drawShape(c,th.shape,X+W/2,Y+T*.22,T*.12,th.acc)}
  else if(f.k==='plant'){c.fillStyle=shade(th.furn,-.35);circ(c,X+T/2,Y+T*.62,T*.26);c.fillStyle='#4fbf6a';[[-.18,-.08],[.18,-.08],[0,-.28],[-.12,.12],[.14,.1]].forEach(([a,b])=>circ(c,X+T/2+a*T,Y+T*.45+b*T,T*.17));c.fillStyle=th.acc;circ(c,X+T/2,Y+T*.3,T*.07)}
  else{c.fillStyle=shade(th.furn,-.15);rr(c,X+i,Y+i,W-2*i,H-2*i,T*.18);c.fill();c.fillStyle=shade(th.furn,-.35);const v=W>H;if(v)c.fillRect(X+i,Y+i,W-2*i,T*.22);else c.fillRect(X+i,Y+i,T*.22,H-2*i);c.fillStyle=shade(th.furn,.15);if(v){c.fillRect(X+W/3,Y+T*.3,2,H-T*.45);c.fillRect(X+2*W/3,Y+T*.3,2,H-T*.45)}else{c.fillRect(X+T*.3,Y+H/3,W-T*.45,2);c.fillRect(X+T*.3,Y+2*H/3,W-T*.45,2)}}
+}
+// العلامة الخضرا 🙈 = هني تنخش. إطار حوله من تحت، وعلامة فوقه.
+function hideMat(c,f,t,hot){
+ const X=f.x*T,Y=f.y*T,W=f.w*T,H=f.h*T,g=T*(hot?.11+.05*Math.sin(t*9):.06+.02*Math.sin(t*3)),box=()=>rr(c,X-g,Y-g,W+2*g,H+2*g,T*.24);
+ c.save();c.fillStyle='#35e39b';c.strokeStyle='#0c3b2c';c.lineWidth=T*.05;box();c.fill();c.stroke();c.restore()
+}
+function hideSign(c,x,y,r,t,hot){
+ r*=hot?1.12+.12*Math.sin(t*9):1;c.save();
+ if(hot){const u=y-r*1.75-Math.abs(Math.sin(t*6))*r*.7;c.fillStyle='#35e39b';c.strokeStyle='#0c3b2c';c.lineWidth=r*.16;c.lineJoin='round';c.beginPath();c.moveTo(x,u+r*.6);c.lineTo(x-r*.7,u-r*.2);c.lineTo(x-r*.28,u-r*.2);c.lineTo(x-r*.28,u-r*.9);c.lineTo(x+r*.28,u-r*.9);c.lineTo(x+r*.28,u-r*.2);c.lineTo(x+r*.7,u-r*.2);c.closePath();c.fill();c.stroke()}
+ c.fillStyle='#0c3b2c';circ(c,x,y,r*1.14);c.fillStyle='#fff';circ(c,x,y,r*1.04);c.fillStyle='#35e39b';circ(c,x,y,r*.88);
+ c.font=r*1.2+'px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#000';c.fillText('🙈',x,y+r*.08);c.restore()
+}
+// العملاق يلحقه: أقرب مكان ينخش تحته بالمشي، مو بخط مستقيم.
+function nearHide(l,p){
+ const sx=Math.floor(p.x),sy=Math.floor(p.y),key=sx+'/'+sy;if(l.hideKey===key)return l.hideTo;l.hideKey=key;l.hideTo=null;
+ const far=f=>hyp(f.x+f.w/2-p.x,f.y+f.h/2-p.y);
+ for(const f of l.m.furn.filter(f=>f.hide).sort((a,b)=>far(a)-far(b)).slice(0,4)){
+  const way=bfsPath(l.m,sx,sy,f.x+(f.w>>1),f.y+(f.h>>1),(x,y)=>!blockedP(x,y));const [ex,ey]=way.at(-1)||[];if(ex===f.x+(f.w>>1)&&ey===f.y+(f.h>>1)&&(!l.hideTo||way.length<l.hideTo.way.length))l.hideTo={f,way}
+ }
+ return l.hideTo
 }
 function drawRug(c,X,Y,a){c.save();c.globalAlpha=a;c.fillStyle='#b3263a';rr(c,X-T*.45,Y-T*.34,T*.9,T*.68,T*.05);c.fill();c.strokeStyle='#f4c34a';c.lineWidth=T*.05;rr(c,X-T*.36,Y-T*.26,T*.72,T*.52,T*.03);c.stroke();c.fillStyle='#1f4e8c';c.beginPath();c.moveTo(X,Y-T*.2);c.lineTo(X+T*.22,Y);c.lineTo(X,Y+T*.2);c.lineTo(X-T*.22,Y);c.closePath();c.fill();c.fillStyle='#f4c34a';circ(c,X,Y,T*.06);c.strokeStyle='#f6e7c8';c.lineWidth=1.5;for(let k=-3;k<=3;k++){const yy=Y+k*T*.09;c.beginPath();c.moveTo(X-T*.45,yy);c.lineTo(X-T*.54,yy);c.moveTo(X+T*.45,yy);c.lineTo(X+T*.54,yy);c.stroke()}c.restore()}
 function draw(){
@@ -2460,7 +2488,8 @@ function draw(){
   else{cx.fillStyle='#1b0f0a';ell(cx,X,Y,T*.36,T*.26);cx.strokeStyle=th.mc;cx.lineWidth=T*.06;cx.beginPath();cx.ellipse(X,Y,T*.38,T*.28,0,0,TAU);cx.stroke();if(s.s===2)drawRug(cx,X,Y,1);else if(s.cov>0)drawRug(cx,X,Y,s.cov*.8)}}
  for(const q of L.gm)if(!q.got){const X=(q.x+.5)*T,Y=(q.y+.5)*T+Math.sin(L.t*3+q.x)*T*.05;cx.fillStyle='rgba(126,243,255,.28)';circ(cx,X,Y,T*.34);drawShape(cx,'gem',X,Y,T*.22,'#7ef3ff');cx.strokeStyle='#fff';cx.lineWidth=1.5;cx.stroke(new Path2D(shapeD('gem',X,Y,T*.22)[0]))}
  const vis=f=>f.x*T<ox+w&&(f.x+f.w)*T>ox&&f.y*T<oy+h&&(f.y+f.h)*T>oy;
- for(const f of m.furn)if(!f.hide&&vis(f))drawFurn(cx,f,th);
+ const run=!L.over&&alive(p)&&!p.hid&&L.gs.some(g=>g.st==='chase')?nearHide(L,p):null,under=(f,q)=>q.hid&&q.x>=f.x&&q.x<f.x+f.w&&q.y>=f.y&&q.y<f.y+f.h;
+ for(const f of m.furn)if(vis(f)){if(f.hide)hideMat(cx,f,L.t,f===run?.f);else drawFurn(cx,f,th)}
  const I=L.info;
  drawTasks(L);for(const g of L.gs){if(g.st==="sleep")continue;const n=26,a0=g.a-I.fov/2;cx.beginPath();cx.moveTo(g.x*T,g.y*T);for(let i=0;i<=n;i++){const a=a0+I.fov*i/n,d=ray(g.x,g.y,a,sightRange(L));cx.lineTo((g.x+Math.cos(a)*d)*T,(g.y+Math.sin(a)*d)*T)}cx.closePath();cx.fillStyle=g.st==='chase'?'rgba(255,45,85,.3)':g.st==='search'?'rgba(255,120,60,.3)':g.st==='inv'?'rgba(255,170,60,.26)':'rgba(255,236,140,.22)';cx.fill()}
  for(const q of L.rings){cx.strokeStyle=`rgba(255,255,255,${.5*(1-q.t/.7)})`;cx.lineWidth=2;cx.beginPath();cx.arc(q.x*T,q.y*T,q.R*T*(q.t/.7),0,TAU);cx.stroke()}
@@ -2468,10 +2497,16 @@ function draw(){
  if(!MP&&alive(p))companion(L,p);
  const ks=L.surprised&&L.over===2?Math.max(.2,1-L.ct):1;
  const lbl=q=>{cx.font=`600 ${Math.round(T*.3)}px 'Baloo Bhaijaan 2',sans-serif`;cx.textAlign='center';cx.strokeStyle='#1f0a36';cx.lineWidth=3;cx.fillStyle='#fff';cx.strokeText(q.name,q.x*T,q.y*T-T*.95);cx.fillText(q.name,q.x*T,q.y*T-T*.95)};
- for(const q of L.others.values())if(alive(q)){cx.save();if(q.hid)cx.globalAlpha=.55;drawKid(cx,q.x*T,q.y*T+T*.3,T*.85,q.a,q.t,q.mv,q.col,q.look,q.em,q.ems);cx.restore();lbl(q)}
- if(!MP||alive(p)){cx.save();if(p.hid)cx.globalAlpha=.55;drawKid(cx,p.x*T,p.y*T+T*.3,T*.85*ks,p.a,p.t,p.mv,p.col,p.look,p.em,p.ems);cx.restore();if(MP)lbl(p)}
- cx.save();cx.globalAlpha=.86;for(const f of m.furn)if(f.hide&&vis(f))drawFurn(cx,f,th);cx.restore();
- if(!MP&&alive(p)&&!L.over&&!L.lesson&&!L.weekly&&L.info.L<=10)leadStars(L,p);
+ for(const q of L.others.values())if(alive(q)){cx.save();drawKid(cx,q.x*T,q.y*T+T*.3,T*.85,q.a,q.t,q.mv,q.col,q.look,q.em,q.ems);cx.restore();lbl(q)}
+ if(!MP||alive(p)){cx.save();drawKid(cx,p.x*T,p.y*T+T*.3,T*.85*ks,p.a,p.t,p.mv,p.col,p.look,p.em,p.ems);cx.restore();if(MP)lbl(p)}
+ // اللي منخش يبين من تحت السرير، والعلامة تنتقل فوق راسه.
+ const hiders=[p,...L.others.values()].filter(q=>q.hid&&alive(q));
+ for(const f of m.furn)if(f.hide&&vis(f)){const mine=hiders.some(q=>under(f,q));cx.save();if(mine)cx.globalAlpha=.3;drawFurn(cx,f,th);cx.restore();if(!mine)hideSign(cx,(f.x+f.w/2)*T,(f.y+f.h/2)*T+(f.k==='bed'&&f.h>f.w?T*.3:0),T*.36,L.t,f===run?.f)}
+ for(const q of hiders)hideSign(cx,q.x*T,q.y*T-T*.88,T*.24,L.t,false);
+ if(run&&L.info.L<=TIER)for(const [x,y] of run.way.slice(0,5))wayStar(x,y,.17+.03*Math.sin(L.t*9+x+y),'#35e39b');
+ else if(!MP&&alive(p)&&!p.hid&&!L.over&&!L.lesson&&!L.weekly&&L.info.L<=10)leadStars(L,p);
+ // أول مرة يلحقه بكل مرحلة من أول ٢٠، الرفيق يقول له وين يروح.
+ if(run&&!L.hideSaid&&L.info.L<=TIER){L.hideSaid=true;playName('lv-hide')}
  const gs=[...L.gs].sort((a,b)=>a.y-b.y);
  for(const g of gs){const big=L.over===2&&g===L.cg?1+Math.min(.4,L.ct*.5):1,moving=g.st!=='look';drawGiant(cx,g.x*T,g.y*T+T*.3,T*2*big,g.skin,g.a,moving?g.tm:0,g.st);
   const top=g.y*T+T*.3-T*2.35*big;if(g.st==='chase'||g.al>.15||g.st==='inv'||g.st==='search'){cx.font=`800 ${Math.round(T*.6)}px 'Baloo Bhaijaan 2',sans-serif`;cx.textAlign='center';cx.fillStyle=g.st==='chase'?'#ff2d55':'#ffd23f';cx.strokeStyle='#1f0a36';cx.lineWidth=4;const tx=g.st==='chase'?'!':'?';cx.strokeText(tx,g.x*T,top);cx.fillText(tx,g.x*T,top)}}
@@ -2808,39 +2843,33 @@ const pinIn=id=>`<input class="inp" id="${id}" type="password" inputmode="numeri
 const swatches=(attr,cur)=>`<div class="sw">${ACOLS.map(c=>`<button data-${attr}="${c}" class="${c===cur?'on':''}" style="background:${c}" aria-label="لون"></button>`).join('')}</div>`;
 const signText='ينحفظ لعبك على الإنترنت، ويشوف صاحب اللعبة اسمك ولعبك عشان يشحن لك. استأذن أهلك، ولا تكتب اسمك الكامل.';
 function renderAcc(){
- const b=$('#accBody'),fold=(title,body,id)=>`<details class="fold" id="${id}"><summary>${title}</summary>${body}</details>`;let h='';
- const quick=accMode==='new'&&!ACC.list.length&&!oldSite&&!pendingGift&&!loadLocal();
- const mine=fold(ACC.list.length?'أدخل حساب ثاني':'عندي حساب من قبل',(cloudSite?'<button class="big" data-join-cloud>📷 باركود أو رقم من جهازي الأول</button>'+lookupLogin():'')+'<button class="link" data-am="import">عندي رمز نقل من الرابط القديم أو جهاز ثاني</button>','haveAcc');
- if(quick)h=`<div id="quickStart"><canvas id="isleIntro"></canvas><input class="inp" id="accName" maxlength="14" placeholder="شنو اسمك باللعبة؟" aria-label="اسمك باللعبة" autocomplete="off">${pinIn('accPin').replace('type="password"','type="password" placeholder="٤ أرقام سرية · اختياري" aria-label="رقم سري من ٤ أرقام، اختياري"').replace('letter-spacing:8px','')}<button class="big" id="accMake">سجّل والعب</button>${cloudSite?'<small>'+signText+'</small>':''}<button class="ghost" data-isle="quick">العب بدون تسجيل</button></div>`;
+ const b=$('#accBody'),first=!ACC.list.length,legacy=first&&loadLocal(),have='<button class="ghost" id="haveAcc" data-am="have"><i>📱</i><b>عندي حساب</b><small>من جهاز ثاني</small></button>';let h='';
+ // خطوة وحدة لكل طفل: اسمه ويلا، والحفظ على الإنترنت بروحه. الإيميل والجهاز الثاني اختيار ثاني.
+ if(accMode==='new')h=`<div id="quickStart"><canvas id="isleIntro"></canvas><h2>${first?'شنو اسمك؟':'لاعب جديد · شنو اسمه؟'}</h2>${legacy?`<p class="note">لعبك الحالي (${+legacy.done||0} مرحلة و${+legacy.coins||0} عملة) بينتقل لحسابك.</p>`:''}<input class="inp" id="accName" maxlength="14" placeholder="✏️ اكتب الاسم هني" aria-label="اسمك باللعبة" autocomplete="off" enterkeyhint="go"><button class="big" id="accMake">▶️ يلا نلعب</button>${cloudSite?`<small>☁️ ${signText}</small>`:''}<div class="otherWay">${cloudSite?'<button class="ghost" data-mail-start><i>📧</i><b>بالإيميل</b><small>اختياري للأهل</small></button>':''}${have}</div>${first?'<button class="link" data-isle="quick">جرّب بدون حفظ</button>':'<button class="link" data-am="pick">رجوع</button>'}</div>`;
  if(accMode==='pick'){
-  h+=`<h2 class="who">مين يلعب؟</h2><div class="accs">${ACC.list.map(a=>{const sv=loadSave(a.id);return`<button class="accc" data-acc="${esc(a.id)}"><canvas data-ai="${esc(a.id)}"></canvas><b>${esc(a.name)}</b><small>${RANKS[rankOf(sv?sv.done:0)][1]}${a.pin?' · <span aria-label="فيه رقم سري">🔒</span>':''}</small></button>`}).join('')}<button class="accc add" data-am="new"><span>+</span>لاعب جديد</button></div>${mine}`;
- }else if(accMode==='new'){
-  const legacy=!ACC.list.length&&loadLocal();
-  const form=`<section class="sec"><h3>سوّ حسابك</h3><p class="mut">${cloudSite?signText:'اختار اسم مستعار ورقم سري من ٤ أرقام لجهازك.'}</p>${legacy?`<p class="note" style="margin-top:8px">تقدمك الحالي (${+legacy.done||0} مرحلة و${+legacy.coins||0} عملة) بينتقل لحسابك.</p>`:''}
-  <label class="mut" for="accName" style="display:block;margin-top:10px">اسم المستخدم</label><input class="inp" id="accName" maxlength="14" placeholder="اسم مستعار" autocomplete="off">
-  <p class="mut" style="margin-top:10px">لون الهودي</p>${swatches('sw',accCol)}
-  <label class="mut" for="accPin" style="display:block;margin-top:6px">رقم سري من 4 أرقام (اختياري، عشان محد غيرك يدخل حسابك على هالجهاز)</label>${pinIn('accPin')}
-  <button class="big" id="accMake" style="width:100%;margin-top:14px">سوّ حسابي</button></section>`;
-  h+=(quick?'':form)+mine+(ACC.list.length?'<button class="link" data-am="pick">رجوع</button>':'');
+  h+=`<h2 class="who">مين يلعب؟</h2><div class="accs">${ACC.list.map(a=>{const sv=loadSave(a.id);return`<button class="accc" data-acc="${esc(a.id)}"><canvas data-ai="${esc(a.id)}"></canvas><b>${esc(a.name)}</b><small>${RANKS[rankOf(sv?sv.done:0)][1]}${a.pin?' · <span aria-label="فيه رقم سري">🔒</span>':''}</small></button>`}).join('')}<button class="accc add" data-am="new"><span>+</span>لاعب جديد</button></div><div class="otherWay one">${have}</div>`;
+ }else if(accMode==='have'){
+  h+=`<section class="sec waysIn"><h2>ادخل حسابك</h2>${cloudSite?`<button class="big" data-join-cloud>📷 باركود أو رقم</button><small>من جهازك الأول: «حسابي» وبعدها «📱 جهاز ثاني»</small><button class="big alt" data-parent-login>📧 ${googleClient?'Google أو الإيميل':'بالإيميل'}</button><small>إذا أهلك ربطوا إيميل من قبل</small>`:''}<button class="link" data-am="import">عندي رمز نقل طويل</button><button class="link" data-am="${first?'new':'pick'}">رجوع</button></section>`;
  }else if(accMode==='pin'){const a=accOf(accSel);
   h+=`<section class="sec" style="text-align:center"><h3>أهلين ${esc(a?a.name:'')}!</h3><p class="mut" style="margin-bottom:8px">اكتب رقمك السري</p>${pinIn('accPinIn')}<button class="big" id="accPinGo" style="width:100%;margin-top:12px">ادخل</button><p id="accPinErr" style="margin-top:6px;color:#ffc2d6"></p><button class="link" data-am="pick">رجوع</button></section>`;
- }else{
-  h+=`<section class="sec"><h3>انقل حسابك من الرابط القديم أو جهاز ثاني</h3><p class="mut">في الجهاز الثاني افتح «حسابي» واضغط «انقل حسابي لجهاز ثاني» (تلقاه داخل «الحساب والأجهزة»)، وانسخ الرمز والصقه هني.</p><textarea class="inp" id="accCode" placeholder="الصق الرمز هني" style="margin-top:8px"></textarea><button class="big" id="accImp" style="width:100%;margin-top:12px">ادخل الحساب</button><p id="accImpErr" style="margin-top:6px;color:#ffc2d6"></p></section><p><button class="link" data-am="${ACC.list.length?'pick':'new'}">رجوع</button></p>`;
+ }else if(accMode==='import'){
+  h+=`<section class="sec"><h3>انقل حسابك من الرابط القديم أو جهاز ثاني</h3><p class="mut">في الجهاز الثاني افتح «حسابي» واضغط «انقل حسابي لجهاز ثاني» (تلقاه داخل «☁️ الحفظ»)، وانسخ الرمز والصقه هني.</p><textarea class="inp" id="accCode" placeholder="الصق الرمز هني" style="margin-top:8px"></textarea><button class="big" id="accImp" style="width:100%;margin-top:12px">ادخل الحساب</button><p id="accImpErr" style="margin-top:6px;color:#ffc2d6"></p></section><p><button class="link" data-am="have">رجوع</button></p>`;
  }
  if(cloudSite&&accMode==='pin')h+='<button class="link" data-parent-login>نسيت الرقم؟ ادخل بإيميل الاسترجاع</button>';
  b.dataset.mode=accMode;b.innerHTML=h;markIntro();$('#accPinIn')?.focus();
  b.querySelectorAll('canvas[data-ai]').forEach(cv=>{const a=accOf(cv.dataset.ai),sv=a&&loadSave(a.id);avatar(cv,a&&ACOLS.includes(a.col)?a.col:ACOLS[0],sv&&sv.look?sanLook(sv.look):null)});
 }
-function makeAcc(local){
- const name=($('#accName').value||'').trim().slice(0,14),pin=latinDigits($('#accPin').value).trim();
- if(!name)return flash('اكتب اسمك');
- if(pin&&!/^\d{4}$/.test(pin))return flash('الرقم السري لازم يكون 4 أرقام');
+const guestName='بطل السلايم';
+function makeAcc(way){
+ const field=$('#accName'),name=(field.value||'').trim().slice(0,14);
+ if(!name){flash('✏️ اكتب اسمك أول');field.focus();field.animate([{transform:'translateX(-7px)'},{transform:'translateX(7px)'},{transform:'none'}],{duration:130,iterations:3});return playName('acc-name')}
  const first=!ACC.list.length,id=first?'main':newId(),st=(first&&loadLocal())||fresh();
- ACC.list.push({id,name,col:accCol,pin:pin?ph(id,pin):'',created:Date.now()});saveAcc();
+ ACC.list.push({id,name,col:ACOLS[ACC.list.length%ACOLS.length],pin:'',created:Date.now()});saveAcc();
  try{localStorage.setItem(skey(id),JSON.stringify(st))}catch(e){}
  openAcc(id,'me');
- // Signing up saves online in the same tap. «العب بدون تسجيل» keeps the account on this device only.
- if(!local&&cloudSite)try{startCloud(true)}catch{flash('ما قدرنا نسجّل الحين، سجّل من «حسابي»')}
+ // The name is enough: the account saves online in the same tap. «جرّب بدون حفظ» keeps it on this device only.
+ if(way!=='local'&&cloudSite)try{startCloud()}catch{flash('ما قدرنا نحفظ على الإنترنت الحين، جرّب من «حسابي»')}
+ if(way==='mail'&&secretOf(id)){renderMe();return parentDialog(true)}
  if(cur==='plaza')return;openLook('face');lookFrom=pendingGift?'me':'hub';$('#lookDone').hidden=false;flash(`أهلين ${name}! صمّم شخصيتك`);
 }
 function pinGo(){
@@ -2884,16 +2913,16 @@ async function importAcc(){
  }catch(e){err.textContent='الرمز مو صحيح. تأكد إنك نسخته كامل.'}
 }
 $('#accBody').addEventListener('click',e=>{const t=e.target;
- const am=t.closest('[data-am]');if(am){accMode=am.dataset.am;return renderAcc()}
- const sw=t.closest('[data-sw]');if(sw){accCol=sw.dataset.sw;document.querySelectorAll('#accBody [data-sw]').forEach(x=>x.classList.toggle('on',x===sw));return}
+ const am=t.closest('[data-am]');if(am){accMode=am.dataset.am;$('#gtoast').classList.remove('show');renderAcc();return scrollTo(0,0)}
  const ac=t.closest('[data-acc]');if(ac){const a=accOf(ac.dataset.acc);if(!a)return;if(a.pin){accTo='hub';accSel=a.id;accMode='pin';return renderAcc()}return openAcc(a.id)}
  if(t.closest('#accMake'))return makeAcc();
+ if(t.closest('[data-mail-start]'))return makeAcc('mail');
  if(t.closest('#accPinGo'))return pinGo();
  if(t.closest('#accImp'))return importAcc();
 });
 // Four digits are enough: a child does not have to look for the button.
 $('#accBody').addEventListener('input',e=>{if(e.target.id==='accPinIn'&&/^\d{4}$/.test(latinDigits(e.target.value).trim()))pinGo()});
-$('#accBody').addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='accPinIn')pinGo();else if(e.target.id==='accName'||e.target.id==='accPin')makeAcc()});
+$('#accBody').addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='accPinIn')pinGo();else if(e.target.id==='accName')makeAcc()});
 function renderMe(){
  const a=accOf(AID);if(!a)return entry();
  coinsUI();const col=myCol(),ri=rankOf(S.done),nxt=Math.min(S.done+1,TOTAL);
@@ -2908,11 +2937,12 @@ function renderMe(){
  ${oldSite?profileActions():''}${!cloud||syncConflicts.has(AID)?cloudPanel():''}
  <button class="ghost" id="medal" data-isle="vip">${vipLevel()?'👑 VIP '+vipLevel()+' ·':'🌟'} ${badgesSG[vipLevel()][0]}</button>
  <div class="mePair"><button class="ghost" id="meEdit">✏️ عدّل بياناتي</button><button class="ghost" id="meSwitch">🔄 بدّل اللاعب</button></div>
+ ${cloud?`<div class="mePair"><button class="ghost" id="manageCloud">📱 جهاز ثاني</button><button class="ghost" data-parent-bind data-mail-state>${mailState()}</button></div>`:''}
  <button class="ghost" data-nap="open">⏰ وقت اللعب · ${S.pt?.m?napName(S.pt.m)+' كل يوم':'بدون حد'}</button>
  ${oldSite?'':fold('meGifts','🎟️','أكواد الهدايا',`<span id="giftNote">${giftNote()}</span>`,`<div id="giftPanel">${giftHTML()}</div>`,pendingGift||freshGifts()?' open':'')}
  ${sl.length?`<section class="sec meSlimes"><h3>آخر سلايماتي</h3><div>${sl.map((x,i)=>`<figure><canvas data-i="${i}"></canvas><figcaption>${esc(x.n)}<small>${+x.q||0}%</small></figcaption></figure>`).join('')}</div></section>`:''}
  ${(S.friends||[]).length?`<section class="sec"><h3>لعبت معاهم</h3><div style="display:flex;flex-direction:column;gap:8px">${S.friends.slice(0,12).map(f=>`<div class="pl"><canvas class="pav" data-fi="${S.friends.indexOf(f)}"></canvas><span>${esc(f.n)}<br><small class="mut">${RANKS[rankOf(f.done|0)][1]} · ${f.done|0}/${TOTAL}${f.tot?` · ${f.tot|0} سلايم`:''}</small></span><small class="mut" style="margin-inline-start:auto;text-align:end">${f.w||f.l?`فزت ${f.w|0} · خسرت ${f.l|0}`:''}${f.co?`${f.w||f.l?'<br>':''}فريق ${f.co|0} مرة`:''}</small></div>`).join('')}</div></section>`:''}
- ${fold('meAccount','⚙️','الحساب والأجهزة',cloud?`<span data-sync-status role="status">${esc(syncLabel(AID))}</span>`:'محفوظ على هالجهاز',`${cloud&&!syncConflicts.has(AID)?'<button class="ghost" id="manageCloud">ربط جهاز ثاني</button><button class="ghost" data-sync-now>احفظ الحين</button>':''}
+ ${fold('meAccount','☁️','الحفظ',cloud?`<span data-sync-status role="status">${esc(syncLabel(AID))}</span>`:'محفوظ على هالجهاز',`${cloud&&!syncConflicts.has(AID)?'<button class="ghost" data-sync-now>احفظ الحين</button>':''}
  <div id="portalPanel">${panelHTML()}</div>
  <button class="ghost" id="meMove">${cloud?'خذ نسخة برمز نقل':'انقل حسابي لجهاز ثاني'}</button><button class="ghost" id="meDel" style="color:#ffc2d6">احذف الحساب</button><p class="mut">${where}${a.created?` معانا من ${fmtD(a.created)}.`:''}</p>`)}
  ${cloud?'<button class="link" data-rate>قيّم اللعبة ★</button>':''}`;
@@ -2924,7 +2954,7 @@ $('#meBody').addEventListener('click',async e=>{const t=e.target;
  if(t.closest('#meEdit')){const a=accOf(AID);accCol=myCol();return govShow(`<h2>عدّل بياناتي</h2><label class="mut" for="edName">اسمك</label><input class="inp" id="edName" maxlength="14" value="${esc(a.name)}"><p class="mut">لون الهودي</p>${swatches('esw',accCol)}<label class="mut" for="edPin">رقم سري جديد من 4 أرقام (${a.pin?'اتركه فاضي عشان يظل نفسه':'اختياري'})</label>${pinIn('edPin')}${a.pin?'<label style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="edNoPin" style="width:22px;height:22px"> شيل الرقم السري</label>':''}<div class="row"><button class="big" id="edSave">احفظ</button><button class="ghost" data-close>إلغاء</button></div>`)}
  if(t.closest('#meMove')){govShow('<h2>انقل حسابي</h2><p class="mut">قاعد أجهّز الرمز…</p>');const code=await packAcc();return govShow(`<h2>انقل حسابي</h2><p>انسخ الرمز وخله خاص. ${oldSite?'افتح الرابط الجديد من الزر تحت والصقه هناك.':'على الجهاز الثاني اختر «عندي رمز نقل» والصقه.'} ${enrolled()?'إذا بتنقل مشاركتك، انسحب من لوحة الأبطال القديمة واشترك من جديد.':''}</p><textarea class="inp" id="mvCode" readonly>${esc(code)}</textarea><p class="mut">الرمز ياخذ نسخة من تقدمك الحين، وبعدها كل جهاز يكمل بروحه. والرقم السري ما ينتقل معاه.</p><div class="row"><button class="big" id="mvCopy">انسخ الرمز</button>${oldSite?'<a class="link" id="goNew" href="https://slime-giants.pages.dev/#import" rel="noreferrer">افتح الرابط الجديد</a>':''}<button class="ghost" data-close>سكّر</button></div>`)}
  if(t.closest('#meSwitch')){mpLeave();accMode='pick';AID=null;return show('acc')}
- if(t.closest('#meDel')){if(secretOf(AID))return flash('احفظ رمز حسابك وافصل الجهاز من «ربط جهاز ثاني» أول');const a=accOf(AID);return govShow(`<h2>تحذف حساب ${esc(a.name)}؟</h2><p>بينمسح كل تقدم ${esc(a.name)} من هالجهاز: المراحل والعملات والجواهر والسلايمات، وما يرجع.</p><div class="row"><button class="big pink" id="delYes">إي، احذفه</button><button class="ghost" data-close>لا</button></div>`)}
+ if(t.closest('#meDel')){if(secretOf(AID))return flash('احفظ رمز حسابك وافصل الجهاز من «📱 جهاز ثاني» أول');const a=accOf(AID);return govShow(`<h2>تحذف حساب ${esc(a.name)}؟</h2><p>بينمسح كل تقدم ${esc(a.name)} من هالجهاز: المراحل والعملات والجواهر والسلايمات، وما يرجع.</p><div class="row"><button class="big pink" id="delYes">إي، احذفه</button><button class="ghost" data-close>لا</button></div>`)}
 });
 $('#gov').addEventListener('click',e=>{const t=e.target;
  const sw=t.closest('[data-esw]');if(sw){accCol=sw.dataset.esw;document.querySelectorAll('#gov [data-esw]').forEach(x=>x.classList.toggle('on',x===sw));return}
@@ -3238,8 +3268,8 @@ function statusFor(id,msg){
 }
 function cloudPanel(){
  if(!cloudSite)return '';
- if(!secretOf(AID))return '<div class="sky"><b>حساب واحد للتلفون والآيباد</b><button class="big" id="linkCloud">سجّل حسابي</button><button class="link" data-join-cloud>عندي حساب بجهاز ثاني</button></div>';
- return '<div class="sky"><b data-sync-status role="status">'+esc(syncLabel(AID))+'</b><div class="row"><button class="sm ok" data-sync-now>احفظ الحين</button><button class="sm ghost" id="manageCloud">ربط جهاز ثاني</button></div></div>'
+ if(!secretOf(AID))return `<div class="sky"><b>☁️ حسابك على هالجهاز بس</b><button class="big" id="linkCloud">احفظه على الإنترنت</button><small>${signText}</small></div>`;
+ return '<div class="sky"><b data-sync-status role="status">'+esc(syncLabel(AID))+'</b><button class="sm ok" data-sync-now>احفظ الحين</button></div>'
 }
 function markChange(){
  if(!secretOf(AID))return;
@@ -3381,14 +3411,14 @@ async function syncAccount(id,manual=false){
   if(repeat||(!syncConflicts.has(id)&&loadSave(id)?._sync?.dirty&&syncLabel(id)===syncedText))queueSync(id,40)
  }
 }
-function startCloud(quiet){
+function startCloud(){
  if(!AID||secretOf(AID))return;
  const code=sessionCode(),old=loadSave(AID);
  if(!old||old.ts!==S.ts)throw Error('stale');
  const st={...S,nameOk:1,_sync:{rev:0,dirty:sessionCode()}};
  localStorage.setItem(skey(AID),JSON.stringify(st));
  localStorage.setItem(cloudSlot(AID),code);S=st;
- statusFor(AID,'نحفظ…');if(!quiet){renderMe();manageCloud()}syncAccount(AID)
+ statusFor(AID,'نحفظ…');syncAccount(AID)
 }
 // The QR carries a short-lived random ticket, never the persistent recovery code.
 let activeLink=null;
@@ -3404,8 +3434,8 @@ async function showLink(){
  if(!code||!S?._sync?.rev||S._sync.dirty||syncLabel(id)!==syncedText)return;
  closeLink();
  const current=activeLink={};
- govShow(`<div class="pairBox"><h2>ربط جهاز ثاني</h2><b>${esc(S.name)} · ${num(S.done,200)} مرحلة</b>
- <p>من الجهاز الثاني افتح اللعبة واضغط «عندي حساب من قبل»، وبعدها امسح الباركود أو اكتب الرقم.</p>
+ govShow(`<div class="pairBox"><h2>📱 جهاز ثاني</h2><b>${esc(S.name)} · ${num(S.done,200)} مرحلة</b>
+ <p>بالجهاز الثاني افتح اللعبة واضغط «📱 عندي حساب»، وبعدها امسح الباركود أو اكتب الرقم.</p>
  <div id="pairArt"></div><b id="pairNumber"></b><b role="status" id="pairTime">نجهّز الباركود…</b>
  <p class="mut">لجهازك فقط. أي شخص عنده الباركود أو الرقم يقدر يدخل حسابك. لا تصوّره أو ترسله.</p></div>
  <button class="big" id="pairAgain" hidden>باركود جديد</button><button class="ghost" data-close>سكّر</button>`);
@@ -3470,7 +3500,7 @@ function takePair(ticket,typed=false){
 }
 // The game's own camera. Frames are read on this device, never stored or sent, and the camera closes with the dialog.
 let scanLive=null,scanTask=null;
-const pairTask={find:pairLink,take:t=>takePair(t),wrong:'هذا مو باركود ربط الحساب. اعرضه من «ربط جهاز ثاني».'};
+const pairTask={find:pairLink,take:t=>takePair(t),wrong:'هذا مو باركود ربط الحساب. اعرضه من «📱 جهاز ثاني».'};
 const scanBits=`<div id="scanBox" hidden><video id="scanCam" playsinline muted autoplay></video></div><button class="big" id="scanGo">📷 امسح الباركود</button><p id="scanNote" role="status"></p><label id="scanPhoto" class="big" hidden>📸 صوّر الباركود<input type="file" id="scanFile" accept="image/*" capture="environment"></label>`;
 // دعوة غرفة: رابط اللعبة ومعاه ٤ أرقام.
 const roomURL=(kind,code)=>location.origin+'/#'+kind+'='+code,roomLink=(kind,t)=>{const m=/^https:\/\/(?:[a-z0-9-]+\.)?slime-giants\.pages\.dev\/#(?:(race|square|play)=(\d{4})|(map)=([dsn](?:[a-h][1-9]){3,15}))$/.exec(String(t).trim());return m&&(m[1]||m[3])===kind?m[2]||m[4]:''};
@@ -3559,16 +3589,14 @@ document.addEventListener('click',e=>{
 
 function manageCloud(){
  if(!secretOf(AID))return;
- govShow(`<h2>ربط جهاز ثاني</h2><b data-sync-status>${esc(syncLabel(AID))}</b><p>بعد علامة الحفظ، اعرض الباركود والرقم. من الجهاز الثاني افتح اللعبة واضغط «عندي حساب من قبل»، وامسحه أو اكتب الرقم. صالح ٥ دقايق ولمرة وحدة.</p>
- <button class="big" id="showPair" ${syncLabel(AID)===syncedText?'':'disabled'}>اعرض الباركود والرقم</button>
- <b>أو استخدم رمز الحساب الدائم</b><p class="mut">احتفظ بالرمز بمكان آمن. اللي عنده الرمز يقدر يدخل حسابك ويغيّره. لا ترسله بالدردشة أو لأصحابك.</p>
- <button class="big" id="showKey">أظهر رمز الحساب</button><input id="recovery" class="inp" dir="ltr" aria-label="رمز الحساب السحابي" readonly hidden><button class="big" id="copyKey" hidden>انسخ الرمز</button>
- <details><summary>النسخ الاحتياطية وإدارة الحساب</summary><button class="link" id="previousCloud">استرجع الحفظ السابق كنسخة محلية</button><br><button class="link" id="unlinkCloud">افصل هذا الجهاز</button><br><button class="link" id="eraseCloud">احذف الحفظ السحابي</button></details>
+ govShow(`<h2>📱 جهاز ثاني</h2><b data-sync-status>${esc(syncLabel(AID))}</b><ol class="ways"><li>افتح اللعبة بالجهاز الثاني واضغط «📱 عندي حساب».</li><li>امسح الباركود من هالجهاز، أو اكتب الرقم.</li></ol>
+ <button class="big" id="showPair" ${syncLabel(AID)===syncedText?'':'disabled'}>اعرض الباركود والرقم</button><p class="mut">صالح ٥ دقايق ولمرة وحدة.</p>
+ <details><summary>رمز الحساب والنسخ الاحتياطية</summary><p class="mut">رمز الحساب دايم، واللي عنده الرمز يقدر يدخل حسابك ويغيّره. خله بمكان آمن ولا ترسله لأحد.</p><button class="ghost" id="showKey">أظهر رمز الحساب</button><input id="recovery" class="inp" dir="ltr" aria-label="رمز الحساب السحابي" readonly hidden><button class="ghost" id="copyKey" hidden>انسخ الرمز</button><br><button class="link" id="previousCloud">استرجع الحفظ السابق كنسخة محلية</button><br><button class="link" id="unlinkCloud">افصل هذا الجهاز</button><br><button class="link" id="eraseCloud">احذف الحفظ السحابي</button></details>
  <p id="cloudError" role="status"></p><button class="ghost" data-close>تم</button>`)
 }
 function joinCloud(){
  scanStop();scanTask=null;
- govShow(`<h2>ادخل حسابك</h2><p>بجهازك الأول: «حسابي» ثم «الحساب والأجهزة» ثم «ربط جهاز ثاني» ثم «اعرض الباركود والرقم».</p>
+ govShow(`<h2>ادخل حسابك</h2><p>بجهازك الأول: «حسابي»، وبعدها «📱 جهاز ثاني»، وبعدها «اعرض الباركود والرقم».</p>
  ${scanBits}
  <b>أو اكتب الرقم</b><input id="joinNumber" class="inp" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="0000 0000" aria-label="رقم الربط"><button class="big" id="joinGo">دخول بالرقم</button><p id="cloudError" role="status"></p>
  <details id="joinMore"><summary>طريقة ثانية</summary><p class="mut">الصق رمز الحساب الطويل:</p><input id="vaultCode" class="inp" dir="ltr" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="رمز الحساب السحابي"><button class="ghost" id="fetchCloud">دخول بالرمز</button></details>
@@ -3592,11 +3620,13 @@ async function loginVault(code,field){
 async function cloudAction(b){
  const id=AID;
  switch(b.id){
- case 'linkCloud':return govShow(`<h2>سجّل حسابي</h2><p>${signText}</p><input class="inp" id="regName" maxlength="14" placeholder="شنو اسمك باللعبة؟" aria-label="اسمك باللعبة" autocomplete="off" value="${S.name==='بطل السلايم'?'':esc(S.name||'')}"><button id="createCloud" class="big">سجّل</button><button class="ghost" data-close>رجوع</button>`);
+ // الاسم موجود؟ ضغطة وحدة وينحفظ. ينسأل عن اسمه بس اللي دخل بدون اسم.
+ case 'linkCloud':if(S.name&&S.name!==guestName){startCloud();return renderMe()}
+  return govShow(`<h2>شنو اسمك؟</h2><input class="inp" id="regName" maxlength="14" placeholder="✏️ اكتب الاسم هني" aria-label="اسمك باللعبة" autocomplete="off"><button id="createCloud" class="big">☁️ احفظ</button><button class="ghost" data-close>رجوع</button>`);
  case 'createCloud':{
-  const n=$('#regName').value.trim().slice(0,14);if(!n)return flash('اكتب اسمك');
+  const n=$('#regName').value.trim().slice(0,14);if(!n)return flash('✏️ اكتب اسمك أول');
   if(n!==S.name){accOf(AID).name=S.name=n;saveAcc();save()}
-  return startCloud()
+  $('#gov').classList.remove('on');startCloud();return renderMe()
  }
  case 'manageCloud':return manageCloud();
  case 'showKey':$('#recovery').value=secretOf(id).match(/.{4}/g).join('-').toUpperCase();$('#recovery').hidden=$('#copyKey').hidden=false;b.hidden=true;return;
@@ -3615,7 +3645,7 @@ async function cloudAction(b){
   if(syncJobs.has(id)||(S._sync.dirty&&(erase||!syncLabel(id).includes('غير موجود'))))throw Error('busy');
   if(!confirm(erase?'تحذف الحفظ السحابي ونسخته السابقة نهائيًا؟ تبقى نسخة الجهاز.':'حفظت رمزك بمكان آمن؟ بعد الفصل بتبقى نسخة محلية فقط.'))return;
   if(erase){const {auth}=await vaultKeys(secretOf(id));await vaultCall('remove',auth,{rev:S._sync.rev})}
-  localStorage.removeItem(cloudSlot(id));syncConflicts.delete(id);cloudStatus.delete(id);panels.delete(id);profileChecks.delete(id);clearLogin(id);
+  localStorage.removeItem(cloudSlot(id));syncConflicts.delete(id);cloudStatus.delete(id);panels.delete(id);profileChecks.delete(id);
   if(id===AID){delete S._sync;save();$('#gov').classList.remove('on');renderMe()}return
  }}
 }
@@ -3649,7 +3679,6 @@ const panels=new Map(),profileChecks=new Map();
 const commentChoices={'':'بدون ملاحظة',fun:'اللعبة ممتعة',more:'أبي مراحل أكثر',hard:'المراحل صعبة',easy:'المراحل سهلة',bug:'واجهت مشكلة',shop:'أبي أغراض أكثر بالمتجر',friends:'أبي ألعاب أكثر مع ربعي'};
 const latinDigits=v=>String(v).replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)&15));
 const cleanName=v=>String(v).normalize('NFKC').trim().toLowerCase();
-const lookupLogin=()=>`<div class="row"><button class="ghost" data-easy>دخول سريع · ٤ أرقام</button><button class="ghost" data-parent-login>${googleClient?'دخول بحساب Google أو الإيميل':'دخول بالإيميل'}</button></div>`;
 function saveStats(s){
  const items=[];
  for(const [key,n] of Object.entries(s.inv||{}))if(hasK(IT,key)&&num(n))items.push([key,num(n)]);
@@ -3661,9 +3690,9 @@ function saveStats(s){
 }
 function panelHTML(){
  if(!cloudSite||!AID)return '';
- const m=panels.get(AID);
- return secretOf(AID)?`<button class="ghost" data-parent-bind>${m?.linked?'تحكم ولي الأمر · الإيميل مربوط ✓':googleClient?'اربط حساب Google أو إيميل':'اربط إيميل للاسترجاع'}</button>${metricsControl()}`:''
+ return secretOf(AID)?metricsControl():''
 }
+const mailState=()=>panels.get(AID)?.linked?'📧 الإيميل مربوط ✓':googleClient?'📧 اربط Google أو إيميل':'📧 اربط إيميل';
 // Gifts, event codes and lost gifts live in one fold on the profile.
 const freshGifts=()=>panels.get(AID)?.gifts?.filter(g=>!S.delivered?.includes(g.id)).length||0;
 const giftNote=()=>pendingGift||freshGifts()?'وصلتك هدية! استلمها':'الصندوق وأكواد المناسبات';
@@ -3696,7 +3725,8 @@ $('#ownerAsks').addEventListener('click',e=>{if(!bossDevice()){e.preventDefault(
 function meNumber(){const m=panels.get(AID);$('#meSince').innerHTML=cloudSite&&m&&secretOf(AID)?`رقم اللاعب <bdi dir="ltr">${esc(m.player)}</bdi>`:''}
 function refreshPanel(id){
  if(id===AID)bossCheck();
- const area=$('#portalPanel'),gifts=$('#giftPanel');
+ const area=$('#portalPanel'),gifts=$('#giftPanel'),mail=$('[data-mail-state]');
+ if(mail&&id===AID)mail.textContent=mailState();
  if(area&&id===AID){
   const opened=area.querySelector('details')?.open;area.innerHTML=panelHTML();if(opened&&area.querySelector('details'))area.querySelector('details').open=true;meNumber()
  }
@@ -3717,7 +3747,7 @@ async function loadPanel(id,force=false){
  try{
   const {auth}=await vaultKeys(code),panel=await vaultCall('panel',auth,{rev:stamp.rev,stats:saveStats(st),name:st.nameOk?askName(id,st):undefined,received:Array.isArray(st.delivered)?st.delivered.slice(-50):[]});
   if(secretOf(id)!==code||profileChecks.get(id)!==stamp||loadSave(id)?._sync?.rev!==stamp.rev)return;
-  if(!panel.linked)clearLogin(id);panels.set(id,panel);refreshPanel(id);
+  panels.set(id,panel);refreshPanel(id);
   // nameOk: the sign-up text said the owner sees this name. Older accounts were told otherwise, so theirs is not sent.
   if(id===AID&&panel.founder&&!S.nameOk){S.nameOk=1;save()}
  }catch{if(profileChecks.get(id)===stamp)profileChecks.delete(id)}
@@ -3727,36 +3757,6 @@ function loginByID(id,to='hub'){
  $('#gov').classList.remove('on');
  if(a.id===AID&&cur==='me')return;
  if(a.pin){mpLeave();AID=null;accTo=to;accSel=a.id;accMode='pin';show('acc')}else openAcc(a.id,to)
-}
-// Match a verified email locally. No address or PIN in the cloud save.
-async function emailTag(code,address){
- const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('sg-local-login|'+code+'|'+cleanName(address)));
- return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('')
-}
-async function rememberLogin(id,code,address){
- const tag=await emailTag(code,address);
- if(accOf(id)&&secretOf(id)===code){accOf(id).mailTag=tag;saveAcc()}
-}
-function clearLogin(id){if(accOf(id)?.mailTag){delete accOf(id).mailTag;saveAcc()}}
-function easyDialog(){
- govShow(`<h2>دخول سريع</h2><p>اختار صورتك أو اكتب اسمك أو الإيميل اللي أكّدته على هالجهاز. على جهاز جديد امسح الباركود أو ادخل بكلمة مرور الإيميل الخاصة باللعبة.</p>
- <input class="inp" id="easyName" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="اسم المستخدم أو الإيميل" maxlength="254">
- <div id="easyList" class="accs"></div><button class="ghost" data-parent-login>دخول بالإيميل</button><button class="link" data-close>رجوع</button>`);
- const field=$('#easyName'),box=$('#easyList');
- let render=0;
- async function display(){
-  const term=cleanName(field.value),seq=++render;
-  let matches=ACC.list.filter(a=>cleanName(a.name).includes(term));
-  if(term.includes('@')){
-   box.replaceChildren();
-   const results=await Promise.all(ACC.list.map(async a=>a.mailTag&&secretOf(a.id)&&a.mailTag===await emailTag(secretOf(a.id),term)));
-   if(seq!==render||!field.isConnected)return;
-   matches=ACC.list.filter((a,i)=>results[i]||matches.includes(a))
-  }
-  box.innerHTML=matches.map(a=>`<button class="accc" data-easy-id="${esc(a.id)}"><canvas></canvas><b>${esc(a.name)}</b><small>${a.pin?'رقم سري':'دخول'}</small></button>`).join('')||'<p>ما لقينا الحساب على هالجهاز.</p>';
-  box.querySelectorAll('button').forEach((b,i)=>{const a=matches[i];avatar(b.querySelector('canvas'),a.col,loadSave(a.id)?.look);b.onclick=()=>loginByID(a.id)})
- }
- field.oninput=display;field.onkeydown=async e=>{if(e.key!=='Enter')return;e.preventDefault();const seq=render+1;await display();if(render===seq&&field.isConnected&&box.querySelectorAll('button').length===1)box.querySelector('button').click()};display()
 }
 function findGifts(){
  const specific=location.hash.slice(6);
@@ -3769,7 +3769,7 @@ function findGifts(){
 function receiptRoute(){
  if(!cloudSite)return;
  if(location.hash==='#gifts'||location.hash.startsWith('#find='))findGifts();
- else if(location.hash==='#login'){history.replaceState(null,'',location.pathname);easyDialog()}
+ else if(location.hash==='#login'){history.replaceState(null,'',location.pathname);accMode='have';show('acc')}
  else if(location.hash==='#email'){history.replaceState(null,'',location.pathname);parentDialog(false)}
 }
 function takeGift(id,g){
@@ -3850,19 +3850,19 @@ function parentDialog(bind,back){
  const boss=bind==='boss';if(boss)bind=false;
  const mailWay=googleClient?'<button class="googleGo" id="googleGo">'+googleMark+'المتابعة بحساب Google</button><details id="mailWay"><summary>أو بالإيميل وكلمة المرور</summary>':'';
  const id=AID,code=bind&&secretOf(id);
- if(bind&&!code)return flash('سجّل حسابك أول');
+ if(bind&&!code)return flash('احفظ حسابك أول');
+ if(location.origin!=='https://slime-giants.pages.dev')return govShow('<h2>📧 الإيميل</h2><p>الإيميل يشتغل باللعبة الأصلية، مو برابط التجربة.</p><button class="ghost" data-close>رجوع</button>');
  const linked=bind&&panels.get(id)?.linked;
- govShow(`<h2>${bind?(linked?'إدارة إيميل الاسترجاع':'اربط حسابك بالإيميل'):boss?'👑 أكّد إنك المؤسس':'دخول بالإيميل'}</h2>
- <p>${boss?'اكتب الإيميل المرتبط بحسابك وكلمة مرور اللعبة، مو كلمة مرور بريدك. مرة وحدة لكل جهاز. لا تسويها على أجهزة العيال، لأنها تفتح لوحة الإدارة.':bind?'لوليّ الأمر · '+esc(S.name)+' · بعد تأكيد الإيميل تقدر تسترجع الحساب من أي جهاز. يكفي تربطه مرة وحدة.':'استخدم إيميل ولي الأمر المرتبط بحساب اللعبة. الحسابات الموجودة على هالجهاز تظل محفوظة.'}</p>
+ govShow(`<h2>${bind?(linked?'📧 الإيميل وتحكم الأهل':'📧 اربط إيميل'):boss?'👑 أكّد إنك المؤسس':'📧 دخول بالإيميل'}</h2>
+ <p>${boss?'اكتب الإيميل المرتبط بحسابك وكلمة مرور اللعبة، مو كلمة مرور بريدك. مرة وحدة لكل جهاز. لا تسويها على أجهزة العيال، لأنها تفتح لوحة الإدارة.':bind?(linked?'للأهل · '+esc(S.name)+' · اكتب الإيميل وكلمة مرور اللعبة.':'للأهل · '+esc(S.name)+' · إذا ضاع الجهاز تدخل حسابه بالإيميل. اختار كلمة مرور جديدة للعبة، مو كلمة مرور بريدك.'):'إيميل الأهل اللي ربطتوه بالحساب، وكلمة مرور اللعبة.'}</p>
  ${mailWay}<form id="parentForm"><input class="inp" dir="ltr" id="parentEmail" type="email" placeholder="الإيميل" aria-label="الإيميل" required autocomplete="username">
- <input class="inp" dir="ltr" id="parentPass" type="password" placeholder="${boss?'كلمة مرور اللعبة':'كلمة المرور · ٦ خانات على الأقل'}" aria-label="كلمة المرور" required minlength="6" maxlength="256" autocomplete="current-password">
+ <input class="inp" dir="ltr" id="parentPass" type="password" placeholder="${boss?'كلمة مرور اللعبة':'كلمة المرور · ٦ أو أكثر'}" aria-label="كلمة المرور" required minlength="6" maxlength="256" autocomplete="current-password">
  <div class="row"><button type="button" class="link" id="peek">إظهار</button><button type="button" class="link" id="resetMail">نسيت كلمة المرور؟</button></div>
- <button class="big" type="submit" id="signParent">${bind?'دخول ولي الأمر':'دخول'}</button>
- ${bind&&!linked?'<button type="button" class="ghost" id="createParent">تسجيل إيميل جديد</button>':''}</form>${mailWay&&'</details>'}
+ <button class="big" type="submit" id="signParent">${bind&&!linked?'اربط':'دخول'}</button></form>${mailWay&&'</details>'}
  <p role="status" id="mailMsg"></p><div id="parentProfiles"></div><button class="ghost" data-close>رجوع</button>`);
  const f=$('#parentForm'),pass=$('#parentPass'),email=$('#parentEmail'),msg=$('#mailMsg'),choices=$('#parentProfiles');
  const valid=()=>f.isConnected&&$('#gov').classList.contains('on')&&AID===id;
- const notice=err=>{msg.textContent=({EMAIL_EXISTS:'الإيميل مسجل. اختر دخول ولي الأمر.',INVALID_EMAIL:'تأكد من الإيميل.',INVALID_LOGIN_CREDENTIALS:'تأكد من الإيميل وكلمة المرور.'+($('#createParent')?' إذا أول مرة تسجل هالإيميل باللعبة، اضغط «تسجيل إيميل جديد».':''),INVALID_PASSWORD:'تأكد من الإيميل وكلمة المرور.',EMAIL_NOT_FOUND:'تأكد من الإيميل وكلمة المرور.',WEAK_PASSWORD:'اختار كلمة مرور أقوى من ٦ خانات أو أكثر.',TOO_MANY_ATTEMPTS_TRY_LATER:'انتظر شوي وجرّب مرة ثانية.',403:'أكد الإيميل من الرسالة، وارجع اضغط دخول.',409:'الحساب مربوط بإيميل ثاني.'})[err.message]||'ما اكتملت العملية، تأكد من الاتصال وحاول مرة ثانية.'};
+ const known=bind&&!linked?'هالإيميل مسجّل من قبل وكلمة المرور غلط. جرّب ثاني، أو اضغط «نسيت كلمة المرور؟».':'تأكد من الإيميل وكلمة المرور.',notice=err=>{msg.textContent=({INVALID_EMAIL:'تأكد من الإيميل.',INVALID_LOGIN_CREDENTIALS:known,INVALID_PASSWORD:known,EMAIL_NOT_FOUND:'تأكد من الإيميل وكلمة المرور.',WEAK_PASSWORD:'اختار كلمة مرور أقوى من ٦ خانات أو أكثر.',TOO_MANY_ATTEMPTS_TRY_LATER:'انتظر شوي وجرّب مرة ثانية.',403:'أكد الإيميل من الرسالة، وارجع اضغط دخول.',409:'الحساب مربوط بإيميل ثاني.'})[err.message]||'ما اكتملت العملية، تأكد من الاتصال وحاول مرة ثانية.'};
  $('#peek').onclick=e=>{pass.type=pass.type==='password'?'text':'password';e.target.textContent=pass.type==='text'?'إخفاء':'إظهار'};
  async function submit(mode){
   const google=mode==='google';
@@ -3875,14 +3875,17 @@ function parentDialog(bind,back){
     try{await firebasePassword('sendOobCode',{requestType:'PASSWORD_RESET',email:address})}catch(e){if(e.message!=='EMAIL_NOT_FOUND')throw e}
     msg.textContent='إذا الإيميل مسجّل، راجع بريدك لإعادة تعيين كلمة المرور.';return
    }
-   const u=google?await firebasePassword('signInWithIdp',{requestUri:homeURL,postBody:new URLSearchParams({id_token:back.token,providerId:'google.com',nonce:back.raw}).toString(),returnSecureToken:true,returnIdpCredential:false}):await firebasePassword(mode==='create'?'signUp':'signInWithPassword',{email:address,password,returnSecureToken:true});
+   // إيميل جديد؟ ينسجّل. مسجّل من قبل؟ يدخل. نفس الزر للحالتين.
+   let made=false,u=null;
+   if(mode==='bind')try{u=await firebasePassword('signUp',{email:address,password,returnSecureToken:true});made=true}catch(e){if(e.message!=='EMAIL_EXISTS')throw e}
+   u??=google?await firebasePassword('signInWithIdp',{requestUri:homeURL,postBody:new URLSearchParams({id_token:back.token,providerId:'google.com',nonce:back.raw}).toString(),returnSecureToken:true,returnIdpCredential:false}):await firebasePassword('signInWithPassword',{email:address,password,returnSecureToken:true});
    if(google){if(!u.idToken||!u.email)throw Error('google');address=u.email}
    if(!valid())return;
    pass.value='';pass.type='password';$('#peek').textContent='إظهار';
    let token=u.idToken;
    async function verify(){
     await firebasePassword('sendOobCode',{requestType:'VERIFY_EMAIL',idToken:token});
-    msg.textContent='أرسلنا رسالة تأكيد. افتح الرابط ثم ارجع لهالصفحة واضغط «تم التأكيد».'
+    msg.textContent='أرسلنا لك رسالة. افتح بريدك واضغط الرابط اللي فيها، وارجع هني واضغط «تم التأكيد».'
    }
    async function complete(){
     if(!valid())return;
@@ -3905,19 +3908,21 @@ function parentDialog(bind,back){
      if(!matched&&linked){msg.textContent='هذا الحساب مربوط بإيميل ثاني.';f.hidden=false;return}
      const auth=(await vaultKeys(code)).auth;
      if(!matched){
+      // Straight after signing up, the first save may still be on its way.
+      for(let i=0;i<20&&!loadSave(id)?._sync?.rev&&valid();i++)await new Promise(k=>setTimeout(k,400));
       await loadPanel(id,true);
       if(!valid()||secretOf(id)!==code)return;
       await parentCall('link',token,{auth,envelope:await seal(keys.key,{code})});
-      await rememberLogin(id,code,address);msg.textContent='تم ربط الحساب بالإيميل ✓ تقدر تدخل من أي جهاز.';
+      msg.textContent='تم ربط الحساب بالإيميل ✓ تقدر تدخل من أي جهاز.';
       await loadPanel(id,true);
       // On an approved device the founder's fresh link also becomes the founder's email.
       if(isBoss()&&bossDevice())await fetch('/api/founder',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({player:panels.get(id).player})}).catch(()=>{});
       await familyControls(choices,token,auth);return
      }
-     await rememberLogin(id,code,address);msg.textContent='الإيميل مرتبط بهذا الحساب ✓';
+     msg.textContent='الإيميل مرتبط بهذا الحساب ✓';
      await familyControls(choices,token,auth);
      const remove=document.createElement('button');remove.className='link';remove.textContent='فصل الإيميل';
-     remove.onclick=async()=>{if(!confirm('تبي تفصل الإيميل عن هالحساب؟ تأكد إنك حافظ رمز الاسترجاع.'))return;try{await parentCall('unlink',token,{auth});clearLogin(id);choices.replaceChildren();msg.textContent='تم فصل الإيميل';await loadPanel(id,true)}catch(e){notice(e)}};choices.append(remove);return
+     remove.onclick=async()=>{if(!confirm('تبي تفصل الإيميل عن هالحساب؟ تأكد إنك حافظ رمز الاسترجاع.'))return;try{await parentCall('unlink',token,{auth});choices.replaceChildren();msg.textContent='تم فصل الإيميل';await loadPanel(id,true)}catch(e){notice(e)}};choices.append(remove);return
     }
     if(!profiles.length){msg.textContent='ما فيه حسابات مرتبطة. اربط حساب اللعبة من «حسابي» على الجهاز الأول.';f.hidden=false;return}
     msg.textContent='اختر حسابك';
@@ -3925,8 +3930,8 @@ function parentDialog(bind,back){
      const b=document.createElement('button');b.className='big';b.textContent='اللاعب '+item.player+' · '+item.done+' مرحلة';
      b.onclick=async()=>{if(!valid())return;try{
       const same=ACC.list.find(x=>secretOf(x.id)===item.code);
-      if(same){await rememberLogin(same.id,item.code,address);if(!valid())return;$('#gov').classList.remove('on');$('#gov').replaceChildren();openAcc(same.id,'me');flash('تقدر تغيّر الرقم السري من «عدّل بياناتي»');return}
-      await loginVault(item.code,b);if(AID&&secretOf(AID)===item.code)await rememberLogin(AID,item.code,address);if(!$('#gov').classList.contains('on'))$('#gov').replaceChildren()
+      if(same){$('#gov').classList.remove('on');$('#gov').replaceChildren();openAcc(same.id,'me');flash('تقدر تغيّر الرقم السري من «عدّل بياناتي»');return}
+      await loginVault(item.code,b);if(!$('#gov').classList.contains('on'))$('#gov').replaceChildren()
      }catch(e){notice(e)}};choices.append(b)
     }
     if(profiles.length===1)choices.querySelector('button').click()
@@ -3938,19 +3943,18 @@ function parentDialog(bind,back){
     resend.onclick=async()=>{resend.disabled=true;try{await verify()}catch(e){notice(e)}finally{resend.disabled=false}};
     choices.append(check,resend)
    };
-   if(mode==='create'){showVerify();await verify();return}
+   if(made){showVerify();await verify();return}
    try{await complete()}catch(e){if(e.message==='403')showVerify();else throw e}
   }catch(e){f.hidden=false;notice(e)}
   finally{buttons.forEach(b=>b.disabled=false)}
  }
  if($('#googleGo'))$('#googleGo').onclick=e=>{const b=e.currentTarget;b.disabled=true;setTimeout(()=>b.disabled=false,4000);startGoogle(boss?'boss':bind?'bind':'login')};
  if(back){f.hidden=true;submit('google')}
- f.onsubmit=e=>{e.preventDefault();submit('login')};$('#resetMail').onclick=()=>submit('reset');if($('#createParent'))$('#createParent').onclick=()=>submit('create')
+ f.onsubmit=e=>{e.preventDefault();submit(bind&&!linked?'bind':'login')};$('#resetMail').onclick=()=>submit('reset')
 }
 document.addEventListener('click',e=>{
  if(!cloudSite)return;
  const b=e.target.closest('button');if(!b)return;
- if(b.hasAttribute('data-easy'))easyDialog();
  if(b.hasAttribute('data-receipts'))findGifts();
  if(b.hasAttribute('data-parent-login'))parentDialog(false);
  if(b.hasAttribute('data-parent-bind'))parentDialog(true);
@@ -4240,7 +4244,7 @@ function worldRender(){
   host.innerHTML=wpart('🤫 السلايمات السرية · '+secretsSG.filter((_,i)=>a.album&1<<i).length+' / ٨','<small>أول اكتشاف يعطيك جوهرتين وملصق دائم حتى لو بعت السلايم. اعرض ٤ على رف بيتك.</small>'+goIsland('coll','🥣 شوف طريقتها بالمصنع'))+'<div class="isleGrid">'+secretsSG.map(([n,c,s,b,f],i)=>`<div><canvas data-book="${i}"></canvas><b>${a.album&1<<i?n:'سرّ '+(i+1)}</b>${a.album&1<<i?wbtn('display-'+i,a.display&1<<i?'شيله من الرف':'اعرضه','sm ok'):''}</div>`).join('')+'</div>'+wbtn('home','شوف بيتي');
   host.querySelectorAll('canvas').forEach(cv=>{const i=+cv.dataset.book,[c,w,h]=fitCanvas(cv);if(!(a.album&1<<i))cv.style.filter='brightness(.4) grayscale(1)';drawSlime(c,w,h,secretTile(i))})
  }else if(k==='guide'){
-  host.innerHTML=wpart('صوت الرفيق','<button class="big" data-guide-sample></button><button class="ghost" data-guide-toggle></button><small>صوت الرفيق مولّد بالذكاء الاصطناعي. تقدر تكتم الشرح وتخلّي مؤثرات اللعبة شغّالة.</small>')+wpart('شلون ألعب؟','<p>🏃 اتبع اللمعة وخذ المادة بالضغط المطوّل. غطّ المكان واهرب من الباب الأخضر.</p><p>🥣 بالمصنع: اختار الشكل واللون والزينة، وحرّك بإصبعك.</p><p>🪙 بيع السلايم للزبون، أو حطه بالمكينة تسوي لك ذهب وانت تلعب.</p><p>الركض والحفر يسوون صوت والعملاق يسمعه، فاختبي تحت الطاولات والسرير.</p><p>💎 الجواهر مخباية في البيوت. وتاخذ ٥ كل ما تطلع مستوى، وجوهرة أول مرة تسوي نوع سلايم جديد.</p>'+wbtn('atlas','دليل العمالقة')+wbtn('level','خريطة المراحل','big'))
+  host.innerHTML=wpart('صوت الرفيق','<button class="big" data-guide-sample></button><button class="ghost" data-guide-toggle></button><small>صوت الرفيق مولّد بالذكاء الاصطناعي. تقدر تكتم الشرح وتخلّي مؤثرات اللعبة شغّالة.</small>')+wpart('شلون ألعب؟','<p>🏃 اتبع اللمعة وخذ المادة بالضغط المطوّل. غطّ المكان واهرب من الباب الأخضر.</p><p>🥣 بالمصنع: اختار الشكل واللون والزينة، وحرّك بإصبعك.</p><p>🪙 بيع السلايم للزبون، أو حطه بالمكينة تسوي لك ذهب وانت تلعب.</p><p>الركض والحفر يسوون صوت والعملاق يسمعه. انخش عند العلامة الخضرا 🙈: السرير والطاولة.</p><p>💎 الجواهر مخباية في البيوت. وتاخذ ٥ كل ما تطلع مستوى، وجوهرة أول مرة تسوي نوع سلايم جديد.</p>'+wbtn('atlas','دليل العمالقة')+wbtn('level','خريطة المراحل','big'))
   guideControls()
  }else if(k==='week')renderWeek(host)
 }
@@ -4322,7 +4326,7 @@ function coach(l,force=false){
  if(l.guideKey!==key){l.guideKey=key;l.trail=near&&step<3?[]:bfsPath(l.m,sx,sy,tx,ty,(x,y)=>!blockedP(x,y))}
 }
 // نجمة الطريق بإطار غامق عشان تنشاف على الأرض الفاتحة والغامقة.
-function wayStar(x,y,k){const X=(x+.5)*T,Y=(y+.5)*T;drawShape(cx,'star',X,Y,T*(k+.075),'#3a1466');drawShape(cx,'star',X,Y,T*k,'#ffdf51')}
+function wayStar(x,y,k,col='#ffdf51'){const X=(x+.5)*T,Y=(y+.5)*T;drawShape(cx,'star',X,Y,T*(k+.075),'#3a1466');drawShape(cx,'star',X,Y,T*k,col)}
 // بعد الدرس الأول: أربع نجوم قدام اللاعب لأقرب مكان باقي، وبعدها للباب. لين المرحلة ١٠.
 function leadStars(l,p){
  const left=l.sp.filter(q=>q.s<2).sort((a,b)=>hyp(a.x-p.x,a.y-p.y)-hyp(b.x-p.x,b.y-p.y))[0],[tx,ty]=left?[left.x,left.y]:l.m.ex,sx=Math.floor(p.x),sy=Math.floor(p.y),key=[sx,sy,tx,ty].join('/');
@@ -4342,9 +4346,8 @@ function markIntro(){
 }
 function instantPlay(){
  if(ACC.list.length||!$('#accName'))return;
- $('#accName').value=$('#accName').value.trim()||'بطل السلايم';
- if($('#accPin').value&&!/^\d{4}$/.test(latinDigits($('#accPin').value)))return flash('الرقم السري لازم يكون ٤ أرقام');
- makeAcc(true);if(AID){AV=null;if(cur!=='plaza')show('hub');$('#gtoast').classList.remove('show')}
+ $('#accName').value=$('#accName').value.trim()||guestName;
+ makeAcc('local');if(AID){AV=null;if(cur!=='plaza')show('hub');$('#gtoast').classList.remove('show')}
 }
 function visitCopy(){
  const url=location.origin+location.pathname+'#visit='+btoa(JSON.stringify(shopView()));
@@ -4660,7 +4663,7 @@ const askDay=a=>TR.day(a.created*1000);
 const canAsk=()=>{const m=panels.get(AID);return !!(m&&secretOf(AID)&&(!m.ask||m.ask.state&&askDay(m.ask)<TR.day(Date.now())))};
 function askBox(){
  const m=panels.get(AID),a=m?.ask,box=body=>`<section class="askBox"><h3>👑 اطلب شحن</h3>${body}</section>`;
- if(!secretOf(AID))return box('<p>مؤسس اللعبة هو اللي يوافق على الشحن. عشان يوصله طلبك، سجّل من «حسابي» مع أهلك.</p><button class="ghost" data-go="me">افتح حسابي</button>');
+ if(!secretOf(AID))return box('<p>مؤسس اللعبة هو اللي يوافق على الشحن. عشان يوصله طلبك، احفظ حسابك من «حسابي» مع أهلك.</p><button class="ghost" data-go="me">افتح حسابي</button>');
  if(isBoss())return box('<p>أنت مؤسس اللعبة، والطلبات توصلك أنت.</p><button class="big" data-boss-asks>افتح طلبات الشحن</button>');
  if(!m)return box('<p>نتأكد من طلبك… إذا طوّلنا تأكد من الاتصال.</p><button class="ghost" data-tr="tab-pay">حدّث</button>');
  const what=a&&packName([a.coins,a.gems]);
@@ -5017,7 +5020,7 @@ document.addEventListener('click',e=>{
 // 🤝 يحتاج «ربعي» مفعّل. أول مرة نسأل بموافقة ولي الأمر، نفس صفحة ربعي.
 const clubAsk='بموافقة ولي أمرك: ربعك اللي تضيفهم بس يشوفون لقبك وشكلك وبيتك، ومتى أنت موجود، ويدخلون غرفتك لما تفتحها.';
 function askFriends(){
- if(friendly())return Promise.resolve(true);if(!S||!AID||!secretOf(AID)){flash('سجّل من «حسابي» عشان تضيف ربعك');return Promise.resolve(false)}
+ if(friendly())return Promise.resolve(true);if(!S||!AID||!secretOf(AID)){flash('احفظ حسابك من «حسابي» عشان تضيف ربعك');return Promise.resolve(false)}
  return new Promise(done=>{
   govShow(`<h2>🤝 تبي تضيف ربعك؟</h2><p>${clubAsk}</p><button class="big" id="palsYes">👪 أهلي موافقين</button><button class="link" data-close>مو الحين</button>`);
   const g=$('#gov'),no=e=>{if(e.target.closest('[data-close]')){g.removeEventListener('click',no);done(false)}};g.addEventListener('click',no);
@@ -5047,7 +5050,7 @@ async function friendsPage(action='list'){
  const host=$('#worldBody'),stamp={};friendsPage.stamp=stamp;
  const current=()=>cur==='world'&&islandPage==='friends'&&friendsPage.stamp===stamp;
  if(!secretOf(AID)){
-  host.innerHTML=playTogether()+wpart('🔑 ربعك بمكان واحد','<p>سجّل من «حسابي» عشان تحصل على رقم لاعب وتضيف ربعك وتستقبل هدايا.</p>'+goIsland('me','افتح حسابي'));return
+  host.innerHTML=playTogether()+wpart('🔑 ربعك بمكان واحد','<p>احفظ حسابك من «حسابي» عشان تحصل على رقم لاعب وتضيف ربعك وتستقبل هدايا.</p>'+goIsland('me','افتح حسابي'));return
  }
  host.innerHTML='<p>نجهّز قائمة ربعك…</p>';
  try{
@@ -5253,7 +5256,7 @@ function nickname(raw){
   show('plaza');planned={code,game,to}
  }
  function inviteFromRoom(){
-  if(!secretOf(AID))return flash('سجّل حسابك وفعّل «ربعي» عشان تدعو صديق');
+  if(!secretOf(AID))return flash('احفظ حسابك وفعّل «ربعي» عشان تدعو صديق');
   socialCall('list',{home:shopView()}).then(x=>{
    if(!room)return;
    const yes=x.friends?.filter(f=>f.accepted)||[];

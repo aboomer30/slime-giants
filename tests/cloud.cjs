@@ -26,10 +26,10 @@ const folds=p=>p.evaluate(()=>document.querySelectorAll('.meFold').forEach(d=>d.
  a=await page(390);d=await page(820);
  await a.click('[data-isle=quick]');await a.evaluate(()=>__sg.show('me'));
  await a.evaluate(()=>{Object.assign(__sg.S,{gems:17,done:37,tot:50,coins:1234,own:{'o:ninja':1},perk:{p_drill:1}})});
- await edit(a,'test-qa');await a.click('#linkCloud');assert.equal(await a.inputValue('#regName'),'test-qa');await a.click('#createCloud');await ready(a);
- await a.click('#showKey');key=await a.inputValue('#recovery');assert.equal(key.length,39);await a.click('#gov [data-close]');
+ await edit(a,'test-qa');await a.click('#linkCloud');assert(!await a.isVisible('#regName'));await ready(a);assert.equal(await a.evaluate(()=>__sg.S.name),'test-qa');
+ await a.click('#manageCloud');await a.click('#gov summary');await a.click('#showKey');key=await a.inputValue('#recovery');assert.equal(key.length,39);await a.click('#gov [data-close]');
 
- await d.click('#haveAcc summary');await d.click('[data-join-cloud]');await d.click('#joinMore summary');await d.fill('#vaultCode',key);await d.click('#fetchCloud');await ready(d);
+ await d.click('#haveAcc');await d.click('[data-join-cloud]');await d.click('#joinMore summary');await d.fill('#vaultCode',key);await d.click('#fetchCloud');await ready(d);
  const state=async p=>p.evaluate(()=>__sg.S);
  assert.equal((await state(d)).done,37);assert.equal((await state(d)).gems,17);assert.ok((await state(d)).own['o:ninja']);assert.ok((await state(d)).perk.p_drill);
  console.log('cloud create + login two contexts OK');

@@ -56,7 +56,7 @@ const folds=p=>p.evaluate(()=>document.querySelectorAll('.meFold').forEach(d=>d.
   const a=await page(390);
   await a.click('[data-isle=quick]');await a.evaluate(()=>__sg.show('me'));
   await a.evaluate(()=>Object.assign(__sg.S,{done:29,pend:{L:28,ready:true},materials:[{L:29,ready:false}],coins:9876,gems:54,isle:{pet:1,pets:2,bought:3,decor:3,display:1,album:1,xp:8},own:{'a:aurora':1},perk:{p_shoes:1}}));
-  await a.click('#meEdit');await a.click('#edSave');await a.click('#linkCloud');await a.fill('#regName','QR-test');await a.click('#createCloud');await ready(a);
+  await a.click('#meEdit');await a.click('#edSave');await a.click('#linkCloud');await a.fill('#regName','QR-test');await a.click('#createCloud');await ready(a);await a.click('#manageCloud');
   privateCode=await a.evaluate(()=>localStorage.getItem('sg-vault-1:main'));
   const canceled=await scan(a);
   const cancel=a.waitForResponse(r=>r.url().endsWith('/pair-cancel'));await a.click('#gov [data-close]');assert.equal((await cancel).status(),200);
@@ -81,7 +81,7 @@ const folds=p=>p.evaluate(()=>document.querySelectorAll('.meFold').forEach(d=>d.
   await a.click('#gov [data-close]');await folds(a);await a.click('#me [data-sync-now]');await a.waitForFunction(()=>__sg.S.name==='QR-second');
   if(!live){
    const offer=async()=>{if(await a.isVisible('#gov [data-close]'))await a.click('#gov [data-close]');await ready(a);await folds(a);await a.click('#manageCloud');await a.click('#showPair');await a.waitForSelector('#pairArt canvas');return (await a.innerText('#pairNumber')).replace(/\D/g,'')};
-   const join=async p=>{await p.click('#haveAcc summary');await p.click('[data-join-cloud]');await p.waitForSelector('#joinNumber')};
+   const join=async p=>{await p.click('#haveAcc');await p.click('[data-join-cloud]');await p.waitForSelector('#joinNumber')};
    const enter=async(p,v)=>{await p.fill('#joinNumber',v);await p.click('#joinGo')},tries=()=>db.exec('DELETE FROM number_tries');
    const n=await offer();assert.match(n,/^\d{8}$/);assert(!JSON.stringify([db.prepare('SELECT * FROM device_numbers').all(),db.prepare('SELECT * FROM device_links').all()]).includes(n));
    const e=await page(320);await join(e);await enter(e,'123');await e.waitForSelector('#cloudError:has-text("٨ خانات")');

@@ -51,7 +51,7 @@ async function check(engine,phone,os){
   await p.tap('#acc [data-phone-guide]');await visible(p,os);
   await p.setViewportSize({width:320,height:575});await visible(p,os);
   await p.tap('#guidePlay');await p.tap('#acc [data-phone-guide]');await visible(p,os);
-  await p.tap('#guidePlay');await p.tap('#acc .gameShelf');await p.waitForSelector('.pgList');
+  await p.tap('#guidePlay');await p.evaluate(()=>__sg.show('games'));await p.waitForSelector('.pgList');
   await p.close();console.log(phone,os,'poster, switch, play, reload, manual replay, small viewport, games OK');
   for(const kind of ['installed','deep','guidePage',...(os==='android'?['desktop']:['failed','blocked'])]){
    const q=await page(kind);

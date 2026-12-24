@@ -7,6 +7,9 @@ const {chromium}=require('playwright'),{existsSync,readFileSync}=require('fs'),a
   const on=id=>p.waitForSelector('#'+id+'.on'),fits=async()=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),width+' overflow');
   const inView=async s=>{const r=await p.locator(s).first().boundingBox();assert(r&&r.y>=0&&r.y+r.height<=height,s+' '+width)};
   await p.goto('https://slime-giants.pages.dev/');await inView('#quickStart .big');assert(!await p.isVisible('[data-parent-login]')&&await p.isVisible('#accName'));await fits();
+  // Name and one button come first; email and another device are the second choice; nothing else asks a question.
+  await p.click('#accMake');assert.equal(await p.locator('#acc.on').count(),1);assert.match(await p.innerText('#gtoast'),/اسمك/);await inView('#accName');await inView('[data-mail-start]');await inView('#haveAcc');assert.equal(await p.locator('#accBody input').count(),1);
+  await p.click('#haveAcc');assert.equal(await p.locator('.waysIn .big').count(),2);await fits();await p.click('[data-am=import]');await p.waitForSelector('#accCode');await p.click('#accBody [data-am=have]');await p.click('#accBody [data-am=new]');
   await p.click('[data-isle=quick]');await on('hub');await p.reload();await on('hub');await fits();
   assert(await p.evaluate(()=>document.documentElement.scrollHeight)<height*2.6);
   assert.match(await p.innerText('#hub .mechip'),/^حسابي\s/);
@@ -26,8 +29,11 @@ const {chromium}=require('playwright'),{existsSync,readFileSync}=require('fs'),a
   await p.click('#hub .mechip');await on('me');const tall=await p.evaluate(()=>document.documentElement.scrollHeight/innerHeight);assert(tall<1.6,'profile height '+tall);await fits();
   assert(!await p.isVisible('#meDel')&&!await p.isVisible('#meMove')&&await p.isVisible('#meEdit')&&await p.isVisible('#linkCloud'));
   await p.click('#meAccount summary');await p.waitForSelector('#meMove');assert(await p.isVisible('#meDel'));await p.click('#meGifts summary');await p.waitForSelector('#giftPanel [data-gift]');assert(await p.isVisible('#giftPanel [data-receipts]'));
-  await p.click('#meSwitch');await p.click('[data-am=new]');await p.fill('#accName','second');await p.fill('#accPin','1234');await p.click('#accMake');await p.click('#avSave');
-  await p.reload();await on('acc');await inView('.accs [data-acc]');await inView('.accs [data-acc]:nth-child(2)');assert(!await p.isVisible('[data-easy]'));await fits();
+  await p.click('#meSwitch');await p.click('[data-am=new]');assert(await p.isVisible('#accName')&&!await p.isVisible('.accs')&&!await p.isVisible('#accCode'));await p.fill('#accName','second');await p.click('#accMake');await p.click('#avSave');
+  // One tap with a name: a new colour, and the online save starts by itself. The PIN waits in the profile.
+  await p.evaluate(()=>__sg.show('me'));assert(await p.evaluate(()=>{const a=JSON.parse(localStorage.getItem('slime-giants-accounts')).list;return a[0].col!==a[1].col&&!localStorage.getItem('sg-vault-1:'+a[0].id)&&!!localStorage.getItem('sg-vault-1:'+a[1].id)}));assert(!await p.isVisible('#linkCloud')&&await p.isVisible('#manageCloud')&&await p.isVisible('[data-parent-bind]'));
+  await p.click('#meEdit');await p.fill('#edPin','1234');await p.click('#edSave');
+  await p.reload();await on('acc');await inView('.accs [data-acc]');await inView('.accs [data-acc]:nth-child(2)');await inView('#haveAcc');await fits();
   await p.click('.accs [data-acc]:nth-child(2)');await p.locator('#accPinIn').pressSequentially('111');await p.click('#accPinGo');assert((await p.innerText('#accPinErr')).includes('الأربع'));
   await p.locator('#accPinIn').pressSequentially('1');assert((await p.innerText('#accPinErr')).includes('غلط'));assert.equal(await p.inputValue('#accPinIn'),'');
   await p.locator('#accPinIn').pressSequentially('١٢٣٤');await on('hub');assert.equal(await p.innerText('#meName'),'second');
