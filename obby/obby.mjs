@@ -203,7 +203,7 @@ export function openObby(root,{look:wear={},stars=()=>'',muted=null,onMute=null,
   const all=w.got===w.coins.length,clean=!w.falls,s=Math.round(w.clock);if(w.stage.made)return madeResult(starRow(all,clean),s);
   const end=no===STAGES.length-1,gain=onFinish?.({stage:no,stars:1+all+clean,seconds:s})||[];
   card(`<h2>${end?'خلصت التحدي!':'وصلت!'}</h2>${starRow(all,clean)}<p>الذهب ${w.got} من ${w.coins.length} · الوقت ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')} · الطيحات ${w.falls}</p><p class="obGain"></p>${end?'':`<button class="obBig" data-ob="go${no+1}">المرحلة الجاية</button>`}<button class="${end?'obBig':'obLess'}" data-ob="go${no}">عيدها</button>${end?'<button class="obLess" data-ob="home">القائمة</button>':''}`);
-  const g=$('.obGain');g.textContent=gain.join('\n');g.hidden=!gain.length;settle()
+  const g=$('.obGain');g.innerHTML=coined(gain);g.hidden=!gain.length;settle()
  }
  // ضغطة «اقفز» الأخيرة ما تضغط زر البطاقة.
  const settle=()=>{const c=$('.obCard');c.inert=true;setTimeout(()=>c.inert=false,500)};
@@ -211,7 +211,7 @@ export function openObby(root,{look:wear={},stars=()=>'',muted=null,onMute=null,
 
  // ---------- اللعب مع الربع ----------
  let race=null,link=null,pals=new Map(),myNick=friends?.nick||'',note='',sentAt=0,sentAs='',doneAt=0,sharing=false;
- const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),mineIn=r=>r.players.find(p=>p.id===r.me),clockNow=()=>(performance.now()-race.zero)/1000,WAIT=10;
+ const coined=l=>l.map(esc).join('\n').replaceAll('🪙','<sg-coin role="img" aria-label="ذهب"></sg-coin>'),esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),mineIn=r=>r.players.find(p=>p.id===r.me),clockNow=()=>(performance.now()-race.zero)/1000,WAIT=10;
  const face=v=>[...root.querySelectorAll('.obCard .obNote')].forEach(e=>e.textContent=v);
  function connect(t,d){
   if(held){clearTimeout(held.late);held.link.close();held=null}note='نوصلك بالغرفة…';face(note);link||(link=makeLink({url:friends.url,hello:async()=>({look:wear,maps:1,...await friends.hello(),nick:myNick}),heard:news}));link.enter(t,d)
@@ -243,7 +243,7 @@ export function openObby(root,{look:wear={},stars=()=>'',muted=null,onMute=null,
   const r=race.room,host=r.host===r.me,done=r.phase==='result'||race.on,ready=r.players.filter(p=>!p.off&&(!r.city||!p.in||p.in===99)).length>1,rows=done?[...r.players].sort((a,b)=>(a.place||9)-(b.place||9)):r.players;
   const row=p=>`<li class="${p.off?'off':''}"><i style="background:${COLORS[p.slot]}"></i><span>${done&&p.place?p.place+'. ':''}${esc(p.nick)}${p.id===r.me?' (أنت)':''}${p.off?'<small>انقطع، ننتظره</small>':done&&p.on?`<small>${p.place?timed(p.ms):r.phase==='race'?'للحين يركض':'ما كمّل'}</small>`:p.id===r.host?'<small>صاحب الغرفة</small>':''}</span>${host&&!race.on&&p.id!==r.me?`<button data-ob="kick" data-id="${p.id}">طلّعه</button>`:''}</li>`;
   const first=done&&rows[0]?.place?rows[0]:null,title=race.on?'وصلت!':first?(first.id===r.me?'أنت الأول!':`الأول: ${esc(first.nick)}`):done?'خلص السباق':'غرفتكم';
-  card(`<h2>${title}</h2>${done?'':`<div class="obDoor">${friends.draw?'<button class="obQr" data-ob="big" aria-label="كبّر الكود"></button>':''}<div><small>رقم الغرفة</small><div class="obCode">${r.code}</div></div></div>`}<ul class="obCrew ${done?'done':''}">${rows.map(row).join('')}${done?'':'<li class="empty">مكان فاضي</li>'.repeat(4-r.players.length)}</ul><p class="obNote"></p>${r.city?`${race.gain?.length?`<p class="obGain">${race.gain.map(esc).join('\n')}</p>`:''}${race.on?'':`<button class="obBig obPal" data-ob="begin" ${ready?'':'disabled'}>سباق ثاني</button>`}<button class="obBig" data-ob="city">ارجع للمدينة</button>`:race.on?'':`${done&&race.gain?.length?`<p class="obGain">${race.gain.map(esc).join('\n')}</p>`:''}
+  card(`<h2>${title}</h2>${done?'':`<div class="obDoor">${friends.draw?'<button class="obQr" data-ob="big" aria-label="كبّر الكود"></button>':''}<div><small>رقم الغرفة</small><div class="obCode">${r.code}</div></div></div>`}<ul class="obCrew ${done?'done':''}">${rows.map(row).join('')}${done?'':'<li class="empty">مكان فاضي</li>'.repeat(4-r.players.length)}</ul><p class="obNote"></p>${r.city?`${race.gain?.length?`<p class="obGain">${coined(race.gain)}</p>`:''}${race.on?'':`<button class="obBig obPal" data-ob="begin" ${ready?'':'disabled'}>سباق ثاني</button>`}<button class="obBig" data-ob="city">ارجع للمدينة</button>`:race.on?'':`${done&&race.gain?.length?`<p class="obGain">${coined(race.gain)}</p>`:''}
    ${host?`${pick()}<button class="obBig" data-ob="begin" style="margin-top:12px" ${ready?'':'disabled'}>${ready?done?'سباق ثاني':'ابدأ السباق':'ننتظر ربعك'}</button>${r.kin?'<button class="obBig obPal" data-ob="games">🎮 لعبة ثانية</button>':''}`:`${r.map?`<div class="obPick obOne"><div class="obMap">${mapArt(r.map)}</div></div>`:''}<p>المرحلة: ${r.map?'🔨 بناها واحد منكم':STAGES[r.stage].name}<br>صاحب الغرفة يبدأ السباق.</p>`}
    ${done?`<p>رقم الغرفة <b dir="ltr">${r.code}</b></p>`:''}<div class="obTwo">${done?'':'<button class="obLess" data-ob="share">أرسل الدعوة</button>'}<button class="obLess" data-ob="name">غيّر لقبك</button><button class="obLess" data-ob="out">اطلع</button></div>`}`,!race.on);
   face(note);qr()

@@ -38,7 +38,7 @@ export function openParty(root,api){
   api.title(g?`${g.name} 👫`:'غرفتكم 👫');
   paint('lobby',`${done?`<h3>${title}</h3>`:`<div class="ptDoor">${btn('big','','ptQr','aria-label="كبّر الكود"')}<div><small>رقم الغرفة</small><div class="ptCode" dir="ltr">${r.code}</div></div></div>`}
    <ul class="ptCrew">${rows.map(line).join('')}${done?'':'<li class="empty"><i>➕</i></li>'.repeat(4-r.players.length)}</ul>
-   ${done&&gain?.length?`<p class="ptGain">${gain.map(esc).join('<br>')}</p>`:''}
+   ${done&&gain?.length?`<p class="ptGain">${gain.map(esc).join('<br>').replaceAll('🪙','<sg-coin role="img" aria-label="ذهب"></sg-coin>')}</p>`:''}
    ${g?`<div class="ptGame"><span class="ptArt">${g.art}</span><b>${g.name}</b>${btn('hear','🔊','hear','aria-label="اسمع الشرح"')}</div>`:''}
    ${r.game==='math'?`<div class="ptAges" role="group" aria-label="كم عمرك؟"><b>🎂 كم عمرك؟</b>${AGES.map((a,i)=>btn('age',a,'',`data-n="${i}" aria-pressed="${i===api.band()}"`)).join('')}</div>`:''}
    <p class="ptNote" role="status">${esc(note)}</p>

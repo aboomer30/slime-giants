@@ -65,7 +65,7 @@ const sha=x=>crypto.createHash('sha256').update(x).digest('hex');
   await p.reload({waitUntil:'domcontentloaded'});await p.waitForSelector('#hub.on');await p.waitForTimeout(2600);assert(!await p.isVisible('#gov .giftIn'));assert.deepEqual(await coins(p),[c0+200,g0+4]);
   // The biggest pack right after, on the same day. A refusal is quiet, adds nothing, and leaves the packs open.
   await poke(p);await p.waitForFunction(()=>document.querySelector('#askLine').dataset.k==='pick',null,{timeout:20000});await p.tap('#hub .coins');await p.tap('[data-tr=ask-5]');await p.tap('#askSend');await p.waitForSelector('.askBig.wait');
-  await answer('no','نورة');await poke(p);await p.waitForSelector('#gov.on .askGrid',{timeout:20000});assert((await p.innerText('.askNo')).includes('ما مشى'));await snap(p,'no');assert.deepEqual(await coins(p),[c0+200,g0+4]);assert.equal(db.prepare('SELECT count(*) AS n FROM inbox').get().n,1);
+  await answer('no','نورة');await poke(p);await p.waitForSelector('#gov.on .askGrid',{timeout:20000});assert((await p.innerText('.askNo')).includes('ما مشى'));const packs=await p.$$eval('.askGrid button',b=>b.map(x=>[...x.querySelectorAll('b')].map(y=>+y.textContent.replace(/\D/g,'')))),signs=await p.evaluate(()=>/🪙/u.test(document.body.innerText)||document.querySelectorAll('.askGrid sg-coin').length!==6);await snap(p,'no');assert.deepEqual(await coins(p),[c0+200,g0+4]);assert.equal(db.prepare('SELECT count(*) AS n FROM inbox').get().n,1);
   // The owner may send another amount. Then no price is shown, because it would not match.
   drop=1;await p.tap('[data-tr=ask-0]');await p.tap('#askSend');await p.waitForSelector('.askBig.wait');/* the first try was dropped, the second went by itself */await answer('yes','نورة',{coins:70,gems:0});await poke(p);await opens(p);await take(p);assert(!(await p.innerText('#gov')).includes('$'));assert.deepEqual(await coins(p),[c0+270,g0+4]);await still(p);
   // The server knows its own packs: a changed amount, an unknown pack or a second waiting request is refused.
@@ -73,6 +73,9 @@ const sha=x=>crypto.createHash('sha256').update(x).digest('hex');
   for(const o of [{coins:51},{gems:50},{why:16},{why:17},{why:10},{why:7},{why:-1},{why:'11'}])assert.equal(await call(o),400,JSON.stringify(o));const same={op:'d'.repeat(32)};assert.equal(await call(same),200);assert.equal(await call({}),409);assert.equal(await call(same),200);
   // The same request again after its answer does not open it again.
   await answer('yes','نورة');assert.equal(await call(same),200);assert.equal(db.prepare('SELECT state FROM asks').get().state,1);
+  // Every pack on the screen is one the server takes, and one middle pack covers the dearest thing in the shop.
+  assert.equal(packs.length,6);for(const [i,[coins,gems]] of packs.entries()){assert.equal(await call({coins,gems,why:11+i}),200,'pack '+i);await answer('no','نورة')}
+  assert.deepEqual(packs,[[50,1],[200,4],[450,8],[700,12],[1000,18],[1500,25]]);assert(!signs,'coin emoji on screen');
   for(const v of ['pay-ask','gift-send','pay-sent','pay-in','pay-got'])assert(voices.includes(v)&&fs.existsSync('guide/say/'+v+'.mp3'),'voice '+v);
   console.log('pack with a pretend price, approve, arrives by itself, once, open all day, refusal, server limits OK')
  },
@@ -101,7 +104,7 @@ const sha=x=>crypto.createHash('sha256').update(x).digest('hex');
    const line=await p.locator('#askLine').boundingBox();assert(line.height>=44&&line.x>=0&&line.x+line.width<=w);if(h>500)assert(line.y+line.height<=h,'the button is on the first screen '+w+' '+JSON.stringify(line));await snap(p,w+'-home');
    await p.evaluate(()=>{__sg.S.coins=30;__sg.S.tr.wish='o:dragon'});await p.tap('#askLine');await p.waitForSelector('.askWish');await p.waitForTimeout(200);await fit('pick');await snap(p,w+'-pick');
    await p.tap('[data-tr=ask-wish]');await p.waitForSelector('#askSend');await fit('send',true);await p.tap('#askSend');await p.waitForSelector('.askBig.wait');await fit('wait',true);await snap(p,w+'-wait');
-   await answer('yes',name,{coins:2500,gems:50});await poke(p);await opens(p);await p.waitForTimeout(700);await fit('gift',true);await snap(p,w+'-in');await take(p);await p.waitForTimeout(900);await fit('got',true);await snap(p,w+'-got');await p.context().close()
+   await answer('yes',name,{coins:1500,gems:25});await poke(p);await opens(p);await p.waitForTimeout(700);await fit('gift',true);await snap(p,w+'-in');await take(p);await p.waitForTimeout(900);await fit('got',true);await snap(p,w+'-got');await p.context().close()
   }
   console.log('small phone, tablet and sideways OK')
  }};

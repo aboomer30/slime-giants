@@ -13,7 +13,7 @@ try{
  // الضيف يشوف لبس صاحبه: الدشداشة والغترة، وما يوصله شي ثاني عنه.
  const seen=await g.evaluate(()=>{const r=__sg.game.test.race.room;return r.players.find(p=>p.id!==r.me)});assert.equal(seen.look.hat,'ghutra');assert.equal(seen.look.long,true);assert.equal(seen.nick,'نورة');assert.deepEqual(Object.keys(seen).sort(),['id','look','ms','nick','off','on','place','slot']);
  await tap(a,'begin');for(const p of [a,g])await p.waitForFunction(()=>__sg.game.test.race.on&&__sg.game.test.race.said===-1);await a.waitForTimeout(6000);await land(a);await a.waitForFunction(()=>__sg.game.test.race.ended);await land(g);for(const p of [a,g])await p.waitForFunction(()=>__sg.game.test.race.room.phase==='result'&&document.querySelector('.obGain'));
- assert.match(await a.textContent('.obGain'),/🪙/);const s=await a.evaluate(()=>({c:__sg.S.coins,st:__sg.S.tr.arc.obby.st}));assert.equal(s.c,50+8+12);assert.equal(s.st,'3');assert.match(await g.textContent('.obGain'),/سوّ حسابك/);
+ assert.match(await a.textContent('.obGain'),/\+\d/);assert(await a.locator('.obGain sg-coin').count());const s=await a.evaluate(()=>({c:__sg.S.coins,st:__sg.S.tr.arc.obby.st}));assert.equal(s.c,50+8+12);assert.equal(s.st,'3');assert.match(await g.textContent('.obGain'),/سوّ حسابك/);
  // الرجوع للألعاب يقفل الغرفة عند صاحبه.
  await tap(a,'out');await tap(a,'leave');await a.waitForSelector('.arcList');assert.equal(await a.locator('.ob').count(),0);await g.waitForFunction(()=>__sg.game.test.pals.size===0&&__sg.game.test.race.room.host===__sg.game.test.race.room.me);
  assert.deepEqual(errors,[]);assert.deepEqual(asked,[],'server calls '+asked);console.log('inside the game: nickname, clothes, places, gold once, guest and return OK');setTimeout(()=>process.exit(0),200)

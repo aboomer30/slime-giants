@@ -88,7 +88,7 @@ const folds=p=>p.evaluate(()=>document.querySelectorAll('.meFold').forEach(d=>d.
   const hub=()=>a.evaluate(()=>__sg.show('hub')),pay=async()=>{await hub();await a.click('#hub .gems');await a.waitForSelector('#gov.on .card:is([data-ask=pick],[data-ask=wait])')},shut=()=>a.evaluate(()=>document.querySelector('#gov').classList.remove('on')),waiting=()=>a.waitForSelector('#gov.on .askBig.wait'),coins=()=>a.evaluate(()=>__sg.S.coins),fresh=async()=>{await a.reload({waitUntil:'domcontentloaded'});await a.click('.accs [data-acc]').catch(()=>{});if(await a.locator('#accPinIn').count())await a.fill('#accPinIn','1234');await a.waitForSelector('#hub.on')};
   const keep=async()=>{const rev=await a.evaluate(()=>__sg.S._sync.rev);await a.click('#meEdit');await a.click('#edSave');await a.waitForFunction(n=>__sg.S._sync.rev>n&&!__sg.S._sync.dirty,rev)};
   const start=await coins();await pay();await a.click('[data-tr=ask-1]');await a.click('#askSend');await waiting();
-  await a.waitForSelector('#gov .askSum:has-text("$4.99 · 🪙 200")');assert.equal(await a.locator('[data-tr^=ask-]').count(),0);assert.equal(await coins(),start);
+  await a.waitForSelector('#gov .askSum:has(sg-coin):has-text("$4.99 · 200")');assert.equal(await a.locator('[data-tr^=ask-]').count(),0);assert.equal(await coins(),start);
   assert.equal(await post('cloud/ask',{...good,op:op()}),409);
   await owner.click('#checkAsks');const req=owner.locator('#askRows article');await req.waitFor();assert.equal(await req.count(),1);assert.equal(await owner.innerText('#askCount'),'1');
   const seen=await req.innerText();assert(seen.includes('QA-player · 200 ذهب و4 جواهر')&&seen.includes('$4.99')&&seen.includes(player)&&!seen.includes('عشان'));
@@ -100,7 +100,7 @@ const folds=p=>p.evaluate(()=>document.querySelectorAll('.meFold').forEach(d=>d.
   await pay();assert.equal(await a.locator('.askGrid [data-tr^=ask-]').count(),6);await shut();
   // The same day again: a wish picks the smallest pack that covers it, and a refusal adds nothing
   const want=await a.evaluate(()=>{const s=__sg.S;s.coins=30;s.tr.wish='o:dragon';delete s.own['o:dragon'];__sg.show('me');return s.coins});await keep();
-  await pay();const all=await a.evaluate(()=>document.querySelector('.askWish progress').max)-want,left=[50,200,400,800].find(n=>n>=all);assert(all>200&&left);await a.click('[data-tr=ask-wish]');await a.click('#askSend');await waiting();await shut();
+  await pay();const all=await a.evaluate(()=>document.querySelector('.askWish progress').max)-want,left=[50,200,450,700,1000,1500].find(n=>n>=all);assert(all>200&&left);await a.click('[data-tr=ask-wish]');await a.click('#askSend');await waiting();await shut();
   await owner.click('#checkAsks');await owner.locator('#askRows article:has-text("QA-player · '+left+' ذهب")').locator('button.no').click();await owner.waitForSelector('#askNote:has-text("مو هالمرة")');
   await fresh();await pay();await a.waitForSelector('#gov .askNo');await shut();assert.equal(await coins(),want);assert.deepEqual({...db.prepare('SELECT state,approved FROM asks').get()},{state:2,approved:1});
   // A balance that jumps past what play can pay raises one alert; approved gifts and normal play do not

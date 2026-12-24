@@ -39,7 +39,7 @@ const url='https://slime-giants.pages.dev/',part=process.argv[2]||'cards';
    await p.tap('#ov [data-a=retry]');await p.waitForSelector('#ov [data-a=start]');
    await go(p,161);await p.evaluate(()=>{__sg.LV.clock=.05});await p.waitForSelector('#ov [data-a=retry]');await p.waitForTimeout(150);check(await seen(p),['late'],'late');
    await go(p,5);const coins=await p.evaluate(()=>{const l=__sg.LV;l.gs=[];l.sp.forEach(s=>s.s=2);l.p.x=l.m.ex[0]+.5;l.p.y=l.m.ex[1]+.6;return __sg.S.coins});await p.waitForSelector('#ov [data-a=next]');await p.waitForTimeout(150);check(await seen(p),['win'],'win');
-   const loot=await p.innerText('#ov .loot');assert.match(loot,/🪙 \+47/);assert.equal(await p.evaluate(()=>__sg.S.coins),coins+47);await p.waitForTimeout(400);
+   const loot=await p.innerText('#ov .loot');assert.match(loot,/\+47/);assert.equal(await p.locator('#ov .loot sg-coin').count(),1);assert.equal(await p.evaluate(()=>__sg.S.coins),coins+47);await p.waitForTimeout(400);
    for(const k of ['lv-caught','lv-late','lv-win'])assert(voices.includes('say/'+k+'.mp3'),k+' not played '+voices);voices.length=0;
    await p.tap('#ov [data-a=next]');await p.waitForSelector('#ov [data-a=start]');await p.context().close()}
   assert.deepEqual(errors,[]);console.log('steps',part,'OK')

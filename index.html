@@ -31,7 +31,9 @@ h1,h2,h3{line-height:1.1}
 .bar h2{font-size:24px;flex:1}
 .brand{font-weight:800;font-size:23px;flex:1;color:var(--mint)}
 .coins{display:inline-flex;align-items:center;gap:6px;background:var(--dark);border-radius:99px;padding:4px 14px 4px 10px;font-weight:800;color:var(--sun);white-space:nowrap}
-.coins::before{content:'';width:18px;height:18px;border-radius:50%;background:var(--sun);box-shadow:inset -3px -3px 0 #d99a00}
+/* The gold coin is drawn: the coin emoji looks silver on an iPhone. */
+:root{--coin:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-16 -16 32 32'%3E%3Cg stroke='%237a4300' stroke-width='2.6' stroke-linejoin='round'%3E%3Ccircle r='14' fill='%23ffc62e'/%3E%3Cpath d='M0-8L2.300-2.300 8-2.300 3.500 2.300 5.700 8 0 4.600-5.700 8-3.500 2.300-8-2.300-2.300-2.300Z' fill='%23fff3b0' stroke='none'/%3E%3C/g%3E%3C/svg%3E")}sg-coin{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.22em;background:var(--coin) center/contain no-repeat}
+.coins::before{content:'';width:20px;height:20px;background:var(--coin) center/contain no-repeat}
 .gems{display:inline-flex;align-items:center;gap:7px;background:var(--dark);border-radius:99px;padding:4px 14px 4px 10px;font-weight:800;color:#8ff3ff;white-space:nowrap}
 button.coins,button.gems{position:relative;min-height:40px;border:1px solid #ffffff3d}button.coins::after,button.gems::after{content:'+';position:absolute;top:-7px;left:-5px;width:19px;height:19px;border-radius:50%;background:#ff4a8c;color:#fff;font-size:16px;line-height:17px;text-align:center;border:1px solid #fff}
 .gems::before{content:'';width:13px;height:13px;background:#7ef3ff;transform:rotate(45deg);border-radius:3px;box-shadow:inset -3px -3px 0 #2fb6d0}
@@ -1270,7 +1272,8 @@ async function cloud(){
 /* ---------- عام ---------- */
 let gtT=0;
 let toastAt=0;
-function flash(m){toastAt=Date.now();const t=$('#gtoast');t.textContent=m;t.classList.add('show');clearTimeout(gtT);gtT=setTimeout(()=>t.classList.remove('show'),2600)}
+const coinArt='<sg-coin role="img" aria-label="ذهب"></sg-coin>',coined=h=>h.replaceAll('🪙',coinArt);
+function flash(m){toastAt=Date.now();const t=$('#gtoast');t.textContent=m;t.innerHTML=coined(t.innerHTML);t.classList.add('show');clearTimeout(gtT);gtT=setTimeout(()=>t.classList.remove('show'),2600)}
 function coinsUI(){if(!S)return;for(const [k,n] of [['coins','ذهب'],['gems','جوهرة']])document.querySelectorAll(`[data-${k}]`).forEach(e=>{e.textContent=S[k];if(e.dataset.tr)e.setAttribute('aria-label',`${S[k]} ${n}، اضغط للتعبئة`)})}
 // مكان واحد لكل شي: المختبر والمتجر القديم ومحلّي ومجموعتي صاروا «مصنع السلايم».
 const backIcon=$('#lookBack').innerHTML;
@@ -1646,7 +1649,7 @@ function escapeScreen(L){
  const next=Math.min(TOTAL,S.done+1),finished=S.done===TOTAL;
  const promoted=first&&rankOf(n)>rankOf(n-1);
  const title=first&&n===TOTAL?'مبروك! خلّصت ٢٠٠ مرحلة':'هربت! كفو! 🎉';
- const loot=first?`<p class="gain loot"><span>🪙 <b dir="ltr">+${L.info.reward}</b></span>${gems?`<span>💎 <b dir="ltr">+${gems}</b></span>`:''}${takeStars()}<span>🥣 ${esc(L.th.mat)}</span></p>${promoted?`<p class="trNews"><b>⭐ صرت ${RANKS[rankOf(n)][1]}!</b></p>`:''}`:'<p class="kick">🔁 إعادة · بدون جائزة</p>';
+ const loot=first?`<p class="gain loot"><span>${coinArt} <b dir="ltr">+${L.info.reward}</b></span>${gems?`<span>💎 <b dir="ltr">+${gems}</b></span>`:''}${takeStars()}<span>🥣 ${esc(L.th.mat)}</span></p>${promoted?`<p class="trNews"><b>⭐ صرت ${RANKS[rankOf(n)][1]}!</b></p>`:''}`:'<p class="kick">🔁 إعادة · بدون جائزة</p>';
  ovShow(`<div class="steps one win">${stepTile('win',title,'new')}</div>${loot}${egg>=0?`<p class="trNews"><b>🥚 لقيت ${TR.eggs[egg].n}!</b></p>`:''}${takeNews()}${first&&due&&n%TR.EVERY===0?`<p class="trNews"><b>📜 طلب جديد!</b> ${TR.order(trData()).who} يبي سلايم ${TYPES[TR.order(trData()).t]}</p>`:''}${finished?'':`<button class="big" data-a="next">▶️ المرحلة ${next}</button>`}
  <div class="stepRow"><button class="${finished?'big':'ghost'}" data-a="hub">🗺️ الخريطة</button><button class="ghost" data-a="craft">🥣 المصنع</button></div>`);
  stepPlay();playName('lv-win')
@@ -2280,7 +2283,7 @@ function stepCard(L){
  if(!L.lesson&&!again&&((I.L-1)%TIER===0||I.L<4)&&stepSaid!==I.L+''){stepSaid=I.L+'';setTimeout(()=>{if(LV===L&&L.paused&&cur==='play')playName(stepVoice(I))},350)}
 }
 const stepLost=(L,kind,title)=>{ovShow(`<div class="steps one">${stepTile(kind,title,'new')}</div>${kind==='caught'?`<div class="steps tipRow">${stepTile('hide','المرة الجاية انخش 🙈')}</div>`:''}<button class="big" data-a="retry">🔁 مرة ثانية</button><div class="stepRow"><button class="ghost" data-a="hub">🗺️ الخريطة</button></div>`);stepPlay();const key='lost'+L.info.L;if(stepSaid!==key){stepSaid=key;playName(kind==='caught'?'lv-caught':'lv-late')}};
-function ovShow(h){const o=$('#ov');o.innerHTML=`<div class="card">${h}</div>`;o.classList.add('on')}
+function ovShow(h){const o=$('#ov');o.innerHTML=`<div class="card">${coined(h)}</div>`;o.classList.add('on')}
 $('#ov').addEventListener('click',e=>{
  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
  if(a==='start'){LV.started=true;return beginRun(b)}
@@ -2643,7 +2646,7 @@ function endVS(r){
  const sc=(r.sc||[]).filter(Array.isArray).map(a=>({id:String(a[0]),n:String(a[1]).slice(0,14),p:a[2]|0,e:a[3]?1:0,c:!!a[4]})).sort((a,b)=>b.p-a.p||b.e-a.e);
  const me=L.p.id,top=sc[0],tie=!!(sc[1]&&top&&sc[1].p===top.p&&sc[1].e===top.e),iWin=!!(top&&top.id===me&&!tie),coins=iWin?50:15,gems=iWin?1:0;
  S.coins+=coins;S.gems+=gems;MP.players.filter(x=>x.id!==me).forEach(x=>recFriend(x,iWin?1:0,!tie&&top&&top.id===x.id?1:0,0));save();
- ovShow(`<h2>${iWin?'فزت بالتحدي!':tie?'تعادل!':`فاز ${esc(top?top.n:'')}!`}</h2><div style="display:flex;flex-direction:column;gap:6px">${sc.map((x,i)=>`<div class="pl"><b>${i+1}</b>${esc(x.n)}${x.id===me?' (انت)':''}<small class="mut" style="margin-inline-start:auto">${x.p} نقطة · ${x.e?'هرب':x.c?'انمسك':'ما هرب'}</small></div>`).join('')}</div><p class="gain loot"><span>🪙 <b dir="ltr">+${coins}</b></span>${gems?`<span>💎 <b dir="ltr">+${gems}</b></span>`:''}</p>`+(MP.role==='host'?`<div class="row"><button class="big" data-a="mpagain">تحدي ثاني</button><button class="ghost" data-a="mplobby">ارجعوا للغرفة</button></div>`:`<p class="mut">انتظر صاحب الغرفة يبدأ الجولة الجاية.</p><div class="row"><button class="ghost" data-a="mpleave">اطلع من الغرفة</button></div>`));
+ ovShow(`<h2>${iWin?'فزت بالتحدي!':tie?'تعادل!':`فاز ${esc(top?top.n:'')}!`}</h2><div style="display:flex;flex-direction:column;gap:6px">${sc.map((x,i)=>`<div class="pl"><b>${i+1}</b>${esc(x.n)}${x.id===me?' (انت)':''}<small class="mut" style="margin-inline-start:auto">${x.p} نقطة · ${x.e?'هرب':x.c?'انمسك':'ما هرب'}</small></div>`).join('')}</div><p class="gain loot"><span>${coinArt} <b dir="ltr">+${coins}</b></span>${gems?`<span>💎 <b dir="ltr">+${gems}</b></span>`:''}</p>`+(MP.role==='host'?`<div class="row"><button class="big" data-a="mpagain">تحدي ثاني</button><button class="ghost" data-a="mplobby">ارجعوا للغرفة</button></div>`:`<p class="mut">انتظر صاحب الغرفة يبدأ الجولة الجاية.</p><div class="row"><button class="ghost" data-a="mpleave">اطلع من الغرفة</button></div>`));
 }
 function handleEnd(r){
  const L=LV;if(!L||L.over||!MP)return;endStats(L,!r.win||!(r.esc||[]).map(String).includes(L.p.id));if(r.caught?.includes?.(L.p.id))surprise();if(r.mode==='vs')return endVS(r);L.over=r.win?1:3;MP.inGame=false;
@@ -2651,7 +2654,7 @@ function handleEnd(r){
  const I=L.info,me=L.p.id,mine=(r.esc||[]).map(String).includes(me),gems=Math.max(0,Math.min(9,(r.gm&&+r.gm[me])||0));
  let h;
  if(r.win&&mine){markIsland('team');markIsland('escape');sound('win');const curL=S.done+1===I.L,coins=curL?I.reward:Math.round(I.reward/2),earned=gems+(curL?keepMaterial(I.L):0);S.coins+=coins;S.gems+=gems;save();
-  h=`<div class="steps one win">${stepTile('win','هربتوا! كفو! 🎉','new')}</div><p class="gain loot"><span>🪙 <b dir="ltr">+${coins}</b></span>${earned?`<span>💎 <b dir="ltr">+${earned}</b></span>`:''}<span>🥣 ${esc(L.th.mat)}</span></p><p class="stepSoon">${curL?I.L<TOTAL?`🔓 انفتحت المرحلة ${I.L+1}`:'👑 خلّصت اللعبة!':'🔁 مو مرحلتك، فأخذت نص الذهب'}</p>`}
+  h=`<div class="steps one win">${stepTile('win','هربتوا! كفو! 🎉','new')}</div><p class="gain loot"><span>${coinArt} <b dir="ltr">+${coins}</b></span>${earned?`<span>💎 <b dir="ltr">+${earned}</b></span>`:''}<span>🥣 ${esc(L.th.mat)}</span></p><p class="stepSoon">${curL?I.L<TOTAL?`🔓 انفتحت المرحلة ${I.L+1}`:'👑 خلّصت اللعبة!':'🔁 مو مرحلتك، فأخذت نص الذهب'}</p>`}
  else if(r.win)h=`<h2>أصحابك هربوا!</h2><p>بس انت انمسكت، فما أخذت شي هالمرة.</p>`;
  else if(r.timeout)h=`<div class="steps one">${stepTile('late','خلص الوقت!','new')}</div>`;else h=`<div class="steps one">${stepTile('caught',`مسككم ${esc(L.th.giant)}!`,'new')}</div>`;
  h+=MP.role==='host'?`<button class="big" data-a="mpagain">🔁 مرة ثانية</button><div class="stepRow"><button class="ghost" data-a="mplobby">👫 الغرفة</button></div>`:`<p class="stepSoon">⏳ ننتظر صاحب الغرفة</p><div class="stepRow"><button class="ghost" data-a="mpleave">🚪 اطلع</button></div>`;
@@ -2724,7 +2727,7 @@ const CAT={o:OUTS,h:HATS,a:ACCS,e:EMOS},PART={o:'out',h:'hat',a:'acc'},CLT=[['ou
 const LOOKT=[['mine','👕','لبسي'],['new','🛍️','جديد'],['hero','🌟','شخصيات'],['face','🙂','وجهي'],['pets','🐾','رفيقي'],['home','🏠','بيتي']],LOOKSAY={hero:'العب وتنفتح لك شخصيات',mine:'اضغط القطعة تلبسها، ومرة ثانية تشيلها',new:'اضغط الصورة تجربها عليك',face:'اضغط اللي يعجبك وينحفظ بروحه'};
 const setParts=st=>[['o',st.o],['h',st.h],['a',st.a]].filter(x=>x[1]);
 function setCost(st){let c=0,g=0;setParts(st).forEach(([t,k])=>{if(owns(t+':'+k))return;const it=CAT[t][k];if(it.gp)g+=it.gp;else c+=it.p||0});return{c:Math.ceil(c*.7),g:Math.ceil(g*.7)}}
-const priceTxt=(c,g)=>[c?'🪙 '+c:'',g?'💎 '+g:''].filter(Boolean).join(' ')||'ببلاش';
+const priceTxt=(c,g)=>[c?coinArt+' '+c:'',g?'💎 '+g:''].filter(Boolean).join(' ')||'ببلاش';
 const SRC={play:'🌟 تنفتح باللعب',road:'من درب الجوائز',trader:'عند التاجر المتجول',box:'من صندوق النجوم'};
 function openLook(tab='mine',kind=''){lookNext=tab;if(kind)clTab=kind;if(cur==='closet'){lookTab=tab;lookNext='';clTry=null;return renderCloset()}show('closet')}
 // Newest first: what a child just bought is the first thing they see.
@@ -2957,7 +2960,7 @@ function renderMe(){
  $('#meBody').querySelectorAll('canvas[data-i]').forEach(cv=>{const[c,w,h]=fitCanvas(cv);drawSlime(c,w,h,sl[+cv.dataset.i],0)});
  $('#meBody').querySelectorAll('canvas[data-fi]').forEach(cv=>{const f=S.friends[+cv.dataset.fi];if(f)avatar(cv,safeCol(f.col),f.look?sanLook(f.look):null)});
 }
-function govShow(h){const g=$('#gov');g.innerHTML=`<div class="card">${h}</div>`;g.classList.add('on')}
+function govShow(h){const g=$('#gov');g.innerHTML=`<div class="card">${coined(h)}</div>`;g.classList.add('on')}
 $('#meBody').addEventListener('click',async e=>{const t=e.target;
  if(t.closest('#meEdit')){const a=accOf(AID);accCol=myCol();return govShow(`<h2>عدّل بياناتي</h2><label class="mut" for="edName">اسمك</label><input class="inp" id="edName" maxlength="14" value="${esc(a.name)}"><p class="mut">لون الهودي</p>${swatches('esw',accCol)}<label class="mut" for="edPin">رقم سري جديد من 4 أرقام (${a.pin?'اتركه فاضي عشان يظل نفسه':'اختياري'})</label>${pinIn('edPin')}${a.pin?'<label style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="edNoPin" style="width:22px;height:22px"> شيل الرقم السري</label>':''}<div class="row"><button class="big" id="edSave">احفظ</button><button class="ghost" data-close>إلغاء</button></div>`)}
  if(t.closest('#meMove')){govShow('<h2>انقل حسابي</h2><p class="mut">قاعد أجهّز الرمز…</p>');const code=await packAcc();return govShow(`<h2>انقل حسابي</h2><p>انسخ الرمز وخله خاص. ${oldSite?'افتح الرابط الجديد من الزر تحت والصقه هناك.':'على الجهاز الثاني اختر «عندي رمز نقل» والصقه.'} ${enrolled()?'إذا بتنقل مشاركتك، انسحب من لوحة الأبطال القديمة واشترك من جديد.':''}</p><textarea class="inp" id="mvCode" readonly>${esc(code)}</textarea><p class="mut">الرمز ياخذ نسخة من تقدمك الحين، وبعدها كل جهاز يكمل بروحه. والرقم السري ما ينتقل معاه.</p><div class="row"><button class="big" id="mvCopy">انسخ الرمز</button>${oldSite?'<a class="link" id="goNew" href="https://slime-giants.pages.dev/#import" rel="noreferrer">افتح الرابط الجديد</a>':''}<button class="ghost" data-close>سكّر</button></div>`)}
@@ -3128,7 +3131,7 @@ function boxDialog(){
  <div class="prizes">${[['orbit','نجوم المدار','10%'],['aurora','أجنحة الشفق','4%'],['comet','مذنّب الفجر','1%']].map(([id,name,p])=>`<div><canvas data-prize="${id}"></canvas>${name}<br><b>${p}</b></div>`).join('')}</div>
  <p>باقي الاحتمالات · 60% تحصل على 25 ذهب، و25% تحصل على 3 جواهر.</p>
  <p class="mut">الإكسسوارات الثلاثة حصرية للصندوق. إذا تكررت قطعة عندك تاخذ 5 جواهر بدلها.</p>
- ${n>=2?'<b>خلّصت صندوقين اليوم</b>':`<button class="big" id="openBox" data-turn="${n}" ${n&&S.coins<35?'disabled':''}>${n?'🎁 افتح · 🪙 35':'🎁 افتح'}</button>`}<button class="ghost" data-close>رجوع</button>`);
+ ${n>=2?'<b>خلّصت صندوقين اليوم</b>':`<button class="big" id="openBox" data-turn="${n}" ${n&&S.coins<35?'disabled':''}><span>${n?'🎁 افتح · '+coinArt+' 35':'🎁 افتح'}</span></button>`}<button class="ghost" data-close>رجوع</button>`);
  document.querySelectorAll('[data-prize]').forEach(cv=>avatar(cv,myCol(),{...S.look,acc:cv.dataset.prize}));
 }
 function persistReward(next){
@@ -3143,7 +3146,7 @@ function boxRoll(n){
  if(n)st.coins-=35;
  const roll=Math.random()*100,id=roll<60?'coins':roll<85?'gems':roll<95?'orbit':roll<99?'aurora':'comet';
  let result,acc='',icon;
- if(id==='coins'){st.coins+=25;result='25 ذهب';icon=['🪙',25]}
+ if(id==='coins'){st.coins+=25;result='25 ذهب';icon=[coinArt,25]}
  else if(id==='gems'){st.gems+=3;result='3 جواهر';icon=['💎',3]}
  else if(owns('a:'+id)){st.gems+=5;result='5 جواهر بدل '+ACCS[id].n+' المكررة';icon=['💎',5]}
  else{acc=id;st.own['a:'+id]=1;result=ACCS[id].n}
@@ -4246,7 +4249,7 @@ function worldRender(){
   host.innerHTML=wpart('🤫 السلايمات السرية · '+secretsSG.filter((_,i)=>a.album&1<<i).length+' / ٨','<small>أول اكتشاف يعطيك جوهرتين وملصق دائم حتى لو بعت السلايم. اعرض ٤ على رف بيتك.</small>'+goIsland('coll','🥣 شوف طريقتها بالمصنع'))+'<div class="isleGrid">'+secretsSG.map(([n,c,s,b,f],i)=>`<div><canvas data-book="${i}"></canvas><b>${a.album&1<<i?n:'سرّ '+(i+1)}</b>${a.album&1<<i?wbtn('display-'+i,a.display&1<<i?'شيله من الرف':'اعرضه','sm ok'):''}</div>`).join('')+'</div>'+wbtn('home','شوف بيتي');
   host.querySelectorAll('canvas').forEach(cv=>{const i=+cv.dataset.book,[c,w,h]=fitCanvas(cv);if(!(a.album&1<<i))cv.style.filter='brightness(.4) grayscale(1)';drawSlime(c,w,h,secretTile(i))})
  }else if(k==='guide'){
-  host.innerHTML=wpart('صوت الرفيق','<button class="big" data-guide-sample></button><button class="ghost" data-guide-toggle></button><small>صوت الرفيق مولّد بالذكاء الاصطناعي. تقدر تكتم الشرح وتخلّي مؤثرات اللعبة شغّالة.</small>')+wpart('شلون ألعب؟','<p>🏃 اتبع اللمعة وخذ المادة بالضغط المطوّل. غطّ المكان واهرب من الباب الأخضر.</p><p>🥣 بالمصنع: اختار الشكل واللون والزينة، وحرّك بإصبعك.</p><p>🪙 بيع السلايم للزبون، أو حطه بالمكينة تسوي لك ذهب وانت تلعب.</p><p>الركض والحفر يسوون صوت والعملاق يسمعه. انخش عند العلامة الخضرا 🙈: السرير والطاولة.</p><p>💎 الجواهر مخباية في البيوت. وتاخذ ٥ كل ما تطلع مستوى، وجوهرة أول مرة تسوي نوع سلايم جديد.</p>'+wbtn('atlas','دليل العمالقة')+wbtn('level','خريطة المراحل','big'))
+  host.innerHTML=wpart('صوت الرفيق','<button class="big" data-guide-sample></button><button class="ghost" data-guide-toggle></button><small>صوت الرفيق مولّد بالذكاء الاصطناعي. تقدر تكتم الشرح وتخلّي مؤثرات اللعبة شغّالة.</small>')+wpart('شلون ألعب؟','<p>🏃 اتبع اللمعة وخذ المادة بالضغط المطوّل. غطّ المكان واهرب من الباب الأخضر.</p><p>🥣 بالمصنع: اختار الشكل واللون والزينة، وحرّك بإصبعك.</p><p>'+coinArt+' بيع السلايم للزبون، أو حطه بالمكينة تسوي لك ذهب وانت تلعب.</p><p>الركض والحفر يسوون صوت والعملاق يسمعه. انخش عند العلامة الخضرا 🙈: السرير والطاولة.</p><p>💎 الجواهر مخباية في البيوت. وتاخذ ٥ كل ما تطلع مستوى، وجوهرة أول مرة تسوي نوع سلايم جديد.</p>'+wbtn('atlas','دليل العمالقة')+wbtn('level','خريطة المراحل','big'))
   guideControls()
  }else if(k==='week')renderWeek(host)
 }
@@ -4527,12 +4530,12 @@ function takeRefund(){
  st.back=1;st.coins+=r.c;st.gems+=r.g;st.shop.n=3;st.shop.sign=0;for(const k of Object.keys(st.inv))if(facKeeps.has(k)&&st.inv[k]>0)st.inv[k]=1;else delete st.inv[k];
  try{persistReward(st)}catch{return flash('حدّث الصفحة وتأكد من مساحة الجهاز')}
  sound('win');if(cur==='world')worldRender();
- govShow(`<h2>رجّعنا لك ذهبك!</h2>${treasureArt}<p class="gain" style="font-size:30px">${[r.c&&'🪙 +'+digits(r.c),r.g&&'💎 +'+digits(r.g)].filter(Boolean).join(' &nbsp; ')}</p><button class="hear" data-voice="f-back" aria-label="اسمع">🔊</button><p class="mut">بدل أغراض المحل القديم</p><button class="big" data-close>حلو!</button>`)
+ govShow(`<h2>رجّعنا لك ذهبك!</h2>${treasureArt}<p class="gain" style="font-size:30px">${[r.c&&coinArt+' +'+digits(r.c),r.g&&'💎 +'+digits(r.g)].filter(Boolean).join(' &nbsp; ')}</p><button class="hear" data-voice="f-back" aria-label="اسمع">🔊</button><p class="mut">بدل أغراض المحل القديم</p><button class="big" data-close>حلو!</button>`)
 }
 // كل الجوايز اللي تنتظر الطفل الحين. نفس القائمة تسوي نقطة الرئيسية وصف «جاهز» بصفحة هداياي.
 function readyGifts(){
  const T=trData(),now=Date.now(),a=worldData(),out=[],add=(on,act,icon,name)=>on&&out.push([act,icon,name]);
- add(oldRefund(),'data-tr="back" data-voice="f-back"','🪙','ذهبك رجع');
+ add(oldRefund(),'data-tr="back" data-voice="f-back"',coinArt,'ذهبك رجع');
  add(newGifts().length,'data-tr="gifts"','💌','هدية');
  add(surpriseOn(),'data-tr="surprise"','🎁','مفاجأة');
  add(T.fs!==TR.starSlot(now),'data-tr="star"','⭐','نجمة');
@@ -4553,7 +4556,7 @@ function surpriseOpen(){
 function surpriseGive(){
  const T=trData(),now=Date.now(),out=[];let wear='';if(!surpriseOn())return;
  if(boxCount()===0){const r=boxRoll(0);if(!r)return;wear=r.acc;if(!wear)out.push(r.icon)}
- const t=trData();if(t.sc.d!==TR.day(now)){const p=TR.stamps[num(t.sc.n)%7];t.sc={d:TR.day(now),n:num(t.sc.n)+1};give(p);out.push([p.c?'🪙':p.g?'💎':'🥚',p.c||p.g||''])}
+ const t=trData();if(t.sc.d!==TR.day(now)){const p=TR.stamps[num(t.sc.n)%7];t.sc={d:TR.day(now),n:num(t.sc.n)+1};give(p);out.push([p.c?coinArt:p.g?'💎':'🥚',p.c||p.g||''])}
  save();coinsUI();const gifts=`<div class="giftGot">${out.map(([i,n])=>`<span><i>${i}</i>${n?'<b dir="ltr">+'+digits(n)+'</b>':''}</span>`).join('')}</div>`;
  if(cur==='hub')treasureLine();else if(cur==='world')worldRender();
  if(wear)return wearDialog('a:'+wear,'طلع لك!',ACCS[wear].n+gifts);
@@ -4582,7 +4585,7 @@ function treasurePage(host){
  picLoop(host)
 }
 function jobsTab(){
- const list=tasksNow();return ['day','week'].map((p,j)=>wpart(j?'📆 مهمات الأسبوع':'☀️ مهمات اليوم',list.map((m,i)=>m.period===p?`<div class="lineup"><b>${({escape:'🏃',mix:'🥣',sell:'🪙',team:'🤝',rare:'🤫'})[m.key]} ${m.title} · ${Math.min(m.n,m.goal)}/${m.goal}</b>${m.taken?'<small>استلمت ✓</small>':wbtn('task-'+i+'-'+m.tag,(m.n>=m.goal?'استلم · ':'')+[m.coins&&'🪙 '+m.coins,m.gems&&'💎 '+m.gems].filter(Boolean).join(' '),'sm ok',m.n<m.goal)}</div><progress value="${Math.min(m.goal,m.n)}" max="${m.goal}"></progress>`:'').join(''))).join('')
+ const list=tasksNow();return ['day','week'].map((p,j)=>wpart(j?'📆 مهمات الأسبوع':'☀️ مهمات اليوم',list.map((m,i)=>m.period===p?`<div class="lineup"><b>${({escape:'🏃',mix:'🥣',sell:coinArt,team:'🤝',rare:'🤫'})[m.key]} ${m.title} · ${Math.min(m.n,m.goal)}/${m.goal}</b>${m.taken?'<small>استلمت ✓</small>':wbtn('task-'+i+'-'+m.tag,(m.n>=m.goal?'استلم · ':'')+[m.coins&&coinArt+' '+m.coins,m.gems&&'💎 '+m.gems].filter(Boolean).join(' '),'sm ok',m.n<m.goal)}</div><progress value="${Math.min(m.goal,m.n)}" max="${m.goal}"></progress>`:'').join(''))).join('')
 }
 function picLoop(host){
  const T=trData();
@@ -4619,12 +4622,12 @@ function beastsPart(T){
 function eggsTab(T,now){
  const kinds=[0,1,2].filter(k=>T.eg.includes(k)),done=T.sc.d===TR.day(now),step=num(T.sc.n)%7;
  const nests=[0,1,2].map(i=>{const q=T.in[i],ready=q&&q.at<=now;return `<div class="nest${ready?' ready':''}"><canvas data-pic="nest:${i}"></canvas>${!q?'<small>عش فاضي</small>':ready?`<button class="big" data-tr="hatch-${i}">افقسها!</button>`:`<b>${until(q.at,'جاهزة!')}</b><small>${TR.eggs[q.k].n}</small>`}</div>`}).join('');
- return `<section class="stampCard"><h3>🎁 مفاجآت الأسبوع</h3><div class="stamps">${TR.stamps.map((p,i)=>`<span class="${i<step?'on':i===step&&!done?'now':''}">${i<step?'✓':p.c?'🪙':p.g?'💎':`<i class="egg e${p.e}"></i>`}<small>${p.c?digits(p.c):p.g?digits(p.g):['خضرا','زرقا','ذهب'][p.e]}</small></span>`).join('')}</div>${surpriseOn()?'<button class="big" data-tr="surprise">🎁 افتح مفاجأة اليوم</button>':`<small>المفاجأة الجاية بعد ${until((TR.day(now)+1)*864e5-3*TR.HOUR)}</small><button class="link" data-tr="box">🧰 صندوق زيادة · 35 ذهب</button>`}</section>
+ return `<section class="stampCard"><h3>🎁 مفاجآت الأسبوع</h3><div class="stamps">${TR.stamps.map((p,i)=>`<span class="${i<step?'on':i===step&&!done?'now':''}">${i<step?'✓':p.c?coinArt:p.g?'💎':`<i class="egg e${p.e}"></i>`}<small>${p.c?digits(p.c):p.g?digits(p.g):['خضرا','زرقا','ذهب'][p.e]}</small></span>`).join('')}</div>${surpriseOn()?'<button class="big" data-tr="surprise">🎁 افتح مفاجأة اليوم</button>':`<small>المفاجأة الجاية بعد ${until((TR.day(now)+1)*864e5-3*TR.HOUR)}</small><button class="link" data-tr="box">🧰 صندوق زيادة · 35 ذهب</button>`}</section>
  <section><h3>🥚 الحاضنة</h3><small>البيض يفقس بروحه حتى لو سكّرت اللعبة، واللعب يسرّعه.</small><div class="nests">${nests}</div>
  ${kinds.length?`<div class="eggBag">${kinds.map(k=>`<button data-tr="nest-${k}" ${T.in.length>2?'disabled':''}><canvas data-pic="egg:${k}"></canvas><b>${TR.eggs[k].n} ×${digits(T.eg.filter(x=>x===k).length)}</b><small>${T.in.length>2?'الأعشاش مليانة':'حطها بالعش · '+['ربع ساعة','ساعتين','8 ساعات'][k]}</small></button>`).join('')}</div>`:'<p class="mut">🏃 العب 3 مراحل وخذ بيضة 🥚</p>'}
  <details><summary>شنو ممكن يطلع من كل بيضة؟</summary><table class="odds"><tr><th></th>${RARE.map((n,i)=>`<th style="color:${RAREC[i]}">${n}</th>`).join('')}</tr>${TR.eggs.map(e=>`<tr><th>${e.n}</th>${e.odds.map(o=>`<td>${digits(o)}٪</td>`).join('')}</tr>`).join('')}</table><p>كل بيضة تعطيك كائن جديد مو عندك. إذا كمّلت نوع، نعطيك من اللي فوقه. وملحمي أو أعلى مضمون خلال ${digits(Math.max(1,8-T.pe))} بيضات، وأسطوري خلال ${digits(Math.max(1,20-T.pl))}. البيض ما ينشرى، بس تكسبه باللعب.</p></details></section>`
 }
-const prizeIcon=p=>p.k?'👑':p.e!=null?`<i class="egg e${p.e}"></i>`:p.c?'🪙':'💎',prizeText=p=>p.k?itemOf(p.k).n:p.e!=null?TR.eggs[p.e].n:p.c?digits(p.c)+' ذهب':(p.g===1?'جوهرة':p.g===2?'جوهرتين':digits(p.g)+(p.g>10?' جوهرة':' جواهر'));
+const prizeIcon=p=>p.k?'👑':p.e!=null?`<i class="egg e${p.e}"></i>`:p.c?coinArt:'💎',prizeText=p=>p.k?itemOf(p.k).n:p.e!=null?TR.eggs[p.e].n:p.c?digits(p.c)+' ذهب':(p.g===1?'جوهرة':p.g===2?'جوهرتين':digits(p.g)+(p.g>10?' جوهرة':' جواهر'));
 function roadTab(T,now){
  const th=TR.theme(now),[icon,name]=TR.themes[th],list=TR.road(th),at=Math.min(TR.STEPS,Math.floor(T.pts/TR.STEP)),can=T.got<at,full=T.got>=TR.STEPS;
  return `<section class="roadTop t${th}"><h3>${icon} ${name}</h3><small>ينتهي بعد ${until(TR.seasonEnd(now))}. جوائزك تنحفظ لك، واللي ما وصلت له يرجع عند التاجر.</small><div class="roadWear">${TR.wear[th].map((k,i)=>`<div class="${owns(k)?'own':''}"><canvas data-pic="wear:${k}"></canvas><b>${itemOf(k).n}</b><small>${owns(k)?'عندك ✓':'محطة '+digits((i+1)*10)}</small></div>`).join('')}</div></section>
@@ -4642,16 +4645,16 @@ function stock(at,now){
 const cut=n=>Math.max(1,Math.round(n*.7));
 function traderTab(T,now){
  const s=TR.slot(now),o=stock(s,now),soon=stock(s+1,now),bought=T.mb.s===s?T.mb.b||[]:[],pack=packsSG[o.pack];
- const card=(slot,k,price,gem,old)=>{const it=itemOf(k),own=owns(k),can=(gem?S.gems:S.coins)>=price;return `<div class="offer rb${it.r||0}"><canvas data-pic="${picOf(k)}"></canvas><b>${it.n}</b>${it.r?`<i class="rare r${it.r}">${RARE[it.r]}</i>`:''}<small>${old?`<s>${digits(old)}</s> `:''}${gem?'💎':'🪙'} ${digits(price)}</small>${own?'<small>عندك ✓</small>':`<button class="big" data-tr="buy-${slot}" ${can?'':'disabled'}>${can?'اشتره':'ما يكفي'}</button>${can?'':`<button class="link" data-wish="${k}">♡ أبيه</button>`}`}</div>`};
+ const card=(slot,k,price,gem,old)=>{const it=itemOf(k),own=owns(k),can=(gem?S.gems:S.coins)>=price;return `<div class="offer rb${it.r||0}"><canvas data-pic="${picOf(k)}"></canvas><b>${it.n}</b>${it.r?`<i class="rare r${it.r}">${RARE[it.r]}</i>`:''}<small>${old?`<s>${digits(old)}</s> `:''}${gem?'💎':coinArt} ${digits(price)}</small>${own?'<small>عندك ✓</small>':`<button class="big" data-tr="buy-${slot}" ${can?'':'disabled'}>${can?'اشتره':'ما يكفي'}</button>${can?'':`<button class="link" data-wish="${k}">♡ أبيه</button>`}`}</div>`};
  const R=o.rare&&itemOf(o.rare),P=o.plain&&itemOf(o.plain);
  return `<section><canvas class="seller" data-pic="seller"></canvas><h3>أهلين! بضاعتي تتغير كل 4 ساعات</h3><small>أمشي بعد ${until(TR.slotEnd(now))}. كل قطعة ترجع مرة ثانية، لا تستعجل.</small></section>
- <div class="offers">${R?card('rare',o.rare,R.gp||R.p,!!R.gp):'<div class="offer"><b>اشتريت كل النوادر!</b></div>'}${P?card('plain',o.plain,cut(P.p),false,P.p):''}<div class="offer pack"><i class="trI">🎁</i><b>${pack[0]}</b><i class="trI">${pack[1]}</i><small>ينفتح بمصنعك</small><small>🪙 ${digits(packPrice(o.pack))}</small>${bought.includes('pack')||packOwned(o.pack)?'<small>عندك ✓</small>':`<button class="big" data-tr="buy-pack" ${S.coins>=packPrice(o.pack)?'':'disabled'}>اشتره</button>`}</div></div>
+ <div class="offers">${R?card('rare',o.rare,R.gp||R.p,!!R.gp):'<div class="offer"><b>اشتريت كل النوادر!</b></div>'}${P?card('plain',o.plain,cut(P.p),false,P.p):''}<div class="offer pack"><i class="trI">🎁</i><b>${pack[0]}</b><i class="trI">${pack[1]}</i><small>ينفتح بمصنعك</small><small>${coinArt} ${digits(packPrice(o.pack))}</small>${bought.includes('pack')||packOwned(o.pack)?'<small>عندك ✓</small>':`<button class="big" data-tr="buy-pack" ${S.coins>=packPrice(o.pack)?'':'disabled'}>اشتره</button>`}</div></div>
  ${soon.rare?`<section class="soon"><h3>النادر الجاي بعد ${until(TR.slotEnd(now))}</h3><canvas class="shade" data-pic="${picOf(soon.rare)}"></canvas><small>${RARE[itemOf(soon.rare).r]} · تعرف شنو هو؟</small></section>`:''}`
 }
 
 /* التعبئة: باقة وزر إرسال. الأسعار لعب بس: ما فيه دفع ولا بطاقات ولا حساب متجر. تنزل بعد الموافقة وتطلع للطفل بروحها. */
 // Pretend price, gold, gems. The server holds the same amounts (PACKS in _worker.js) and the owner page the same prices.
-const payPacks=[['0.99',50,1],['4.99',200,4],['9.99',400,8],['19.99',800,15],['49.99',1500,30],['99.99',2500,50]];
+const payPacks=[['0.99',50,1],['4.99',200,4],['9.99',450,8],['19.99',700,12],['49.99',1000,18],['99.99',1500,25]];
 const payTag=n=>`<bdi dir="ltr">$${n}</bdi>`,payPrice=(c,g)=>payPacks.find(p=>p[1]===c&&p[2]===g)?.[0]||'',payOnly=g=>!!(g.coins||g.gems)&&!g.extras,payNote='🎮 أسعار لعب، ما ينسحب شي من أحد';
 // كل باقة شكلها أكبر من اللي قبلها: كومة، ثم كيس، ثم صندوق.
 function packArt(i){
@@ -4688,7 +4691,7 @@ const canAsk=()=>{const m=panels.get(AID);return !!(m&&secretOf(AID)&&(!m.ask||m
 const askKey=()=>{const m=panels.get(AID),a=m?.ask;return newGifts().length?'gift':!m?'load':a&&!a.state?'wait':'pick'};
 function askCard(key,html){govShow(html+'<button class="ghost" data-close>رجوع</button>');$('#gov .card').dataset.ask=key}
 let askWant=false;
-const askWaiting=what=>{const i=payPacks.findIndex(p=>p[1]===what[0]&&p[2]===what[1]);askCard('wait',`<h2>طلبك وصل ✓</h2><div class="askBig wait">${i<0?lootArt(...what):packArt(i)}<i>⏳</i></div><b class="askSum">${i<0?packName(what):payTag(payPacks[i][0])+` · 🪙 ${what[0]} &nbsp;💎 ${what[1]}`}</b><p>ينتظر الموافقة، وبعدها تنزل التعبئة لك بروحها.</p>`)};
+const askWaiting=what=>{const i=payPacks.findIndex(p=>p[1]===what[0]&&p[2]===what[1]);askCard('wait',`<h2>طلبك وصل ✓</h2><div class="askBig wait">${i<0?lootArt(...what):packArt(i)}<i>⏳</i></div><b class="askSum">${i<0?packName(what):payTag(payPacks[i][0])+` · ${coinArt} ${what[0]} &nbsp;💎 ${what[1]}`}</b><p>ينتظر الموافقة، وبعدها تنزل التعبئة لك بروحها.</p>`)};
 function askOpen(){
  const id=AID,m=panels.get(id),a=m?.ask,key=askKey();askWant=false;
  if(isBoss()&&key!=='gift')return openAsks();
@@ -4701,7 +4704,7 @@ function askOpen(){
  if(key==='wait')return askWaiting([a.coins,a.gems]);
  const w=wishInfo(),T=trData(),rich=w&&w.have>=w.cost,no=a?.state===2&&Date.now()/1000-a.created<86400;
  askCard(key,`<h2>💎 تعبئة</h2>${no?'<p class="askNo">طلبك اللي قبل ما مشى هالمرة 💛 تقدر تطلب مرة ثانية</p>':''}${w?`<button class="askWish" ${rich?'data-close data-look="new"':'data-tr="ask-wish"'}><canvas id="askWear"></canvas><span><b>♥ ${w.it.n}</b><progress max="${w.cost}" value="${Math.min(w.have,w.cost)}"></progress><small>${rich?'رصيدك يكفي! روح اشترها':'تكفيها باقة '+payTag(payPacks[wishPack(w)][0])}</small></span></button>`:''}
- <div class="askGrid">${payPacks.map(([p,c,g],i)=>`<button data-tr="ask-${i}" aria-label="${packName([c,g])} بسعر لعب ${p} دولار">${packArt(i)}<b>🪙 ${c}</b><b>💎 ${g}</b><em>${payTag(p)}</em></button>`).join('')}</div><small class="mut">${payNote}</small>
+ <div class="askGrid">${payPacks.map(([p,c,g],i)=>`<button data-tr="ask-${i}" aria-label="${packName([c,g])} بسعر لعب ${p} دولار">${packArt(i)}<b>${coinArt} ${c}</b><b>💎 ${g}</b><em>${payTag(p)}</em></button>`).join('')}</div><small class="mut">${payNote}</small>
  ${T.pu.length?`<details class="askOld"><summary>تعبئاتي قبل</summary>${T.pu.slice(0,6).map(p=>{const v=payPrice(num(p.c),num(p.g));return `<p class="lineup"><b>${v?payTag(v)+' · ':''}${p.k&&itemOf(String(p.k))?itemOf(p.k).n:packName([num(p.c),num(p.g)])}</b><small>${fmtD(p.d)}</small></p>`}).join('')}</details>`:''}`);
  if(w)avatar($('#askWear'),myCol(),w.k[0]==='e'?sanLook(S.look):lookWith(w.k));
  playName('pay-ask')
@@ -4717,7 +4720,7 @@ function askTopup(what){
  const w=wishInfo(),i=what==='wish'?w?wishPack(w):-1:+what,pack=payPacks[i];if(!pack||!canAsk())return;
  const [price,c,g]=pack,need=[c,g],send=`اطلبها بـ ${payTag(price)}`;
  const id=AID,op=crypto.randomUUID().replaceAll('-','');
- govShow(`<h2>تعبئة ${payTag(price)}</h2>${what==='wish'?`<p>عشان «${w.it.n}»</p>`:''}<div class="askBig">${packArt(i)}</div><b class="askSum">🪙 ${c} &nbsp; 💎 ${g}</b><button class="big" id="askSend">${send}</button><small class="mut">${payNote}. تنزل بعد الموافقة.</small><button class="ghost" data-tr="open-pay">رجوع</button>`);
+ govShow(`<h2>تعبئة ${payTag(price)}</h2>${what==='wish'?`<p>عشان «${w.it.n}»</p>`:''}<div class="askBig">${packArt(i)}</div><b class="askSum">${coinArt} ${c} &nbsp; 💎 ${g}</b><button class="big" id="askSend">${send}</button><small class="mut">${payNote}. تنزل بعد الموافقة.</small><button class="ghost" data-tr="open-pay">رجوع</button>`);
  $('#gov .card').dataset.ask='pick';playName('gift-send');
  $('#askSend').onclick=async e=>{
   const b=e.currentTarget;b.disabled=true;b.textContent='⏳ ثواني…';
@@ -4773,7 +4776,7 @@ function giftShow(){
 function giftGot(g,parts){
  const pay=payOnly(g),price=payPrice(g.coins,g.gems),loot=[g.coins&&[g.coins,0],g.gems&&[0,g.gems]].filter(Boolean).map(p=>`<span>${lootArt(...p)}<b dir="ltr">+${digits(p[0]||p[1])}</b></span>`).join(''),more=parts.slice(loot?(g.coins?1:0)+(g.gems?1:0):0).map(esc).join(' · '),wear=g.extras.split(',').map(k=>({wavelet:'o:wavelet',flower:'h:flower',royal:'o:princess',galaxy:'o:galaxy'})[k]).find(Boolean),body=`${loot?`<div class="giftGot">${loot}</div>`:''}${more?`<p class="trNews">${more}</p>`:''}`;
  if(wear)wearDialog(wear,'<span class="giftRibbon">استلمت هديتك! ✓</span>',parts.map(esc).join(' · '));
- else govShow(`${giftRays}<b class="giftRibbon">${pay?'تمت التعبئة! ✓':'استلمت هديتك! ✓'}</b>${body}${pay?`<dl class="payBill">${price?`<dt>سعر اللعب</dt><dd>${payTag(price)}</dd>`:''}<dt>الوقت</dt><dd>${new Date().toLocaleTimeString('ar-KW-u-nu-latn',{hour:'numeric',minute:'2-digit'})}</dd><dt>رصيدك</dt><dd>🪙 ${S.coins} &nbsp; 💎 ${S.gems}</dd></dl>`:''}<button class="big" data-close>حلو!</button>`);
+ else govShow(`${giftRays}<b class="giftRibbon">${pay?'تمت التعبئة! ✓':'استلمت هديتك! ✓'}</b>${body}${pay?`<dl class="payBill">${price?`<dt>سعر اللعب</dt><dd>${payTag(price)}</dd>`:''}<dt>الوقت</dt><dd>${new Date().toLocaleTimeString('ar-KW-u-nu-latn',{hour:'numeric',minute:'2-digit'})}</dd><dt>رصيدك</dt><dd>${coinArt} ${S.coins} &nbsp; 💎 ${S.gems}</dd></dl>`:''}<button class="big" data-close>حلو!</button>`);
  $('#gov .card').classList.add('giftIn');$('#gov .card').insertAdjacentHTML('afterbegin',giftRain());playName(pay?'pay-got':'gift-got')
 }
 // Shown only in a browser the dashboard marked as the founder's. The server checks the device on every call.
@@ -4791,7 +4794,7 @@ async function ownerAsks(){
 function fillOrder(s){
  const T=trData(),o=TR.order(T);if(!TR.orders(T,S.done)||s.t!==o.t)return '';
  T.od++;const got=give({c:50,g:2,e:1});trAct('order');
- return `<div class="trNews"><b>${o.who} استلم طلبه!</b><br>${got.join(' · ')}</div>`
+ return `<div class="trNews"><b>${o.who} استلم طلبه!</b><br>${coined(got.join(' · '))}</div>`
 }
 function hatchShow(h){
  if(h.full){const got=give({c:h.c,g:h.g});save();coinsUI();return govShow(`<h2>كمّلت كل الكائنات!</h2><p class="trNews">${got.join('<br>')}</p><button class="big" data-close>حلو!</button>`)}
@@ -5009,7 +5012,7 @@ function arcadeEnd(id,r){
  if(S&&AID){
   const a=TR.arcade(trData(),id,{score:num(r.score),level:r.level,stars},Date.now());best=a.best&&stars>0;const list=give({c:a.c});
   if(r.won)bossWin();if(a.p)list.push('⭐ +'+digits(a.p));if(a.egg>=0)list.push('كنز نهاية الأسبوع: '+TR.eggs[a.egg].n);if(a.bonus)list.push('🎁 تحدي اليوم: '+give(a.bonus).join(' · '));
-  save();coinsUI();gain=list.length?`<p class="trNews">${list.join('<br>')}</p>`:stars?'<p class="mut">أخذت كل ذهب ألعاب التحدي لليوم. كمّل للمتعة ورقمك ينحفظ.</p>':'<p class="mut">جيب نجمة وحدة على الأقل عشان تكسب ذهب.</p>'
+  save();coinsUI();gain=list.length?`<p class="trNews">${coined(list.join('<br>'))}</p>`:stars?'<p class="mut">أخذت كل ذهب ألعاب التحدي لليوم. كمّل للمتعة ورقمك ينحفظ.</p>':'<p class="mut">جيب نجمة وحدة على الأقل عشان تكسب ذهب.</p>'
  }else gain='<p class="mut">سوّ حسابك من الرئيسية عشان تنحفظ نتيجتك وتكسب جوائز.</p>';
  if(stars>1||best)sound('win');
  const next=lv&&r.level<arcMax(id);
