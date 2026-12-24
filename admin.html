@@ -49,7 +49,7 @@ body button:disabled{opacity:.55}
 <small>استخدم جهازك الخاص وتجنّب التصفّح الخاص. المعرّف وحده ما يعطي صلاحية.</small></section>
 <main hidden>
 <nav aria-label="أقسام الإدارة"><a href="#asks">الطلبات <span id="askCount">—</span><span id="oddCount"></span></a><a href="#figures">الملخص</a><a href="#rank">اللاعبون</a><a href="#giftForm">الهدايا</a><a href="#safety">البلاغات <span id="flagCount">—</span></a><a href="#festivals">المناسبات</a><a href="#insights">النشاط</a><a href="#feedback">التقييمات</a><a href="#links">السجل</a></nav>
-<section id="asks"><div class="line"><h2>👑 طلبات الشحن</h2><button class="alt" id="checkAsks">تحديث</button></div><p id="askNote" role="status"></p><div id="oddRows"></div><div id="askRows"></div><small>ما ينزل ذهب أو جواهر إلا بموافقتك. اللاعب يطلب مرة باليوم لين ٢٠٠ ذهب أو ١٠ جواهر، وأنت تغيّر المبلغ مثل ما تبي. وتقدر تزيد أي لاعب بأي وقت من «اللاعبون».</small></section>
+<section id="asks"><div class="line"><h2>👑 طلبات الشحن</h2><button class="alt" id="checkAsks">تحديث</button></div><p id="askNote" role="status"></p><div id="oddRows"></div><div id="askRows"></div><small>ما ينزل ذهب أو جواهر إلا بموافقتك. الأسعار بالدولار لعب، ما تنسحب فلوس من أحد. اللاعب يطلب أي وقت، وله طلب واحد ينتظر لين ترد عليه. إذا غيّرت المبلغ ما يطلع له السعر. اسمك ما يطلع للاعب. وتقدر تزيد أي لاعب بأي وقت من «اللاعبون».</small></section>
 <div id="figures"></div><button class="alt" id="reload">تحديث الكل</button><span id="updated"></span>
 <section id="rank"><h2>ترتيب الحسابات السحابية</h2><small>المراحل أولًا ثم عدد السلايمات. النشاط حسب المزامنة خلال آخر ٢٤ ساعة. الأرصدة من حفظ اللاعب، وقد تختلف عن الترتيب العام الاختياري.</small>
 <div class="line"><input type="search" id="search" placeholder="اسم أو رقم اللاعب" aria-label="اسم أو رقم اللاعب" maxlength="20"><button id="find">بحث</button></div>
@@ -117,7 +117,7 @@ async function safety(data={}){
  }catch{el('flagCount').textContent='—';host.textContent='تعذّر تحميل البلاغات. حدّث القائمة للمحاولة مرة ثانية.'}
 }
 el('checkFlags').onclick=()=>safety();
-const whys=['ترتيب الغرفة','شطارة بالدراسة','حفظ قرآن','مساعدة بالبيت','نوم بدري','مناسبة حلوة'],gemText=n=>n===1?'جوهرة':n===2?'جوهرتين':n+(n>10?' جوهرة':' جواهر'),amount=r=>r.coins?r.coins+' ذهب':gemText(r.gems);
+const whys=['ترتيب الغرفة','شطارة بالدراسة','حفظ قرآن','مساعدة بالبيت','نوم بدري','مناسبة حلوة'],gemText=n=>n===1?'جوهرة':n===2?'جوهرتين':n+(n>10?' جوهرة':' جواهر'),amount=r=>[r.coins&&r.coins+' ذهب',r.gems&&gemText(r.gems)].filter(Boolean).join(' و'),prices=['0.99','4.99','9.99','19.99','49.99','99.99'];
 // Your own labels for player numbers. They stay in this browser and are never sent.
 const tags=()=>{try{return JSON.parse(localStorage.getItem('sg-owner-names')||'{}')||{}}catch{return {}}},known={},calling=(p,n)=>{if(n)known[p]=n;const t=Object.hasOwn(tags(),p)?tags()[p]:known[p];return t?t+' ('+p+')':p},justName=(p,n)=>calling(p,n).replace(' ('+p+')','');
 function bossBtn(p){
@@ -145,7 +145,7 @@ async function asks(data={}){
    const gold=document.createElement('input'),gems=document.createElement('input'),boxes=node('div','','amounts');
    for(const [box,txt,v,max] of [[gold,'ذهب',r.coins,50000],[gems,'جواهر',r.gems,5000]]){box.type='number';box.min=0;box.max=max;box.value=v;box.inputMode='numeric';const l=node('label',txt);l.append(box);boxes.append(l)}
    const sum=()=>({coins:Math.floor(+gold.value),gems:Math.floor(+gems.value)}),good=x=>x.coins>=0&&x.gems>=0&&x.coins<=50000&&x.gems<=5000&&x.coins+x.gems>0,text=x=>[x.coins&&x.coins+' ذهب',x.gems&&gemText(x.gems)].filter(Boolean).join(' و');
-   card.append(node('h3','👑 '+justName(r.player,r.name)+' · '+amount(r)),...(whys[r.why]||r.wish?[node('p',[whys[r.why]&&'عشان: '+whys[r.why],r.wish&&'♥ للبس يتمناه'].filter(Boolean).join(' · '))]:[]),node('p','عنده الحين '+r.gold+' ذهب و'+gemText(r.jewels),'money'),node('small',(r.approved?'وافقت له قبل '+r.approved:'أول طلب له')+' · '+r.done+' مرحلة · رقمه '+r.player+' · '+when(r.created)),boxes);
+   card.append(node('h3','👑 '+justName(r.player,r.name)+' · '+amount(r)),...(prices[r.why-11]||whys[r.why]||r.wish?[node('p',[prices[r.why-11]&&'💳 باقة \u2066$'+prices[r.why-11]+'\u2069 (سعر لعب)',whys[r.why]&&'عشان: '+whys[r.why],r.wish&&'♥ للبس يتمناه'].filter(Boolean).join(' · '))]:[]),node('p','عنده الحين '+r.gold+' ذهب و'+gemText(r.jewels),'money'),node('small',(r.approved?'وافقت له قبل '+r.approved:'أول طلب له')+' · '+r.done+' مرحلة · رقمه '+r.player+' · '+when(r.created)),boxes);
    const yes=node('button',''),no=node('button','لا، مو الحين','no'),label=()=>{const x=sum();yes.disabled=!good(x);yes.textContent=good(x)?'✓ وافق · '+text(x):'اكتب مبلغ'};label();
    boxes.oninput=()=>{host.dataset.edited=1;label()};
    const send=async(op,x)=>{for(const b of [yes,no,gold,gems])b.disabled=true;if(await asks({id:r.id,op,...x}))el('askNote').textContent=op==='yes'?'تم! أرسلت '+text(x)+' إلى '+justName(r.player)+' ✓ تطلع له بروحها باللعبة':'بلّغنا '+justName(r.player)+' إنه مو هالمرة.'};

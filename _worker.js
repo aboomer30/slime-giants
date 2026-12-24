@@ -93,14 +93,17 @@ async function islandReport(db){
  return {events:events.results,totals,stages:stages.results}
 }
 
-// Top-ups: a player can only ask, once per Kuwait day. why 6 is the picture window, which asks for no reason. Coins move after an approved owner device says yes.
+// Top-ups: a player can only ask, any time, with one request waiting. No money: the prices on the page are pretend. Coins move after an approved owner device says yes.
+// why 11 to 16 is one of these packs (gold, gems). 0 to 6 comes from a page that was open before the packs.
+const PACKS=[[50,1],[200,4],[400,8],[800,15],[1500,30],[2500,50]];
 const askOf=(db,account)=>db.prepare('SELECT id,coins,gems,why,wish,created,state FROM asks WHERE account=?').bind(account).first();
 const nick=s=>typeof s==='string'&&s.length>0&&s.length<=14&&s===s.trim()&&!/[\p{C}<>]/u.test(s);
 async function askAPI(db,account,d){
- if(!voucher(d.op)||!nick(d.name)||!valid(d.coins,200)||!valid(d.gems,10)||(d.coins>0)===(d.gems>0)||!valid(d.why,6)||typeof d.wish!=='boolean')return error(400);
+ const pack=PACKS[d.why-11],fits=pack?d.coins===pack[0]&&d.gems===pack[1]:d.why<7&&valid(d.coins,200)&&valid(d.gems,10)&&(d.coins>0)!==(d.gems>0);
+ if(!voucher(d.op)||!nick(d.name)||!valid(d.why,16)||!fits||typeof d.wish!=='boolean')return error(400);
  await db.prepare(`INSERT INTO asks(account,id,name,coins,gems,why,wish) SELECT account,?,?,?,?,?,? FROM player_profiles WHERE account=?
   ON CONFLICT(account) DO UPDATE SET id=excluded.id,name=excluded.name,coins=excluded.coins,gems=excluded.gems,why=excluded.why,wish=excluded.wish,created=unixepoch(),state=0,decided=NULL
-  WHERE asks.state!=0 AND (asks.created+10800)/86400<(unixepoch()+10800)/86400`).bind(d.op,d.name,d.coins,d.gems,d.why,+d.wish,account).run();
+  WHERE asks.state!=0`).bind(d.op,d.name,d.coins,d.gems,d.why,+d.wish,account).run();
  const ask=await askOf(db,account);
  return !ask?error(403):ask.id===d.op?reply({ask}):error(409)
 }

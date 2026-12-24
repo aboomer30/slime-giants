@@ -537,9 +537,9 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
 .egg{display:inline-block;width:17px;height:22px;border-radius:50%/62% 62% 40% 40%;background:radial-gradient(circle at 34% 30%,#fff 0 12%,transparent 14%),#63e6b2;box-shadow:inset -3px -3px #0003;vertical-align:middle}.egg.e1{background:radial-gradient(circle at 34% 30%,#fff 0 12%,transparent 14%),#62b8ff}.egg.e2{background:radial-gradient(circle at 34% 30%,#fff 0 12%,transparent 14%),#ffce4a}
 .soon{text-align:center}.soon canvas{width:120px;height:116px;margin:auto}.shade{filter:brightness(.08)}
 #askLine{display:flex;align-items:center;justify-content:center;gap:9px;min-height:54px;padding:6px 14px;border-radius:20px;background:linear-gradient(100deg,#ff4f93,#ff8a4c);color:#fff;font-weight:900;font-size:20px;text-shadow:0 1px 2px #0006;box-shadow:0 5px 0 #0004,inset 0 2px 0 #fff8}#askLine[hidden]{display:none}#askLine i{font-style:normal;font-size:28px;line-height:1}#askLine:is([data-k=wait],[data-k=done]){background:#3c2466;color:#e9dcff;box-shadow:0 4px 0 #0004,inset 0 1px 0 #fff3}#askLine[data-k=gift]{background:linear-gradient(100deg,#ffd23f,#ffb03a);color:#3a1600;text-shadow:none}
-#gov .card[data-ask]{text-align:center}.loot{width:100%;height:auto;display:block}.askGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.askGrid button{padding:4px 6px 7px;border-radius:20px;background:var(--c);color:#2c164c;font-size:24px;font-weight:900;line-height:1.15;box-shadow:0 5px 0 #0005,inset 0 2px 0 #fff}.askGrid button:active{transform:translateY(3px)}.askGrid b{display:block}
+#gov .card[data-ask]{text-align:center}.loot{width:100%;height:auto;display:block}.askGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.askGrid button{padding:4px 5px 6px;border-radius:20px;background:linear-gradient(#fff3c4,#ffd98a);color:#2c164c;font-size:18px;font-weight:900;line-height:1.25;min-width:0;box-shadow:0 5px 0 #0005,inset 0 2px 0 #fff}.askGrid button:active{transform:translateY(3px)}.askGrid b{display:block;white-space:nowrap}.askGrid em{display:block;margin-top:5px;padding:6px 2px;border-radius:13px;background:#1f9d68;color:#fff;font-style:normal;font-size:clamp(15px,4.6vw,19px);white-space:nowrap}.askNo{margin:0;color:#ffe9b0}.payBill{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;width:min(100%,330px);margin:2px auto 8px;padding:10px 14px;border-radius:16px;background:#27143f;font-size:17px;font-weight:800;text-align:start}.payBill dt{color:#cdbbe8}.payBill dd{margin:0;text-align:end;white-space:nowrap}
 .askWish{display:grid;grid-template-columns:104px 1fr;gap:10px;align-items:center;text-align:start;padding:8px 12px;border-radius:20px;background:#ff9ecb;color:#3a0f33;font-weight:800;box-shadow:0 5px 0 #0005,inset 0 2px 0 #fff8}.askWish canvas{width:104px;height:104px}.askWish span{display:grid;gap:5px;min-width:0}.askWish b{font-size:18px}.askWish small{font-size:16px;color:inherit}.askWish progress{width:100%}
-.askBig{position:relative;width:min(210px,56vw);margin:0 auto}.askBig i{position:absolute;inset-inline-end:-6px;top:0;font-style:normal;font-size:46px}.askSum{font-size:24px;color:#ffe26a}.askOld summary{color:#cdbbe8;cursor:pointer;padding:6px}
+.askBig{position:relative;width:min(210px,56vw);margin:0 auto}.askBig i{position:absolute;inset-inline-end:-6px;top:0;font-style:normal;font-size:46px}.askSum{font-size:clamp(20px,6vw,24px);color:#ffe26a}.askOld summary{color:#cdbbe8;cursor:pointer;padding:6px}
 .giftIn{position:relative;overflow:hidden;text-align:center;align-items:center;background:radial-gradient(circle at 50% 45%,#8a4be0,#3a1d6b 72%)!important;border:4px solid #ffd23f;box-shadow:0 0 0 6px #ffffff22,0 14px 40px #000a}.giftIn>*{position:relative}.giftIn>:is(.big,.ghost){width:100%}
 .giftRays{position:absolute!important;left:50%;top:46%;width:900px;height:900px;margin:-450px;border-radius:50%;background:repeating-conic-gradient(#ffe26a2e 0 10deg,transparent 10deg 30deg);-webkit-mask:radial-gradient(circle,#000 12%,transparent 52%);mask:radial-gradient(circle,#000 12%,transparent 52%)}
 .giftRibbon{display:inline-block;white-space:nowrap;padding:9px clamp(22px,7vw,34px);font-size:clamp(20px,6.5vw,31px);font-weight:900;line-height:1.3;color:#fff;background:linear-gradient(#ff6fa8,#e0357f);clip-path:polygon(0 0,100% 0,calc(100% - 16px) 50%,100% 100%,0 100%,16px 50%);text-shadow:0 2px 0 #8e1450}
@@ -547,7 +547,7 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
 .giftRain{position:absolute!important;inset:0;overflow:hidden;pointer-events:none;z-index:1}.giftRain i{position:absolute;top:-16px;width:9px;height:15px;border-radius:3px;animation:giftFall 2.3s linear 2 both}
 @media(prefers-reduced-motion:no-preference){.giftRays{animation:giftTurn 26s linear infinite}.giftIn{animation:giftPop .5s cubic-bezier(.2,1.5,.5,1)}.giftHand{animation:giftPoint .8s ease-in-out infinite alternate}#askLine[data-k=gift]{animation:giftPulse 1s ease-in-out infinite alternate}.askBig.wait i{animation:giftShake 2.4s infinite}}
 @keyframes giftTurn{to{transform:rotate(1turn)}}@keyframes giftPop{from{transform:translateY(-60px) scale(.7);opacity:0}}@keyframes giftPoint{to{transform:translate(-8px,-12px)}}@keyframes giftPulse{to{transform:scale(1.03)}}@keyframes giftFall{to{transform:translateY(760px) rotate(560deg)}}
-@media(max-height:500px) and (orientation:landscape){#gov .card[data-ask],#gov .giftIn{max-width:min(680px,100%);padding:12px 16px;gap:7px}.askGrid{grid-template-columns:repeat(6,minmax(0,1fr))}.askBig{width:118px}.giftIn .giftTap{width:128px}.giftIn .giftGot{margin:4px 0}.giftIn .giftGot .loot{max-width:92px}.giftHand{font-size:38px}}
+@media(max-height:500px) and (orientation:landscape){#gov .card[data-ask],#gov .giftIn{max-width:min(680px,100%);padding:12px 16px;gap:7px}.askGrid{grid-template-columns:repeat(6,minmax(0,1fr))}.askBig{width:104px}.payBill{grid-template-columns:repeat(6,auto);width:auto;margin:0 auto;padding:5px 14px;font-size:15px}.giftIn .giftTap{width:128px}.giftIn .giftGot{margin:4px 0}.giftIn .giftGot .loot{max-width:92px}.giftHand{font-size:38px}}
 .hatch{width:100%;height:210px;border-radius:20px;background:radial-gradient(circle,var(--g),#24123d 72%)}
 .arcList{display:grid;gap:3px;text-align:center}.arcList>b i{font-style:normal;font-size:13px;background:#e0357f;border-radius:12px;padding:2px 9px;margin-inline-start:5px}
 .arcList>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px 7px;margin:5px 0 10px}
@@ -1271,7 +1271,7 @@ async function cloud(){
 let gtT=0;
 let toastAt=0;
 function flash(m){toastAt=Date.now();const t=$('#gtoast');t.textContent=m;t.classList.add('show');clearTimeout(gtT);gtT=setTimeout(()=>t.classList.remove('show'),2600)}
-function coinsUI(){if(!S)return;for(const [k,n] of [['coins','ذهب'],['gems','جوهرة']])document.querySelectorAll(`[data-${k}]`).forEach(e=>{e.textContent=S[k];if(e.dataset.tr)e.setAttribute('aria-label',`${S[k]} ${n}، اضغط تطلب هدية`)})}
+function coinsUI(){if(!S)return;for(const [k,n] of [['coins','ذهب'],['gems','جوهرة']])document.querySelectorAll(`[data-${k}]`).forEach(e=>{e.textContent=S[k];if(e.dataset.tr)e.setAttribute('aria-label',`${S[k]} ${n}، اضغط للتعبئة`)})}
 // مكان واحد لكل شي: المختبر والمتجر القديم ومحلّي ومجموعتي صاروا «مصنع السلايم».
 const backIcon=$('#lookBack').innerHTML;
 const MOVED={craft:'mix',guide:'mix',shop:'mix',myshop:'mix',coll:'book'};let facRoom='mix';
@@ -2849,7 +2849,7 @@ const fmtD=t=>{try{return new Date(t).toLocaleDateString('ar-u-nu-latn',{year:'n
 function avatar(cv,col,look){const[c,w,h]=fitCanvas(cv);drawKid(c,w/2,h-4,h*.8,PI/2,0,false,col,look)}
 const pinIn=id=>`<input class="inp" id="${id}" type="password" inputmode="numeric" maxlength="4" autocomplete="off" style="direction:ltr;text-align:center;letter-spacing:8px">`;
 const swatches=(attr,cur)=>`<div class="sw">${ACOLS.map(c=>`<button data-${attr}="${c}" class="${c===cur?'on':''}" style="background:${c}" aria-label="لون"></button>`).join('')}</div>`;
-const signText='ينحفظ لعبك على الإنترنت، ويشوف صاحب اللعبة اسمك ولعبك عشان يشحن لك. استأذن أهلك، ولا تكتب اسمك الكامل.';
+const signText='ينحفظ لعبك على الإنترنت، ويشوف صاحب اللعبة اسمك ولعبك وطلباتك. استأذن أهلك، ولا تكتب اسمك الكامل.';
 function renderAcc(){
  const b=$('#accBody'),first=!ACC.list.length,legacy=first&&loadLocal(),have='<button class="ghost" id="haveAcc" data-am="have"><i>📱</i><b>عندي حساب</b><small>من جهاز ثاني</small></button>';let h='';
  // خطوة وحدة لكل طفل: اسمه ويلا، والحفظ على الإنترنت بروحه. الإيميل والجهاز الثاني اختيار ثاني.
@@ -4649,8 +4649,21 @@ function traderTab(T,now){
  ${soon.rare?`<section class="soon"><h3>النادر الجاي بعد ${until(TR.slotEnd(now))}</h3><canvas class="shade" data-pic="${picOf(soon.rare)}"></canvas><small>${RARE[itemOf(soon.rare).r]} · تعرف شنو هو؟</small></section>`:''}`
 }
 
-/* طلب الهدية: صورة وزر إرسال. أول ما يوافق المؤسس تطلع الهدية للطفل بروحها. ما فيه دفع ولا بطاقات حقيقية. */
-const payPacks=[[50,0],[100,0],[200,0],[0,2],[0,5],[0,10]],ASKMAX=[200,10];
+/* التعبئة: باقة وزر إرسال. الأسعار لعب بس: ما فيه دفع ولا بطاقات ولا حساب متجر. تنزل بعد الموافقة وتطلع للطفل بروحها. */
+// Pretend price, gold, gems. The server holds the same amounts (PACKS in _worker.js) and the owner page the same prices.
+const payPacks=[['0.99',50,1],['4.99',200,4],['9.99',400,8],['19.99',800,15],['49.99',1500,30],['99.99',2500,50]];
+const payTag=n=>`<bdi dir="ltr">$${n}</bdi>`,payPrice=(c,g)=>payPacks.find(p=>p[1]===c&&p[2]===g)?.[0]||'',payOnly=g=>!!(g.coins||g.gems)&&!g.extras,payNote='🎮 أسعار لعب، ما ينسحب شي من أحد';
+// كل باقة شكلها أكبر من اللي قبلها: كومة، ثم كيس، ثم صندوق.
+function packArt(i){
+ const coin=(x,y,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})"><circle r="13" fill="#ffc62e"/><path d="M0-7L2-2 7-2 3 2 5 7 0 4-5 7-3 2-7-2-2-2Z" fill="#fff3b0" stroke="none"/></g>`,gem=(x,y,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})" stroke="#12506e"><path d="M-13-4L-7-13H7L13-4 0 13Z" fill="#6fe9ff"/><path d="M-13-4H13M-5-4L0 13 5-4 0-13Z" fill="#c9f8ff" stroke-width="2"/></g>`;
+ const pile=(x,y,rows,gap=25)=>rows.map((n,r)=>Array.from({length:n},(_,k)=>coin(x+(k-(n-1)/2)*gap,y-r*19,.95)).join('')).join('');
+ const chest=(w,h)=>`<path d="M${60-w} ${98-h}H${60+w}V92Q${60+w} 98 ${54+w} 98H${66-w}Q${60-w} 98 ${60-w} 92Z" fill="#c9742e" stroke="#4a2110"/><path d="M${60-w} ${98-h}H${60+w}V${108-h}H${60-w}Z" fill="#ffd23f" stroke="#4a2110"/><rect x="51" y="${100-h}" width="18" height="17" rx="4" fill="#fff0a0" stroke="#4a2110"/>`;
+ const lid=(w,h)=>`<path d="M${60-w} ${96-h}L${54-w} ${74-h}Q60 ${46-h} ${66+w} ${74-h}L${60+w} ${96-h}Z" fill="#8a4a1c" stroke="#4a2110"/>`;
+ const art=[()=>pile(48,86,[2,1])+gem(93,86,.9),()=>pile(46,86,[3,2,1])+gem(98,86)+gem(98,60,.8),()=>pile(44,86,[3,3,2,1],22)+gem(100,86)+gem(86,64,.8)+gem(108,60,.8),
+ ()=>pile(60,40,[3,2],20)+gem(86,34,.8)+'<path d="M36 44Q60 54 84 44Q110 66 102 88Q98 98 84 98H36Q22 98 18 88Q10 66 36 44Z" fill="#ff7fb2" stroke="#6b1540"/><path d="M34 43Q60 54 86 43" fill="none" stroke="#ffe14d" stroke-width="7"/>'+coin(60,75,1.25),
+ ()=>lid(40,44)+pile(56,50,[4,3],19)+gem(92,46,.9)+chest(42,42),()=>lid(46,48)+pile(58,48,[5,4,2],19)+gem(20,48,.95)+gem(98,46,1)+gem(60,19,1.1)+chest(48,44)+coin(12,92,.8)+gem(110,92,.8)][i]();
+ return `<svg class="loot" viewBox="0 0 120 102" aria-hidden="true"><g stroke="#7a4300" stroke-width="3" stroke-linejoin="round">${art}</g></svg>`
+}
 const packName=([c,g])=>[c&&digits(c)+' ذهب',g&&(g===1?'جوهرة':g===2?'جوهرتين':digits(g)+(g>10?' جوهرة':' جواهر'))].filter(Boolean).join(' و');
 // كومة صغيرة أو وسط أو كبيرة عشان اللي ما يقرا يعرف الأكثر. الجواهر بعددها لين عشر.
 function lootArt(c,g){
@@ -4659,63 +4672,63 @@ function lootArt(c,g){
  return `<svg class="loot" viewBox="0 0 120 102" aria-hidden="true"><g stroke="${c?'#7a4300':'#12506e'}" stroke-width="3" stroke-linejoin="round">${out}</g></svg>`
 }
 // A wish may need a few requests: each one is capped, and the server checks the same cap.
-const wishAsk=w=>{const n=Math.min(w.cost-w.have,ASKMAX[+w.gem]);return n>0&&(w.gem?[0,n]:[n,0])};
+// The smallest pack that covers what is left of the wish.
+const wishPack=w=>{const i=payPacks.findIndex(p=>p[w.gem?2:1]>=w.cost-w.have);return i<0?payPacks.length-1:i};
 function wishInfo(){const k=S.tr?.wish;if(typeof k!=='string'||!/^[ohae]:[a-z]+$/.test(k)||!itemOf(k)||owns(k))return null;const it=itemOf(k),gem=!!it.gp,cost=it.gp||it.p;return cost?{k,it,gem,cost,have:gem?S.gems:S.coins}:null}
 function makeWish(k){
  trData();S.tr.wish=S.tr.wish===k?'':k;save();
  if(cur==='closet')renderCloset();else if(cur==='world')worldRender();
- flash(S.tr.wish?'حطيناها أمنيتك! تلقاها في «اطلب هدية»':'شلنا الأمنية')
+ flash(S.tr.wish?'حطيناها أمنيتك! تلقاها في «تعبئة»':'شلنا الأمنية')
 }
 // Nobody can add coins on this device: the player asks, and only the founder's dashboard can approve.
 const newGifts=()=>(panels.get(AID)?.gifts||[]).filter(g=>!S.delivered?.includes(g.id));
-const askDay=a=>TR.day(a.created*1000);
-const canAsk=()=>{const m=panels.get(AID);return !!(m&&secretOf(AID)&&(!m.ask||m.ask.state&&askDay(m.ask)<TR.day(Date.now())))};
+// Open any time: one request waits for its answer, and the next can go right after it.
+const canAsk=()=>{const m=panels.get(AID);return !!(m&&secretOf(AID)&&(!m.ask||m.ask.state))};
 // Every top-up entry opens this one window. The key says which step is on screen, so a panel refresh redraws only when the answer changed.
-const askKey=()=>{const m=panels.get(AID),a=m?.ask;return newGifts().length?'gift':!m?'load':a&&!a.state?'wait':canAsk()?'pick':'done'};
+const askKey=()=>{const m=panels.get(AID),a=m?.ask;return newGifts().length?'gift':!m?'load':a&&!a.state?'wait':'pick'};
 function askCard(key,html){govShow(html+'<button class="ghost" data-close>رجوع</button>');$('#gov .card').dataset.ask=key}
 let askWant=false;
-const askWaiting=what=>askCard('wait',`<h2>طلبك وصل ✓</h2><div class="askBig wait">${lootArt(...what)}<i>⏳</i></div><b class="askSum">${packName(what)}</b><p>إذا وافق مؤسس اللعبة، تطلع لك الهدية هني بروحها.</p>`);
+const askWaiting=what=>{const i=payPacks.findIndex(p=>p[1]===what[0]&&p[2]===what[1]);askCard('wait',`<h2>طلبك وصل ✓</h2><div class="askBig wait">${i<0?lootArt(...what):packArt(i)}<i>⏳</i></div><b class="askSum">${i<0?packName(what):payTag(payPacks[i][0])+` · 🪙 ${what[0]} &nbsp;💎 ${what[1]}`}</b><p>ينتظر الموافقة، وبعدها تنزل التعبئة لك بروحها.</p>`)};
 function askOpen(){
  const id=AID,m=panels.get(id),a=m?.ask,key=askKey();askWant=false;
  if(isBoss()&&key!=='gift')return openAsks();
- if(!cloudSite||!secretOf(id))return askCard('save',`<h2>☁️ احفظ حسابك أول</h2><p>عشان يوصل طلبك، وتعرف الهدية طريقها لك.</p>${cloudSite?`<button class="big" id="linkCloud">احفظه على الإنترنت</button><small class="mut">${signText}</small>`:''}`);
+ if(!cloudSite||!secretOf(id))return askCard('save',`<h2>☁️ احفظ حسابك أول</h2><p>عشان يوصل طلبك، وتنزل التعبئة بحسابك.</p>${cloudSite?`<button class="big" id="linkCloud">احفظه على الإنترنت</button><small class="mut">${signText}</small>`:''}`);
  if(key==='gift')return giftShow();
  if(key==='load'){
   askCard(key,'<h2>⏳ ثواني…</h2>');loadPanel(id,true);const h=$('#gov h2');
   return setTimeout(()=>{if(h.isConnected)h.textContent='تأكد من الإنترنت وجرّب مرة ثانية'},9000)
  }
- const what=a&&[a.coins,a.gems];
- if(key==='wait')return askWaiting(what);
- if(key==='done')return askCard(key,`<h2>${a.state===1?'أخذت هدية اليوم 🎉':'مو هالمرة 💛'}</h2><p>تقدر تطلب هدية ثانية بعد ${until((TR.day(Date.now())+1)*864e5-3*TR.HOUR)}</p><button class="big" data-close data-tr="open-eggs">🎁 شوف هداياي</button>`);
- const w=wishInfo(),T=trData(),rich=w&&w.have>=w.cost;
- askCard(key,`<h2>شنو تبي هدية؟</h2>${w?`<button class="askWish" ${rich?'data-close data-look="new"':'data-tr="ask-wish"'}><canvas id="askWear"></canvas><span><b>♥ ${w.it.n}</b><progress max="${w.cost}" value="${Math.min(w.have,w.cost)}"></progress><small>${rich?'رصيدك يكفي! روح اشترها':'أبي '+packName(wishAsk(w))}</small></span></button>`:''}
- <div class="askGrid">${payPacks.map((p,i)=>`<button data-tr="ask-${i}" aria-label="${packName(p)}" style="--c:${p[0]?'#ffe9a8':'#c6f3ff'}">${lootArt(...p)}<b>${digits(p[0]||p[1])}</b></button>`).join('')}</div>
- ${T.pu.length?`<details class="askOld"><summary>هداياي قبل</summary>${T.pu.slice(0,6).map(p=>`<p class="lineup"><b>${p.k&&itemOf(String(p.k))?itemOf(p.k).n:packName([num(p.c),num(p.g)])}</b><small>${fmtD(p.d)}</small></p>`).join('')}</details>`:''}`);
+ if(key==='wait')return askWaiting([a.coins,a.gems]);
+ const w=wishInfo(),T=trData(),rich=w&&w.have>=w.cost,no=a?.state===2&&Date.now()/1000-a.created<86400;
+ askCard(key,`<h2>💎 تعبئة</h2>${no?'<p class="askNo">طلبك اللي قبل ما مشى هالمرة 💛 تقدر تطلب مرة ثانية</p>':''}${w?`<button class="askWish" ${rich?'data-close data-look="new"':'data-tr="ask-wish"'}><canvas id="askWear"></canvas><span><b>♥ ${w.it.n}</b><progress max="${w.cost}" value="${Math.min(w.have,w.cost)}"></progress><small>${rich?'رصيدك يكفي! روح اشترها':'تكفيها باقة '+payTag(payPacks[wishPack(w)][0])}</small></span></button>`:''}
+ <div class="askGrid">${payPacks.map(([p,c,g],i)=>`<button data-tr="ask-${i}" aria-label="${packName([c,g])} بسعر لعب ${p} دولار">${packArt(i)}<b>🪙 ${c}</b><b>💎 ${g}</b><em>${payTag(p)}</em></button>`).join('')}</div><small class="mut">${payNote}</small>
+ ${T.pu.length?`<details class="askOld"><summary>تعبئاتي قبل</summary>${T.pu.slice(0,6).map(p=>{const v=payPrice(num(p.c),num(p.g));return `<p class="lineup"><b>${v?payTag(v)+' · ':''}${p.k&&itemOf(String(p.k))?itemOf(p.k).n:packName([num(p.c),num(p.g)])}</b><small>${fmtD(p.d)}</small></p>`}).join('')}</details>`:''}`);
  if(w)avatar($('#askWear'),myCol(),w.k[0]==='e'?sanLook(S.look):lookWith(w.k));
- playName('gift-ask')
+ playName('pay-ask')
 }
 // زر الرئيسية: نفس المكان للطلب والانتظار والاستلام.
 function askLine(){
  const b=$('#askLine');b.hidden=!cloudSite||!S||!AID||isBoss()&&!newGifts().length;if(b.hidden)return;
  const k=secretOf(AID)?askKey():'';b.dataset.k=k;
- b.innerHTML={gift:'<i>🎁</i><span>وصلتك هدية! افتحها</span>',wait:'<i>⏳</i><span>طلبك وصل</span>',done:'<i>💌</i><span>باجر تطلب هدية ثانية</span>'}[k]||'<i>💌</i><span>اطلب هدية</span>'
+ b.innerHTML={gift:newGifts().some(g=>!payOnly(g))?'<i>🎁</i><span>وصلتك هدية! افتحها</span>':'<i>🎉</i><span>وصلت تعبئتك! افتحها</span>',wait:'<i>⏳</i><span>طلبك ينتظر الموافقة</span>'}[k]||'<i>💎</i><span>تعبئة</span>'
 }
 const askName=(id=AID,st=S)=>String((accOf(id)||{}).name||st.name||'').slice(0,14).replace(/[\p{C}<>]/gu,'').trim()||'لاعب';
 function askTopup(what){
- const w=wishInfo(),need=what==='wish'?w&&wishAsk(w):payPacks[what];if(!need||!canAsk())return;
+ const w=wishInfo(),i=what==='wish'?w?wishPack(w):-1:+what,pack=payPacks[i];if(!pack||!canAsk())return;
+ const [price,c,g]=pack,need=[c,g],send=`اطلبها بـ ${payTag(price)}`;
  const id=AID,op=crypto.randomUUID().replaceAll('-','');
- govShow(`<h2>تبي ${packName(need)}؟</h2>${what==='wish'?`<p>عشان «${w.it.n}»</p>`:''}<div class="askBig">${lootArt(...need)}</div><button class="big" id="askSend">💌 أرسل الطلب</button><small class="mut">يوصل لمؤسس اللعبة اسمك «${esc(askName())}» ورقمك وطلبك. طلب واحد باليوم.</small><button class="ghost" data-tr="open-pay">رجوع</button>`);
+ govShow(`<h2>تعبئة ${payTag(price)}</h2>${what==='wish'?`<p>عشان «${w.it.n}»</p>`:''}<div class="askBig">${packArt(i)}</div><b class="askSum">🪙 ${c} &nbsp; 💎 ${g}</b><button class="big" id="askSend">${send}</button><small class="mut">${payNote}. تنزل بعد الموافقة.</small><button class="ghost" data-tr="open-pay">رجوع</button>`);
  $('#gov .card').dataset.ask='pick';playName('gift-send');
  $('#askSend').onclick=async e=>{
-  const b=e.currentTarget;b.disabled=true;b.textContent='💌 ثواني…';
+  const b=e.currentTarget;b.disabled=true;b.textContent='⏳ ثواني…';
   try{
-   const {auth}=await vaultKeys(secretOf(id)),r=await vaultCall('ask',auth,{op,name:askName(),coins:need[0],gems:need[1],why:6,wish:what==='wish'});
+   const {auth}=await vaultKeys(secretOf(id)),r=await vaultCall('ask',auth,{op,name:askName(),coins:need[0],gems:need[1],why:11+i,wish:what==='wish'});
    const m=panels.get(id);if(m)m.ask=r.ask;if(AID!==id)return;
-   sound('bell');askLine();if(b.isConnected){askWaiting(need);playName('gift-sent')}
+   sound('bell');askLine();if(b.isConnected){askWaiting(need);playName('pay-sent')}
    setTimeout(()=>loadPanel(id,true),3000)
   }catch(x){
-   if(AID!==id)return;b.disabled=false;b.textContent='💌 أرسل الطلب';
-   if(x?.message==='409'){$('#gov').classList.remove('on');loadPanel(id,true);return flash('عندك طلب اليوم')}
+   if(AID!==id)return;b.disabled=false;b.innerHTML=send;
+   if(x?.message==='409'){$('#gov').classList.remove('on');loadPanel(id,true);return flash('عندك طلب ينتظر الموافقة')}
    flash('ما وصل الطلب، تأكد من الاتصال وجرّب مرة ثانية')
   }
  }
@@ -4729,18 +4742,19 @@ function giftCheck(){
  const up=$('#gov').classList.contains('on');
  if(!up&&giftCalm())return giftShow();
  if(up||cur==='acc'||napOn||document.hidden||giftTold===newGifts()[0].id)return;
- if(['play','party','arcade','plaza'].includes(cur)){giftTold=newGifts()[0].id;sound('bell');flash('🎁 وصلتك هدية! تفتحها بعد اللعب')}
+ if(['play','party','arcade','plaza'].includes(cur)){giftTold=newGifts()[0].id;sound('bell');flash(payOnly(newGifts()[0])?'🎉 وصلت تعبئتك! تفتحها بعد اللعب':'🎁 وصلتك هدية! تفتحها بعد اللعب')}
 }
 setInterval(giftCheck,1500);
 document.addEventListener('click',e=>{if(e.target.closest('#gov [data-close]'))setTimeout(giftCheck,950)});
 // While a request waits, ask for the answer on every screen. The home and the profile already do it with each save check.
 setInterval(()=>{const a=S&&AID&&!document.hidden&&panels.get(AID)?.ask;if(a&&!a.state&&Date.now()-a.created*1000<108e5&&!cloudSafe(AID))loadPanel(AID)},25000);
 const giftRays='<i class="giftRays" aria-hidden="true"></i>',giftRain=()=>reduceWorld.matches?'':`<div class="giftRain" aria-hidden="true">${Array.from({length:26},(_,i)=>`<i style="left:${(i*37+9)%100}%;background:${['#ff5f9e','#ffd23f','#5ef0bf','#7ab8ff','#b79bff'][i%5]};animation-delay:${(i*13%17)/12}s"></i>`).join('')}</div>`;
+const payTier=g=>payPacks.reduce((n,p,i)=>g.coins>=p[1]||g.gems>=p[2]?i:n,0);
 function giftShow(){
  const id=AID,g=newGifts()[0];if(!g)return;
- const pal=!g.coins&&!g.gems&&/^(wavelet|flower|jelly)$/.test(g.extras);let busy=false;
- govShow(`${giftRays}<b class="giftRibbon">وصلتك هدية!</b><button id="giftTake" class="giftTap" aria-label="افتح الهدية">${giftArt}<span class="giftHand">👆</span></button><p class="giftFrom" role="status">${pal?'💛 من ربعك':'👑 من مؤسس اللعبة'}</p>`);
- $('#gov .card').classList.add('giftIn');$('#gov .card').dataset.ask='gift';sound('win');playName('gift-in');
+ const pal=!g.coins&&!g.gems&&/^(wavelet|flower|jelly)$/.test(g.extras),pay=payOnly(g),price=payPrice(g.coins,g.gems);let busy=false;
+ govShow(`${giftRays}<b class="giftRibbon">${pay?'وصلت تعبئتك!':'وصلتك هدية!'}</b><button id="giftTake" class="giftTap" aria-label="${pay?'نزّل التعبئة':'افتح الهدية'}">${pay?packArt(payTier(g)):giftArt}<span class="giftHand">👆</span></button><p class="giftFrom" role="status">${pal?'💛 من ربعك':price?payTag(price):''}</p>`);
+ $('#gov .card').classList.add('giftIn');$('#gov .card').dataset.ask='gift';sound('win');playName(pay?'pay-in':'gift-in');
  $('#giftTake').onclick=async e=>{
   const b=e.currentTarget,wait=t=>new Promise(r=>setTimeout(r,t));if(busy)return;busy=true;$('#gov .giftHand').hidden=true;
   // The last save has to reach the cloud first, or an older copy could take its place.
@@ -4752,14 +4766,14 @@ function giftShow(){
    if(parts){b.classList.add('pop');sound('win');await wait(reduceWorld.matches?0:600);if(AID===id&&b.isConnected)giftGot(g,parts);return}
    if(i%5===0)queueSync(id,0);await wait(400)
   }
-  busy=false;$('#gov .giftFrom').textContent='هديتك محفوظة. تأكد من الإنترنت واضغط مرة ثانية.';if(!$('#gov [data-close]'))$('#gov .card').insertAdjacentHTML('beforeend','<button class="ghost" data-close>بعدين</button>')
+  busy=false;$('#gov .giftFrom').textContent=(pay?'تعبئتك':'هديتك')+' محفوظة. تأكد من الإنترنت واضغط مرة ثانية.';if(!$('#gov [data-close]'))$('#gov .card').insertAdjacentHTML('beforeend','<button class="ghost" data-close>بعدين</button>')
  }
 }
 function giftGot(g,parts){
- const loot=[g.coins&&[g.coins,0],g.gems&&[0,g.gems]].filter(Boolean).map(p=>`<span>${lootArt(...p)}<b dir="ltr">+${digits(p[0]||p[1])}</b></span>`).join(''),more=parts.slice(loot?(g.coins?1:0)+(g.gems?1:0):0).map(esc).join(' · '),wear=g.extras.split(',').map(k=>({wavelet:'o:wavelet',flower:'h:flower',royal:'o:princess',galaxy:'o:galaxy'})[k]).find(Boolean),body=`${loot?`<div class="giftGot">${loot}</div>`:''}${more?`<p class="trNews">${more}</p>`:''}`;
+ const pay=payOnly(g),price=payPrice(g.coins,g.gems),loot=[g.coins&&[g.coins,0],g.gems&&[0,g.gems]].filter(Boolean).map(p=>`<span>${lootArt(...p)}<b dir="ltr">+${digits(p[0]||p[1])}</b></span>`).join(''),more=parts.slice(loot?(g.coins?1:0)+(g.gems?1:0):0).map(esc).join(' · '),wear=g.extras.split(',').map(k=>({wavelet:'o:wavelet',flower:'h:flower',royal:'o:princess',galaxy:'o:galaxy'})[k]).find(Boolean),body=`${loot?`<div class="giftGot">${loot}</div>`:''}${more?`<p class="trNews">${more}</p>`:''}`;
  if(wear)wearDialog(wear,'<span class="giftRibbon">استلمت هديتك! ✓</span>',parts.map(esc).join(' · '));
- else govShow(`${giftRays}<b class="giftRibbon">استلمت هديتك! ✓</b>${body}<button class="big" data-close>حلو!</button>`);
- $('#gov .card').classList.add('giftIn');$('#gov .card').insertAdjacentHTML('afterbegin',giftRain());playName('gift-got')
+ else govShow(`${giftRays}<b class="giftRibbon">${pay?'تمت التعبئة! ✓':'استلمت هديتك! ✓'}</b>${body}${pay?`<dl class="payBill">${price?`<dt>سعر اللعب</dt><dd>${payTag(price)}</dd>`:''}<dt>الوقت</dt><dd>${new Date().toLocaleTimeString('ar-KW-u-nu-latn',{hour:'numeric',minute:'2-digit'})}</dd><dt>رصيدك</dt><dd>🪙 ${S.coins} &nbsp; 💎 ${S.gems}</dd></dl>`:''}<button class="big" data-close>حلو!</button>`);
+ $('#gov .card').classList.add('giftIn');$('#gov .card').insertAdjacentHTML('afterbegin',giftRain());playName(pay?'pay-got':'gift-got')
 }
 // Shown only in a browser the dashboard marked as the founder's. The server checks the device on every call.
 let ownerAt=0;try{localStorage.removeItem('sg-parent-code')}catch{}
@@ -4769,7 +4783,7 @@ async function ownerAsks(){
  try{
   const r=await fetch('/api/asks',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',cache:'no-store'});
   if(r.status===403){localStorage.removeItem('sg-owner');$('#ownerAsks').hidden=!isBoss()}
-  if(r.ok){const {asks,odd}=await r.json(),n=asks.length,m=odd.length,x=$('#ownerAsks');let tags={};try{tags=JSON.parse(localStorage.getItem('sg-owner-names')||'{}')||{}}catch{}const who=q=>Object.hasOwn(tags,q.player)?tags[q.player]:q.name;x.hidden=false;x.textContent=[n&&(n===1?`👑 جاك طلب باسم ${who(asks[0])}: ${packName([asks[0].coins,asks[0].gems])}`:`👑 جاك ${digits(n)} طلبات: ${asks.slice(0,3).map(who).join('، ')}${n>3?'…':''}`),m&&`⚠️ رصيد غريب: ${m}`].filter(Boolean).join(' · ')||'👑 طلبات الشحن: ما فيه جديد';x.classList.toggle('hot',!!(n||m));bossText=n?digits(n)+(n===1?' طلب ينتظرك':' طلبات تنتظرك'):m?'تنبيه رصيد غريب':'ما فيه طلبات جديدة';if($('#bossNote')){$('#bossNote').textContent=bossText;$('#bossNote').parentNode.classList.toggle('hot',!!(n||m))}}
+  if(r.ok){const {asks,odd}=await r.json(),n=asks.length,m=odd.length,x=$('#ownerAsks');let tags={};try{tags=JSON.parse(localStorage.getItem('sg-owner-names')||'{}')||{}}catch{}const who=q=>Object.hasOwn(tags,q.player)?tags[q.player]:q.name;x.hidden=false;x.textContent=[n&&(n===1?`👑 جاك طلب باسم ${who(asks[0])}: ${payPrice(asks[0].coins,asks[0].gems)?'$'+payPrice(asks[0].coins,asks[0].gems)+' · ':''}${packName([asks[0].coins,asks[0].gems])}`:`👑 جاك ${digits(n)} طلبات: ${asks.slice(0,3).map(who).join('، ')}${n>3?'…':''}`),m&&`⚠️ رصيد غريب: ${m}`].filter(Boolean).join(' · ')||'👑 طلبات الشحن: ما فيه جديد';x.classList.toggle('hot',!!(n||m));bossText=n?digits(n)+(n===1?' طلب ينتظرك':' طلبات تنتظرك'):m?'تنبيه رصيد غريب':'ما فيه طلبات جديدة';if($('#bossNote')){$('#bossNote').textContent=bossText;$('#bossNote').parentNode.classList.toggle('hot',!!(n||m))}}
  }catch{}
 }
 // Called with every finished slime. Returns what the result screen should add.
