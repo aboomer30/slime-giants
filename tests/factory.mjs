@@ -20,9 +20,9 @@ for(const k of F.KINDS){const [g,a]=F.recipe(k.id);assert(F.thing('g',g)&&(!a||F
 for(const g of F.GLUES)for(const a of [{id:''},...F.ADDS])assert(F.kindOf(F.brew(g.id,a.id)),g.id+a.id);
 // المتجر: كل غرض له سعر واحد بس، ذهب أو جواهر، وأول غرض بكل قسم مجاني، وما فيه رقم مكرر.
 const no=()=>false;let gold=0,gems=0,top=0;
-for(const [k,list] of Object.entries(F.SHELF)){assert.equal(new Set(list.map(x=>x.id)).size,list.length);assert('hxs'.includes(k)||!list[0].p&&!list[0].gp,k);
+for(const [k,list] of Object.entries(F.SHELF)){assert.equal(new Set(list.map(x=>x.id)).size,list.length);assert('hxsj'.includes(k)||!list[0].p&&!list[0].gp,k);
  for(const x of list){assert(!(x.p&&x.gp));const own=F.clean(null,now,5);assert.equal(F.owns(own,k,x.id,no),!x.p&&!x.gp,k+x.id);F.gain(own,k,x.id);F.gain(own,k,x.id);assert(F.owns(F.clean(JSON.parse(JSON.stringify(own)),now,5),k,x.id,no));assert.equal(own.o.length+own.o2.length+own.u.length,1);assert(!own.b.length);gold+=x.p;gems+=x.gp;top=Math.max(top,x.p)}}
-assert(gold>=9000&&gems>=100&&top===1500,`${gold} ${gems} ${top}`);
+assert(gold>=9000&&gems>=100&&top===5000,`${gold} ${gems} ${top}`);
 // الأنواع المفتوحة قبل التحديث تبقى مفتوحة، غراء كانت أو إضافة.
 {const o=F.clean({u:['glow','snow'],b:['gl_moon']},now,5);assert(F.owns(o,'g','glow',no)&&F.owns(o,'a','snow',no)&&F.owns(o,'b','gl_moon',no)&&!F.owns(o,'g','pearl',no));assert(F.owns(o,'g','pearl',()=>true))}
 // حفظ غريب: وعاء أو مكان ما اشتراه يرجع للأول، والمجهول ينشال.
@@ -36,4 +36,20 @@ assert(gold>=9000&&gems>=100&&top===1500,`${gold} ${gems} ${top}`);
  o.big={b:'b20',u:'lava',s:'foam',p:.4,d:'rb',g:['gl_star','nope']};assert.deepEqual(F.clean(JSON.parse(JSON.stringify(o)),now,6).big,{b:'b20',u:'lava',s:'foam',p:.4,d:'rb',g:['gl_star']});
  for(const bad of [1,'x',[],{b:'b7',u:'white',s:'glue'},{b:'b10',u:'zz',s:'glue'},{b:'b10',u:'white',s:'zz'}])assert.equal(F.clean({big:bad},now,5).big,null);assert.equal(F.clean({big:{b:'b10',u:'white',s:'stir',p:9,d:'zz',g:3}},now,5).big.p,1);assert.equal(F.clean({sp:'gold'},now,5).sp,'');
  for(const g of F.GLUES)assert(F.kindOf(F.bigKind(g.id)));assert.equal(F.bigKind('white'),'fluffy')}
+// محلي: الزباين محدودين باليوم، والصورة تزيدهم، والكشك الثاني يوسّع المكان ويبيع بروحه.
+{const L=(t,c,x={})=>({t,c,seed:1,...x}),o=F.clean(null,now,5),r=()=>Math.random();assert.deepEqual([o.v.k,F.shopOpen(o),F.shopRest(o),F.giantUp(o),F.snapReady(o)],[0,false,0,false,false]);F.shopTick(o,now+H);assert.equal(o.v.q.length,0);
+ o.v.k=1;o.v.t=F.firstTubs([L('jelly','#ff0000'),L('jelly','#ff0000'),L('jelly','#00ff00',{big:20}),L('butter','#ffff00',{m:'cat',e:'joy',h:['tiara']})]);assert.deepEqual(o.v.t.map(s=>s?.t),['jelly','butter',undefined,undefined]);
+ let t=now;o.v.at=o.v.ex=t;assert.equal(F.lure(o,3),3);const day=()=>{let g=0,n=0;for(let i=0;i<300;i++){t+=F.GAP;F.shopTick(o,t);assert(o.v.q.length<=F.shopRoom(o));assert.equal(new Set(o.v.q.map(q=>q.i%F.FOLK)).size,o.v.q.length);while(o.v.q.length){g+=F.serve(o,0);n++}}return[n,g]};
+ const a=day();assert.equal(a[0],F.DAYQ);assert(a[1]>=5*F.DAYQ&&a[1]<=8*F.DAYQ);assert.equal(o.v.till,0);assert.equal(F.shopRest(o),0);
+ assert(F.snapReady(o));assert.equal(F.snap(o,t),F.LURE);assert.equal(o.v.q.length,5);assert.equal(F.snap(o,t),0);assert.equal(day()[0],F.LURE);
+ F.gain(o,'j','shot');assert(F.snapReady(o));F.snap(o,t);assert(!F.snapReady(o));day();
+ // كشك ثاني: ٦ زباين زيادة، وذهب يتجمع بحد كل يوم.
+ o.v.k=2;o.v.ex=t;assert.equal(F.shopRoom(o),7);assert.equal(day()[0],F.EXTRA);t+=99*H;F.shopTick(o,t);F.shopTick(o,t+99*H);t+=99*H;assert(o.d.x<=F.EXDAY&&o.v.till===o.d.x*F.EXPAY&&o.v.till>0);
+ // البايع يبيع بغيابه لين ٨، وما يعدي عدد زباين اليوم.
+ const n=F.clean(JSON.parse(JSON.stringify(o)),t,6);assert.deepEqual(n.d,{d:6,c:0,j:0,v:0,s:0,w:0,x:0,z:0});n.v.till=0;n.v.q=[];n.v.at=n.v.ex=t;F.shopTick(n,t+9*F.AWAY);assert.equal(n.d.v,0);F.gain(n,'j','sell');n.v.q=[];n.v.at=n.v.ex=t;F.shopTick(n,t+50*F.AWAY);assert.equal(n.d.w,F.AWAYMAX);assert.equal(n.d.v,F.AWAYMAX);assert(n.v.till>=F.AWAYMAX*5+40);F.shopTick(n,t+500*F.AWAY);assert.equal(n.d.w,F.AWAYMAX);
+ // العملاق يدفع أكثر من سعر الأغراض، مرة باليوم.
+ for(const b of F.BOXES)assert(F.giantPay(b.n10)>F.kitCost(b.n10));assert(F.giantUp(n));n.d.z=1;assert(!F.giantUp(n));assert.equal(F.shopPay(n,L('jelly','#ff0000',{m:'cat',e:'joy',h:['bow']})),8);F.gain(n,'j','mix');assert.equal(F.shopPay(n,L('jelly','#ff0000')),6);
+ // حفظ غريب.
+ for(const v of [1,'x',[],{k:99,t:'x',q:[{i:1,s:0},null],pics:[{p:'zz',s:[]},5],till:-5,at:'x',st:'gold',pl:'sea'},{k:-1,t:[{c:'red'}],pics:'x'}]){const c=F.clean({v},now,5).v;assert(c.k<=F.MAXK&&c.k>=0&&c.t.length===4&&c.t.every(s=>s===null)&&!c.q.length&&!c.pics.length&&!c.till&&c.at===now&&!c.st&&!c.pl)}
+ const w=F.clean({o2:['c:gold','p:sea'],v:{k:2,st:'gold',pl:'sea',t:[null,L('jelly','#ff0000')],q:[{i:5,s:1},{i:5,s:1},{i:7,s:0}],pics:[{p:'sea',s:[L('jelly','#ff0000'),null],x:[.5,'x']}],at:now+H}},now,5).v;assert.deepEqual([w.st,w.pl,w.q,w.pics.length,w.pics[0].x,w.at],['gold','sea',[{i:5,s:1}],1,[.5],now])}
 console.log('factory rules OK',gold,gems);

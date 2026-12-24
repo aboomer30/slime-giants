@@ -28,15 +28,20 @@ export const BIGNAME=['كبير','ضخم','جبار','خارق','عملاق'],BI
 export const SQUEEZE=20,FOAMS=10,DOSES=4;
 // نوع السلايم الكبير: الغراء الأبيض مع الرغوة فلفي، والباقي على غراه.
 export const bigKind=u=>u==='white'?'fluffy':brew(u,'');
+/* محلي: كل كشك بألف، والمكان والمظلة ينشرون مرة، والموظف مرة ويشتغل على طول. */
+export const KIOSK=1000,MAXK=4;
+export const JOBS=list(['sell','بايع',1000],['shot','مصوّر',2500],['mix','خلّاط',5000]);
+export const STALLS=list(['mint','أخضر',0],['pink','وردي',150],['sky','أزرق',150],['sun','أصفر',200],['ice','ثلج',350],['rainbow','قوس قزح',500],['gold','ذهبي',1200],['galaxy','مجرة',0,8]);
+export const PLACES=list(['park','الحديقة',0],['sea','البحر',500],['camp','البر',500],['city','الديرة بالليل',500],['candy','أرض الحلاوة',500],['castle','القصر',500],['snow','الثلج',500],['space','الفضاء',500]);
 // أقسام المتجر: الحرف اللي ينحفظ قدام رقم الغرض، والقائمة.
-export const SHELF={g:GLUES,a:ADDS,k:ACTS,b:BITS,m:MOULDS,e:FACES,h:TOPS,w:BOWLS,r:ROOMS,x:BOXES,s:SPOONS};
+export const SHELF={g:GLUES,a:ADDS,k:ACTS,b:BITS,m:MOULDS,e:FACES,h:TOPS,w:BOWLS,r:ROOMS,x:BOXES,s:SPOONS,c:STALLS,p:PLACES,j:JOBS};
 export const thing=(sec,id)=>Object.hasOwn(SHELF,sec)?SHELF[sec].find(x=>x.id===id):undefined;
 // الغراء مع الإضافة: الإضافة تغير الملمس، والغراء يعطي اللمعة.
 export const brew=(g,a)=>thing('a',a)?.k||thing('g',g)?.k||{lava:'glow',gold:'glitter',galaxy:'glitter',crystal:'clear'}[g]||'classic';
 export const recipe=t=>{const a=ADDS.find(x=>x.k===t);return a?['white',a.id]:[GLUES.find(x=>x.k===t)?.id||'white','']};
 // مفتوح؟ أنواع الغراء والإضافات القديمة محفوظة مع الأنواع، والزينة بمكانها، والباقي كله بـo.
 export const owns=(f,sec,id,have)=>{const x=thing(sec,id);return!!x&&(!x.p&&!x.gp||(x.k?f.u.includes(x.k)||have(sec,x):(f.o.includes(sec+':'+id)||f.o2.includes(sec+':'+id))||sec==='b'&&(f.b.includes(id)||have(sec,x))))};
-export function gain(f,sec,id){const x=thing(sec,id);if(!x)return;const [to,v]=x.k?[f.u,x.k]:['x','s'].includes(sec)?[f.o2,sec+':'+id]:[f.o,sec+':'+id];/* الزينة بعد هني: صفحة قديمة مفتوحة تشيل من f.b اللي ما تعرفه */if(!to.includes(v))to.push(v)}
+export function gain(f,sec,id){const x=thing(sec,id);if(!x)return;const [to,v]=x.k?[f.u,x.k]:'xscpj'.includes(sec)?[f.o2,sec+':'+id]:[f.o,sec+':'+id];/* الزينة بعد هني: صفحة قديمة مفتوحة تشيل من f.b اللي ما تعرفه */if(!to.includes(v))to.push(v)}
 
 /* الألوان تختلط مثل ألوان الرسم: أصفر + أزرق = أخضر. */
 const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),out=v=>'#'+v.map(x=>Math.round(Math.max(0,Math.min(255,x))).toString(16).padStart(2,'0')).join('');
@@ -95,8 +100,37 @@ function bigSave(q){
  if(!q||typeof q!=='object'||!sizeOf(q.b)||!thing('g',q.u)||!BIGSTEPS.includes(q.s))return null;
  return{b:q.b,u:q.u,s:q.s,p:Number.isFinite(q.p)?Math.max(0,Math.min(1,q.p)):0,d:typeof q.d==='string'&&/^[rybwk]{0,3}$/.test(q.d)?q.d:'',g:(Array.isArray(q.g)?q.g:[]).filter(id=>thing('b',id)).slice(0,2)}
 }
+/* محلي. الزباين ياخذون من العلب اللي حطها الطفل، والسلايم يبقى عنده لأنه يبيع علب منه.
+   باليوم: ١٤ زبون، و٦ لكل كشك زيادة، و٨ لكل صورة. الأكشاك الزيادة تبيع بروحها شوي شوي، والبايع يبيع حتى والطفل طالع. */
+export const DAYQ=14,EXTRA=6,LURE=8,GAP=3e4,AWAY=15*MIN,AWAYMAX=8,EXGAP=15*MIN,EXPAY=4,EXDAY=12,SEATS=9,FOLK=24;
+export const hired=(f,id)=>f.o2.includes('j:'+id);
+export const slim=s=>JSON.parse(JSON.stringify({c:s.c,t:s.t,g:s.g||[],gl:s.gl,a:s.a,w:s.w,seed:s.seed,m:s.m,e:s.e,h:s.h,gk:s.gk,x:s.x,dy:s.dy,big:s.big}));
+export const shopOpen=f=>f.v.k>0&&f.v.t.some(Boolean),shopDay=f=>DAYQ+EXTRA*Math.max(0,f.v.k-1)+LURE*f.d.s,shopRest=f=>f.v.k?Math.max(0,shopDay(f)-f.d.v):0,shopRoom=f=>Math.min(SEATS,3+2*f.v.k);
+// السلايم الملبّس يدفعون فيه أكثر: شكل، وجه، وشي على راسه. ومع الخلّاط ذهبة زيادة.
+export const shopPay=(f,s)=>5+(s?.m?1:0)+(s?.e?1:0)+(s?.h?.length?1:0)+(hired(f,'mix')?1:0);
+export const firstTubs=list=>{const t=[],seen=new Set;for(const s of list){const k=s.c+s.t+(s.m||'');if(s.big||seen.has(k))continue;seen.add(k);t.push(slim(s));if(t.length===4)break}return[0,1,2,3].map(i=>t[i]||null)};
+export function lure(f,n,r=Math.random){const v=f.v,tubs=[0,1,2,3].filter(i=>v.t[i]);let a=0;if(!tubs.length)return 0;while(a<n&&v.q.length<Math.min(shopRoom(f),shopRest(f))){let i;do i=Math.floor(r()*1e6);while(v.q.some(q=>q.i%FOLK===i%FOLK));/* ما يوقفون اثنين بنفس اللبس */v.q.push({i,s:pick(tubs,r)});a++}return a}
+// زبون كل نص دقيقة والمحل مفتوح قدامه. وإذا طلع: البايع يبيع لين ٨ زباين، والأكشاك الزيادة تجمع ذهبها.
+export function shopTick(f,now,r=Math.random){
+ const v=f.v;if(!shopOpen(f)){v.at=v.ex=now;return}
+ const gone=now-v.at;if(hired(f,'sell')&&gone>=AWAY){const n=Math.min(Math.floor(gone/AWAY),AWAYMAX-f.d.w,shopRest(f)),t=v.t.filter(Boolean);for(let i=0;i<n;i++)v.till+=shopPay(f,t[i%t.length]);if(n>0){f.d.w+=n;f.d.v+=n;v.q.length=Math.min(v.q.length,shopRest(f))}}
+ const n=Math.floor(gone/GAP);if(n>0){lure(f,Math.min(n,SEATS),r);v.at+=n*GAP}
+ const e=Math.floor((now-v.ex)/EXGAP),k=v.k-1;if(e>0){const m=Math.min(Math.min(e,10)*k,EXDAY*k-f.d.x);if(m>0){v.till+=m*EXPAY;f.d.x+=m}v.ex+=e*EXGAP}
+}
+export function serve(f,j){const q=f.v.q[j],s=q&&f.v.t[q.s];if(!s)return 0;f.v.q.splice(j,1);f.d.v++;return shopPay(f,s)}
+// الصورة تنحفظ بأي وقت. اللي تجيب زباين: وحدة باليوم، ومع المصوّر ثنتين.
+export const snapReady=f=>shopOpen(f)&&f.d.s<(hired(f,'shot')?2:1);
+export function snap(f,now,r=Math.random){if(!snapReady(f))return 0;f.d.s++;lure(f,LURE,r);f.v.at=now;return LURE}
+// الزبون العملاق: مرة باليوم، ياخذ سلايم كبير ويدفع أكثر من سعر أغراضه.
+export const giantUp=f=>shopOpen(f)&&!f.d.z,giantPay=n=>kitCost(n)+([40,70,100,150,250][rankBig(n)]||0);
 const int=(v,m)=>Math.max(0,Math.min(m,Math.floor(+v||0)));
 const paint=s=>s&&typeof s==='object'&&/^#[0-9a-f]{6}$/i.test(s.c||'')&&kind(s.t)?s:null;
+function shopSave(v,f,now){
+ if(!v||typeof v!=='object'||Array.isArray(v))v={};const at=x=>Number.isFinite(x)?Math.min(x,now):now,mine=(k,id)=>f.o2.includes(k+':'+id)?id:'',ids=new Set;
+ v.k=int(v.k,MAXK);v.t=[0,1,2,3].map(i=>{const s=paint(v.t?.[i]);return s?slim(s):null});v.at=at(v.at);v.ex=at(v.ex);v.till=int(v.till,9999);v.st=mine('c',v.st);v.pl=mine('p',v.pl);
+ v.q=(Array.isArray(v.q)?v.q:[]).filter(q=>q&&Number.isInteger(q.i)&&!ids.has(q.i)&&ids.add(q.i)&&[0,1,2,3].includes(q.s)&&v.t[q.s]).slice(0,SEATS);
+ v.pics=(Array.isArray(v.pics)?v.pics:[]).filter(p=>p&&thing('p',p.p)&&Array.isArray(p.s)&&p.s.some(paint)).slice(0,12).map(p=>({p:p.p,s:p.s.filter(paint).slice(0,3).map(slim),x:(Array.isArray(p.x)?p.x:[]).filter(Number.isFinite).slice(0,3)}));return v
+}
 export function clean(f,now,day){
  if(!f||typeof f!=='object'||Array.isArray(f))f={};
  f.n=int(f.n,1e6);f.k=int(f.k,4095);f.w=int(f.w,99);
@@ -111,6 +145,8 @@ export function clean(f,now,day){
  for(const m of f.m){m.l=int(m.l,2);m.s=paint(m.s);m.at=Number.isFinite(m.at)?Math.min(m.at,now):now}
  f.q=(Array.isArray(f.q)?f.q:[]).filter(q=>q&&kind(q.t)&&typeof q.d==='string'&&family(q.d)&&(!q.g||BITS.some(b=>b.id===q.g))&&(!q.m||thing('m',q.m))).slice(0,CROWD);
  if(!f.d||f.d.d!==day)f.d={d:day,c:0,j:0};f.d.c=int(f.d.c,999);f.d.j=int(f.d.j,JARS);
+ // v = زباين المحل اليوم، s = صور جابت زباين، w = باعهم البايع بغيابه، x = بيع الأكشاك الزيادة، z = العملاق.
+ for(const k of ['v','s','w','x','z'])f.d[k]=int(f.d[k],999);f.vs=int(f.vs,99);f.v=shopSave(f.v,f,now);
  return f
 }
 export const kindOf=kind;

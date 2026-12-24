@@ -33,7 +33,7 @@ const sizes=[[320,568],[390,844],[820,1180],[1180,820],[844,390]].filter(s=>!pro
   await tap('[data-pick="g:pearl"]');await tap('.fAsk [data-yes]');assert.equal(await coins(),c0-45);assert(await p.locator('[data-pick="g:pearl"]:not(.lock)').count());
   // المتجر: كل قسم يفتح وأغراضه كبيرة للإصبع، والجواهر تخصم جواهر، واللي ما يكفيه يطلع له زر تعبئة.
   await tap('[data-room=shop]');await p.waitForSelector('[data-aisle]');const gems=()=>S(()=>__sg.S.gems);let seen=0;
-  for(const [k,n] of [['x',5],['s',5],['g',11],['a',9],['k',5],['m',17],['e',12],['h',14],['b',0],['w',6],['r',6]]){await tap(`[data-aisle=${k}]`);await p.waitForSelector(`[data-item^="${k}:"]`);const c=await p.locator('[data-item]').count();assert(n?c===n:c>=8,`${tag} ${k} ${c}`);seen+=c;for(const b of (await p.locator('[data-item]').all()).slice(0,3)){const r=await b.boundingBox();assert(r&&r.x>=-1&&r.x+r.width<=w+1&&r.width>=80&&r.height>=80,`${tag} غرض ${k} ${JSON.stringify(r)}`)}}
+  for(const [k,n] of [['x',5],['s',5],['g',11],['a',9],['k',5],['m',17],['e',12],['h',14],['b',0],['w',6],['r',6],['c',8],['p',8]]){await tap(`[data-aisle=${k}]`);await p.waitForSelector(`[data-item^="${k}:"]`);const c=await p.locator('[data-item]').count();assert(n?c===n:c>=8,`${tag} ${k} ${c}`);seen+=c;for(const b of (await p.locator('[data-item]').all()).slice(0,3)){const r=await b.boundingBox();assert(r&&r.x>=-1&&r.x+r.width<=w+1&&r.width>=80&&r.height>=80,`${tag} غرض ${k} ${JSON.stringify(r)}`)}}
   await S(()=>{__sg.S.gems=9;__sg.S.coins=500});await tap('[data-aisle=m]');await tap('[data-item="m:gem"]');await tap('.fAsk [data-yes]');assert.deepEqual([await gems(),await coins()],[1,500]);
   await tap('[data-item="m:cat"]');await tap('.fAsk [data-yes]');assert.equal(await coins(),410);await tap('[data-item="m:cat"]');await p.waitForSelector('.fTabs');assert.equal(await coins(),410,'اللي عنده ما ينشرى مرتين، ويوديه يلبسه سلايمه');await tap('[data-room=shop]');await p.waitForSelector('[data-aisle=m][aria-selected=true]');
   await tap('[data-item="m:dragon"]');await p.waitForSelector('.fAsk [data-tr=open-pay]');assert.equal(await p.locator('.fAsk [data-yes]').count(),0);await tap('.fAsk [data-no]');assert.deepEqual([await gems(),await coins()],[1,410]);
@@ -62,8 +62,8 @@ const sizes=[[320,568],[390,844],[820,1180],[1180,820],[844,390]].filter(s=>!pro
   const sold=await S(()=>[__sg.S.sold||0,__sg.S.sl.length,__sg.S.coins]);await tap('[data-sell]');await p.waitForSelector('[data-pick="g:white"]');
   st=await S(()=>[__sg.S.sold||0,__sg.S.sl.length,__sg.S.coins,__sg.S.fac.d.c]);assert.equal(st[0],sold[0]+1);assert.equal(st[1],sold[1]-1);assert(st[2]>=sold[2]+2&&st[2]<=sold[2]+15);assert.equal(st[3],1);
   // المكاين: تحط سلايم، تستنى، وتجمع.
-  await tap('[data-room=mach]');await p.waitForSelector('.fLots');await tap('.fLot [data-lot="0"]');await p.waitForSelector('.fAsk [data-p]');await tap('.fAsk [data-p="0"]');
-  await S(()=>{__sg.S.fac.m[0].at-=35*6e4});await tap('[data-room=book]');await tap('[data-room=mach]');const g=await coins();await tap('.fLotB [data-lot="0"]');assert.equal(await coins(),g+3,'٣٥ دقيقة = ٣ علب');
+  await tap('[data-room=mine]');await tap('[data-mroom=mach]');await p.waitForSelector('.fLots');await tap('.fLot [data-lot="0"]');await p.waitForSelector('.fAsk [data-p]');await tap('.fAsk [data-p="0"]');
+  await S(()=>{__sg.S.fac.m[0].at-=35*6e4});await tap('[data-room=book]');await tap('[data-room=mine]');await tap('[data-mroom=mach]');const g=await coins();await tap('.fLotB [data-lot="0"]');assert.equal(await coins(),g+3,'٣٥ دقيقة = ٣ علب');
   await fits('.fLot:first-child button','مكينة');
   await tap('[data-room=book]');await p.waitForSelector('.fShelf');assert.equal(await p.locator('[data-try]').count(),12);assert.equal(await p.locator('[data-secret]').count(),8);
   assert.equal(await S(()=>document.documentElement.scrollWidth),w,'بدون سحب بالعرض');

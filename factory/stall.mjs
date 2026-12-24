@@ -102,7 +102,8 @@ export function cameraArt(c,x,y,s,legs=0){
 export function photoArt(c,x,y,w,pic,paint,tilt=0){
  const h=w*1.14;c.save();c.translate(x,y);c.rotate(tilt);el(c,0,h*.52,w*.46,w*.03,'#0003');box(c,-w/2,-h/2,w,h,w*.04,'#fff',Math.max(1,w*.016));c.beginPath();c.rect(-w*.43,-h/2+w*.07,w*.86,w*.86);c.clip();c.translate(-w*.43,-h/2+w*.07);sceneArt(c,w*.86,w*.86,pic,paint);c.restore()
 }
+export const shotZ=(n,w,h)=>Math.min(w*[.33,.33,.235,.19][n],h*.3);
 export function sceneArt(c,w,h,pic,paint,t=0){
- placeArt(c,w,h,pic.p,h*.5);const n=pic.s.length,Z=Math.min(w*(n>1?.24:.33),h*.3);el(c,w/2,h*.93,w*.46,h*.07,'#0002');
+ placeArt(c,w,h,pic.p,h*.5);const n=pic.s.length,Z=shotZ(n,w,h);el(c,w/2,h*.93,w*.46,h*.07,'#0002');
  pic.s.map((s,i)=>({s,x:pic.x?.[i]??(i+1)/(n+1),i})).forEach(({s,x,i})=>paint(c,s,w*x,h*.9-Z*.45-(i%2)*h*.02,Z*(s.big?1.22:1),t+i))
 }

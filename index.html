@@ -4991,6 +4991,9 @@ function racePals(){
   }}
 }
 /* ---------- مصنع السلايم ---------- */
+// زباين «محلي»: نفس شخصيات اللعبة بلبسها، والرقم الواحد يعطي نفس الشخص كل مرة.
+const GUESTS=[['frog'],['king','crown'],['tiger'],['pajama','beanie'],['princess','flower'],['panda'],['dino'],['bee'],['fox'],['penguin'],['bunny'],['astro'],['ninja'],['pirate','pirate'],['unicorn'],['dishdasha','ghutra'],['daraa'],['shark'],['hoodie','cap'],['hoodie','party'],['jersey','propeller'],['mush'],['robot','antenna'],['hoodie','phones']];
+function shopGuest(c,x,y,z,i){const [out,hat='']=GUESTS[i%GUESTS.length],k=Math.floor(i/GUESTS.length),of=(a,n)=>a[(k*n+i)%a.length];drawKid(c,x,y,z,PI/2,0,false,of(HOOD,3),{b:of(['round','round','chubby','small'],1),sk:(k+i)%6,ey:of(['round','big','happy'],5),hd:of(['short','curly','long','pony','spiky'],7),hc:(k*3+i)%5,mo:of(['smile','open'],1),hn:'skin',out,hat,acc:''})}
 let factory=null,facMod=null,facRules=null,facSeen=null,facDay=0;
 const guestLooks=new Map(),shortBit={gl_star:'نجوم',gl_heart:'قلوب',gl_rb:'ملون',gl_bfly:'فراشات',gl_moon:'أقمار',gl_flake:'ثلج',gl_pearl:'لؤلؤ',gl_gold:'ذهب',gl_chunky:'رشات',gl_holo:'هولو',gl_diamond:'ألماس',gl_magic:'مجرة'};
 // السرية: نوع ولون وزينة مع بعض. نفس أسرار المختبر ونفس الألبوم.
@@ -5037,6 +5040,7 @@ async function factoryOpen(){
   draw:(c,w,h,s,t,keep)=>drawSlime(c,w,h,s,t,0,keep),paint:paintSlime,tall:slimeUp,top:drawTop,spin:spinHue,
   kid(c,x,y,z,q){let L=guestLooks.get(q.i??q.who);if(!L){L={look:q.vip?{...randLook(),hat:'crown'}:randLook(),col:HOOD[Math.floor(Math.random()*HOOD.length)]};guestLooks.set(q.i??q.who,L)}drawKid(c,x,y,z,PI/2,0,false,L.col,L.look)},
   me:(c,x,y,z,t=0)=>drawKid(c,x,y,z,PI/2,t,false,myCol(),S.look),
+  guest:shopGuest,person:(c,x,y,z,look,col,t=0)=>drawKid(c,x,y,z,PI/2,t,false,col,look),giant:(c,x,y,z)=>drawGiant(c,x,y,z,TH[islandDay()%TH.length],PI/2,.4,''),
   vip(){const T=trData();if(!TR.orders(T,S.done))return null;const o=TR.order(T);return{t:o.t,who:o.who}},
   house:()=>S.pend?{svg:matSvg(lvInfo(S.pend.L).th),n:'من البيت'}:null,
   secrets:()=>secretWays.map(([t,d,g],k)=>({t,d,g,got:!!(worldData().album&1<<k),paint:secretPaint(facSlime({t,d,g:[g]}),k)})),
