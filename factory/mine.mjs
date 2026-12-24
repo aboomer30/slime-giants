@@ -84,9 +84,9 @@ export function openMine(K){
   if(hired(F(),'sell')){const z=G.Z*.72,x=w*(G.wide?.09:.1),y=CT+h*.05;stamp(sprite('sell',z,(k,X,Y,Z)=>crew(k,'sell',X,Y,Z)),x,y,z,1,1+.02*Math.sin(tm*4))}
   if(hired(F(),'mix')){const z=G.Z*.72,x=w*(G.wide?.91:.89),y=CT+h*.05,b=z*.17;stamp(sprite('mix',z,(k,X,Y,Z)=>crew(k,'mix',X,Y,Z)),x,y,z);const X=x-z*.06,Y=y-z*.12;bowlBack(c,X,Y,b,'pink');c.fillStyle='#7ee07f';c.beginPath();c.ellipse(X,Y+b*.06,b*.95,b*.26,0,0,TAU);c.fill();const a=Math.sin(tm*5)*b*.5;c.strokeStyle=INK;c.lineCap='round';c.lineWidth=b*.26;c.beginPath();c.moveTo(X+a,Y);c.lineTo(X+a*.4+b*.3,Y-b*1.3);c.stroke();c.strokeStyle='#ffb35c';c.lineWidth=b*.15;c.stroke();bowlFront(c,X,Y,b,'pink')}
   // العلب على الطاولة: سلايماته.
-  G.tubs.forEach((t,i)=>{const s=v().t[i],k=busyTub===i?1+.1*Math.sin(tm*30):1,z=s?.52+.48*s.p/SERV:1;tubArt(c,t.x,t.y,G.tw*k,s?(c,x,y,W)=>api.paint(c,s,x,y-W*.26*z,W*(s.m?.36:.47)*z,tm+i):null,q.slice(0,3).some(x=>x.s===i));
+  G.tubs.forEach((t,i)=>{const s=v().t[i],k=busyTub===i?1+.1*Math.sin(tm*30):1,p=s?s.p??SERV:0,z=s?.52+.48*p/SERV:1;tubArt(c,t.x,t.y,G.tw*k,s?(c,x,y,W)=>api.paint(c,s,x,y-W*.26*z,W*(s.m?.36:.47)*z,tm+i):null,q.slice(0,3).some(x=>x.s===i));
    // كم زبون باقي بالعلبة: نقطة لكل واحد.
-   if(s)for(let j=0;j<SERV;j++){c.beginPath();c.arc(t.x+(j-2)*G.tw*.17,t.y+G.tw*.12,G.tw*.062,0,TAU);c.fillStyle=j<s.p?'#5ef0bf':'#0004';c.fill();c.strokeStyle=INK;c.lineWidth=Math.max(1.2,G.tw*.018);c.stroke()}});
+   if(s)for(let j=0;j<SERV;j++){c.beginPath();c.arc(t.x+(j-2)*G.tw*.17,t.y+G.tw*.12,G.tw*.062,0,TAU);c.fillStyle=j<p?'#5ef0bf':'#0004';c.fill();c.strokeStyle=INK;c.lineWidth=Math.max(1.2,G.tw*.018);c.stroke()}});
   // سلايم بيده يدور له علبة.
   if(hold){const r=Math.min(h*.13,w*.2),y=CT-r*1.5+Math.sin(tm*4)*5;c.fillStyle='#ffffffe0';c.strokeStyle='#ffd23f';c.lineWidth=5;c.beginPath();c.arc(w/2,y,r,0,TAU);c.fill();c.stroke();draw(hold,w/2,y+r*.2,r*.62,tm)}
   // اللي يبيه الزبون: نفس السلايم فوق راسه.

@@ -116,7 +116,7 @@ export const firstTubs=list=>{const t=[],seen=new Set;for(const s of list){const
 function scoop(f,i){const v=f.v,s=v.t[i];s.p=int(s.p??SERV,SERV)-1;if(s.p>0)return;v.t[i]=null;const on=stocked(v);if(on.length)v.q.filter(q=>q.s===i).forEach((q,k)=>q.s=on[k%on.length])}
 export function lure(f,n,r=Math.random){const v=f.v,tubs=[0,1,2,3].filter(i=>v.t[i]);let a=0;if(!tubs.length)return 0;while(a<n&&v.q.length<Math.min(shopRoom(f),shopRest(f))){let i;do i=Math.floor(r()*1e6);while(v.q.some(q=>q.i%FOLK===i%FOLK));/* ما يوقفون اثنين بنفس اللبس */v.q.push({i,s:pick(tubs,r)});a++}return a}
 // سلايم جديد على الطاولة: يجي زبون يبيه هو، من نفس عدد زباين اليوم.
-export function shelve(f,i,s,now,list=[],r=Math.random){const v=f.v,was=shopOpen(f),old=v.t[i],home=old&&list.find(x=>!x.big&&twin(x,old));if(home)home.lf=old.p;v.t[i]=tubOf(s);for(const q of v.q)if(!v.t[q.s])q.s=i;if(!was)v.at=v.ex=now;const n=v.q.length?0:lure(f,was?1:2,r);for(const q of n?v.q.slice(-n):[])q.s=i;return n}
+export function shelve(f,i,s,now,list=[],r=Math.random){const v=f.v,was=shopOpen(f),old=v.t[i],home=old&&list.find(x=>!x.big&&twin(x,old));if(home)home.lf=old.p??SERV;v.t[i]=tubOf(s);for(const q of v.q)if(!v.t[q.s])q.s=i;if(!was)v.at=v.ex=now;const n=v.q.length?0:lure(f,was?1:2,r);for(const q of n?v.q.slice(-n):[])q.s=i;return n}
 // زبون كل نص دقيقة والمحل مفتوح قدامه. وإذا طلع: البايع يبيع لين ٨ زباين، والأكشاك الزيادة تجمع ذهبها.
 export function shopTick(f,now,r=Math.random){
  const v=f.v;if(!shopOpen(f)){v.at=v.ex=now;return}
