@@ -75,3 +75,12 @@ assert(gold>=9000&&gems>=100&&top===5000,`${gold} ${gems} ${top}`);
  for(const bad of [null,1,'x',[],{},{k:0},{k:0,b:{c:'#ff0000',t:'jelly'}},{k:-3,t:'x'}])assert.equal(F.seeCard(bad),null);assert.equal(F.seeCard({k:0,b:s}).b.big,50);
  assert.deepEqual([0,.39,.4,.7,.9,1].map(F.partAt),[0,0,1,2,3,4]);assert.deepEqual([1,2,3,4].map(F.palSize),[20,20,30,50]);assert.equal(F.teamHue(['#ffd23f','#5ef0bf','#ff9ecb']),F.teamHue(['#ff9ecb','#ffd23f','#5ef0bf']));for(const n of [2,3,4])assert(F.rankBig(F.palSize(n))>=0)}
 console.log('factory rules OK',gold,gems);
+// طلبية الحفلة: ٣ طلبات، ما تتغير لين تخلص، وما تقبل إلا سلايم كامل يناسب، والهدية مرة وحدة باليوم.
+{const op={kinds:['classic','fluffy','clear','jelly'],bits:['gl_star'],moulds:['heart']},now=1e12,f=F.clean({},now,5);assert.equal(F.feast(f,op),null);assert(!F.feastDue(f));f.n=9;assert(F.feastDue(f));
+ for(let i=0;i<200;i++){delete f.pt;const p=F.feast(f,op);assert.equal(new Set(p.q.map(q=>q.t)).size,3);assert(p.q.every(q=>op.kinds.includes(q.t)))}
+ const p=F.feast(f,op),mk=(q,seed)=>({t:q.t,c:F.mix(q.d)||'#ffffff',f:F.family(q.d),b:q.g?[q.g]:[],m:q.m,seed});assert.equal(F.feast(f,op),p);
+ assert(!F.feastPut(f,0,{...mk(p.q[0],1),lf:3})&&!F.feastPut(f,0,{...mk(p.q[0],1),big:20})&&!F.feastPut(f,0,mk(p.q[1],1)));assert(!F.feastGive(f)&&!F.feastOpen(f));
+ p.q.forEach((q,i)=>{const s=mk(q,i+1);assert.equal(F.feastFor(f,s),i);assert(F.feastPut(f,i,s));assert.equal(F.feastFor(f,s),-1)});assert(!F.feastGive(f));p.p='dots';p.b=F.BOWS[1];
+ const back=F.clean(JSON.parse(JSON.stringify(f)),now,6);assert(back.pt.s.every(Boolean)&&back.pt.p==='dots','تبقى لبكرة');assert(F.feastGive(f)&&!F.feastGive(f)&&F.feastDue(f)&&F.feastOpen(f)&&!F.feastOpen(f)&&!F.feastDue(f));assert.equal(F.feast(f,op),p);
+ const next=F.clean(JSON.parse(JSON.stringify(f)),now,6);assert(F.feastDue(next));const n=F.feast(next,op);assert(n.z===0&&n.n===1&&n.s.every(s=>!s));
+ for(const bad of [5,[],{q:[1,2,3]},{q:[{t:'classic',d:'r'}]},'x'])assert.equal(F.clean({pt:bad},now,5).pt,undefined);assert.equal(F.clean({pt:{q:p.q,s:[0,0,0],z:2,d:5}},now,5).pt.z,0,'ما ينفتح بدون سلايمات');console.log('party order rules OK')}

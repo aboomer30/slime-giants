@@ -4688,7 +4688,7 @@ function surpriseGive(){
 function treasureLine(){
  askLine();
  {const g=$('#dayGift'),on=!!S&&!!AID&&(S.done>0||S.tot>0)&&surpriseOn();g.hidden=!on;if(on&&!g.firstChild)g.innerHTML=giftArt}
- const dot=$('#giftDot');if(!dot||!S||!AID)return;const n=readyGifts().length;dot.textContent=n;dot.hidden=!n;$('#facDot').hidden=!TR.orders(trData(),S.done)
+ const dot=$('#giftDot');if(!dot||!S||!AID)return;const n=readyGifts().length;dot.textContent=n;dot.hidden=!n;const gift=TR.orders(trData(),S.done),F=S.fac,cake=F&&(F.pt?F.pt.z<2||F.pt.d!==islandDay():F.n>1||F.v?.k>0);$('#facDot').hidden=!gift&&!cake;$('#facDot').textContent=gift?'🎁':'🎂'
 }
 function hubTreasure(){
  const T=trData();treasureLine();ownerAsks();if(settling)return;
@@ -5066,7 +5066,7 @@ async function factoryOpen(){
    const vip=!!bankSlime(s,coins,gems);takeNews();return{s,coins,gems,fresh,vip}
   },
   sell(s,n){const i=S.sl.indexOf(s);if(i>=0)S.sl.splice(i,1);S.coins+=n;S.sold=(S.sold||0)+1;trNews=[];markIsland('sell');takeNews()},
-  look:o=>Object.assign(facSlime(o),{seed:7}),sample:sampleSlime,name:t=>TYPES[t],slimes:()=>S.sl,item:k=>({shape:IT[k].fx.shape,c:IT[k].c,rb:IT[k].fx.rb,s:shortBit[k]}),shape:drawShape,
+  treat(p){give(p);trAct('order');takeNews()},look:o=>Object.assign(facSlime(o),{seed:7}),sample:sampleSlime,name:t=>TYPES[t],slimes:()=>S.sl,item:k=>({shape:IT[k].fx.shape,c:IT[k].c,rb:IT[k].fx.rb,s:shortBit[k]}),shape:drawShape,
   draw:(c,w,h,s,t,keep)=>drawSlime(c,w,h,s,t,0,keep),paint:paintSlime,tall:slimeUp,top:drawTop,spin:spinHue,
   kid(c,x,y,z,q){let L=guestLooks.get(q.i??q.who);if(!L){L={look:q.vip?{...randLook(),hat:'crown'}:randLook(),col:HOOD[Math.floor(Math.random()*HOOD.length)]};guestLooks.set(q.i??q.who,L)}drawKid(c,x,y,z,PI/2,0,false,L.col,L.look)},
   me:(c,x,y,z,t=0)=>drawKid(c,x,y,z,PI/2,t,false,myCol(),S.look),

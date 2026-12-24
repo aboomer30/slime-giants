@@ -138,6 +138,20 @@ function shopSave(v,f,now){
  v.q=(Array.isArray(v.q)?v.q:[]).filter(q=>q&&Number.isInteger(q.i)&&!ids.has(q.i)&&ids.add(q.i)&&[0,1,2,3].includes(q.s)&&v.t[q.s]).slice(0,SEATS);
  v.pics=(Array.isArray(v.pics)?v.pics:[]).filter(p=>p&&thing('p',p.p)&&Array.isArray(p.s)&&p.s.some(paint)).slice(0,12).map(p=>({p:p.p,s:p.s.filter(paint).slice(0,3).map(slim),x:(Array.isArray(p.x)?p.x:[]).filter(Number.isFinite).slice(0,3)}));return v
 }
+const wishOk=q=>q&&kind(q.t)&&typeof q.d==='string'&&family(q.d)&&(!q.g||BITS.some(b=>b.id===q.g))&&(!q.m||thing('m',q.m));
+/* طلبية الحفلة: كل يوم طفل عيد ميلاده يبي ٣ سلايمات. اللي ما خلصت تنتظره، والجديدة باليوم اللي بعد ما يفتح هديته.
+   z: صفر يجهزها، ١ الطفل أخذ هديته، ٢ واللاعب فتح هديته. */
+export const PAPERS=['dots','stripes','stars','hearts'],BOWS=['#ffd23f','#ff5f9e','#5ef0bf','#8fe3ff'],FEAST={c:75,g:1,e:1};
+export function feast(f,open,r=Math.random){
+ const old=f.pt;if(old&&!(old.z===2&&old.d!==f.d.d))return old;if(f.n<2&&!f.v.k)return null;
+ const q=[];while(q.length<3)q.push(newWish({n:f.n,q},open,r));return f.pt={q,s:[0,0,0],i:Math.floor(r()*1e6),p:'',b:'',z:0,d:'',o:0,n:old?.n||0}
+}
+export const feastDue=f=>f.pt?f.pt.z<2||f.pt.d!==f.d.d:f.n>1||f.v.k>0;
+// السلايم كامل، مو كبير، ومو معروض بالمحل. i ناقص واحد: أي طلب فاضي يناسبه.
+export const feastGot=(f,s,i)=>!!s&&!s.big&&servLeft(s)===SERV&&onShelf(f,s)<0&&!!f.pt&&!f.pt.z&&!f.pt.s[i]&&fits(s,f.pt.q[i]),feastFor=(f,s)=>[0,1,2].findIndex(i=>feastGot(f,s,i));
+export function feastPut(f,i,s){if(!feastGot(f,s,i))return false;f.pt.s[i]=slim(s);return true}
+export function feastGive(f){const p=f.pt;if(!p||p.z||!p.s.every(Boolean)||!p.p||!p.b)return false;p.z=1;return true}
+export function feastOpen(f){const p=f.pt;if(p?.z!==1)return false;p.z=2;p.d=f.d.d;p.n++;return true}
 export function clean(f,now,day){
  if(!f||typeof f!=='object'||Array.isArray(f))f={};
  f.n=int(f.n,1e6);f.k=int(f.k,4095);f.w=int(f.w,99);
@@ -150,7 +164,8 @@ export function clean(f,now,day){
  f.m=(Array.isArray(f.m)?f.m:[]).slice(0,LOTS.length).filter(m=>m&&typeof m==='object');
  if(!f.m.length)f.m.push({});
  for(const m of f.m){m.l=int(m.l,2);m.s=paint(m.s);m.at=Number.isFinite(m.at)?Math.min(m.at,now):now}
- f.q=(Array.isArray(f.q)?f.q:[]).filter(q=>q&&kind(q.t)&&typeof q.d==='string'&&family(q.d)&&(!q.g||BITS.some(b=>b.id===q.g))&&(!q.m||thing('m',q.m))).slice(0,CROWD);
+ f.q=(Array.isArray(f.q)?f.q:[]).filter(wishOk).slice(0,CROWD);
+ const p=f.pt;if(p&&Array.isArray(p.q)&&p.q.length===3&&p.q.every(wishOk)){p.s=[0,1,2].map(i=>paint(p.s?.[i])?slim(p.s[i]):0);p.i=int(p.i,1e6);p.p=PAPERS.includes(p.p)?p.p:'';p.b=BOWS.includes(p.b)?p.b:'';p.z=int(p.z,2);p.n=int(p.n,1e6);p.o=p.o?1:0;if(p.z&&!(p.s.every(Boolean)&&p.p&&p.b))p.z=0}else delete f.pt;
  if(!f.d||f.d.d!==day)f.d={d:day,c:0,j:0};f.d.c=int(f.d.c,999);f.d.j=int(f.d.j,JARS);
  // v = زباين المحل اليوم، s = صور جابت زباين، w = باعهم البايع بغيابه، x = بيع الأكشاك الزيادة، z = العملاق، h = زباين جابتهم قلوب الربع.
  for(const k of ['v','s','w','x','z'])f.d[k]=int(f.d[k],999);f.d.h=int(f.d.h,HEARTS);f.vs=int(f.vs,99);f.v=shopSave(f.v,f,now);
