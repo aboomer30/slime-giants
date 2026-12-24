@@ -1,6 +1,6 @@
 // مصنع السلايم: كل شي بالصورة. غراء، إضافة، لون، زينة، منشط، حرّك بإصبعك، شكّله، العب فيه، وبيعه. والمتجر يبيع الأدوات.
 // القواعد والأسعار بـrules.mjs، وصور الأدوات بـart.mjs، والحفظ عند الصفحة.
-import {KINDS,DROPS,BITS,SHELF,CROWD,LOTS,UPS,HOLD,JARS,lerp,newWish,fits,pay,stock,nextIn,left,collect,kindOf,thing,brew,recipe,owns,gain,seeCard,BIGNAME,BIGGEM,rankBig,giantPay,giantUp} from './rules.mjs';
+import {KINDS,DROPS,BITS,SHELF,CROWD,LOTS,UPS,HOLD,JARS,lerp,newWish,fits,pay,stock,nextIn,left,collect,kindOf,thing,brew,recipe,owns,gain,seeCard,BIGNAME,BIGGEM,rankBig,giantPay,giantUp,servLeft} from './rules.mjs';
 import {openBig,bigCss,boxPic,spoonArt,TUB} from './big.mjs';
 import {openMine,mineCss,KIO} from './mine.mjs';
 import {openStreet,streetCss} from './street.mjs';
@@ -144,7 +144,7 @@ export function openFactory(root,api,start='mix'){
    host.innerHTML=`<div class="fTabs" role="tablist">${DRESS.map(([k,i,n])=>`<button role="tab" data-dress="${k}" aria-selected="${k===dress}"><i>${i}</i>${n}</button>`).join('')}<button class="ok" data-next aria-label="خلصت">${OK}</button></div>`+shelf(dress,on,dress==='m'?want:'');if(!want)host.querySelector('.ok').classList.add('hint')
   }else if(ph==='stir'){host.innerHTML='';$('.fStage').insertAdjacentHTML('beforeend','<div class="fStir" aria-hidden="true">👆</div>')}
   else if(ph==='done'){
-   const store=f().v.k&&dest!=='mach',mega=made.big&&!made.pal&&giantUp(f()),g=made.big||dest==='mine'?[]:guests(),best=g.map((q,i)=>({q,i,n:q.vip?0:pay(f(),made,q,api.boost)})).filter(x=>!x.q.vip).sort((a,b)=>b.n-a.n)[0];
+   const store=f().v.k&&dest!=='mach'&&servLeft(made),mega=made.big&&!made.pal&&giantUp(f()),g=made.big||dest==='mine'?[]:guests(),best=g.map((q,i)=>({q,i,n:q.vip?0:pay(f(),made,q,api.boost)})).filter(x=>!x.q.vip).sort((a,b)=>b.n-a.n)[0];
    host.innerHTML=`<div class="fActs">${best?`<button data-sell="${best.i}" aria-label="بيعه"><canvas></canvas>${gold('+'+best.n)}</button>`:''}${made.big?(mega?`<button class="toshop hint" data-togiant aria-label="بيعه للعملاق"><i>${KIO}</i>${gold('+'+giantPay(made.big))}</button>`:'<button data-room="book" aria-label="ألبومي"><i>📖</i>ألبومي</button>')+'<button data-room="big" aria-label="سلايم كبير ثاني"><i>'+TUB+'</i>كبير</button>':store?`<button class="toshop${dest==='mine'?' hint':''}" data-toshop aria-label="حطه بمحلي"><i>${KIO}</i>بمحلي</button>`:'<button data-tomach aria-label="حطه بالمكينة"><i>⚙️</i>المكينة</button>'}<button data-again aria-label="سلايم جديد"><i>🥣</i>جديد</button></div>`;
    const cv=host.querySelector('canvas');if(cv){const [c,w,h]=fit(cv);api.kid(c,w/2,h-3,h*.92,best.q)}
   }

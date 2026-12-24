@@ -32,7 +32,12 @@ const sizes=[[320,568],[390,844],[820,1180],[1180,820],[844,390]].filter(s=>!pro
   await S(()=>{__sg.S.sl=__sg.S.sl.filter(s=>s.big);__sg.S.coins=9000});await tap('[data-mroom=mach]');await p.waitForSelector('[data-lot="0"]');if(!await S(()=>__sg.S.fac.m.length)){await tap('[data-lot="0"]');await yes()}await p.waitForTimeout(150);await tap('.fLotB [data-lot="0"]');await p.waitForSelector('[data-pick="g:white"]');await cook();assert.deepEqual([await p.locator('[data-tomach]').count(),await p.locator('[data-toshop]').count()],[1,0]);await tap('[data-tomach]');await p.waitForSelector('[data-lot]');assert(await S(()=>!!__sg.S.fac.m[0].s));
   // السلايم الكبير: زر البيع للعملاق من مكانه.
   await tap('.fNav [data-room=book]');await tap('[data-huge="0"]');await p.waitForSelector('[data-togiant]');await fits('.fActs button','كبير');{const c=await coins();await touch('[data-togiant]');await p.waitForSelector('.fAsk [data-yes]');await yes();await p.waitForFunction(c=>__sg.S.coins>=c+100,c);assert.equal(await S(()=>__sg.S.sl.filter(s=>s.big).length),0)}
+  // كل سلايم يكفي ٥ زباين: العلبة تفضى، وما ينحط نفسه مرة ثانية.
+  await S(s=>{const S=__sg.S,v=S.fac.v;S.sl=[s];S.fac.d.v=0;v.t=[null,null,null,null];v.q=[]},L('jelly','#ff66aa',{m:'cat'}));await tap('.fNav [data-room=mix]');await tap('.fNav [data-room=mine]');await tap('[data-tub="0"]');await tap('[data-put="0:0"]');await p.waitForFunction(()=>__sg.S.fac.v.t[0]);assert.deepEqual(await S(()=>[__sg.S.fac.v.t[0].p,__sg.S.sl[0].lf]),[5,0]);
+  await tap('[data-mroom=shelf]');await p.waitForSelector('[data-put].on');await tap('[data-put]');assert.equal(await S(()=>__sg.S.fac.v.t.filter(Boolean).length),1);await tap('.mSheet [data-shut]');
+  for(let i=5;i;i--){await S(i=>{__sg.S.fac.v.q=[{i:300+i,s:0}]},i);await tap('[data-tub="0"]');await p.waitForFunction(n=>(__sg.S.fac.v.t[0]?.p||0)===n,i-1);await p.waitForTimeout(460)}
+  await p.waitForTimeout(500);assert(clips.has('v-out'),tag+' صوت خلصت');assert.deepEqual(await S(()=>[__sg.S.fac.v.t[0],__sg.S.sl.length]),[null,1]);await tap('[data-tub="0"]');await p.waitForSelector('.mShelf.none .new');
   for(const k of ['v-mix','v-put','v-sell'])assert(clips.has(k),`${tag} ${k} ${[...clips]}`);
-  assert.deepEqual(errors,[]);console.log(tag,'empty shelf, mix for my shop, put it, sell by touching the customer, machine, giant OK');await ctx.close()
+  assert.deepEqual(errors,[]);console.log(tag,'empty shelf, mix for my shop, put it, sell by touching the customer, machine, giant, five customers a slime OK');await ctx.close()
  }));await browser.close()
 })().catch(e=>{console.error(e.message.slice(0,600),(e.stack||'').match(/shelf\.cjs:\d+/)?.[0]);process.exit(1)});

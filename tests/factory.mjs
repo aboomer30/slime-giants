@@ -39,14 +39,14 @@ assert(gold>=9000&&gems>=100&&top===5000,`${gold} ${gems} ${top}`);
 // محلي: الزباين محدودين باليوم، والصورة تزيدهم، والكشك الثاني يوسّع المكان ويبيع بروحه.
 {const L=(t,c,x={})=>({t,c,seed:1,...x}),o=F.clean(null,now,5),r=()=>Math.random();assert.deepEqual([o.v.k,F.shopOpen(o),F.shopRest(o),F.giantUp(o),F.snapReady(o)],[0,false,0,false,false]);F.shopTick(o,now+H);assert.equal(o.v.q.length,0);
  o.v.k=1;o.v.t=F.firstTubs([L('jelly','#ff0000'),L('jelly','#ff0000'),L('jelly','#00ff00',{big:20}),L('butter','#ffff00',{m:'cat',e:'joy',h:['tiara']})]);assert.deepEqual(o.v.t.map(s=>s?.t),['jelly','butter',undefined,undefined]);
- let t=now;o.v.at=o.v.ex=t;assert.equal(F.lure(o,3),3);const day=()=>{let g=0,n=0;for(let i=0;i<300;i++){t+=F.GAP;F.shopTick(o,t);assert(o.v.q.length<=F.shopRoom(o));assert.equal(new Set(o.v.q.map(q=>q.i%F.FOLK)).size,o.v.q.length);while(o.v.q.length){g+=F.serve(o,0);n++}}return[n,g]};
+ let t=now;o.v.at=o.v.ex=t;assert.equal(F.lure(o,3),3);const day=()=>{let g=0,n=0;for(let i=0;i<300;i++){t+=F.GAP;F.shopTick(o,t);assert(o.v.q.length<=F.shopRoom(o));assert.equal(new Set(o.v.q.map(q=>q.i%F.FOLK)).size,o.v.q.length);while(o.v.q.length){for(const s of o.v.t)if(s)s.p=F.SERV;/* هني نختبر عدد الزباين، مو العلبة */g+=F.serve(o,0);n++}}return[n,g]};
  const a=day();assert.equal(a[0],F.DAYQ);assert(a[1]>=5*F.DAYQ&&a[1]<=8*F.DAYQ);assert.equal(o.v.till,0);assert.equal(F.shopRest(o),0);
  assert(F.snapReady(o));assert.equal(F.snap(o,t),F.LURE);assert.equal(o.v.q.length,5);assert.equal(F.snap(o,t),0);assert.equal(day()[0],F.LURE);
  F.gain(o,'j','shot');assert(F.snapReady(o));F.snap(o,t);assert(!F.snapReady(o));day();
  // كشك ثاني: ٦ زباين زيادة، وذهب يتجمع بحد كل يوم.
  o.v.k=2;o.v.ex=t;assert.equal(F.shopRoom(o),7);assert.equal(day()[0],F.EXTRA);t+=99*H;F.shopTick(o,t);F.shopTick(o,t+99*H);t+=99*H;assert(o.d.x<=F.EXDAY&&o.v.till===o.d.x*F.EXPAY&&o.v.till>0);
  // البايع يبيع بغيابه لين ٨، وما يعدي عدد زباين اليوم.
- const n=F.clean(JSON.parse(JSON.stringify(o)),t,6);assert.deepEqual(n.d,{d:6,c:0,j:0,v:0,s:0,w:0,x:0,z:0,h:0});n.v.till=0;n.v.q=[];n.v.at=n.v.ex=t;F.shopTick(n,t+9*F.AWAY);assert.equal(n.d.v,0);F.gain(n,'j','sell');n.v.q=[];n.v.at=n.v.ex=t;F.shopTick(n,t+50*F.AWAY);assert.equal(n.d.w,F.AWAYMAX);assert.equal(n.d.v,F.AWAYMAX);assert(n.v.till>=F.AWAYMAX*5+40);F.shopTick(n,t+500*F.AWAY);assert.equal(n.d.w,F.AWAYMAX);
+ const n=F.clean(JSON.parse(JSON.stringify(o)),t,6);assert.deepEqual(n.d,{d:6,c:0,j:0,v:0,s:0,w:0,x:0,z:0,h:0});n.v.till=0;n.v.q=[];n.v.at=n.v.ex=t;F.shopTick(n,t+9*F.AWAY);assert.equal(n.d.v,0);F.gain(n,'j','sell');n.v.q=[];n.v.at=n.v.ex=t;for(const s of n.v.t)if(s)s.p=F.SERV;F.shopTick(n,t+50*F.AWAY);assert.equal(n.d.w,F.AWAYMAX);assert.equal(n.d.v,F.AWAYMAX);assert(n.v.till>=F.AWAYMAX*5+40);F.shopTick(n,t+500*F.AWAY);assert.equal(n.d.w,F.AWAYMAX);
  // العملاق يدفع أكثر من سعر الأغراض، مرة باليوم.
  for(const b of F.BOXES)assert(F.giantPay(b.n10)>F.kitCost(b.n10));assert(F.giantUp(n));n.d.z=1;assert(!F.giantUp(n));assert.equal(F.shopPay(n,L('jelly','#ff0000',{m:'cat',e:'joy',h:['bow']})),8);F.gain(n,'j','mix');assert.equal(F.shopPay(n,L('jelly','#ff0000')),6);
  // حفظ غريب.
@@ -55,6 +55,17 @@ assert(gold>=9000&&gems>=100&&top===5000,`${gold} ${gems} ${top}`);
 // سلايم جديد على الطاولة: يجي له زبون يبيه، وما يزيد عدد زباين اليوم.
 {const o=F.clean(null,now,5),s={c:'#ff0000',t:'jelly',seed:1};o.v.k=1;assert.equal(F.shelve(o,2,s,now),2);assert.deepEqual(o.v.q.map(q=>q.s),[2,2]);assert.equal(o.v.at,now);assert.equal(F.shelve(o,0,s,now),0);o.v.q=[];assert.equal(F.shelve(o,1,s,now),1);assert.equal(o.v.q[0].s,1);
  o.v.q=[];o.d.v=F.shopDay(o);assert.equal(F.shelve(o,3,s,now),0);assert(o.v.t.every(Boolean));}
+// كل سلايم يكفي ٥ زباين: العلبة تنقص وتفضى، وما ينحط نفس السلايم مرة ثانية، واللي ينشال يرجع بباقيه.
+{const L=(c,x={})=>({t:'jelly',c,seed:1,...x}),A=L('#ff0000'),B=L('#00ff00'),C=L('#0000ff',{big:20}),all=[A,B,C],o=F.clean(null,now,5);o.v.k=1;F.shelve(o,0,A,now,all);assert.deepEqual([o.v.t[0].p,F.servLeft(A),F.servLeft(B),F.servLeft(C),F.onShelf(o,A),F.onShelf(o,B)],[5,0,5,0,0,-1]);
+ let got=0;for(let i=0;i<5;i++){o.v.q=[{i:i+50,s:0},{i:i+60,s:0}];const n=F.serve(o,0);assert(n>=5);got+=n}assert.deepEqual([o.v.t[0],o.v.q.length,F.shopOpen(o),F.servLeft(A),o.d.v],[null,1,false,0,5]);assert.equal(F.serve(o,0),0);
+ // اللي ينتظر والطاولة فاضية ياخذ من أول سلايم ينحط.
+ F.shelve(o,2,B,now,all);assert.equal(o.v.q[0].s,2);F.serve(o,0);assert.equal(o.v.t[2].p,4);const D=L('#ffffff');all.push(D);F.shelve(o,2,D,now,all);assert.deepEqual([F.servLeft(B),F.servLeft(D),o.v.t[2].p],[4,0,5]);F.shelve(o,1,B,now,all);assert.equal(o.v.t[1].p,4);
+ // علبة خلصت وغيرها موجود: ينتقلون له.
+ o.v.t[1].p=1;o.v.q=[{i:1,s:1},{i:2,s:1},{i:3,s:2}];F.serve(o,0);assert.deepEqual([o.v.t[1],o.v.q.map(q=>q.s)],[null,[2,2]]);
+ // البايع يوقف إذا فضت الطاولة، والحفظ يخلي الباقي مثل ما هو.
+ o.v.t[2].p=3;F.gain(o,'j','sell');o.v.q=[];o.v.at=o.v.ex=now;const v0=o.d.v;F.shopTick(o,now+20*F.AWAY);assert.deepEqual([o.d.w,o.d.v-v0,F.shopOpen(o)],[3,3,false]);assert(o.v.till>=15);
+ F.shelve(o,0,L('#123456'),now,all);o.v.t[0].p=2;assert.equal(F.clean(JSON.parse(JSON.stringify(o)),now,5).v.t[0].p,2);for(const p of [undefined,99,'x',-2,0])assert(F.clean({v:{k:1,t:[{...L('#ff0000'),p}]}},now,5).v.t[0].p>=1);
+ assert.deepEqual(F.firstTubs([L('#aa0000',{lf:0}),L('#bb0000')]).map(t=>t?.c),['#bb0000',undefined,undefined,undefined]);}
 // مع الربع: القلوب تجيب زباين بحد باليوم، والمحل اللي يطلع لهم ما فيه إلا المعروف.
 {const o=F.clean(null,now,5),r=Math.random;assert.deepEqual(F.hearts(o,4,r),[4,0]);assert.deepEqual(F.hearts(o,4,r),[0,0]);o.v.k=4;o.v.t[0]={c:'#ff0000',t:'jelly',seed:1};F.shopTick(o,now);o.v.q=[];
  assert.deepEqual(F.hearts(o,6,r),[2,2]);assert.equal(o.d.h,2);o.v.q=[];assert.deepEqual(F.hearts(o,60,r),[54,3]);assert.equal(o.d.h,F.HEARTS);o.v.q=[];assert.deepEqual(F.hearts(o,90,r),[30,0]);assert.equal(F.shopDay(o),F.DAYQ+F.EXTRA*3+F.HEARTS);

@@ -108,18 +108,23 @@ export const slim=s=>JSON.parse(JSON.stringify({c:s.c,t:s.t,g:s.g||[],gl:s.gl,a:
 export const shopOpen=f=>f.v.k>0&&f.v.t.some(Boolean),shopDay=f=>DAYQ+EXTRA*Math.max(0,f.v.k-1)+LURE*f.d.s+f.d.h,shopRest=f=>f.v.k?Math.max(0,shopDay(f)-f.d.v):0,shopRoom=f=>Math.min(SEATS,3+2*f.v.k);
 // السلايم الملبّس يدفعون فيه أكثر: شكل، وجه، وشي على راسه. ومع الخلّاط ذهبة زيادة.
 export const shopPay=(f,s)=>5+(s?.m?1:0)+(s?.e?1:0)+(s?.h?.length?1:0)+(hired(f,'mix')?1:0);
-export const firstTubs=list=>{const t=[],seen=new Set;for(const s of list){const k=s.c+s.t+(s.m||'');if(s.big||seen.has(k))continue;seen.add(k);t.push(slim(s));if(t.length===4)break}return[0,1,2,3].map(i=>t[i]||null)};
+// كل سلايم يكفي ٥ زباين. وهو على الطاولة باقيه بالعلبة (p)، والسلايم نفسه يبقى بالألبوم وباقيه (lf) صفر، فما ينحط مرتين.
+export const SERV=5,servLeft=s=>s.big?0:int(s.lf??SERV,SERV),twin=(a,b)=>a.seed===b.seed&&a.c===b.c&&a.t===b.t,onShelf=(f,s)=>f.v.t.findIndex(t=>t&&twin(t,s));
+const tubOf=s=>{const t={...slim(s),p:servLeft(s)};s.lf=0;return t},stocked=v=>[0,1,2,3].filter(i=>v.t[i]);
+export const firstTubs=list=>{const t=[],seen=new Set;for(const s of list){const k=s.c+s.t+(s.m||'');if(!servLeft(s)||seen.has(k))continue;seen.add(k);t.push(tubOf(s));if(t.length===4)break}return[0,1,2,3].map(i=>t[i]||null)};
+// زبون أخذ نصيبه. إذا خلصت العلبة، اللي ينتظرونها يختارون من الباقي، وإذا ما بقى شي ينتظرون.
+function scoop(f,i){const v=f.v,s=v.t[i];s.p=int(s.p??SERV,SERV)-1;if(s.p>0)return;v.t[i]=null;const on=stocked(v);if(on.length)v.q.filter(q=>q.s===i).forEach((q,k)=>q.s=on[k%on.length])}
 export function lure(f,n,r=Math.random){const v=f.v,tubs=[0,1,2,3].filter(i=>v.t[i]);let a=0;if(!tubs.length)return 0;while(a<n&&v.q.length<Math.min(shopRoom(f),shopRest(f))){let i;do i=Math.floor(r()*1e6);while(v.q.some(q=>q.i%FOLK===i%FOLK));/* ما يوقفون اثنين بنفس اللبس */v.q.push({i,s:pick(tubs,r)});a++}return a}
 // سلايم جديد على الطاولة: يجي زبون يبيه هو، من نفس عدد زباين اليوم.
-export function shelve(f,i,s,now,r=Math.random){const v=f.v,was=shopOpen(f);v.t[i]=slim(s);if(!was)v.at=v.ex=now;const n=v.q.length?0:lure(f,was?1:2,r);for(const q of n?v.q.slice(-n):[])q.s=i;return n}
+export function shelve(f,i,s,now,list=[],r=Math.random){const v=f.v,was=shopOpen(f),old=v.t[i],home=old&&list.find(x=>!x.big&&twin(x,old));if(home)home.lf=old.p;v.t[i]=tubOf(s);for(const q of v.q)if(!v.t[q.s])q.s=i;if(!was)v.at=v.ex=now;const n=v.q.length?0:lure(f,was?1:2,r);for(const q of n?v.q.slice(-n):[])q.s=i;return n}
 // زبون كل نص دقيقة والمحل مفتوح قدامه. وإذا طلع: البايع يبيع لين ٨ زباين، والأكشاك الزيادة تجمع ذهبها.
 export function shopTick(f,now,r=Math.random){
  const v=f.v;if(!shopOpen(f)){v.at=v.ex=now;return}
- const gone=now-v.at;if(hired(f,'sell')&&gone>=AWAY){const n=Math.min(Math.floor(gone/AWAY),AWAYMAX-f.d.w,shopRest(f)),t=v.t.filter(Boolean);for(let i=0;i<n;i++)v.till+=shopPay(f,t[i%t.length]);if(n>0){f.d.w+=n;f.d.v+=n;v.q.length=Math.min(v.q.length,shopRest(f))}}
+ const gone=now-v.at;if(hired(f,'sell')&&gone>=AWAY){const most=Math.min(Math.floor(gone/AWAY),AWAYMAX-f.d.w,shopRest(f));let n=0;for(;n<most;n++){const on=stocked(v);if(!on.length)break;const i=on[n%on.length];v.till+=shopPay(f,v.t[i]);scoop(f,i)}if(n>0){f.d.w+=n;f.d.v+=n;v.q.length=Math.min(v.q.length,shopRest(f))}}
  const n=Math.floor(gone/GAP);if(n>0){lure(f,Math.min(n,SEATS),r);v.at+=n*GAP}
  const e=Math.floor((now-v.ex)/EXGAP),k=v.k-1;if(e>0){const m=Math.min(Math.min(e,10)*k,EXDAY*k-f.d.x);if(m>0){v.till+=m*EXPAY;f.d.x+=m}v.ex+=e*EXGAP}
 }
-export function serve(f,j){const q=f.v.q[j],s=q&&f.v.t[q.s];if(!s)return 0;f.v.q.splice(j,1);f.d.v++;return shopPay(f,s)}
+export function serve(f,j){const q=f.v.q[j],s=q&&f.v.t[q.s];if(!s)return 0;const n=shopPay(f,s);f.v.q.splice(j,1);f.d.v++;scoop(f,q.s);return n}
 // الصورة تنحفظ بأي وقت. اللي تجيب زباين: وحدة باليوم، ومع المصوّر ثنتين.
 export const snapReady=f=>shopOpen(f)&&f.d.s<(hired(f,'shot')?2:1);
 export function snap(f,now,r=Math.random){if(!snapReady(f))return 0;f.d.s++;lure(f,LURE,r);f.v.at=now;return LURE}
@@ -129,7 +134,7 @@ const int=(v,m)=>Math.max(0,Math.min(m,Math.floor(+v||0)));
 const paint=s=>s&&typeof s==='object'&&/^#[0-9a-f]{6}$/i.test(s.c||'')&&kind(s.t)?s:null;
 function shopSave(v,f,now){
  if(!v||typeof v!=='object'||Array.isArray(v))v={};const at=x=>Number.isFinite(x)?Math.min(x,now):now,mine=(k,id)=>f.o2.includes(k+':'+id)?id:'',ids=new Set;
- v.k=int(v.k,MAXK);v.t=[0,1,2,3].map(i=>{const s=paint(v.t?.[i]);return s?slim(s):null});v.at=at(v.at);v.ex=at(v.ex);v.till=int(v.till,9999);v.hs=int(v.hs,1e6);v.st=mine('c',v.st);v.pl=mine('p',v.pl);
+ v.k=int(v.k,MAXK);v.t=[0,1,2,3].map(i=>{const s=paint(v.t?.[i]);return s?{...slim(s),p:Math.max(1,int(v.t[i].p??SERV,SERV))}:null});v.at=at(v.at);v.ex=at(v.ex);v.till=int(v.till,9999);v.hs=int(v.hs,1e6);v.st=mine('c',v.st);v.pl=mine('p',v.pl);
  v.q=(Array.isArray(v.q)?v.q:[]).filter(q=>q&&Number.isInteger(q.i)&&!ids.has(q.i)&&ids.add(q.i)&&[0,1,2,3].includes(q.s)&&v.t[q.s]).slice(0,SEATS);
  v.pics=(Array.isArray(v.pics)?v.pics:[]).filter(p=>p&&thing('p',p.p)&&Array.isArray(p.s)&&p.s.some(paint)).slice(0,12).map(p=>({p:p.p,s:p.s.filter(paint).slice(0,3).map(slim),x:(Array.isArray(p.x)?p.x:[]).filter(Number.isFinite).slice(0,3)}));return v
 }
