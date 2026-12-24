@@ -64,7 +64,7 @@ const folds=p=>p.evaluate(()=>document.querySelectorAll('.meFold').forEach(d=>d.
  await d.evaluate(()=>{__sg.S.pend={L:37};__sg.show('hub')});await d.click('#tiles [data-go=factory]');await mix(d,{kind:'classic',drops:'b',house:true});await d.waitForFunction(()=>__sg.S.tot===51&&!__sg.S._sync.dirty);
  await d.evaluate(()=>{__sg.S.inMix={s:{n:'ناقص',c:'#ff66aa',t:'jelly',g:[],a:1,gl:0,w:0,seed:5},gems:0};__sg.show('me')});await edit(d,'recover');await d.waitForFunction(()=>!__sg.S._sync.dirty);
  await folds(a);await a.click('#me [data-sync-now]');await a.waitForFunction(()=>__sg.S.inMix);assert.deepEqual([(await state(a)).tot,(await state(a)).sl[0].l,(await state(a)).pend],[51,37,null]);
- await a.evaluate(()=>__sg.show('hub'));await a.click('#tiles [data-go=factory]');await a.waitForSelector('.fJars.k');await a.waitForFunction(()=>__sg.S.tot===52&&!__sg.S.inMix&&!__sg.S._sync.dirty);assert.equal((await state(a)).sl[0].n,'ناقص');
+ await a.evaluate(()=>__sg.show('hub'));await a.click('#tiles [data-go=factory]');await a.waitForSelector('[data-pick="g:white"]');await a.waitForFunction(()=>__sg.S.tot===52&&!__sg.S.inMix&&!__sg.S._sync.dirty);assert.equal((await state(a)).sl[0].n,'ناقص');
  await d.reload({waitUntil:'domcontentloaded'});await d.waitForFunction(()=>__sg.S?.tot===52&&!__sg.S.inMix);assert.equal((await state(d)).sl.filter(x=>x.n==='ناقص').length,1);assert.equal((await state(d)).done,37);await d.click('#hub .mechip');
  console.log('factory slime, material and an old open mix moved between two devices once');
  await folds(d);await d.click('#manageCloud');await d.click('#gov summary');d.once('dialog',dialog=>dialog.accept());await d.click('#eraseCloud');await d.waitForSelector('#linkCloud');assert.equal((await state(d)).name,'recover');

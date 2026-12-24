@@ -43,9 +43,9 @@ const HOUR=36e5,at=s=>Date.parse(s+'+03:00');
   await close(p);assert.equal(await p.locator('[data-tr=back]').count(),0);await p.click('#worldBack');assert.equal(+await p.locator('#giftDot').textContent(),dot-1);
   // ما ترجع مرة ثانية، لا بعد التحديث ولا بضغطة قديمة، والقمر والمضيء للحين مفتوحين بالمصنع.
   await p.reload({waitUntil:'domcontentloaded'});await p.waitForSelector('#hub.on');await p.evaluate(()=>{const b=document.createElement('button');b.dataset.tr='back';document.body.append(b);b.click();b.remove()});s=await S(p);assert.deepEqual([s.coins,s.gems],[193,10]);
-  await p.click('#tiles [data-go=factory]');await p.waitForSelector('[data-kind=glow]:not(.lock)');
+  await p.click('#tiles [data-go=factory]');await p.waitForSelector('[data-pick="g:glow"]:not(.lock)');
   // قائمة «يبقى» هي بالضبط اللي يفتحه المصنع بسعر.
-  const R=await import(require('path').resolve('factory/rules.mjs')),opens=[...R.KINDS.filter(k=>k.p).flatMap(k=>k.adds.length?k.adds:[k.base]),...R.BITS.filter(b=>b.p).map(b=>b.id)].sort(),keeps=eval(fs.readFileSync('index.html','utf8').match(/facKeeps=new Set\((\[.*?\])\)/)[1]).sort();assert.deepEqual(keeps,opens);
+  const R=await import(require('path').resolve('factory/rules.mjs')),opens=[...R.KINDS.filter(k=>k.p).flatMap(k=>k.adds.length?k.adds:[k.base]),...R.BITS.filter(b=>b.p||b.gp).map(b=>b.id)].sort(),keeps=eval(fs.readFileSync('index.html','utf8').match(/facKeeps=new Set\((\[.*?\])\)/)[1]).sort();assert.deepEqual(keeps,opens);
   console.log('old lab items refunded once, unlocks kept, new players get none OK')
  },
  async family(){
@@ -63,7 +63,7 @@ const HOUR=36e5,at=s=>Date.parse(s+'+03:00');
   const p=await open();await p.click('[data-isle=quick]:visible');await close(p);
   // The waiting customer comes first in the factory, with the gift sign, and pays once.
   assert.equal(await p.isVisible('#facDot'),false);await set(p,{done:5,coins:500});await close(p);assert.equal(await p.isVisible('#facDot'),true);await p.click('#tiles [data-go=factory]');await p.waitForSelector('.fCust.vip');
-  const before=await S(p),kind=(await p.locator('.fJar.hint').getAttribute('data-kind'));await mix(p,{kind});
+  const before=await S(p),kind=(await p.locator('.fCust.vip').getAttribute('data-want'));await mix(p,{kind});
   const s=await S(p);assert.equal(s.tr.od,1);assert.equal(s.tr.eg.filter(k=>k===1).length,1);assert(s.gems>=before.gems+2);assert(s.coins>=before.coins+50);
   // an unfinished order never closes a stage
   await set(p,{done:14});assert.equal(await p.isVisible('#facDot'),true);await p.click('#goBtn');await p.waitForSelector('#play.on');console.log('slime order and open stages OK')

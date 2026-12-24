@@ -6,8 +6,28 @@ export const KINDS=[
  ['stretchy','g_white',['f_hand'],20,'🪀'],['snow','g_white',['f_snow'],25,'❄️'],['cloud','g_white',['c_air'],30,'☁️'],['glitter','g_glit',[],35,'✨'],['pearl','g_pearl',[],45,'🐚'],['glow','g_glow',[],60,'💡']
 ].map(([id,base,adds,p,pic])=>({id,base,adds,p,pic}));
 export const DROPS=[['r','أحمر','#ff3b5c'],['y','أصفر','#ffd21f'],['b','أزرق','#2f8dff'],['w','أبيض','#ffffff'],['k','أسود','#2b2533']].map(([id,n,c])=>({id,n,c}));
-export const BITS=[['gl_star',0],['gl_heart',0],['gl_rb',0],['gl_bfly',10],['gl_moon',10],['gl_flake',15],['gl_pearl',20],['gl_gold',20]].map(([id,p])=>({id,p}));
+export const BITS=[['gl_star',0],['gl_heart',0],['gl_rb',0],['gl_bfly',10],['gl_moon',10],['gl_flake',15],['gl_pearl',20],['gl_gold',20],['gl_chunky',40],['gl_holo',60],['gl_diamond',0,3],['gl_magic',0,4]].map(([id,p,gp=0])=>({id,p,gp}));
 const kind=id=>KINDS.find(k=>k.id===id);
+/* أدوات الخلط. الغراء والإضافة يطلعون النوع مع بعض. k = النوع اللي يطلع منه، وفتحه هو فتح النوع نفسه. */
+const list=(...a)=>a.map(([id,n,p,gp=0,k=''])=>({id,n,p,gp,k}));
+export const GLUES=list(['white','أبيض',0,0,'classic'],['clear','شفاف',0,0,'clear'],['jelly','جيلي',0,0,'jelly'],['glit','جليتر',35,0,'glitter'],['pearl','لؤلؤ',45,0,'pearl'],['glow','يضوي',60,0,'glow'],
+ ['rainbow','قوس قزح',150,0],['lava','بركان',250,0],['gold','ذهب',400,0],['galaxy','مجرة',0,8],['crystal','كريستال',0,12]);
+export const ADDS=list(['foam','رغوة',0,0,'fluffy'],['clay','صلصال',0,0,'butter'],['beads','فوم',0,0,'crunchy'],['lotion','لوشن',20,0,'stretchy'],['snow','ثلج',25,0,'snow'],['cloud','غيمة',30,0,'cloud'],['cubes','مكعبات',60],['fruit','فواكه',90],['loops','حلقات',120]);
+export const ACTS=list(['norm','منشط',0],['bub','فقاعات',60],['star','نجوم',120],['hue','يغيّر لونه',200],['gold','ذهبي',0,10]);
+export const MOULDS=list(['blob','كورة',0],['heart','قلب',30],['star','نجمة',40],['cloud','غيمة',50],['flower','وردة',60],['cat','قطوة',90],['bear','دب',90],['bunny','أرنب',110],['fish','سمكة',130],['ghost','شبح',140],['cake','كب كيك',160],['bfly','فراشة',200],['dino','ديناصور',280],['uni','يونيكورن',350],['castle','قلعة',500],['gem','ألماسة',0,8],['dragon','تنين',0,15]);
+export const FACES=list(['smile','مبتسم',0],['joy','فرحان',0],['sleep','نعسان',20],['wink','يغمز',25],['tongue','لسان',30],['love','يحب',50],['stars','مبهور',60],['kitty','قطوة',70],['fang','أنياب',90],['mono','عين وحدة',100],['cool','نظارة',150],['rich','غني',0,6]);
+export const TOPS=list(['cherry','كرزة',15],['berry','فراولة',20],['sprout','ورقة',20],['bow','فيونكة',30],['party','طرطور',40],['donut','دونات',50],['cone','آيسكريم',60],['wings','جناح',90],['bowr','قوس قزح',110],['teddy','دبدوب',140],['tiara','تاج',250],['horn','قرن',180],['gem','ألماسة',0,5],['ufo','صحن طاير',0,9]);
+export const BOWLS=list(['pink','وردي',0],['cat','قطوة',150],['shell','صدفة',250],['witch','قدر الساحر',400],['gold','ذهبي',800],['ice','كريستال',0,12]);
+export const ROOMS=list(['base','المصنع',0],['candy','حلاوة',300],['sea','بحر',450],['space','فضاء',900],['royal','القصر',1500],['aurora','ليل ملون',0,25]);
+// أقسام المتجر: الحرف اللي ينحفظ قدام رقم الغرض، والقائمة.
+export const SHELF={g:GLUES,a:ADDS,k:ACTS,b:BITS,m:MOULDS,e:FACES,h:TOPS,w:BOWLS,r:ROOMS};
+export const thing=(sec,id)=>Object.hasOwn(SHELF,sec)?SHELF[sec].find(x=>x.id===id):undefined;
+// الغراء مع الإضافة: الإضافة تغير الملمس، والغراء يعطي اللمعة.
+export const brew=(g,a)=>thing('a',a)?.k||thing('g',g)?.k||{lava:'glow',gold:'glitter',galaxy:'glitter',crystal:'clear'}[g]||'classic';
+export const recipe=t=>{const a=ADDS.find(x=>x.k===t);return a?['white',a.id]:[GLUES.find(x=>x.k===t)?.id||'white','']};
+// مفتوح؟ أنواع الغراء والإضافات القديمة محفوظة مع الأنواع، والزينة بمكانها، والباقي كله بـo.
+export const owns=(f,sec,id,have)=>{const x=thing(sec,id);return!!x&&(!x.p&&!x.gp||(x.k?f.u.includes(x.k)||have(sec,x):f.o.includes(sec+':'+id)||sec==='b'&&(f.b.includes(id)||have(sec,x))))};
+export function gain(f,sec,id){const x=thing(sec,id);if(!x)return;const [to,v]=x.k?[f.u,x.k]:[f.o,sec+':'+id];/* الزينة بعد هني: صفحة قديمة مفتوحة تشيل من f.b اللي ما تعرفه */if(!to.includes(v))to.push(v)}
 
 /* الألوان تختلط مثل ألوان الرسم: أصفر + أزرق = أخضر. */
 const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),out=v=>'#'+v.map(x=>Math.round(Math.max(0,Math.min(255,x))).toString(16).padStart(2,'0')).join('');
@@ -38,15 +58,16 @@ const pick=(a,r)=>a[Math.floor(r()*a.length)%a.length];
 export function newWish(f,open,r=Math.random){
  const lv=f.n<3?0:f.n<8?1:2,last=f.q.map(q=>q.t),kinds=open.kinds.filter(k=>!last.includes(k)),t=pick(kinds.length?kinds:open.kinds,r);
  const d=pick([['r','y','b'],['r','y','b','ry','yb','rb','rw'],['ry','yb','rb','rw','r','y','b','k','w']][lv],r);
- return {t,d,g:lv&&r()<(lv>1?.75:.5)?pick(open.bits,r):'',i:Math.floor(r()*1e6)}
+ // اللي عنده قوالب يجونه زباين يبون شكل معين.
+ const q={t,d,g:lv&&r()<(lv>1?.75:.5)?pick(open.bits,r):'',i:Math.floor(r()*1e6)};if(lv>1&&open.moulds?.length&&r()<.4)q.m=pick(open.moulds,r);return q
 }
 const famOf=s=>typeof s.f==='string'?s.f:nearest(s.c);
-export const fits=(s,q)=>!!s&&!!q&&s.t===q.t&&(q.d===undefined||famOf(s)===family(q.d))&&(!q.g||(s.b||[]).includes(q.g));
+export const fits=(s,q)=>!!s&&!!q&&s.t===q.t&&(q.d===undefined||famOf(s)===family(q.d))&&(!q.g||(s.b||[]).includes(q.g))&&(!q.m||s.m===q.m);
 // أول ١٢ زبون باليوم يدفعون كامل، وبعدها ذهبة وحدة. اللي ما يطابق الطلب ذهبتين.
 export function pay(f,s,q,boost=1){
  if(f.d.c>=PAID)return 1;
  if(!fits(s,q))return 2;
- return Math.round((5+(new Set(q.d).size>1?1:0)+(q.g?2:0)+(kind(q.t)?.p?2:0))*boost)
+ return Math.round((5+(new Set(q.d).size>1?1:0)+(q.g?2:0)+(q.m?3:0)+(kind(q.t)?.p?2:0))*boost)
 }
 
 /* المكاين: تطلّع من نفس السلايم علبة علبة، وتوقف إذا امتلت أو خلص حد اليوم. */
@@ -65,12 +86,13 @@ export function clean(f,now,day){
  if(!f||typeof f!=='object'||Array.isArray(f))f={};
  f.n=int(f.n,1e6);f.k=int(f.k,4095);f.w=int(f.w,99);
  f.u=(Array.isArray(f.u)?f.u:[]).filter(kind);f.b=(Array.isArray(f.b)?f.b:[]).filter(id=>BITS.some(b=>b.id===id));
+ f.o=[...new Set(Array.isArray(f.o)?f.o:[])].filter(v=>{const [k,id]=String(v).split(':');return typeof v==='string'&&thing(k,id)});
+ for(const [k,sec] of [['bw','w'],['rm','r']])if(!f.o.includes(sec+':'+f[k]))f[k]=SHELF[sec][0].id;
  f.m=(Array.isArray(f.m)?f.m:[]).slice(0,LOTS.length).filter(m=>m&&typeof m==='object');
  if(!f.m.length)f.m.push({});
  for(const m of f.m){m.l=int(m.l,2);m.s=paint(m.s);m.at=Number.isFinite(m.at)?Math.min(m.at,now):now}
- f.q=(Array.isArray(f.q)?f.q:[]).filter(q=>q&&kind(q.t)&&typeof q.d==='string'&&family(q.d)&&(!q.g||BITS.some(b=>b.id===q.g))).slice(0,CROWD);
+ f.q=(Array.isArray(f.q)?f.q:[]).filter(q=>q&&kind(q.t)&&typeof q.d==='string'&&family(q.d)&&(!q.g||BITS.some(b=>b.id===q.g))&&(!q.m||thing('m',q.m))).slice(0,CROWD);
  if(!f.d||f.d.d!==day)f.d={d:day,c:0,j:0};f.d.c=int(f.d.c,999);f.d.j=int(f.d.j,JARS);
  return f
 }
-export const isOpen=(mine,have)=>x=>!x.p||mine.includes(x.id)||have(x);
 export const kindOf=kind;

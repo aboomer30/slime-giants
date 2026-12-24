@@ -15,4 +15,19 @@ m.at=now-9*H;assert.equal(F.collect(g,m,now),6);assert.equal(F.stock(g,m,now+6e4
 const nx=F.clean(g,now+99*H,6);assert.equal(nx.d.j,0);assert(F.stock(nx,nx.m[0],now+99*H)>0);assert.equal(F.clean({m:[{s:{c:'#ff0000',t:'jelly'},at:now+9*H}]},now,5).m[0].at,now);
 // حفظ خربان ما يوقف اللعبة.
 for(const bad of [0,[],'x',{m:'x',u:5,q:[null,{t:'x'},{t:'jelly',d:'zz'}],d:[],b:[1]},{m:[null,{l:99,s:{c:'red',t:'x'}}],n:-5}]){const c=F.clean(bad,now,5);assert(c.m.length>=1&&c.m.every(m=>!m.s&&m.l<=2)&&!c.q.length&&c.n===0)}
-console.log('factory rules OK');
+// الغراء مع الإضافة: كل نوع له وصفة تطلعه، والغراء الخاص يعطي نوع معروف.
+for(const k of F.KINDS){const [g,a]=F.recipe(k.id);assert(F.thing('g',g)&&(!a||F.thing('a',a)));assert.equal(F.brew(g,a),k.id,k.id)}
+for(const g of F.GLUES)for(const a of [{id:''},...F.ADDS])assert(F.kindOf(F.brew(g.id,a.id)),g.id+a.id);
+// المتجر: كل غرض له سعر واحد بس، ذهب أو جواهر، وأول غرض بكل قسم مجاني، وما فيه رقم مكرر.
+const no=()=>false;let gold=0,gems=0,top=0;
+for(const [k,list] of Object.entries(F.SHELF)){assert.equal(new Set(list.map(x=>x.id)).size,list.length);assert(k==='h'||!list[0].p&&!list[0].gp,k);
+ for(const x of list){assert(!(x.p&&x.gp));const own=F.clean(null,now,5);assert.equal(F.owns(own,k,x.id,no),!x.p&&!x.gp,k+x.id);F.gain(own,k,x.id);F.gain(own,k,x.id);assert(F.owns(F.clean(JSON.parse(JSON.stringify(own)),now,5),k,x.id,no));assert.equal(own.o.length+own.u.length,1);assert(!own.b.length);gold+=x.p;gems+=x.gp;top=Math.max(top,x.p)}}
+assert(gold>=9000&&gems>=100&&top===1500,`${gold} ${gems} ${top}`);
+// الأنواع المفتوحة قبل التحديث تبقى مفتوحة، غراء كانت أو إضافة.
+{const o=F.clean({u:['glow','snow'],b:['gl_moon']},now,5);assert(F.owns(o,'g','glow',no)&&F.owns(o,'a','snow',no)&&F.owns(o,'b','gl_moon',no)&&!F.owns(o,'g','pearl',no));assert(F.owns(o,'g','pearl',()=>true))}
+// حفظ غريب: وعاء أو مكان ما اشتراه يرجع للأول، والمجهول ينشال.
+{const o=F.clean({o:['w:gold','x:1','m:nope',5,null,'w:gold','constructor:name'],bw:'gold',rm:'space'},now,5);assert.deepEqual([o.o,o.bw,o.rm],[['w:gold'],'gold','base'])}
+// زبون يبي شكل: من القوالب اللي عنده بس، وبعد ما يتعود، والشكل يزيد السعر.
+{let m=0;for(let i=0;i<600;i++){const q=F.newWish({n:20,q:[]},{...open,moulds:['cat']});if(q.m){m++;assert.equal(q.m,'cat')}assert(!F.newWish({n:4,q:[]},{...open,moulds:['cat']}).m);assert(!F.newWish({n:20,q:[]},open).m)}assert(m>120&&m<360,String(m))}
+{const o=F.clean(null,now,5),q={t:'jelly',d:'b',g:'',m:'cat'},s={t:'jelly',f:'b',b:[]};assert(!F.fits(s,q)&&F.fits({...s,m:'cat'},q));assert.equal(F.pay(o,{...s,m:'cat'},q)-F.pay(o,s,{...q,m:''}),3)}
+console.log('factory rules OK',gold,gems);
