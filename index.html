@@ -1910,7 +1910,7 @@ function makeSlime(o){
  return{n:'سلايم '+(o.th?o.th.sl:TYPES[t]),sub,c:mixC(col),t,g,gl:(tex.includes('gloss')||B.fx.gloss||['clear','jelly','pearl'].includes(t))?1:0,a:t==='clear'?.62:t==='jelly'?.82:1,w:(t==='glow'||B.fx.base==='glow')?1:0,seed:(Math.random()*1e9)|0};
 }
 function bankSlime(s,coins,gems){
- S.sl.unshift(s);if(S.sl.length>300)S.sl.length=300;trNews=[];markIsland('mix');discover(s);S.tot++;S.coins+=coins;S.gems+=gems;return fillOrder(s)
+ S.sl.unshift(s);while(S.sl.length>300){let i=S.sl.length-1;while(i&&S.sl[i].big)i--;S.sl.splice(i||S.sl.length-1,1)}trNews=[];markIsland('mix');discover(s);S.tot++;S.coins+=coins;S.gems+=gems;return fillOrder(s)
 }
 
 
@@ -5024,18 +5024,19 @@ async function factoryOpen(){
  factory=facMod.openFactory(host,{
   f:facData,coins:()=>S.coins,gems:()=>S.gems,boost:[1,1.2,1.45][S.shop.deco]||1,reduce:reduceWorld.matches,have:k=>S.inv[k]>0,
   spend(n,gem){const k=gem?'gems':'coins';if(S[k]<n)return false;S[k]-=n;return true},earn(n){S.coins+=n},
-  make({t,d,g,house,u,x,k:ac}){
+  make({t,d,g,house,u,x,k:ac,big=0,name='',gem=0}){
    const mat=house&&S.pend?S.pend:null,s=facSlime({t,d,g,u,x,k:ac},mat?lvInfo(mat.L).th:null),F=facData(),bit=1<<facRules.KINDS.findIndex(k=>k.id===t),fresh=!(F.k&bit);
    const k=secretWays.findIndex(w=>w[0]===t&&facRules.family(w[1])===facRules.family(d)&&g.includes(w[2]));if(k>=0)secretPaint(s,k);
    Object.assign(s,{q:100,b:g.slice(),f:facRules.family(d)||facRules.nearest(s.c)});if(d||k>=0)s.sub=TYPES[t];
-   let coins=0,gems=fresh?1:0;F.k|=bit;
+   let coins=0,gems=(fresh?1:0)+gem;F.k|=bit;if(big){s.big=big;s.n='سلايم '+name}
    if(mat){s.l=mat.L;coins=Math.round(15+mat.L*.25)+5;gems++;S.pend=S.materials?.shift()||null}
-   const vip=!!bankSlime(s,coins,gems);takeNews();return{s,coins,fresh,vip}
+   const vip=!!bankSlime(s,coins,gems);takeNews();return{s,coins,gems,fresh,vip}
   },
   sell(s,n){const i=S.sl.indexOf(s);if(i>=0)S.sl.splice(i,1);S.coins+=n;S.sold=(S.sold||0)+1;trNews=[];markIsland('sell');takeNews()},
   look:o=>Object.assign(facSlime(o),{seed:7}),sample:sampleSlime,name:t=>TYPES[t],slimes:()=>S.sl,item:k=>({shape:IT[k].fx.shape,c:IT[k].c,rb:IT[k].fx.rb,s:shortBit[k]}),shape:drawShape,
   draw:(c,w,h,s,t,keep)=>drawSlime(c,w,h,s,t,0,keep),paint:paintSlime,tall:slimeUp,top:drawTop,spin:spinHue,
   kid(c,x,y,z,q){let L=guestLooks.get(q.i??q.who);if(!L){L={look:q.vip?{...randLook(),hat:'crown'}:randLook(),col:HOOD[Math.floor(Math.random()*HOOD.length)]};guestLooks.set(q.i??q.who,L)}drawKid(c,x,y,z,PI/2,0,false,L.col,L.look)},
+  me:(c,x,y,z,t=0)=>drawKid(c,x,y,z,PI/2,t,false,myCol(),S.look),
   vip(){const T=trData();if(!TR.orders(T,S.done))return null;const o=TR.order(T);return{t:o.t,who:o.who}},
   house:()=>S.pend?{svg:matSvg(lvInfo(S.pend.L).th),n:'من البيت'}:null,
   secrets:()=>secretWays.map(([t,d,g],k)=>({t,d,g,got:!!(worldData().album&1<<k),paint:secretPaint(facSlime({t,d,g:[g]}),k)})),

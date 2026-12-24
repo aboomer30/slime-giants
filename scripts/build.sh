@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.."
 mkdir -p dist/guide/say dist/plaza dist/play dist/obby dist/factory
 cp obby/obby.mjs obby/city.mjs obby/kid.mjs obby/world.mjs obby/maker.mjs obby/build.mjs obby/friends.mjs obby/three.core.min.js obby/three.module.min.js obby/three.LICENSE dist/obby/
 cp play/arcade.mjs play/party.mjs dist/play/
-cp factory/factory.mjs factory/rules.mjs factory/art.mjs dist/factory/
+cp factory/factory.mjs factory/rules.mjs factory/art.mjs factory/big.mjs dist/factory/
 cp plaza/games.mjs plaza/tables.mjs plaza/mafia.mjs plaza/ludo.mjs plaza/splash.mjs dist/plaza/
 cp guide/*.mp3 dist/guide/
 cp guide/say/*.mp3 dist/guide/say/

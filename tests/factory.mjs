@@ -20,8 +20,8 @@ for(const k of F.KINDS){const [g,a]=F.recipe(k.id);assert(F.thing('g',g)&&(!a||F
 for(const g of F.GLUES)for(const a of [{id:''},...F.ADDS])assert(F.kindOf(F.brew(g.id,a.id)),g.id+a.id);
 // المتجر: كل غرض له سعر واحد بس، ذهب أو جواهر، وأول غرض بكل قسم مجاني، وما فيه رقم مكرر.
 const no=()=>false;let gold=0,gems=0,top=0;
-for(const [k,list] of Object.entries(F.SHELF)){assert.equal(new Set(list.map(x=>x.id)).size,list.length);assert(k==='h'||!list[0].p&&!list[0].gp,k);
- for(const x of list){assert(!(x.p&&x.gp));const own=F.clean(null,now,5);assert.equal(F.owns(own,k,x.id,no),!x.p&&!x.gp,k+x.id);F.gain(own,k,x.id);F.gain(own,k,x.id);assert(F.owns(F.clean(JSON.parse(JSON.stringify(own)),now,5),k,x.id,no));assert.equal(own.o.length+own.u.length,1);assert(!own.b.length);gold+=x.p;gems+=x.gp;top=Math.max(top,x.p)}}
+for(const [k,list] of Object.entries(F.SHELF)){assert.equal(new Set(list.map(x=>x.id)).size,list.length);assert('hxs'.includes(k)||!list[0].p&&!list[0].gp,k);
+ for(const x of list){assert(!(x.p&&x.gp));const own=F.clean(null,now,5);assert.equal(F.owns(own,k,x.id,no),!x.p&&!x.gp,k+x.id);F.gain(own,k,x.id);F.gain(own,k,x.id);assert(F.owns(F.clean(JSON.parse(JSON.stringify(own)),now,5),k,x.id,no));assert.equal(own.o.length+own.o2.length+own.u.length,1);assert(!own.b.length);gold+=x.p;gems+=x.gp;top=Math.max(top,x.p)}}
 assert(gold>=9000&&gems>=100&&top===1500,`${gold} ${gems} ${top}`);
 // الأنواع المفتوحة قبل التحديث تبقى مفتوحة، غراء كانت أو إضافة.
 {const o=F.clean({u:['glow','snow'],b:['gl_moon']},now,5);assert(F.owns(o,'g','glow',no)&&F.owns(o,'a','snow',no)&&F.owns(o,'b','gl_moon',no)&&!F.owns(o,'g','pearl',no));assert(F.owns(o,'g','pearl',()=>true))}
@@ -30,4 +30,10 @@ assert(gold>=9000&&gems>=100&&top===1500,`${gold} ${gems} ${top}`);
 // زبون يبي شكل: من القوالب اللي عنده بس، وبعد ما يتعود، والشكل يزيد السعر.
 {let m=0;for(let i=0;i<600;i++){const q=F.newWish({n:20,q:[]},{...open,moulds:['cat']});if(q.m){m++;assert.equal(q.m,'cat')}assert(!F.newWish({n:4,q:[]},{...open,moulds:['cat']}).m);assert(!F.newWish({n:20,q:[]},open).m)}assert(m>120&&m<360,String(m))}
 {const o=F.clean(null,now,5),q={t:'jelly',d:'b',g:'',m:'cat'},s={t:'jelly',f:'b',b:[]};assert(!F.fits(s,q)&&F.fits({...s,m:'cat'},q));assert.equal(F.pay(o,{...s,m:'cat'},q)-F.pay(o,s,{...q,m:''}),3)}
+// أكبر سلايم: كل ١٠ علب بـ١٠٠، العلب تقسم على ١٠ جولات بالضبط، والخلطة اللي ما خلصت ترجع لمكانها.
+{assert.deepEqual(F.BOXES.map(b=>b.n10),[10,20,30,50,100]);F.BOXES.forEach((b,i)=>{assert.equal(F.kitCost(b.n10),b.n10*10);assert.equal(F.sizeOf(b.id),b.n10);assert.equal(F.rankBig(b.n10),i);assert.equal([1,2,3,5,10][i]*F.SQUEEZE/2,b.n10);assert(F.BIGNAME[i]&&F.BIGGEM[i])});
+ const o=F.clean({big:F.bigStart('b20','lava'),o2:['x:b20','s:gold','bad',5,'x:b20'],sp:'gold',bt:99},now,5);assert.deepEqual([o.big.b,o.big.u,o.big.s,o.big.p,o.o2,o.sp,o.bt],['b20','lava','glue',0,['x:b20','s:gold'],'gold',31]);
+ o.big={b:'b20',u:'lava',s:'foam',p:.4,d:'rb',g:['gl_star','nope']};assert.deepEqual(F.clean(JSON.parse(JSON.stringify(o)),now,6).big,{b:'b20',u:'lava',s:'foam',p:.4,d:'rb',g:['gl_star']});
+ for(const bad of [1,'x',[],{b:'b7',u:'white',s:'glue'},{b:'b10',u:'zz',s:'glue'},{b:'b10',u:'white',s:'zz'}])assert.equal(F.clean({big:bad},now,5).big,null);assert.equal(F.clean({big:{b:'b10',u:'white',s:'stir',p:9,d:'zz',g:3}},now,5).big.p,1);assert.equal(F.clean({sp:'gold'},now,5).sp,'');
+ for(const g of F.GLUES)assert(F.kindOf(F.bigKind(g.id)));assert.equal(F.bigKind('white'),'fluffy')}
 console.log('factory rules OK',gold,gems);

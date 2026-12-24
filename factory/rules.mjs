@@ -19,15 +19,24 @@ export const FACES=list(['smile','مبتسم',0],['joy','فرحان',0],['sleep'
 export const TOPS=list(['cherry','كرزة',15],['berry','فراولة',20],['sprout','ورقة',20],['bow','فيونكة',30],['party','طرطور',40],['donut','دونات',50],['cone','آيسكريم',60],['wings','جناح',90],['bowr','قوس قزح',110],['teddy','دبدوب',140],['tiara','تاج',250],['horn','قرن',180],['gem','ألماسة',0,5],['ufo','صحن طاير',0,9]);
 export const BOWLS=list(['pink','وردي',0],['cat','قطوة',150],['shell','صدفة',250],['witch','قدر الساحر',400],['gold','ذهبي',800],['ice','كريستال',0,12]);
 export const ROOMS=list(['base','المصنع',0],['candy','حلاوة',300],['sea','بحر',450],['space','فضاء',900],['royal','القصر',1500],['aurora','ليل ملون',0,25]);
+/* أكبر سلايم: بوكس بلاستيك يكفي كم علبة غراء، ومعلقة كبيرة. البوكس والمعلقة ينشرون مرة، والأغراض كل خلطة: كل علبة ١٠ ذهب ومعها الرغوة والمنشط. */
+export const BOXES=list(['b10','يكفي 10 غراء',30],['b20','يكفي 20 غراء',60],['b30','يكفي 30 غراء',90],['b50','يكفي 50 غراء',150],['b100','يكفي 100 غراء',300]).map(x=>({...x,n10:+x.id.slice(1)}));
+export const SPOONS=list(['wood','خشب',40],['pink','وردية',90],['star','نجمة',160],['gold','ذهبية',400],['magic','سحرية',0,6]);
+export const sizeOf=id=>BOXES.find(b=>b.id===id)?.n10||0,rankBig=n=>BOXES.findIndex(b=>b.n10===n),kitCost=n=>n*10;
+export const BIGNAME=['كبير','ضخم','جبار','خارق','عملاق'],BIGGEM=[1,2,3,5,10],BIGSTEPS=['glue','color','bits','foam','stir','act','pull'];
+// ١٠ مرات تنزل العلب، وكل مرة ضغطتين. الرغوة ١٠ ضغطات، والمنشط ٤ مرات ومع كل مرة تحريك.
+export const SQUEEZE=20,FOAMS=10,DOSES=4;
+// نوع السلايم الكبير: الغراء الأبيض مع الرغوة فلفي، والباقي على غراه.
+export const bigKind=u=>u==='white'?'fluffy':brew(u,'');
 // أقسام المتجر: الحرف اللي ينحفظ قدام رقم الغرض، والقائمة.
-export const SHELF={g:GLUES,a:ADDS,k:ACTS,b:BITS,m:MOULDS,e:FACES,h:TOPS,w:BOWLS,r:ROOMS};
+export const SHELF={g:GLUES,a:ADDS,k:ACTS,b:BITS,m:MOULDS,e:FACES,h:TOPS,w:BOWLS,r:ROOMS,x:BOXES,s:SPOONS};
 export const thing=(sec,id)=>Object.hasOwn(SHELF,sec)?SHELF[sec].find(x=>x.id===id):undefined;
 // الغراء مع الإضافة: الإضافة تغير الملمس، والغراء يعطي اللمعة.
 export const brew=(g,a)=>thing('a',a)?.k||thing('g',g)?.k||{lava:'glow',gold:'glitter',galaxy:'glitter',crystal:'clear'}[g]||'classic';
 export const recipe=t=>{const a=ADDS.find(x=>x.k===t);return a?['white',a.id]:[GLUES.find(x=>x.k===t)?.id||'white','']};
 // مفتوح؟ أنواع الغراء والإضافات القديمة محفوظة مع الأنواع، والزينة بمكانها، والباقي كله بـo.
-export const owns=(f,sec,id,have)=>{const x=thing(sec,id);return!!x&&(!x.p&&!x.gp||(x.k?f.u.includes(x.k)||have(sec,x):f.o.includes(sec+':'+id)||sec==='b'&&(f.b.includes(id)||have(sec,x))))};
-export function gain(f,sec,id){const x=thing(sec,id);if(!x)return;const [to,v]=x.k?[f.u,x.k]:[f.o,sec+':'+id];/* الزينة بعد هني: صفحة قديمة مفتوحة تشيل من f.b اللي ما تعرفه */if(!to.includes(v))to.push(v)}
+export const owns=(f,sec,id,have)=>{const x=thing(sec,id);return!!x&&(!x.p&&!x.gp||(x.k?f.u.includes(x.k)||have(sec,x):(f.o.includes(sec+':'+id)||f.o2.includes(sec+':'+id))||sec==='b'&&(f.b.includes(id)||have(sec,x))))};
+export function gain(f,sec,id){const x=thing(sec,id);if(!x)return;const [to,v]=x.k?[f.u,x.k]:['x','s'].includes(sec)?[f.o2,sec+':'+id]:[f.o,sec+':'+id];/* الزينة بعد هني: صفحة قديمة مفتوحة تشيل من f.b اللي ما تعرفه */if(!to.includes(v))to.push(v)}
 
 /* الألوان تختلط مثل ألوان الرسم: أصفر + أزرق = أخضر. */
 const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),out=v=>'#'+v.map(x=>Math.round(Math.max(0,Math.min(255,x))).toString(16).padStart(2,'0')).join('');
@@ -80,6 +89,12 @@ export function collect(f,m,now){
  m.at=n>=HOLD[m.l]?now:m.at+n*SPEED[m.l];f.d.j+=n;return n
 }
 
+// الخلطة الكبيرة تنحفظ بكل خطوة: اللي يطلع من اللعبة يرجع لنفس المكان وأغراضه ما تضيع.
+export const bigStart=(id,u)=>({b:id,u,s:'glue',p:0,d:'',g:[]});
+function bigSave(q){
+ if(!q||typeof q!=='object'||!sizeOf(q.b)||!thing('g',q.u)||!BIGSTEPS.includes(q.s))return null;
+ return{b:q.b,u:q.u,s:q.s,p:Number.isFinite(q.p)?Math.max(0,Math.min(1,q.p)):0,d:typeof q.d==='string'&&/^[rybwk]{0,3}$/.test(q.d)?q.d:'',g:(Array.isArray(q.g)?q.g:[]).filter(id=>thing('b',id)).slice(0,2)}
+}
 const int=(v,m)=>Math.max(0,Math.min(m,Math.floor(+v||0)));
 const paint=s=>s&&typeof s==='object'&&/^#[0-9a-f]{6}$/i.test(s.c||'')&&kind(s.t)?s:null;
 export function clean(f,now,day){
@@ -87,6 +102,9 @@ export function clean(f,now,day){
  f.n=int(f.n,1e6);f.k=int(f.k,4095);f.w=int(f.w,99);
  f.u=(Array.isArray(f.u)?f.u:[]).filter(kind);f.b=(Array.isArray(f.b)?f.b:[]).filter(id=>BITS.some(b=>b.id===id));
  f.o=[...new Set(Array.isArray(f.o)?f.o:[])].filter(v=>{const [k,id]=String(v).split(':');return typeof v==='string'&&thing(k,id)});
+ // o2 للأقسام الجديدة: صفحة قديمة مفتوحة ما تعرفها، فما تشيلها.
+ f.o2=[...new Set(Array.isArray(f.o2)?f.o2:[])].filter(v=>typeof v==='string'&&/^[a-z]:[a-z0-9]{1,16}$/.test(v)).slice(0,200);
+ if(!f.o2.includes('s:'+f.sp))f.sp='';f.bt=int(f.bt,31);f.big=bigSave(f.big);
  for(const [k,sec] of [['bw','w'],['rm','r']])if(!f.o.includes(sec+':'+f[k]))f[k]=SHELF[sec][0].id;
  f.m=(Array.isArray(f.m)?f.m:[]).slice(0,LOTS.length).filter(m=>m&&typeof m==='object');
  if(!f.m.length)f.m.push({});
