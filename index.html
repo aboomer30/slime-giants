@@ -2464,14 +2464,14 @@ function draw(){
  const I=L.info;
  drawTasks(L);for(const g of L.gs){if(g.st==="sleep")continue;const n=26,a0=g.a-I.fov/2;cx.beginPath();cx.moveTo(g.x*T,g.y*T);for(let i=0;i<=n;i++){const a=a0+I.fov*i/n,d=ray(g.x,g.y,a,sightRange(L));cx.lineTo((g.x+Math.cos(a)*d)*T,(g.y+Math.sin(a)*d)*T)}cx.closePath();cx.fillStyle=g.st==='chase'?'rgba(255,45,85,.3)':g.st==='search'?'rgba(255,120,60,.3)':g.st==='inv'?'rgba(255,170,60,.26)':'rgba(255,236,140,.22)';cx.fill()}
  for(const q of L.rings){cx.strokeStyle=`rgba(255,255,255,${.5*(1-q.t/.7)})`;cx.lineWidth=2;cx.beginPath();cx.arc(q.x*T,q.y*T,q.R*T*(q.t/.7),0,TAU);cx.stroke()}
- if(L.lesson){coach(L);if(!L.over)for(const [x,y] of (L.trail||[]).slice(0,9))drawShape(cx,'star',(x+.5)*T,(y+.5)*T,T*(.12+.027*Math.sin(L.t*5+x+y)),'#ffdf51')}
- if(!MP&&alive(p)&&!L.over&&!L.lesson&&!L.weekly&&L.info.L<=10)leadStars(L,p);
+ if(L.lesson){coach(L);if(!L.over)for(const [x,y] of (L.trail||[]).slice(0,9))wayStar(x,y,.17+.027*Math.sin(L.t*5+x+y))}
  if(!MP&&alive(p))companion(L,p);
  const ks=L.surprised&&L.over===2?Math.max(.2,1-L.ct):1;
  const lbl=q=>{cx.font=`600 ${Math.round(T*.3)}px 'Baloo Bhaijaan 2',sans-serif`;cx.textAlign='center';cx.strokeStyle='#1f0a36';cx.lineWidth=3;cx.fillStyle='#fff';cx.strokeText(q.name,q.x*T,q.y*T-T*.95);cx.fillText(q.name,q.x*T,q.y*T-T*.95)};
  for(const q of L.others.values())if(alive(q)){cx.save();if(q.hid)cx.globalAlpha=.55;drawKid(cx,q.x*T,q.y*T+T*.3,T*.85,q.a,q.t,q.mv,q.col,q.look,q.em,q.ems);cx.restore();lbl(q)}
  if(!MP||alive(p)){cx.save();if(p.hid)cx.globalAlpha=.55;drawKid(cx,p.x*T,p.y*T+T*.3,T*.85*ks,p.a,p.t,p.mv,p.col,p.look,p.em,p.ems);cx.restore();if(MP)lbl(p)}
  cx.save();cx.globalAlpha=.86;for(const f of m.furn)if(f.hide&&vis(f))drawFurn(cx,f,th);cx.restore();
+ if(!MP&&alive(p)&&!L.over&&!L.lesson&&!L.weekly&&L.info.L<=10)leadStars(L,p);
  const gs=[...L.gs].sort((a,b)=>a.y-b.y);
  for(const g of gs){const big=L.over===2&&g===L.cg?1+Math.min(.4,L.ct*.5):1,moving=g.st!=='look';drawGiant(cx,g.x*T,g.y*T+T*.3,T*2*big,g.skin,g.a,moving?g.tm:0,g.st);
   const top=g.y*T+T*.3-T*2.35*big;if(g.st==='chase'||g.al>.15||g.st==='inv'||g.st==='search'){cx.font=`800 ${Math.round(T*.6)}px 'Baloo Bhaijaan 2',sans-serif`;cx.textAlign='center';cx.fillStyle=g.st==='chase'?'#ff2d55':'#ffd23f';cx.strokeStyle='#1f0a36';cx.lineWidth=4;const tx=g.st==='chase'?'!':'?';cx.strokeText(tx,g.x*T,top);cx.fillText(tx,g.x*T,top)}}
@@ -4321,11 +4321,13 @@ function coach(l,force=false){
  const [tx,ty]=spot.s===2?l.m.ex:[spot.x,spot.y],sx=Math.floor(l.p.x),sy=Math.floor(l.p.y),key=[sx,sy,step].join('/');
  if(l.guideKey!==key){l.guideKey=key;l.trail=near&&step<3?[]:bfsPath(l.m,sx,sy,tx,ty,(x,y)=>!blockedP(x,y))}
 }
+// نجمة الطريق بإطار غامق عشان تنشاف على الأرض الفاتحة والغامقة.
+function wayStar(x,y,k){const X=(x+.5)*T,Y=(y+.5)*T;drawShape(cx,'star',X,Y,T*(k+.075),'#3a1466');drawShape(cx,'star',X,Y,T*k,'#ffdf51')}
 // بعد الدرس الأول: أربع نجوم قدام اللاعب لأقرب مكان باقي، وبعدها للباب. لين المرحلة ١٠.
 function leadStars(l,p){
  const left=l.sp.filter(q=>q.s<2).sort((a,b)=>hyp(a.x-p.x,a.y-p.y)-hyp(b.x-p.x,b.y-p.y))[0],[tx,ty]=left?[left.x,left.y]:l.m.ex,sx=Math.floor(p.x),sy=Math.floor(p.y),key=[sx,sy,tx,ty].join('/');
  if(l.guideKey!==key){l.guideKey=key;l.trail=nearSpot(p)?[]:bfsPath(l.m,sx,sy,tx,ty,(x,y)=>!blockedP(x,y))}
- for(const [x,y] of l.trail.slice(0,4))drawShape(cx,'star',(x+.5)*T,(y+.5)*T,T*(.1+.025*Math.sin(l.t*5+x+y)),'#ffdf51')
+ for(const [x,y] of l.trail.slice(0,4))wayStar(x,y,.16+.025*Math.sin(l.t*5+x+y))
 }
 function companion(l,p){
  const a=worldData(),v=l.follower??={x:p.x,y:p.y};const dx=p.x-v.x,dy=p.y-v.y,d=hyp(dx,dy);
