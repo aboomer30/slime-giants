@@ -294,7 +294,7 @@ function slimeOf(s){
 }
 function shopOf(v){
  if(!v||typeof v!=='object')return null;const k=valid(v.k,4)?v.k:0,b=slimeOf(v.b),word=x=>typeof x==='string'&&WORD.test(x)?x:'';
- return k||b?.big?{k,st:word(v.st),pl:word(v.pl),t:[0,1,2,3].map(i=>slimeOf(v.t?.[i])),b:b?.big?b:null}:null
+ return k||b?.big?{k,st:word(v.st),pl:word(v.pl),t:[0,1,2,3].map(i=>slimeOf(v.t?.[i])),b:b?.big?b:null,w:valid(v.w,9999)?v.w:0,n:valid(v.n,99999)?v.n:0}:null
 }
 const ROOMGAMES=['slime','','fruit','tune','hide','spy','swap','tag','city','ludo','cards','run','stack','math','merge','blocks','ice','sort','boss','car','obby','race','town','sea','beat','track','seek'];
 async function crewAPI(db,account,d){

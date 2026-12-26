@@ -1,4 +1,4 @@
-// بعد ما يخلصون الزباين: عداد وأزرار، ويرجعون بعد ساعتين. العملاق ينام لين باجر. والبوكس من المتجر يبدي الخلط على طول. node tests/rest.cjs [390x844]. ما يلمس الموقع المنشور.
+// بعد ما يخلصون الزباين: عداد وأزرار، ويرجعون بعد نص ساعة. العملاق ينام لين باجر. والبوكس من المتجر يبدي الخلط على طول. node tests/rest.cjs [390x844]. ما يلمس الموقع المنشور.
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),assert=require('node:assert/strict');
 const R=path.join(__dirname,'..','dist'),url='https://slime-giants.pages.dev/',SHOT=process.env.SHOT,mime={html:'text/html',mjs:'text/javascript',js:'text/javascript',png:'image/png',mp3:'audio/mpeg'};
 const sizes=(process.argv[2]?[process.argv[2]]:['320x568','390x844','820x1180','1180x820','844x390']).map(s=>s.split('x').map(Number));
@@ -14,20 +14,20 @@ const sizes=(process.argv[2]?[process.argv[2]]:['320x568','390x844','820x1180','
  await wait('.fNav [data-room=mine]');await tap('.fNav [data-room=mine]');await tap('.mBuy');await tap('.fAsk [data-yes]');await wait('.mTub');
  // العملاق ياخذ سلايمه وينام مكانه بعداد لين نص الليل.
  await tap('[data-giant]');await tap('[data-huge2="0"]');await tap('.fAsk [data-yes]');await wait('.mNap');await fits('.mNap');assert.match(await p.textContent('.mNap b'),/^1[12]:\d\d:\d\d$/);await tap('.mNap');
- // آخر زبون: العداد يبدي من ساعتين، وتطلع الأزرار اللي تجيب زباين الحين.
+ // آخر زبون: العداد يبدي من نص ساعة، وتطلع الأزرار اللي تجيب زباين الحين.
  assert.equal(await p.locator('.mRest').count(),0);await S(()=>{const F=__sg.S.fac;F.d.v=13;F.v.q.length=1});await tap(`[data-tub="${await S(()=>__sg.S.fac.v.q[0].s)}"]`);await wait('.mRest');await p.waitForTimeout(500);await shot('day');
- const t1=await p.textContent('.mRest b');assert.match(t1,/^(2:00:00|1:59:\d\d)$/);await p.clock.runFor(3000);assert.notEqual(await p.textContent('.mRest b'),t1,tag+' العداد واقف');
+ const t1=await p.textContent('.mRest b');assert.match(t1,/^(0:30:00|0:29:\d\d)$/);await p.clock.runFor(3000);assert.notEqual(await p.textContent('.mRest b'),t1,tag+' العداد واقف');
  assert.deepEqual(await S(()=>[...document.querySelectorAll('.mRest button')].map(b=>Object.keys(b.dataset)[0])),['mroom','street','kiosk','room']);await fits('.mRest button');
  {const a=await box('.mRest');for(const q of ['[data-tub="0"]','[data-tub="1"]','[data-tub="3"]','.mNap'])assert(apart(a,await box(q)),`${tag} اللوحة فوق ${q}`)}
- // يطلع من اللعبة ويرجع قبل الوقت: نفس العداد. وبعد ساعتين يرجعون ٥ قدامه، والعداد يروح.
- await tap('[data-room=mix]');await tap('.fNav [data-room=mine]');await wait('.mRest');await p.clock.fastForward(36e5);await p.clock.runFor(1100);assert.match(await p.textContent('.mRest b'),/^0:5\d:\d\d$/);assert.equal(await S(()=>__sg.S.fac.v.q.length),0);
- await p.clock.fastForward(36e5);await p.clock.runFor(1100);assert.equal(await p.locator('.mRest').count(),0);assert.deepEqual(await S(()=>[__sg.S.fac.v.q.length,__sg.S.fac.d.r]),[5,1]);await p.waitForTimeout(300);await shot('back');
- // بعد المرة الثالثة: لين نص الليل. والكشك الثاني يجيب زباينه على طول.
- await S(()=>{const F=__sg.S.fac;F.d.r=3;F.d.v=37;F.d.s=1;F.v.q=[];F.v.nz=0;F.v.till=48;__sg.S.coins=1100});await tap('[data-room=mix]');await tap('.fNav [data-room=mine]');await wait('.mRest');await p.waitForTimeout(150);
+ // يطلع من اللعبة ويرجع قبل الوقت: نفس العداد. وبعد نص ساعة يرجعون ٥ قدامه، والعداد يروح.
+ await tap('[data-room=mix]');await tap('.fNav [data-room=mine]');await wait('.mRest');await p.clock.fastForward(15*6e4);await p.clock.runFor(1100);assert.match(await p.textContent('.mRest b'),/^0:1\d:\d\d$/);assert.equal(await S(()=>__sg.S.fac.v.q.length),0);
+ await p.clock.fastForward(15*6e4);await p.clock.runFor(1100);assert.equal(await p.locator('.mRest').count(),0);assert.deepEqual(await S(()=>[__sg.S.fac.v.q.length,__sg.S.fac.d.r]),[5,1]);await p.waitForTimeout(300);await shot('back');
+ // بعد المرة السادسة: لين نص الليل. والكشك الثاني يجيب زباينه على طول.
+ await S(()=>{const F=__sg.S.fac;F.d.r=6;F.d.v=52;F.d.g=3;F.d.s=1;F.v.q=[];F.v.nz=0;F.v.till=48;__sg.S.coins=1100});await tap('[data-room=mix]');await tap('.fNav [data-room=mine]');await wait('.mRest');await p.waitForTimeout(150);
  assert.deepEqual(await S(()=>[...document.querySelectorAll('.mRest button,.mTill,.mNap')].filter(b=>{const r=b.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('button')!==b}).map(b=>b.className+b.getAttribute('aria-label'))),[],tag+' زر مغطى');assert.match(await p.textContent('.mRest b'),/^\d\d?:\d\d:\d\d$/);assert(+(await p.textContent('.mRest b')).split(':')[0]>=7);assert.equal(await p.locator('.mRest [data-mroom=shoot]').count(),0);await shot('last');await tap('.mTill');assert.equal(await S(()=>__sg.S.coins),1148);await S(()=>{__sg.S.coins=1100});
  await tap('.mRest [data-kiosk]');await tap('.fAsk [data-yes]');await p.waitForFunction(()=>__sg.S.fac.v.k===2);assert.equal(await S(()=>__sg.S.fac.v.q.length),3);assert.equal(await p.locator('.mRest').count(),0);
  // نافذة الكشك: كم كشك عنده لحاله، ولون المظلة لحاله، والمكان لحاله.
- await tap('.mBar [data-mroom=kiosk]');await wait('.mSheet .mKs');assert.deepEqual(await S(()=>[document.querySelectorAll('.mKs em').length,document.querySelectorAll('.mKs [data-kiosk]').length,document.querySelectorAll('.mKs .shut').length,document.querySelector('.mSheet bdi').textContent,document.querySelectorAll('.mSheet h3').length,document.querySelectorAll('.mKs [data-fit]').length]),[3,1,1,'2/4',3,0]);await p.waitForTimeout(150);await fits('.mKs [data-kiosk],.mSheet .x');await shot('kiosk');
+ await tap('.mBar [data-mroom=kiosk]');await wait('.mSheet .mKs');assert.deepEqual(await S(()=>[document.querySelectorAll('.mKs em').length,document.querySelectorAll('.mKs [data-kiosk]').length,document.querySelectorAll('.mKs .shut').length,document.querySelector('.mSheet bdi').textContent,document.querySelectorAll('.mSheet h3').length,document.querySelectorAll('.mKs [data-fit]').length]),[3,1,1,'2/4',4,0]);await p.waitForTimeout(150);await fits('.mKs [data-kiosk],.mSheet .x');await shot('kiosk');
  await S(()=>{__sg.S.coins=1100});await tap('[data-fit="c:pink"]');await tap('.fAsk [data-yes]');assert.deepEqual(await S(()=>[__sg.S.coins,__sg.S.fac.v.st,__sg.S.fac.v.k]),[950,'pink',2],'اللون ما يزيد كشك');await S(()=>{__sg.S.coins=100});
  // البوكس من المتجر: السعر الكامل، وما يكفيه يطلع له «اخلط وبيع».
  await tap('[data-room=shop]');await tap('[data-aisle=x]');await wait('[data-item="x:b100"]');assert.equal(await p.textContent('[data-item="x:b100"] b'),'1340');await shot('store');await tap('[data-item="x:b100"]');await wait('.fAsk .three');assert.equal(+await p.textContent('.fAsk .price'),1340);assert.equal(await p.locator('.fAsk [data-yes]').count(),0);await fits('.fAsk .two button');await shot('short');
@@ -38,4 +38,4 @@ const sizes=(process.argv[2]?[process.argv[2]]:['320x568','390x844','820x1180','
  // وهو بنص الخلط: المتجر يرجعه لخلطته وما يدفع مرة ثانية.
  await tap('[data-room=shop]');await tap('[data-item="x:b100"]');await wait('[data-press]');assert.equal(await p.locator('.fAsk').count(),0);assert.equal(await S(()=>__sg.S.coins),55);
  assert.equal(await S(()=>document.documentElement.scrollWidth),w);for(const k of ['v-nap','v-giant3','v-come','v-tom','v-grow','b-kit'])assert(said.has(k),`${tag} صوت ${k} ${[...said]}`);
- assert.deepEqual(errors,[]);console.log(tag,'rest clock, ways to bring customers, back after two hours, sleeping giant, box starts mixing, smaller sizes OK');await c.close()}));await browser.close()})().catch(e=>{console.error(String(e.message).slice(0,700));process.exit(1)});
+ assert.deepEqual(errors,[]);console.log(tag,'rest clock, ways to bring customers, back after half an hour, sleeping giant, box starts mixing, smaller sizes OK');await c.close()}));await browser.close()})().catch(e=>{console.error(String(e.message).slice(0,700));process.exit(1)});

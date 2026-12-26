@@ -33,7 +33,9 @@ export const bigKind=u=>u==='white'?'fluffy':brew(u,'');
 /* محلي: كل كشك بألف، والمكان والمظلة ينشرون مرة، والموظف مرة ويشتغل على طول. */
 export const KIOSK=1000,MAXK=4;
 export const JOBS=list(['sell','بايع',1000],['shot','مصوّر',2500],['mix','خلّاط',5000]);
-export const STALLS=list(['mint','أخضر',0],['pink','وردي',150],['sky','أزرق',150],['sun','أصفر',200],['ice','ثلج',350],['rainbow','قوس قزح',500],['gold','ذهبي',1200],['galaxy','مجرة',0,8],['tent','خيمة',400]);
+export const STALLS=list(['mint','أخضر',0],['pink','وردي',150],['sky','أزرق',150],['sun','أصفر',200],['ice','ثلج',350],['rainbow','قوس قزح',500],['gold','ذهبي',1200],['galaxy','مجرة',0,8],['tent','خيمة',400],['truck','سيارة السلايم',1500],['sweet','بيت الحلاوة',3000],['tree','بيت الشجرة',5000],['fort','القلعة',8000],['royal','القصر الذهبي',12000],['shell','قصر البحر',0,25],['ufo','المركبة',0,50],['crystal','قصر الجواهر',0,90]);
+// المحلات الفخمة من نفس القائمة: كم نجمة لكل واحد. تنبني على ٣ أجزاء، وكل جزء له سعره ووقته بالدقايق.
+export const STAR={truck:1,sweet:2,tree:3,fort:4,royal:5,shell:2,ufo:3,crystal:5},LUX=STALLS.filter(x=>STAR[x.id]),STEPS=3,STEPMIN=[[5,10,20],[10,20,40],[20,40,60],[30,60,120],[60,120,180]];
 export const PLACES=list(['park','الحديقة',0],['sea','البحر',500],['camp','البر',500],['city','الديرة بالليل',500],['candy','أرض الحلاوة',500],['castle','القصر',500],['snow','الثلج',500],['space','الفضاء',500],['spring','بر الربيع',500]);
 // موسم المخيم: ينباعون بالشتاء بس، واللي اشتراهم يبقون له كل السنة.
 export const CAMP=[['c','tent'],['p','spring'],['h','tea'],['h','marsh']];
@@ -110,14 +112,17 @@ function bigSave(q){
 /* محلي. الزباين ياخذون من العلب اللي حطها الطفل، والسلايم يبقى عنده لأنه يبيع علب منه.
    باليوم: ١٤ زبون، و٦ لكل كشك زيادة، و٨ لكل صورة. الأكشاك الزيادة تبيع بروحها شوي شوي، والبايع يبيع حتى والطفل طالع. */
 export const DAYQ=14,EXTRA=6,LURE=8,GAP=3e4,AWAY=15*MIN,AWAYMAX=8,EXGAP=15*MIN,EXPAY=4,EXDAY=12,SEATS=9,FOLK=24;
-// إذا خلصوا الزباين ينامون: كل ساعتين يرجعون ٥، لين ٣ مرات، وبعدها لين نص الليل. nz متى ناموا، وr كم مرة رجعوا اليوم.
-export const NAP=120*MIN,BACK=5,BACKS=3,midnight=now=>864e5-(now+108e5)%864e5;
+// إذا خلصوا الزباين ينامون: كل نص ساعة يرجعون ٥، لين ٦ مرات، وبعدها لين نص الليل. nz متى ناموا، وr كم مرة رجعوا اليوم.
+export const NAP=30*MIN,BACK=5,BACKS=6,midnight=now=>864e5-(now+108e5)%864e5;
 export const napLeft=(f,now)=>Math.min(midnight(now),f.v.nz&&f.d.r<BACKS?Math.max(0,f.v.nz+NAP-now):Infinity),napOver=(f,now)=>f.v.k>0&&!shopRest(f)&&f.d.r<BACKS&&f.v.nz>0&&now-f.v.nz>=NAP;
 export const hired=(f,id)=>f.o2.includes('j:'+id);
+// نجوم المحلات اللي كملها: محل الذهب يزيد ذهبة لكل زبون بكل نجمة، ومحل الجواهر يزيد زبون بكل رجعة. ومن كل نوع ينحسب أحسن واحد.
+const best=(f,gem)=>LUX.reduce((m,x)=>!!x.gp===gem&&f.o2.includes('c:'+x.id)?Math.max(m,STAR[x.id]):m,0);
+export const goldStar=f=>best(f,false),gemStar=f=>best(f,true),backs=f=>BACK+gemStar(f);
 export const slim=s=>JSON.parse(JSON.stringify({c:s.c,t:s.t,g:s.g||[],gl:s.gl,a:s.a,w:s.w,seed:s.seed,m:s.m,e:s.e,h:s.h,gk:s.gk,x:s.x,dy:s.dy,big:s.big,pal:s.pal,dr:s.dr}));
-export const shopOpen=f=>f.v.k>0&&f.v.t.some(Boolean),shopDay=f=>DAYQ+EXTRA*Math.max(0,f.v.k-1)+LURE*f.d.s+f.d.h+BACK*(f.d.r||0),shopRest=f=>f.v.k?Math.max(0,shopDay(f)-f.d.v):0,shopRoom=f=>Math.min(SEATS,3+2*f.v.k);
+export const shopOpen=f=>f.v.k>0&&f.v.t.some(Boolean),shopDay=f=>DAYQ+EXTRA*Math.max(0,f.v.k-1)+LURE*f.d.s+f.d.h+backs(f)*(f.d.r||0),shopRest=f=>f.v.k?Math.max(0,shopDay(f)-f.d.v):0,shopRoom=f=>Math.min(SEATS,3+2*f.v.k);
 // السلايم الملبّس يدفعون فيه أكثر: شكل، وجه، وشي على راسه. ومع الخلّاط ذهبة زيادة.
-export const shopPay=(f,s)=>5+(s?.m?1:0)+(s?.e?1:0)+(s?.h?.length?1:0)+(hired(f,'mix')?1:0);
+export const shopPay=(f,s)=>5+(s?.m?1:0)+(s?.e?1:0)+(s?.h?.length?1:0)+(hired(f,'mix')?1:0)+goldStar(f);
 // كل سلايم يكفي ٥ زباين. وهو على الطاولة باقيه بالعلبة (p)، والسلايم نفسه يبقى بالألبوم وباقيه (lf) صفر، فما ينحط مرتين.
 export const SERV=5,servLeft=s=>s.big?0:int(s.lf??SERV,SERV),twin=(a,b)=>a.seed===b.seed&&a.c===b.c&&a.t===b.t,onShelf=(f,s)=>f.v.t.findIndex(t=>t&&twin(t,s));
 const tubOf=s=>{const t={...slim(s),p:servLeft(s)};s.lf=0;return t},stocked=v=>[0,1,2,3].filter(i=>v.t[i]);
@@ -129,13 +134,30 @@ export function lure(f,n,r=Math.random){const v=f.v,tubs=[0,1,2,3].filter(i=>v.t
 export function shelve(f,i,s,now,list=[],r=Math.random){const v=f.v,was=shopOpen(f),old=v.t[i],home=old&&list.find(x=>!x.big&&twin(x,old));if(home)home.lf=old.p??SERV;v.t[i]=tubOf(s);for(const q of v.q)if(!v.t[q.s])q.s=i;if(!was)v.at=v.ex=now;const n=v.q.length?0:lure(f,was?1:2,r);for(const q of n?v.q.slice(-n):[])q.s=i;return n}
 // زبون كل نص دقيقة والمحل مفتوح قدامه. وإذا طلع: البايع يبيع لين ٨ زباين، والأكشاك الزيادة تجمع ذهبها.
 export function shopTick(f,now,r=Math.random){
- const v=f.v;if(napOver(f,now)){f.d.r++;v.nz=0;lure(f,BACK,r)}else if(!v.k||shopRest(f))v.nz=0;else v.nz||=now;
+ const v=f.v;if(napOver(f,now)){f.d.r++;v.nz=0;lure(f,backs(f),r)}else if(!v.k||shopRest(f))v.nz=0;else v.nz||=now;
  if(!shopOpen(f)){v.at=v.ex=now;return}
- const gone=now-v.at;if(hired(f,'sell')&&gone>=AWAY){const most=Math.min(Math.floor(gone/AWAY),AWAYMAX-f.d.w,shopRest(f));let n=0;for(;n<most;n++){const on=stocked(v);if(!on.length)break;const i=on[n%on.length];v.till+=shopPay(f,v.t[i]);scoop(f,i)}if(n>0){f.d.w+=n;f.d.v+=n;v.q.length=Math.min(v.q.length,shopRest(f))}}
+ const gone=now-v.at;if(hired(f,'sell')&&gone>=AWAY){const most=Math.min(Math.floor(gone/AWAY),AWAYMAX-f.d.w,shopRest(f));let n=0;for(;n<most;n++){const on=stocked(v);if(!on.length)break;const i=on[n%on.length];v.till+=shopPay(f,v.t[i]);scoop(f,i)}if(n>0){f.d.w+=n;sold(f,n);v.q.length=Math.min(v.q.length,shopRest(f))}}
  const n=Math.floor(gone/GAP);if(n>0){lure(f,Math.min(n,SEATS),r);v.at+=n*GAP}
  const e=Math.floor((now-v.ex)/EXGAP),k=v.k-1;if(e>0){const m=Math.min(Math.min(e,10)*k,EXDAY*k-f.d.x);if(m>0){v.till+=m*EXPAY;f.d.x+=m}v.ex+=e*EXGAP}
 }
-export function serve(f,j,now=0){const q=f.v.q[j],s=q&&f.v.t[q.s];if(!s)return 0;const n=shopPay(f,s);f.v.q.splice(j,1);f.d.v++;scoop(f,q.s);if(now&&!shopRest(f))f.v.nz=now;return n}
+// كل بيعة: تنحسب باليوم وبكأس الأسبوع (يبدي الأحد)، وتقصّر وقت البنا.
+export const weekOf=d=>Math.floor((d+4)/7);
+function sold(f,n){f.d.v+=n;const w=weekOf(f.d.d),k=f.v.wk;f.v.wk=k?.[0]===w?[w,k[1]+n]:[w,n];buildCut(f,n*CUTS.sell)}
+export const weekSold=(f,d)=>f.v.wk?.[0]===weekOf(d)?f.v.wk[1]:0;
+/* البنا: يدفع حق الجزء، ينطر وقته، ويقدر يقصّره بالبيع والخلط والمطرقة، أو يخلصه بالذهب. جزء واحد كل مرة. b = اللي ينبني الحين، وbs = كم جزء خلص. */
+export const CUTS={sell:2*MIN,mix:5*MIN,hit:5*MIN},HITWAIT=2*MIN;
+export const partPrice=(id,i)=>{const x=thing('c',id),p=x.gp||x.p,u=x.gp?1:50,a=Math.floor(p*.25/u)*u,b=Math.floor(p*.35/u)*u;return[a,b,p-a-b][i]??0};
+export const partsDone=(f,id)=>f.o2.includes('c:'+id)?STEPS:f.v.bs?.[id]||0,partTime=(id,i)=>STEPMIN[STAR[id]-1][i]*MIN;
+export const buildLeft=(f,now)=>f.v.b?Math.max(0,f.v.b.t-now):0,buildCost=(f,now)=>Math.max(5,Math.ceil(buildLeft(f,now)/MIN)),hitWait=(f,now)=>f.v.b?Math.max(0,f.v.b.h+HITWAIT-now):0;
+export function buildStart(f,id,now){const i=STAR[id]?partsDone(f,id):STEPS;if(i>=STEPS||f.v.b||!f.v.k)return false;f.v.b={i:id,t:now+partTime(id,i),h:0};return true}
+export function buildCut(f,ms){if(!f.v.b)return 0;f.v.b.t-=ms;return ms}
+export function buildHit(f,now){if(!f.v.b||hitWait(f,now))return 0;f.v.b.h=now;return buildCut(f,CUTS.hit)}
+// خلص الجزء؟ يرجع رقمه. وبعد الثالث المحل صار له، ويوقف مكان القديم.
+export function buildDone(f,now){const b=f.v.b;if(!b||b.t>now)return null;const n=partsDone(f,b.i)+1;f.v.b=null;f.v.bs??={};if(n>=STEPS){delete f.v.bs[b.i];gain(f,'c',b.i);f.v.st=b.i}else f.v.bs[b.i]=n;return{id:b.i,n}}
+/* صندوق المحل: ثلاث هدايا باليوم على عدد الزباين اللي باع لهم. */
+export const GOALS=[[10,20,0],[25,50,0],[45,0,1]],goalAt=f=>GOALS[f.d.g]||null,goalUp=f=>f.v.k>0&&!!goalAt(f)&&f.d.v>=goalAt(f)[0];
+export function goalTake(f){if(!goalUp(f))return null;const g=goalAt(f);f.d.g++;return g}
+export function serve(f,j,now=0){const q=f.v.q[j],s=q&&f.v.t[q.s];if(!s)return 0;const n=shopPay(f,s);f.v.q.splice(j,1);sold(f,1);scoop(f,q.s);if(now&&!shopRest(f))f.v.nz=now;return n}
 // الصورة تنحفظ بأي وقت. اللي تجيب زباين: وحدة باليوم، ومع المصوّر ثنتين.
 export const snapReady=f=>shopOpen(f)&&f.d.s<(hired(f,'shot')?2:1);
 export function snap(f,now,r=Math.random){if(!snapReady(f))return 0;f.d.s++;lure(f,LURE,r);f.v.at=now;return LURE}
@@ -146,6 +168,9 @@ const paint=s=>s&&typeof s==='object'&&/^#[0-9a-f]{6}$/i.test(s.c||'')&&kind(s.t
 function shopSave(v,f,now){
  if(!v||typeof v!=='object'||Array.isArray(v))v={};const at=x=>Number.isFinite(x)?Math.min(x,now):now,mine=(k,id)=>f.o2.includes(k+':'+id)?id:'',ids=new Set;
  v.k=int(v.k,MAXK);v.t=[0,1,2,3].map(i=>{const s=paint(v.t?.[i]);return s?{...slim(s),p:Math.max(1,int(v.t[i].p??SERV,SERV))}:null});v.at=at(v.at);v.ex=at(v.ex);v.nz=Number.isFinite(v.nz)?Math.max(0,Math.min(v.nz,now)):0;v.till=int(v.till,9999);v.hs=int(v.hs,1e6);v.st=mine('c',v.st);v.pl=mine('p',v.pl);
+ v.bs=Object.fromEntries(Object.entries(v.bs&&typeof v.bs==='object'?v.bs:{}).filter(([id,n])=>Object.hasOwn(STAR,id)&&!mine('c',id)&&int(n,STEPS-1)).map(([id,n])=>[id,int(n,STEPS-1)]));
+ const b=v.b;v.b=b&&Object.hasOwn(STAR,b.i)&&!mine('c',b.i)&&Number.isFinite(b.t)?{i:b.i,t:Math.min(b.t,now+partTime(b.i,v.bs[b.i]||0)),h:at(b.h||0)}:null;
+ v.wk=Array.isArray(v.wk)?[int(v.wk[0],9999),int(v.wk[1],99999)]:[0,0];
  v.q=(Array.isArray(v.q)?v.q:[]).filter(q=>q&&Number.isInteger(q.i)&&!ids.has(q.i)&&ids.add(q.i)&&[0,1,2,3].includes(q.s)&&v.t[q.s]).slice(0,SEATS);
  v.pics=(Array.isArray(v.pics)?v.pics:[]).filter(p=>p&&thing('p',p.p)&&Array.isArray(p.s)&&p.s.some(paint)).slice(0,12).map(p=>({p:p.p,s:p.s.filter(paint).slice(0,3).map(slim),x:(Array.isArray(p.x)?p.x:[]).filter(Number.isFinite).slice(0,3)}));return v
 }
@@ -179,7 +204,7 @@ export function clean(f,now,day){
  const p=f.pt;if(p&&Array.isArray(p.q)&&p.q.length===3&&p.q.every(wishOk)){p.s=[0,1,2].map(i=>paint(p.s?.[i])?slim(p.s[i]):0);p.i=int(p.i,1e6);p.p=PAPERS.includes(p.p)?p.p:'';p.b=BOWS.includes(p.b)?p.b:'';p.z=int(p.z,2);p.n=int(p.n,1e6);p.o=p.o?1:0;if(p.z&&!(p.s.every(Boolean)&&p.p&&p.b))p.z=0}else delete f.pt;
  if(!f.d||f.d.d!==day)f.d={d:day,c:0,j:0};f.d.c=int(f.d.c,999);f.d.j=int(f.d.j,JARS);
  // v = زباين المحل اليوم، s = صور جابت زباين، w = باعهم البايع بغيابه، x = بيع الأكشاك الزيادة، z = العملاق، h = زباين جابتهم قلوب الربع، r = كم مرة رجعوا بعد النوم.
- for(const k of ['v','s','w','x','z'])f.d[k]=int(f.d[k],999);f.d.h=int(f.d.h,HEARTS);f.d.r=int(f.d.r,BACKS);f.vs=int(f.vs,99);f.v=shopSave(f.v,f,now);
+ for(const k of ['v','s','w','x','z'])f.d[k]=int(f.d[k],999);f.d.h=int(f.d.h,HEARTS);f.d.r=int(f.d.r,BACKS);f.d.g=int(f.d.g,GOALS.length);f.vs=int(f.vs,99);f.v=shopSave(f.v,f,now);
  return f
 }
 /* مع الربع. القلوب اليديدة من الربع تجيب زباين: زبون لكل قلب، لين ٥ باليوم. */
@@ -191,7 +216,7 @@ export function seeSlime(s){
  if(!paint(s))return null;const o={c:s.c,t:s.t,g:(Array.isArray(s.g)?s.g:[]).filter(q=>Array.isArray(q)&&WORD.test(q[0])&&HEXA.test(q[1])).slice(0,3).map(q=>[q[0],q[1],q[2]?1:0]),gl:s.gl?1:0,a:s.a>=.3&&s.a<=1?Math.round(s.a*100)/100:1,w:s.w?1:0,seed:int(s.seed,1e9)};
  const h=(Array.isArray(s.h)?s.h:[]).filter(x=>thing('h',x)).slice(0,3);for(const [k,v] of [['m',known('m',s.m)],['e',known('e',s.e)],['gk',known('g',s.gk)],['x',['cubes','fruit','loops'].includes(s.x)?s.x:undefined],['h',h.length?h:undefined],['dy',s.dy?1:undefined],['big',rankBig(s.big)>=0?s.big:undefined],['pal',int(s.pal,4)||undefined]])if(v!==undefined)o[k]=v;return o
 }
-export function seeCard(o){if(!o||typeof o!=='object')return null;const b=seeSlime(o.b),k=int(o.k,MAXK);return k||b?.big?{k,st:known('c',o.st)||'mint',pl:known('p',o.pl)||'park',t:[0,1,2,3].map(i=>seeSlime(o.t?.[i])),b:b?.big?b:null}:null}
+export function seeCard(o){if(!o||typeof o!=='object')return null;const b=seeSlime(o.b),k=int(o.k,MAXK);return k||b?.big?{k,st:known('c',o.st)||'mint',pl:known('p',o.pl)||'park',t:[0,1,2,3].map(i=>seeSlime(o.t?.[i])),b:b?.big?b:null,w:int(o.w,9999),n:int(o.n,99999)}:null}
 /* سلايم الربع: بوكس واحد وكلهم يعصرون. المرحلة من مجموع الكل: غراء، رغوة، معلقة، منشط. وكل ما زادوا كبر السلايم. */
 export const PARTS=[['glue',.4],['foam',.64],['stir',.86],['act',1]],TAP=10,TAPGAP=190;
 export const partAt=f=>{const i=PARTS.findIndex(p=>f<p[1]-1e-9);return i<0?4:i},palSize=n=>n>3?50:n>2?30:20;

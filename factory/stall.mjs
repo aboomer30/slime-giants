@@ -1,4 +1,5 @@
 // رسم «محلي»: الأماكن، الكشك من داخل ومن برّا، علب السلايم، والكاميرا. رسم بس، بدون قواعد ولا شبكة.
+import {isLux,luxArt} from './lux.mjs';
 const TAU=Math.PI*2,INK='#33174e';
 const el=(c,x,y,rx,ry,f)=>{c.fillStyle=f;c.beginPath();c.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,TAU);c.fill()};
 const box=(c,x,y,w,h,r,f,s=0)=>{c.beginPath();c.roundRect?.(x,y,w,h,r);if(f){c.fillStyle=f;c.fill()}if(s){c.strokeStyle=INK;c.lineWidth=s;c.stroke()}};
@@ -84,7 +85,7 @@ export function placeArt(c,w,h,id,H=h*.5){
 }
 
 /* الكشك: لونين للمظلة، ولون الخشب. */
-const LOOK={mint:['#2f9a72','#fff7ec','#d9945a'],pink:['#ff6fae','#fff3f9','#e8a06a'],sky:['#3f9cf0','#f1f9ff','#d9945a'],sun:['#ffc02e','#fffbe8','#c98a50'],rainbow:['','#fff','#e8a06a'],galaxy:['#3b1f8f','#8a5bff','#5a3a9a'],gold:['#e0a100','#fff0a8','#b87a10'],ice:['#7fd6f5','#f3fcff','#8fc4e8'],tent:['#b3262e','#fff3dc','#a8683c']};
+const LOOK={mint:['#2f9a72','#fff7ec','#d9945a'],pink:['#ff6fae','#fff3f9','#e8a06a'],sky:['#3f9cf0','#f1f9ff','#d9945a'],sun:['#ffc02e','#fffbe8','#c98a50'],rainbow:['','#fff','#e8a06a'],galaxy:['#3b1f8f','#8a5bff','#5a3a9a'],gold:['#e0a100','#fff0a8','#b87a10'],ice:['#7fd6f5','#f3fcff','#8fc4e8'],tent:['#b3262e','#fff3dc','#a8683c'],truck:['#ff5f9e','#fff3f9','#ffd23f'],sweet:['#ff8cc6','#fff8ee','#c47a3a'],tree:['#5fbf5a','#fff7ec','#8f5a30'],fort:['#8a5bff','#eeeaff','#857cb0'],royal:['#e0355f','#fff6dc','#ffc93d'],shell:['#ff9ec0','#fff3f9','#5fbfe0'],ufo:['#8a7bff','#e9e5ff','#5a4fd0'],crystal:['#c59bff','#f3ecff','#8d6cf0']};
 const RAIN=['#ff5f7e','#ff9f3c','#ffd23f','#5fd07a','#4aa8ff','#a97bff'];
 const stripe=(id,i)=>id==='rainbow'&&i%2===0?RAIN[(i/2)%6]:LOOK[id]?.[i%2]||LOOK.mint[i%2];
 export function awning(c,x,y,w,h,id,n=9,s=2){
@@ -109,6 +110,7 @@ export function drapes(c,x,y,w,h,s){
 }
 // كشك كامل من برّا: للشراء، وللأكشاك الثانية بالحديقة، ولصورة الشكل بالمتجر.
 export function stallArt(c,x,y,W,id,font,who){
+ if(isLux(id))return luxArt(c,x,y,W,id,who,(a,b,d,e,s)=>sign(c,a,b,d,e,font,id,s),(a,b,d,e)=>awning(c,a,b,d,e,id,7,Math.max(1,W*.014)));
  const H=W*1.02,g=LOOK[id]||LOOK.mint,s=Math.max(1,W*.018),X=x-W/2;c.save();c.lineJoin='round';el(c,x,y,W*.56,W*.05,'#0003');
  if(id==='tent')for(const [q,k] of [[-.26,.98],[.26,.98],[0,1.12]]){c.beginPath();c.moveTo(x+q*W-W*.3,y-H*.78);c.lineTo(x+q*W,y-H*k);c.lineTo(x+q*W+W*.3,y-H*.78);c.closePath();c.fillStyle=q?'#8f1f27':'#fff3dc';c.fill();c.strokeStyle=INK;c.lineWidth=s;c.stroke()}
  box(c,X+W*.08,y-H*.74,W*.84,H*.42,0,'#7a4a3a');for(const q of [.08,.86])box(c,X+W*q,y-H*.78,W*.06,H*.78,0,g[2],s);
