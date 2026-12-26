@@ -6,7 +6,7 @@ import {openMine,mineCss,KIO} from './mine.mjs';
 import {openStreet,streetCss} from './street.mjs';
 import {openFeast,feastCss,feastKid} from './feast.mjs';
 import {openFeel,feelOf,popsOf} from './feel.mjs';
-import {stallArt,placeArt,photoArt} from './stall.mjs';
+import {awning,placeArt,photoArt} from './stall.mjs';
 import {pic,FLOW,BLOBS,MIXED,bowlBack,bowlFront,roomArt} from './art.mjs';
 const TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const CSS=`
@@ -72,7 +72,7 @@ const CSS=`
 const OK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>',NO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>';
 const dropSvg=c=>`<svg viewBox="0 0 40 48" aria-hidden="true"><path d="M20 3C30 17 36 24 36 32a16 14 0 0 1-32 0C4 24 10 17 20 3Z" fill="${c}" stroke="#fff" stroke-width="2.500"/><ellipse cx="13" cy="31" rx="3.500" ry="6" fill="#fff" opacity=".6" transform="rotate(20 13 31)"/></svg>`;
 const TABS=[['mix','🥣','اخلط'],['big',TUB,'كبير'],['shop','🛒','المتجر'],['mine',KIO,'محلي'],['book','📖','ألبومي']],STEPS=[['glue',pic('g','white')],['add',pic('a','clay')],['color','💧'],['bits','⭐'],['act',pic('k','norm')],['stir','🥄'],['dress','🎀']];
-const AISLES=[['x','بوكسات','b30'],['s','ملاعق','star'],['g','غراء','white'],['a','إضافات','clay'],['k','منشط','norm'],['m','أشكال','cat'],['e','وجوه','cool'],['h','راسه','tiara'],['b','زينة','gl_bfly'],['w','أوعية','cat'],['r','المكان','candy'],['c','الكشك','pink'],['p','خلفيات','sea']],DRESS=[['m','🐱','شكل'],['e','😎','وجه'],['h','🍒','راسه'],['d','✏️','ارسم']],PENCOLS=['أسود','أبيض','أحمر','برتقالي','أصفر','أخضر','أزرق','بنفسجي','وردي','قوس قزح'],pen={c:0,w:1};
+const AISLES=[['x','بوكسات','b30'],['s','ملاعق','star'],['g','غراء','white'],['a','إضافات','clay'],['k','منشط','norm'],['m','أشكال','cat'],['e','وجوه','cool'],['h','راسه','tiara'],['b','زينة','gl_bfly'],['w','أوعية','cat'],['r','المكان','candy'],['c','المظلة','pink'],['p','خلفيات','sea']],DRESS=[['m','🐱','شكل'],['e','😎','وجه'],['h','🍒','راسه'],['d','✏️','ارسم']],PENCOLS=['أسود','أبيض','أحمر','برتقالي','أصفر','أخضر','أزرق','بنفسجي','وردي','قوس قزح'],pen={c:0,w:1};
 // كل نوع له إحساس باللمس: قساوة، وتهدئة، وطول المط.
 
 export function openFactory(root,api,start='mix'){
@@ -118,7 +118,7 @@ export function openFactory(root,api,start='mix'){
   else if(k==='w'){const Z=Math.min(w/2.6,h/1.72);bowlBack(c,w/2,h*.4,Z,id);bowlFront(c,w/2,h*.4,Z,id)}
   else if(k==='x')boxPic(c,w,h,id);
   else if(k==='s')spoonArt(c,w*.5-h*.3,h*.76,h*.92,id,.72);
-  else if(k==='c')stallArt(c,w/2,h*.98,Math.min(w*.84,h*.86),id,getComputedStyle(el).fontFamily);
+  else if(k==='c')/* لون المظلة بس، عشان ما ينحسب محل ثاني */awning(c,w*.08,h*.16,w*.84,h*.7,id,6,2);
   else if(k==='p'){c.save();c.beginPath();c.roundRect?.(w*.04,0,w*.92,h,12);c.clip();placeArt(c,w,h,id,h*.56);c.restore()}
   else if(k==='r'){c.save();c.beginPath();c.roundRect?.(w*.04,0,w*.92,h,12);c.clip();roomArt(c,w,h,id);c.restore()}
  }
