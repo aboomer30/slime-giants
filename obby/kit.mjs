@@ -52,6 +52,15 @@ export function makeKit(){
  kit.free=()=>{for(const g of geos.values())g.dispose?.();for(const m of mats.values())m.dispose();steps.dispose()};
  return kit
 }
+// عصا المشي: تطلع وين ما يحط إصبعه، ومعاها الأسهم بالكيبورد.
+export function makeStick({box,hud}){
+ const stick=document.createElement('div'),J={id:null,x:0,y:0,dx:0,dy:0},keys={};stick.className='hkStick';stick.innerHTML='<b></b>';hud.append(stick);const knob=stick.firstChild;
+ const down=e=>{if(J.id!==null||e.target.closest('button'))return;J.id=e.pointerId;try{box.setPointerCapture(J.id)}catch{}e.preventDefault();const r=box.getBoundingClientRect();J.x=e.clientX;J.y=e.clientY;stick.style.cssText=`display:block;left:${e.clientX-r.left}px;top:${e.clientY-r.top}px`;knob.style.transform=''},
+  move=e=>{if(e.pointerId!==J.id)return;const a=e.clientX-J.x,b=e.clientY-J.y,d=Math.hypot(a,b)||1,k=Math.min(1,d/46);J.dx=a/d*k;J.dy=b/d*k;knob.style.transform=`translate(${J.dx*42}px,${J.dy*42}px)`},up=e=>{if(e.pointerId!==J.id)return;J.id=null;J.dx=J.dy=0;stick.style.display='none'};
+ box.addEventListener('pointerdown',down);box.addEventListener('pointermove',move);box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);
+ const key=e=>{if(/^Arrow/.test(e.key)){keys[e.key]=e.type==='keydown'?1:0;e.preventDefault()}};addEventListener('keydown',key);addEventListener('keyup',key);
+ return{read(){const x=J.dx+(keys.ArrowRight||0)-(keys.ArrowLeft||0),z=J.dy+(keys.ArrowDown||0)-(keys.ArrowUp||0),l=Math.max(1,Math.hypot(x,z));return{x:x/l,z:z/l}},stop(){removeEventListener('keydown',key);removeEventListener('keyup',key)}}
+}
 const SKIES={day:['#3f9bf0','#9fdcff','#fff1d6'],sunset:['#5b3fa8','#ff8f6b','#ffe0a3'],galaxy:['#120a3a','#4a2a9a','#ff7fc4']};
 // المشهد: كاميرا وسما وإضاءة ورذاذ، ويتأقلم مع المقاس وسرعة الجهاز.
 export function makeView(host,kit,{label='',sky='day',fog=[70,190],state,fov=[72,60,54],high}={}){
@@ -69,7 +78,7 @@ export function makeView(host,kit,{label='',sky='day',fog=[70,190],state,fov=[72
    box.style.width=w+'px';box.style.height=h+'px';gl.setPixelRatio(dpr);gl.setSize(w,h,false);cam.aspect=w/h;wide=cam.aspect;view.base=wide<.8?fov[0]:wide<1.2?fov[1]:fov[2];cam.fov=view.base+view.zoom;cam.updateProjectionMatrix()},
   get wide(){return wide},
   // صورة من اللي قدامه الحين، بنسبة غلاف مجلة.
-  snap(w=300,h=400){gl.render(scene,cam);const c=document.createElement('canvas');c.width=w;c.height=h;const W=cv.width,H=cv.height,z=Math.min(W/w,H/h);c.getContext('2d').drawImage(cv,(W-w*z)/2,(H-h*z)/2,w*z,h*z,0,0,w,h);return c.toDataURL('image/jpeg',.82)},
+  snap(w=300,h=400,from=cam){gl.render(scene,from);const c=document.createElement('canvas');c.width=w;c.height=h;const W=cv.width,H=cv.height,z=Math.min(W/w,H/h);c.getContext('2d').drawImage(cv,(W-w*z)/2,(H-h*z)/2,w*z,h*z,0,0,w,h);return c.toDataURL('image/jpeg',.82)},
   stop(){alive=false;cancelAnimationFrame(raf);removeEventListener('resize',view.size);scene.traverse(o=>{if(o.isInstancedMesh)o.dispose();else if(o.isMesh)o.geometry.dispose()});kit.free();gl.dispose();gl.forceContextLoss();box.remove()},
   go(){
    view.size();addEventListener('resize',view.size);const loop=ms=>{

@@ -1,5 +1,5 @@
-// كل الألعاب مع الربع بالمتصفح: node tests/party.cjs play | new | track | seek | ball | show | park | table | host | routes | sizes | wide | four | scan.
-// يحتاج الخدمة المحلية 8784 مع --var RACE_FAST:6 (وseek وball وshow وpark يحتاجون 2). ما يلمس الموقع المنشور.
+// كل الألعاب مع الربع بالمتصفح: node tests/party.cjs play | new | track | seek | ball | show | park | hunt | table | host | routes | sizes | wide | four | scan.
+// يحتاج الخدمة المحلية 8784 مع --var RACE_FAST:6 (وseek وball وshow وpark وhunt يحتاجون 2). ما يلمس الموقع المنشور.
 const {chromium}=require('playwright'),WS=require('ws'),fs=require('fs'),os=require('os'),path=require('path'),assert=require('node:assert/strict'),{PNG}=require('pngjs');
 const part=process.argv[2]||'play',SHOT=process.env.SHOT,url='https://slime-giants.pages.dev/',lab='party'+part+Date.now(),GL=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'],reel=path.join(os.tmpdir(),'sg-party-'+process.pid+'.y4m');
 function film(shot){const png=PNG.sync.read(shot),W=1280,H=960,y=Buffer.alloc(W*H,70),c=Buffer.alloc(W*H/2,128),k=700/png.width;for(let j=0;j<700;j++)for(let i=0;i<700;i++){const q=(Math.min(png.height-1,Math.floor(j/k))*png.width+Math.floor(i/k))*4;y[(120+j)*W+290+i]=Math.round(16+.859*(.299*png.data[q]+.587*png.data[q+1]+.114*png.data[q+2]))}const frame=Buffer.concat([Buffer.from('FRAME\n'),y,c]);fs.writeFileSync(reel,Buffer.concat([Buffer.from(`YUV4MPEG2 W${W} H${H} F10:1 Ip A1:1 C420\n`),...Array(4).fill(frame)]))}
@@ -16,7 +16,7 @@ function film(shot){const png=PNG.sync.read(shot),W=1280,H=960,y=Buffer.alloc(W*
  try{
   if(part==='play'){
    // ولد عنده حساب يفتح من زر اللعبة نفسها، وضيف يدخل بالرقم العربي.
-   const [a,c,d]=await Promise.all([open(390,844),open(820,1180,{player:false}),open(320,568)]);assert.equal(await count(a,'[data-party]'),28);const code=await host(a,'[data-party=merge]');assert(/^\d{4}$/.test(code));assert(await a.isDisabled('[data-pt=go]'));await a.waitForSelector('.ptQr canvas');
+   const [a,c,d]=await Promise.all([open(390,844),open(820,1180,{player:false}),open(320,568)]);assert.equal(await count(a,'[data-party]'),29);const code=await host(a,'[data-party=merge]');assert(/^\d{4}$/.test(code));assert(await a.isDisabled('[data-pt=go]'));await a.waitForSelector('.ptQr canvas');
    await tap(c,'.palsTop');await c.fill('#ptHost input',code.replace(/\d/g,n=>'٠١٢٣٤٥٦٧٨٩'[n]));await c.waitForSelector('.ptCrew');await enter(d,code);await a.waitForFunction(()=>document.querySelectorAll('.ptCrew canvas').length===3);assert.equal(await count(c,'[data-pt=go]'),0);assert.equal(await count(c,'[data-pt=kick]'),0);assert((await c.textContent('.ptGame')).includes('دمج السلايم'));
    await tap(c,'[data-pt=say][data-n="6"]');await a.waitForSelector('.ptPop');
    const gold=await coins(a);await begin(a,[a,c,d],'.arcCanvas');await a.waitForTimeout(900);
@@ -126,6 +126,14 @@ function film(shot){const png=PNG.sync.read(shot),W=1280,H=960,y=Buffer.alloc(W*
    // الأول بس يرفع إيده، والثاني يشوفه.
    for(let i=0;i<4;i++){await a.locator('.pkHands').dispatchEvent('pointerdown');await a.waitForTimeout(700)}await wait(c,'g=>g.mates[0].d.hands>0',4000);await shot(a,'park-ride');await c.locator('.pkEye').dispatchEvent('click');await c.waitForTimeout(300);await shot(c,'park-ride-pad');
    await Promise.all(ps.map(p=>p.waitForSelector('.ptCrew strong',{timeout:45000})));const l=await Promise.all(ps.map(p=>p.locator('.ptCrew strong').allTextContents()));assert.deepEqual([...l[0]].sort(),[...l[1]].sort());const n=l[0].map(t=>+t.replace(/\D/g,'')).sort((x,y)=>x-y);assert(n[0]===0&&n[1]>0,'نجوم اللي رفع إيده بس: '+l[0]);for(const k of ['pk-share','pk-ride'])assert(voices.includes(k),k);assert.deepEqual(await a.evaluate(()=>JSON.parse(JSON.stringify(__sg.S.tr.arc.park))),{w:0,my:['sabcdefghij..','sabcdefghij..','sabcdefghij..']},'قطاره بالبيت ما يتغير');await shot(a,'park-end');console.log('Theme park together: one shared track, own places, same train, stars on both OK')
+  }
+  if(part==='hunt'){
+   // كنز مع الربع: نفس المدينة ومعالمها، وكل واحد صوره بترتيب غير، والأكثر يفوز. والجسر مفتوح.
+   const ps=await Promise.all([open(390,844),open(1180,820)]),[a,c]=ps,code=await host(a,'[data-party=hunt]');await enter(c,code);await begin(a,ps,'.arcCanvas');const G=(p,f,x)=>p.evaluate(`(${f})(document.querySelector('.arcCanvas').state(),${JSON.stringify(x??null)})`),wait=(p,f,t=20000)=>p.waitForFunction(`(()=>{const g=document.querySelector('.arcCanvas')?.state?.();return g&&(${f})(g)})()`,null,{timeout:t});
+   await Promise.all(ps.map(p=>wait(p,'g=>g.t>.2')));const [x,y]=await Promise.all(ps.map(p=>G(p,'g=>[g.marks.map(m=>m.k+m.c+m.h.x.toFixed(1)).join(),g.list.map(m=>m.i).join(),g.isle]')));assert.equal(x[0],y[0],'نفس المدينة');assert.notEqual(x[1],y[1],'ترتيب غير');assert(x[2]&&y[2]);await a.waitForSelector('.hnPic.big');await shot(a,'hunt-pic');
+   for(let i=0;i<2;i++){await G(a,'g=>{const m=g.goal;Object.assign(g.p,{x:m.h.x,z:m.h.z+.3})}');await a.waitForTimeout(250);await a.locator('.hnDig').dispatchEvent('pointerdown');await wait(a,`g=>g.got===${i+1}`,6000)}
+   await G(c,'(g,q)=>{Object.assign(g.p,{x:q.x+1.2,z:q.z+1.2})}',await G(a,'g=>({x:g.p.x,z:g.p.z})'));await c.waitForTimeout(400);await shot(c,'hunt-pad');await shot(a,'hunt-two');assert.match(await a.textContent('.hnBag'),/2/);assert(await a.locator('.hnTime').isVisible());
+   await Promise.all(ps.map(p=>p.waitForSelector('.ptCrew strong',{timeout:60000})));const l=await Promise.all(ps.map(p=>p.locator('.ptCrew strong').allTextContents()));assert.deepEqual([...l[0]].sort(),[...l[1]].sort());assert.deepEqual(l[0].map(t=>+t.replace(/\D/g,'')),[2,0]);assert((await a.textContent('.ptCard h3')).includes('أنت الأول'));assert.equal(await a.evaluate(()=>__sg.S.tr.arc.hunt?.f||0),0,'كنز اليوم باقي له');for(const k of ['hn-pals','hn-piece'])assert(voices.includes(k),k);await shot(a,'hunt-end');console.log('Treasure hunt with friends: same town, own pictures, most finds wins OK')
   }
   if(part==='show'){
    // عرض مع الربع: نفس الموضوع، ما يشوفون لبس بعض إلا على المسرح، وكل واحد يعطي الثاني نجوم.

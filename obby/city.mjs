@@ -8,16 +8,24 @@ export const DOORS=[
 ].map(([id,name,k,c,wall])=>{const a=PI-k*.84;return{id,name,c,wall,a:a+PI,...spot(a,RING),pad:spot(a,PAD)}});
 // سيارة المحل واقفة قدام اللاعب، ودايرتها تفتح لعبة التوصيل. مكانها بين طريقين، عشان ما تسد أي باب.
 DOORS.push({id:'arc:car',name:'سيارة التوصيل',car:true,c:'#ff7a3d',wall:'#fff7ea',a:2.43,x:3.4,z:5.6,top:2.9,pad:{x:1.8,z:7.6}});
+// صندوق الكنز: دايرته تفتح كنز اليوم.
+DOORS.push({id:'arc:hunt',name:'كنز اليوم',chest:true,c:'#ffb52e',wall:'#a9683a',a:.3,x:-2.9,z:4.1,top:2.4,pad:{x:-2.1,z:6.6}});
 const TREES=[.42,-.42,1.26,-1.26,2.1,-2.1,2.86,-2.86].map((k,i)=>({...spot(PI-k,i<6?16.4:17.4),s:1+(i%3)*.16}));
 // نطاطة بالنص، ودرج جزر يطلع لفوق المدينة.
 const STEPS=[0,1,2,3,4].map(i=>{const p=spot(PI*.75-i*1.05,4.5);return disc(p.x,3.3+i*.95,p.z,1.45)});
 export const CITY={name:'مدينة السلايم',sky:'day',free:true,spawn:[0,0,9.6],path:[disc(0,0,0,EDGE,{island:1,bare:1,color:'#6fd39a'}),disc(0,.35,0,2.1,{spring:1}),...STEPS,disc(0,8.6,0,1.9,{color:'#ffd23f'})],
- solids:[...DOORS.map(d=>({x:d.x,z:d.z,a:d.a,...(d.car?{w:1.7,d:2.9,h:1.7}:{w:5.2,d:3.8,h:4})})),...TREES.map(t=>({x:t.x,z:t.z,a:0,w:.7,d:.7,h:3}))]};
+ solids:[...DOORS.map(d=>({x:d.x,z:d.z,a:d.a,...(d.car?{w:1.7,d:2.9,h:1.7}:d.chest?{w:1.9,d:1.5,h:1.3}:{w:5.2,d:3.8,h:4})})),...TREES.map(t=>({x:t.x,z:t.z,a:0,w:.7,d:.7,h:3}))]};
 // موسم المخيم: خيمة سدو ونار، وبابها يفتح أغراض المخيم.
 const CAMP={id:'camp',name:'المخيم',camp:true,c:'#c2323a',wall:'#fff3dc',a:.5,x:-6.38,z:-11.67,top:3.9,pad:{x:-4.55,z:-8.34}};
-export function season(camp){if(camp&&!DOORS.includes(CAMP)){DOORS.push(CAMP);CITY.solids.push({x:CAMP.x,z:CAMP.z,a:CAMP.a,w:3.9,d:2.6,h:2.8})}}
+export function season(camp){if(camp&&!DOORS.includes(CAMP)){DOORS.splice(8,0,CAMP);CITY.solids.push({x:CAMP.x,z:CAMP.z,a:CAMP.a,w:3.9,d:2.6,h:2.8})}}
 export const doorAt=p=>p.y>.6?-1:DOORS.findIndex(d=>Math.hypot(p.x-d.pad.x,p.z-d.pad.z)<1.35);
 
+// صندوق خشب بحزام ذهب، ويرجع غطاه عشان ينفتح.
+export function buildChest({mesh,lined,toon,flat,slab,tube,small},b){
+ lined(slab(1.7,1.2,.75,.16,.07),toon('#a9683a'),b,0,.75,0,1,1,1,.035);for(const x of [-.6,.6])mesh(slab(.2,1.26,.78,.05,.03),toon('#ffd23f'),b,x,.765,0);mesh(slab(1.45,.95,.08,.1,.03),toon('#ffd23f',{emissive:'#a06a00'}),b,0,.78,0);
+ for(const [x,z,c] of [[-.4,.1,'#ff5d73'],[.1,-.15,'#5ef0bf'],[.45,.15,'#8fe3ff']])mesh(small,toon(c),b,x,.82,z,.15);
+ const lid=new b.constructor;lid.position.set(0,.78,-.58);b.add(lid);lined(slab(1.7,1.2,.4,.16,.16),toon('#c07a45'),lid,0,.42,.58,1,1,1,.035);for(const x of [-.6,.6])mesh(slab(.2,1.26,.44,.05,.1),toon('#ffd23f'),lid,x,.44,.58);lined(slab(.3,.12,.36,.06,.03),toon('#ffe98a'),lid,0,.24,1.2,1,1,1,.03);mesh(small,flat('#241038'),lid,0,.08,1.28,.05,.08,.03);return lid
+}
 export function buildCity(T,{mesh,lined,toon,flat,slab,puck,ball,small,tube,cone,geo,paint,steps,stripes,swirl,giant,quiet},to){
  const shops=[],moving=[],group=(p,x=0,y=0,z=0)=>{const g=new T.Group();g.position.set(x,y,z);p.add(g);return g},M=new T.Matrix4(),Q=new T.Quaternion(),V=new T.Vector3(),W=new T.Vector3(),two=f=>[-1,1].map(f);
  const many=(g,m,list)=>{const o=new T.InstancedMesh(g,m,list.length);list.forEach(([x,y,z,sx,sy,sz],i)=>{M.compose(V.set(x,y,z),Q.identity(),W.set(sx,sy??sx,sz??sx));o.setMatrixAt(i,M)});to.add(o);return o};
@@ -51,6 +59,12 @@ export function buildCity(T,{mesh,lined,toon,flat,slab,puck,ball,small,tube,cone
  DOORS.forEach((d,i)=>{
   const g=group(to,d.x,0,d.z),b=group(g);g.rotation.y=d.a;
   const ring=mesh(pads,flat(d.c),to,d.pad.x,.02,d.pad.z);ring.visible=!quiet;if(!quiet)moving.push(t=>{const k=(t*.6+i*.13)%1;ring.position.y=.03+k*.5;ring.scale.setScalar(1-k*.25)});
+  if(d.chest){
+   // وقت البحث: حوض ورد بدل الصندوق، عشان ما يحسبه الكنز.
+   if(quiet==='hunt'){lined(slab(1.8,1.3,.6,.2,.08),toon('#b9753f'),b,0,.6,0,1,1,1,.035);mesh(slab(1.5,1,.1,.15,.03),toon('#5a3420'),b,0,.64,0);for(let k=0;k<5;k++){const x=-.55+k*.28,z=k%2?.2:-.2;mesh(tube,toon('#3fae5a'),b,x,.85,z,.04,.5,.04);mesh(small,toon(['#ff7fbe','#ffd23f','#8fe3ff'][k%3]),b,x,1.14,z,.17,.13,.17)}return}
+   const lid=buildChest({mesh,lined,toon,flat,slab,tube,small},b),shine=mesh(geo('glow',()=>new T.CircleGeometry(1,30).rotateX(-PI/2)),flat('#ffe26a',{transparent:true,opacity:.5,depthWrite:false}),g,0,.03,0,1.7);moving.push(t=>{lid.rotation.x=-.5-Math.sin(t*2)*.18;shine.scale.setScalar(1.6+Math.sin(t*2)*.15)});
+   const board=mesh(geo('carSign',()=>new T.PlaneGeometry(2.3,.54)),sign(d.name,d.c),to,d.x,2.6,d.z);moving.push(t=>{board.position.y=2.6+Math.sin(t*2)*.08});return
+  }
   if(d.car){
    two(s=>two(k=>{const w=lined(tube,toon('#3a2a55'),b,s*.78,.34,k*.92,.34,.26,.34);w.rotation.z=PI/2;mesh(small,flat('#fff7ea'),b,s*.93,.34,k*.92,.13)}));
    lined(slab(1.6,2.9,.72,.42,.16),toon(d.c),b,0,1.06,0,1,1,1,.03);lined(slab(1.34,1.05,.62,.3,.12),toon('#bfeaff'),b,0,1.62,.28,1,1,1,.03);lined(slab(1.44,1.15,.14,.34,.05),toon(d.c),b,0,1.76,.28,1,1,1,.03);

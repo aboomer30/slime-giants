@@ -19,12 +19,12 @@ try{
  await p.evaluate(()=>{__sg.S.look.out='hoodie';__sg.show('camp')});await p.waitForSelector('[data-cloth="o:farwa"].mine');await p.tap('[data-cloth="o:farwa"]');await p.waitForSelector('#closet.on');assert.equal(await p.evaluate(()=>__sg.S.look.out),'farwa');
  // الخيمة لكشكه: بدون كشك يوديه يفتحه، ومع كشك تتركب.
  await p.evaluate(()=>__sg.show('camp'));await p.tap('[data-item="c:tent"]');await p.waitForFunction(()=>__sg.fac.test.room==='mine');assert.equal(await p.evaluate(()=>__sg.S.coins),2850);
- await p.evaluate(()=>{__sg.S.fac.v.k=1;__sg.show('hub');__sg.show('camp')});for(const [k,left] of [['c:tent',2450],['p:spring',1950]]){await p.tap(`[data-item="${k}"]`);await p.tap('.fAsk [data-yes]');await p.waitForSelector(`[data-item="${k}"].on`);assert.equal(await p.evaluate(()=>__sg.S.coins),left)}
+ await p.evaluate(()=>{__sg.S.fac.v.k=1;__sg.show('hub');__sg.show('camp')});for(const [k,left] of [['c:tent',2450],['p:spring',1950]]){await p.tap(`[data-item="${k}"]`);await p.waitForSelector('.fAsk [data-yes]');/* لمسة قديمة ما تدفع */await p.waitForTimeout(300);await p.tap('.fAsk [data-yes]');await p.waitForSelector(`[data-item="${k}"].on`);assert.equal(await p.evaluate(()=>__sg.S.coins),left)}
  assert.deepEqual(await p.evaluate(()=>[__sg.S.fac.v.st,__sg.S.fac.v.pl]),['tent','spring']);await p.evaluate(()=>{__sg.show('hub');__sg.show('factory')});await p.tap('[data-room=mine]');await p.waitForTimeout(700);await shot(p,'kiosk');
  // المدينة: الخيمة باب ويفتح أغراض المخيم.
  await p.evaluate(()=>document.querySelector('[data-city]')?.click()??0);await p.waitForFunction(()=>__sg.game?.test.town);const door=await p.evaluate(async()=>{const {DOORS}=await import('/obby/city.mjs'),i=DOORS.findIndex(d=>d.id==='camp'),t=__sg.game.test,d=DOORS[i];
   // قدام الخيمة وعينه عليها.
-  Object.assign(t.world.p,{x:d.pad.x*.45,z:d.pad.z*.45,y:0});return[i,DOORS.length]});assert.deepEqual(door,[8,9]);
+  Object.assign(t.world.p,{x:d.pad.x*.45,z:d.pad.z*.45,y:0});return[i,DOORS.length]});assert.deepEqual(door,[8,10]);
  await p.evaluate(async()=>{const {DOORS}=await import('/obby/city.mjs'),t=__sg.game.test,d=DOORS[8];t.pilot(()=>[d.pad.x-t.world.p.x,d.pad.z-t.world.p.z,false])});await p.waitForSelector('[data-cloth]');assert.equal(await p.getAttribute('[data-aisle=camp]','aria-selected'),'true');
  // بالصيف: ما تبين للبيع، واللي عنده تبقى عنده ويقدر يستخدمها.
  const q=await open('2027-07-01T12:00:00');await q.evaluate(()=>{__sg.S.own['h:shemagh']=1;__sg.show('shop')});await q.waitForSelector('.fShop');assert.equal(await q.locator('[data-aisle=camp],[data-cloth]').count(),0);

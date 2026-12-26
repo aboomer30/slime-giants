@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {seeded} from '../play/arcade.mjs';
 import {SPOTS,Hide,push,starts,DOORS,EDGE,REACH,GRAB} from '../play/seek.mjs';
 const d=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
-SPOTS.forEach((s,i)=>{const p=push({x:s.x,z:s.z},i);assert(d(p,s)<.01,'مكان داخل جدار '+i+JSON.stringify([s,p]));for(const [j,q] of SPOTS.entries())assert(i===j||d(s,q)>2.9,'قراب من بعض '+i+' '+j);for(const o of DOORS)assert(d(s,o.pad)>2.1,'فوق باب '+i+' '+o.id);assert(Math.hypot(s.x,s.z)<EDGE)});
+SPOTS.forEach((s,i)=>{const p=push({x:s.x,z:s.z},i);assert(d(p,s)<.01,'مكان داخل جدار '+i+JSON.stringify([s,p]));for(const [j,q] of SPOTS.entries())assert(i===j||d(s,q)>2.9,'قراب من بعض '+i+' '+j);for(const o of DOORS)/* الغميضة ما فيها دواير، فالصندوق نفسه هو اللي ما نلصق فيه */assert(o.chest?d(s,o)>2.2:d(s,o.pad)>2.1,'فوق باب '+i+' '+o.id);assert(Math.hypot(s.x,s.z)<EDGE)});
 assert.equal(new Set(SPOTS.map(s=>s.k)).size,5);
 // خريطة المشي: كل الأماكن موصولة ببعض.
 {const k=.5,seen=new Set,id=(x,z)=>x+','+z,q=[[0,8]];while(q.length){const [x,z]=q.pop();if(seen.has(id(x,z)))continue;const p=push({x:x*k,z:z*k});if(d(p,{x:x*k,z:z*k})>.02)continue;seen.add(id(x,z));q.push([x+1,z],[x-1,z],[x,z+1],[x,z-1])}

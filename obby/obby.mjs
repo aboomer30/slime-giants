@@ -431,8 +431,8 @@ export function openObby(root,{look:wear={},stars=()=>'',muted=null,onMute=null,
  function doors(dt){
   const i=playing?doorAt(w.p):-1;if(playing&&i<0)armed=true;
   if(i!==near){near=i;if(armed){clearTimeout(hud.t);say(i<0?'':`تدخل: ${DOORS[i].name}`)}}
-  // دايرة السيارة على الدرب: ما تفتح للي مار، بس للي يوقف فيها.
-  if(DOORS[i]?.car&&Math.hypot(w.p.x-rest.x,w.p.z-rest.z)>.8){rest={x:w.p.x,z:w.p.z};filled=0}
+  // دايرة السيارة والصندوق على الدرب: ما تفتح للي مار، بس للي يوقف فيها.
+  if((DOORS[i]?.car||DOORS[i]?.chest)&&Math.hypot(w.p.x-rest.x,w.p.z-rest.z)>.8){rest={x:w.p.x,z:w.p.z};filled=0}
   filled=i<0||!armed?0:filled+dt/1.1;place.fill(i,filled);if(filled>=1){filled=0;armed=false;place.fill(-1,0);say('');openDoor(i)}
   if(w.p.ground===w.path.length-1&&!topped){topped=true;SFX.win();tell('وصلت فوق المدينة!');for(let k=0;k<3;k++)burst(w.p.x+k-1,w.p.y+1.5,w.p.z,14,['#ffd23f','#ff4fa3','#5ef0bf','#8fe3ff'],{up:6,spread:4,size:.13,life:1.4,g:7})}
  }

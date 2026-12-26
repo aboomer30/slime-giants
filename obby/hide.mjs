@@ -1,5 +1,5 @@
 // غميضة بالمدينة المجسمة: الرسم واللمس. القواعد بـplay/seek.mjs. نفس مدينة السلايم وبيبانها.
-import {T,makeKit,makeView} from './kit.mjs';
+import {T,makeKit,makeView,makeStick} from './kit.mjs';
 import {buildCity} from './city.mjs';
 import {Hide,SPOTS,starts} from '../play/seek.mjs';
 const PI=Math.PI,TAU=PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),ar=n=>Number(n).toLocaleString('en'),two=f=>[-1,1].map(f),GLOW=['#ffd23f','#5ef0bf','#ff9ecb','#8fe3ff'];
@@ -14,25 +14,27 @@ function makeSpot(kit,to,s,i){
  const eyes=new T.Group;eyes.position.set(0,.78,.66);g.add(eyes);two(q=>{mesh(small,flat('#fff'),eyes,q*.18,0,0,.17,.2,.1);mesh(small,flat('#24103c'),eyes,q*.18,0,.08,.08,.1,.05)});eyes.visible=false;
  const ring=mesh(geo('spotRing',()=>new T.RingGeometry(.98,1.2,36).rotateX(-PI/2)),flat('#5ef0bf',{transparent:true,opacity:.85,depthWrite:false}),to,s.x,.05,s.z);ring.renderOrder=1;return{g,lid,eyes,ring,open:0,shake:0}
 }
+// المدينة بدون دواير البيبان، لأن هني ما تنفتح ألعاب. ويستخدمها كنز اليوم بعد.
+export function dressTown(kit,scene,quiet=true){
+ const {mesh,lined,toon,flat,ball,small,puck}=kit;
+ kit.quiet=quiet;
+ kit.giant=(kind,to,k)=>{const g=new T.Group;to.add(g);g.scale.setScalar(k);lined(ball,toon('#99ce61'),g,0,4.6,0,3,3,2.6,.09);two(s=>{mesh(ball,flat('#fff9ee'),g,s*1.1,5.2,2.2,.8,.9,.5);mesh(ball,flat('#241038'),g,s*1.1,5.2,2.6,.36,.44,.2);lined(kit.cone,toon('#ffd98a'),g,s*1.6,7.4,0,.5,1.5,.5,.05).rotation.z=-s*.35});mesh(ball,flat('#241038'),g,0,3.6,2.5,.6,.34,.2);return g};
+ mesh(new T.CircleGeometry(200,40).rotateX(-PI/2),toon('#5cc8ea'),scene,0,-3,0);lined(puck(19.7,2.6,.5),toon('#6fd39a'),scene,0,0,0,1,1,1,.007);const city=buildCity(T,kit,scene);
+ lined(puck(2.3,.7,.2),toon('#b79bff'),scene,0,.7,0,1,1,1,.05);mesh(puck(1.9,.2),toon('#5ef0bf'),scene,0,.78,0);const idol=lined(ball,toon('#5ef0bf'),scene,0,1.6,0,1,.85,.95,.05);two(s=>mesh(small,flat('#24103c'),idol,s*.36,.2,.9,.12,.18,.08));
+ return{city,idol}
+}
 export function openHide(host,ctx){
  const P=ctx.party;if(!P?.peers){host.innerHTML='<p class="v3No">👫</p>';return{stop(){}}}
  const kit=makeKit(),order=[P.slot,...P.peers().map(p=>p.slot)].sort((a,b)=>a-b),game=new Hide(P.seed,P.rand,order,P.slot,P.len/order.length),view=makeView(host,kit,{label:'غميضة بالمدينة',sky:'day',fog:[34,95],fov:[56,46,40],state:()=>game});if(!view)return{stop(){}};
  const {scene,cam,hud,box}=view,{mesh,lined,toon,flat,ball,small,puck}=kit;
- kit.quiet=true;// بدون دواير البيبان: هني ما تنفتح ألعاب
- kit.giant=(kind,to,k)=>{const g=new T.Group;to.add(g);g.scale.setScalar(k);lined(ball,toon('#99ce61'),g,0,4.6,0,3,3,2.6,.09);two(s=>{mesh(ball,flat('#fff9ee'),g,s*1.1,5.2,2.2,.8,.9,.5);mesh(ball,flat('#241038'),g,s*1.1,5.2,2.6,.36,.44,.2);lined(kit.cone,toon('#ffd98a'),g,s*1.6,7.4,0,.5,1.5,.5,.05).rotation.z=-s*.35});mesh(ball,flat('#241038'),g,0,3.6,2.5,.6,.34,.2);return g};
- mesh(new T.CircleGeometry(200,40).rotateX(-PI/2),toon('#5cc8ea'),scene,0,-3,0);lined(puck(19.7,2.6,.5),toon('#6fd39a'),scene,0,0,0,1,1,1,.12);const city=buildCity(T,kit,scene);
- lined(puck(2.3,.7,.2),toon('#b79bff'),scene,0,.7,0,1,1,1,.05);mesh(puck(1.9,.2),toon('#5ef0bf'),scene,0,.78,0);const idol=lined(ball,toon('#5ef0bf'),scene,0,1.6,0,1,.85,.95,.05);two(s=>mesh(small,flat('#24103c'),idol,s*.36,.2,.9,.12,.18,.08));
+ const {city,idol}=dressTown(kit,scene);
  const spots=SPOTS.map((s,i)=>makeSpot(kit,scene,s,i)),stars=Array.from({length:8},()=>lined(kit.star,toon('#ffd23f',{emissive:'#8a5a00'}),scene,0,-9,0,.42,.42,.42,.05)),pops=['#ff9ecb','#ffd23f','#8fe3ff'].map(c=>{const g=new T.Group;scene.add(g);lined(ball,toon(c),g,0,.3,0,.4,.32,.38,.03);two(s=>mesh(small,flat('#24103c'),g,s*.14,.36,.34,.05,.07,.03));g.visible=false;return{g,t:9,i:0}});
  const cast=(slot,look)=>{const g=new T.Group;scene.add(g);const f=kit.kid(look,g),ring=mesh(kit.geo('who',()=>new T.RingGeometry(.5,.66,30).rotateX(-PI/2)),flat(GLOW[slot],{transparent:true,opacity:.9,depthWrite:false}),g,0,.05,0);ring.renderOrder=1;kit.shadow(g,1.3);
   const lens=new T.Group;g.add(lens);lens.position.set(0,2.05,0);const o=mesh(kit.geo('lens',()=>new T.TorusGeometry(.26,.08,8,24)),toon('#ffd23f'),lens,0,0,0),h=mesh(kit.tube,toon('#ff5d73'),lens,.3,-.32,0,.07,.36,.07);h.rotation.z=.78;mesh(ball,flat('#bff3ff',{transparent:true,opacity:.7}),lens,0,0,0,.24,.24,.04);o.renderOrder=2;return{g,f,lens,slot,x:0,z:0,a:0,v:0}};
  const mine=cast(P.slot,ctx.look),pals=new Map,arrow=mesh(kit.cone,flat('#ffe26a'),scene,0,3,0,.24,.44,.24);arrow.rotation.x=PI;
- hud.innerHTML='<div class="v3Top"><b class="hkTime" dir="ltr"></b><b class="hkRole"></b><span class="hkWho"></span></div><div class="hkHeat"></div><div class="v3Say" aria-live="polite"></div><div class="hkShut"><i>🙈</i><b></b></div><div class="hkStick"><b></b></div>';
- const $=q=>hud.querySelector(q),say=$('.v3Say'),stick=$('.hkStick'),knob=$('.hkStick b'),J={id:null,x:0,y:0,dx:0,dy:0},keys={};let sayT=0,shown='',cold='',sent=-9,last='',from=0,told={},over=false,cx=0,cz=0,first=true;
+ hud.innerHTML='<div class="v3Top"><b class="hkTime" dir="ltr"></b><b class="hkRole"></b><span class="hkWho"></span></div><div class="hkHeat"></div><div class="v3Say" aria-live="polite"></div><div class="hkShut"><i>🙈</i><b></b></div>';const stick=makeStick(view);
+ const $=q=>hud.querySelector(q),say=$('.v3Say');let sayT=0,shown='',cold='',sent=-9,last='',from=0,told={},over=false,cx=0,cz=0,first=true;
  const tell=(h,s=1.2)=>{say.innerHTML=h;say.classList.remove('on');void say.offsetWidth;say.classList.add('on');sayT=s},voice=k=>{ctx.say?.(k)};
- const down=e=>{if(J.id!==null)return;J.id=e.pointerId;try{box.setPointerCapture(J.id)}catch{}e.preventDefault();const r=box.getBoundingClientRect();J.x=e.clientX;J.y=e.clientY;stick.style.cssText=`display:block;left:${e.clientX-r.left}px;top:${e.clientY-r.top}px`;knob.style.transform=''},
-  move=e=>{if(e.pointerId!==J.id)return;const a=e.clientX-J.x,b=e.clientY-J.y,d=Math.hypot(a,b)||1,k=Math.min(1,d/46);J.dx=a/d*k;J.dy=b/d*k;knob.style.transform=`translate(${J.dx*42}px,${J.dy*42}px)`},up=e=>{if(e.pointerId!==J.id)return;J.id=null;J.dx=J.dy=0;stick.style.display='none'};
- box.addEventListener('pointerdown',down);box.addEventListener('pointermove',move);box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);
- const key=e=>{if(/^Arrow/.test(e.key)){keys[e.key]=e.type==='keydown'?1:0;e.preventDefault()}};addEventListener('keydown',key);addEventListener('keyup',key);
  const role=()=>{if(game.over)return;for(const s of spots)s.shake=0;tell(game.state===3?'👀 دورك تدوّر!':'🙈 تخبّى!',1.8);voice(game.state===3?'sk-seek':'sk-hide');ctx.sound('bell');first=true};
  const peers=()=>P.peers().map(p=>{const d=p.mv&&Hide.read(p.mv.d),at=starts(order.length)[game.order.indexOf(p.slot)]||{x:0,z:0},o=pals.get(p.slot)||pals.set(p.slot,cast(p.slot,p.look)).get(p.slot);if(!o.seen){o.x=at.x;o.z=at.z;o.seen=1}o.to=d&&d.round===game.round?d:{x:at.x,z:at.z,a:Math.atan2(at.x,at.z),state:p.slot===game.seeker?3:0,spot:-1,round:d?d.round:-1,t:d?d.t:0,mask:0,caught:0};return{slot:p.slot,off:p.off,...o.to,x:o.x,z:o.z}});
  const puff=(i,c=['#fff7ea'],n=14)=>view.burst(SPOTS[i].x,.8,SPOTS[i].z,n,c,{up:4,spread:3.2,size:.14});
@@ -50,7 +52,7 @@ export function openHide(host,ctx){
  view.step=real=>{
   if(P.time()<0){peers();return paint([])}
   if(!told.on){told.on=1;role()}
-  const list=peers(),x=J.dx+(keys.ArrowRight||0)-(keys.ArrowLeft||0),z=J.dy+(keys.ArrowDown||0)-(keys.ArrowUp||0),l=Math.max(1,Math.hypot(x,z)),input={x:x/l,z:z/l};
+  const list=peers(),input=stick.read();
   for(let left=real;left>1e-4;left-=1/45)game.step(Math.min(left,1/45),input,list,heard);
   if(game.score!==from){from=game.score;P.score(from)}
   // المكان ينرسل إذا تغير، وإلا مرة بالثانية.
@@ -86,5 +88,5 @@ export function openHide(host,ctx){
   const tall=view.wide<.8,H=tall?12.5:10.5,D=tall?10.5:10,k=first?1:1-Math.exp(-dt*5);first=false;cx+=(p.x-cx)*k;cz+=(p.z-cz)*k;cam.position.set(cx,H,cz+D);cam.lookAt(cx,.6,cz-(tall?-.8:.4));city.tick(t,dt,p,cam.position)
  };
  view.go();
- return{game,view,stop(){removeEventListener('keydown',key);removeEventListener('keyup',key);view.stop()}}
+ return{game,view,stop(){stick.stop();view.stop()}}
 }

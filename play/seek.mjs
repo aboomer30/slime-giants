@@ -7,13 +7,18 @@ export const KINDS=['barrel','box','bush','jar','tent'];
 // أماكن الاختباء: ثابتة، بعيدة عن بيبان المدينة وعن بعضها.
 export const SPOTS=[[0,-6.6],[5.6,-4.2],[-5.6,-4.2],[7.3,1.2],[-7.3,1.2],[4.3,-12.6],[-4.3,-12.6],[13.4,-5.2],[-13.4,-5.2],[12.6,6],[-12.6,6],[-3.6,6.4],[2.9,14.2],[-2.9,14.2],[0,17.4],[16.3,-1.9]].map(([x,z],i)=>({x,z,k:KINDS[(i*3+(i>>2))%5]}));
 export const SLIMES=3,STARS=8,POINTS={kid:20,slime:3,star:2};
-const walls=[...CITY.solids.filter(s=>s.w>1)],trunks=CITY.solids.filter(s=>s.w<=1);
+const walls=[...CITY.solids.filter(s=>s.w>1)];export const trunks=CITY.solids.filter(s=>s.w<=1);
 // يطلعه من الجدران والشجر والنافورة. الأماكن نفسها يدخلها.
 export function push(p,skip=-1){for(let k=0;k<4;k++)once(p,skip);return p}
+// يبعد عن شي مدور.
+export function out(p,x,z,r){const dx=p.x-x,dz=p.z-z,d=Math.hypot(dx,dz);if(d<r){const a=d>1e-4?Math.atan2(dz,dx):0;p.x=x+Math.cos(a)*r;p.z=z+Math.sin(a)*r}}
 function once(p,skip){
  const l=Math.hypot(p.x,p.z);if(l>EDGE){p.x*=EDGE/l;p.z*=EDGE/l}
- const out=(x,z,r)=>{const dx=p.x-x,dz=p.z-z,d=Math.hypot(dx,dz);if(d<r){const a=d>1e-4?Math.atan2(dz,dx):0;p.x=x+Math.cos(a)*r;p.z=z+Math.sin(a)*r}};
- out(0,0,CENTER+BODY);for(const t of trunks)out(t.x,t.z,.5+BODY);if(skip!==null)SPOTS.forEach((s,i)=>{if(i!==skip)out(s.x,s.z,.55+BODY)});
+ if(skip!==null)SPOTS.forEach((s,i)=>{if(i!==skip)out(p,s.x,s.z,.55+BODY)});solid(p)
+}
+// بيوت المدينة وشجرها ونافورتها، ويستخدمها كنز اليوم بعد.
+export function solid(p){
+ out(p,0,0,CENTER+BODY);for(const t of trunks)out(p,t.x,t.z,.5+BODY);
  for(const s of walls){const dx=p.x-s.x,dz=p.z-s.z,c=Math.cos(s.a),n=Math.sin(s.a),u=dx*c-dz*n,v=dx*n+dz*c,ax=s.w/2+BODY-Math.abs(u),az=s.d/2+BODY-Math.abs(v);if(ax<=0||az<=0)continue;if(ax<az){const k=(Math.sign(u)||1)*ax;p.x+=k*c;p.z-=k*n}else{const k=(Math.sign(v)||1)*az;p.x+=k*n;p.z+=k*c}}
 }
 const free=(x,z)=>{const p=push({x,z});return Math.hypot(p.x-x,p.z-z)<.01};
