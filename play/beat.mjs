@@ -9,7 +9,7 @@ const SHAPES=[
  [[1,0,1,1,1,0,1,0],[1,1,1,0,1,0,1,0],[1,0,1,0,1,1,1,0],[1,0,1,1,1,0,0,0]]];
 export const LANES=['#ff5f7e','#ffcf33','#3fc3ff'],SCALE=[0,2,4,7,9,12,14,16,19];
 export class Beat{
- constructor(rand=Math.random,secs=60){this.rand=rand;this.secs=secs;this.t=-1.2;this.notes=[];this.bar=0;this.score=0;this.combo=0;this.best=0;this.hits=0;this.missed=0;this.fever=0;this.over=false;this.beat=-2;this.motif=null;this.count=0;this.fill(6)}
+ constructor(rand=Math.random,secs=60,stage=null){this.stage=stage;this.rand=rand;this.secs=secs;this.t=-1.2;this.notes=[];this.bar=0;this.score=0;this.combo=0;this.best=0;this.hits=0;this.missed=0;this.fever=0;this.over=false;this.beat=-2;this.motif=null;this.count=0;this.fill(6)}
  // جملة من مقياسين، ثم نفسها، ثم جواب، ثم ترجع.
  phrase(level){
   const r=this.rand,deg=[],bars=[];let d=2+Math.floor(r()*5);
@@ -18,7 +18,7 @@ export class Beat{
  }
  fill(until){
   const L=BEAT*4;while(this.bar*L<until){
-   const at=this.bar*L,level=at<13?0:at<34?1:2,part=this.bar%8;
+   const at=this.bar*L,Q=this.stage,level=Q?Math.min(2,Q.lev+(Q.ramp&&at>this.secs*.55?1:0)):at<13?0:at<34?1:2,part=this.bar%8;
    if(!this.motif||this.lev!==level||part===0){this.lev=level;this.motif=this.phrase(level);this.reply=this.phrase(level)}
    const use=(part>>1)===2?this.reply:this.motif;
    use[part%2].forEach((d,i)=>{if(d<0)return;const t=at+i*BEAT/2;if(t<LEAD-1.2||t>this.secs-.9)return;this.count++;this.notes.push({t,d,lane:Math.floor(d/3),gold:this.count%14===0,s:0})});

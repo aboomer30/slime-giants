@@ -582,6 +582,17 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
 .arcOn{overscroll-behavior:none}.arcOn #arcHost{user-select:none;-webkit-user-select:none}.arcCanvas{touch-action:none;display:block;border-radius:20px;-webkit-touch-callout:none}
 .arcHud{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;color:#dccbf4;min-height:34px}.arcScore{font-size:27px;color:#ffe26a;line-height:1}.arcMid{font-size:17px;font-weight:800;color:#fff}
 .arcFoot{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;width:100%}.arcFoot button{min-height:50px;border-radius:15px;background:#4b2f7d;border:1px solid #8a68c4;font-weight:800;font-size:16px}.arcFoot button:disabled{opacity:.45}.arcFoot.one{grid-template-columns:minmax(0,230px);justify-content:center}.arcFoot.one button{min-height:58px;font-size:24px;color:#ffe26a;letter-spacing:3px}.arcFoot .call{animation:dfCall .9s ease-in-out infinite alternate;border-color:#ffe26a}@keyframes dfCall{to{transform:scale(1.07);background:#7b4fd0}}.arcHud.df{justify-content:center;gap:16px}.arcHud.df .arcBest{display:none}.arcHud.df .arcMid{display:flex;align-items:center;gap:6px;font-size:25px;line-height:34px}.dfTo{width:25px;height:25px;border:3px dashed #cbb5f2;border-radius:50%}
+.arcHud.aim{min-height:44px;gap:10px}.arcAim{display:flex;align-items:center;gap:6px;flex:1;min-width:0;direction:ltr}.arcAim canvas{width:42px;height:42px;flex:none}.arcAim i{flex:1;min-width:34px;max-width:230px;height:16px;border-radius:9px;background:#24103c;border:2px solid #ffffff38;overflow:hidden}.arcAim u{display:block;height:100%;width:0;border-radius:7px;background:linear-gradient(90deg,#5ef0bf,#ffe26a);transition:width .25s}.arcAim b{font-size:20px;color:#fff}.arcAim b:empty{display:none}.arcLeft,.smap small{display:flex;gap:2px;direction:ltr}.arcLeft s,.smap s,.mapStars s{width:21px;height:21px;background:#ffffff33;clip-path:polygon(50% 0,63% 34%,100% 36%,71% 59%,81% 95%,50% 74%,19% 95%,29% 59%,0 36%,37% 34%)}:is(.arcLeft,.smap,.mapStars) s.on{background:#ffd23f}
+.arcGoal{display:grid;justify-items:center;align-content:center;gap:6px;width:min(88vw,340px);min-height:min(70dvh,440px);border-radius:34px;background:radial-gradient(circle at 50% 38%,#8a5fe0,#38205e 72%);box-shadow:0 6px #12082a;color:#fff}.arcGoal b{font-size:34px;line-height:52px;min-width:52px;padding:0 10px;border-radius:26px;background:#ffd23f;color:#24103c}.arcGoal canvas{width:min(170px,30dvh);height:auto}.arcGoal strong{direction:ltr;font-size:54px;line-height:1;color:#ffe26a}.arcGoal .arcLeft s{width:38px;height:38px}.arcYay{font-size:110px!important;padding:40px}
+.mapTop{display:flex;align-items:center;gap:10px;width:100%;margin-bottom:8px}.mapTop .pgArt{font-size:44px;line-height:1}.mapStars{display:flex;align-items:center;gap:5px;font-size:25px;color:#ffe26a;flex:1;direction:ltr;justify-content:flex-end}.mapStars s{width:28px;height:28px}.mapStars small{color:#bba4dd;font-size:16px}#arcade .mapTop .hear{margin:0}.mapSide{display:grid;place-items:center;align-content:center;min-width:64px;min-height:60px;border-radius:20px;background:#4b2f7d;border:2px solid #8a68c4;color:#fff;font-size:29px;line-height:1.05}.mapSide small{font-size:13px;font-weight:800;color:#ffe26a;white-space:nowrap}.mapSide.pals{background:#ffd23f;border-color:#fff3b0}.mapDay{margin:0 0 8px}
+.mapFoot{position:sticky;bottom:0;z-index:4;display:flex;gap:9px;padding:9px 0 calc(9px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#190d34 26%)}.mapFoot .big{flex:1;margin:0;font-size:29px;min-height:60px}
+#arcHost:has(.smap){max-width:760px}.smap{display:grid;gap:9px;width:100%}.smap section{position:relative;border-radius:24px;background:linear-gradient(var(--sky) 52%,var(--gr) 52.5%);box-shadow:inset 0 0 0 3px #ffffff55}.smap section:before{content:'';position:absolute;inset-inline:5%;top:50%;border-top:6px dotted #ffffffd0}.smArt{position:absolute;inset:0;font:normal 30px/1 sans-serif;opacity:.85;pointer-events:none}.smArt span{position:absolute;top:5px;inset-inline-start:22%}.smArt span+span{top:auto;bottom:4px;inset-inline-start:62%}
+.smRow{position:relative;display:grid;grid-template-columns:repeat(6,1fr);align-items:center;justify-items:center;height:clamp(84px,11.2dvh,132px);padding:0 4px}.smap button{--z:clamp(42px,12.4vw,66px);position:relative;width:var(--z);height:var(--z);border-radius:50%;padding:0;transform:translateY(calc(var(--y,0)*9px));font-weight:800;line-height:1}.smap button b{font-size:calc(var(--z)*.46)}.smap .on{background:linear-gradient(#fff,#ffe9a8);color:#24103c;border:3px solid #ffb52e;box-shadow:0 4px 0 #b9761a}.smap .on small{position:absolute;inset-inline:-4px;bottom:-9px;justify-content:center}.smap .on small s{width:17px;height:17px;background:#24103c80;filter:drop-shadow(0 1px 1px #24103c)}.smap .on small s.on{background:#ffd23f}
+.smap .cur{--y:1!important;background:linear-gradient(#7dffcf,#17b978);color:#0c3a28;border:4px solid #fff;box-shadow:0 4px 0 #0d7a4d,0 0 0 6px #7dffcf66;z-index:3}.smKid{position:absolute;left:50%;bottom:56%;width:calc(var(--z)*1.05);transform:translateX(-50%);pointer-events:none}.smap .cur b{position:relative;top:22%}.smap .no{background:#5b4a86;color:#e4d8fa;border:3px solid #a792d6}.smap .no i{position:absolute;bottom:-7px;inset-inline-end:-5px;font:normal 17px/1 sans-serif}.smap .smBox{font-size:calc(var(--z)*.72);border-radius:18px;border:0;background:none}.smap .smBox.no{opacity:.75;filter:grayscale(.55)}.smap .smBox.hot{background:#ffd23f;box-shadow:0 0 0 5px #fff,0 0 20px 8px #ffe26a;z-index:3}.smap .smBox.got{font-size:calc(var(--z)*.5)}
+.smap .nope{animation:smNo .4s}@keyframes smNo{25%{translate:-6px}50%{translate:6px}75%{translate:-4px}}@media(prefers-reduced-motion:no-preference){.smap .hot,.chestGo{animation:smHot .55s ease-in-out infinite alternate}@keyframes smHot{to{scale:1.13;rotate:-5deg}}.chestGo{animation:ringGlow 1s ease-in-out infinite alternate}.chestBig{animation:arcPop .6s cubic-bezier(.2,1.8,.5,1)}}
+.chestBig{font-size:118px;line-height:1.1}.chestGot{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}.chestGot span{display:grid;justify-items:center;gap:2px;min-width:84px;padding:10px;border-radius:22px;background:#24103c}.chestGot sg-coin,.chestGot i{font:normal 46px/1 sans-serif}.chestGot b{font-size:28px;color:#ffe26a}.stNo{font-size:30px;font-weight:800;line-height:52px;min-width:52px;border-radius:26px;background:#ffd23f;color:#24103c;padding:0 10px}.stEnd.lost .stNo{background:#8a68c4;color:#fff}.stBtns{display:flex;gap:9px;width:100%}.stBtns button{flex:1;font-size:29px!important;min-height:60px}
+@media(orientation:landscape){#arcHost:has(.smap){max-width:1120px}.smap{grid-template-columns:1fr 1fr}.smap button{--z:clamp(42px,6.1vw,74px)}.smRow{height:clamp(82px,20.5dvh,190px)}}
+@media(orientation:landscape) and (max-height:499px){:is(.stEnd,.chestCard){padding:10px 16px!important;gap:7px!important}.stEnd .stNo{display:none}.chestBig{font-size:64px}.stBtns button{min-height:52px}.stEnd .trNews{margin:0;padding:6px}}
 .arcCard{width:100%;background:#38205e;border-radius:26px;padding:18px 16px;display:grid;gap:11px;justify-items:center;box-shadow:0 5px #12082a}.arcCard .pgArt{font-size:62px;line-height:1.1}.arcCard h3{font-size:29px;color:var(--sun)}.arcCard :is(.big,.ghost){width:100%}.arcCard .trNews{width:100%}.arcCard select{background:#27143f;color:#fff;border-radius:12px;padding:8px 14px;font:inherit;border:1px solid #7551ae}
 .arcStars{display:flex;gap:5px;direction:ltr}.arcStars i{font-style:normal;font-size:52px;line-height:1;color:#5b437f}.arcStars .on{color:#ffd84a;text-shadow:0 3px #a4660f}.arcNew{color:#7dffcf;font-weight:800;font-size:20px}
 @media(prefers-reduced-motion:no-preference){.arcStars .on{animation:arcPop .5s var(--d) cubic-bezier(.2,1.8,.5,1) backwards}@keyframes arcPop{from{transform:scale(0) rotate(-60deg)}}}
@@ -4270,9 +4281,15 @@ const TR=(()=>{
   return {rare:choose(rare,11),plain:choose(plain,47),pack:at%4}
  }
  const levels=['sort','ice','diff'],games=['run','merge','blocks','sort','stack','ice','math','car','sea','beat','track','diff'];
+ // مراحل الألعاب اللي تتكرر: نجومها بـls، وألعاب المراحل القديمة بـst. gf كم صندوق هدية انفتح.
+ const STAGED=['run','merge','blocks','stack','math','car','sea','beat','boss'],maxOf=id=>STAGED.includes(id)||id==='diff'?30:id==='ice'?60:80;
+ const starsOf=(A,id)=>{const v=A?.[STAGED.includes(id)?'ls':'st'];return typeof v==='string'&&/^[1-3]*$/.test(v)?v.slice(0,maxOf(id)):''};
+ const giftOf=l=>l===30||l===60||l===80?{c:50,g:2,e:2}:l%10?{c:25}:{c:25,g:1};
+ // فتح الصندوق: بالترتيب، ومرة وحدة، وما يدخل بحد ذهب اليوم.
+ function chest(T,id){const A=T.arc[id],n=n0(A?.gf,16);if(!A||(n+1)*5>starsOf(A,id).length)return null;A.gf=n+1;return giftOf((n+1)*5)}
  const daily=now=>games[day(now)%games.length];
  // Coins for the solo games stop at 90 a day, so stages and slimes stay the main way to earn.
- function arcade(T,id,{score,level,stars},now){
+ function arcade(T,id,{score,level,stars,stage},now){
   const A=T.arc[id]=T.arc[id]&&typeof T.arc[id]==='object'?T.arc[id]:{},d=day(now);
   const a=act(T,'arcade',now,stars);let c=0,best=false,fresh=false;
   A.n=n0(A.n)+1;
@@ -4280,16 +4297,16 @@ const TR=(()=>{
    // تحدي القفز: المراحل مفتوحة كلها، ونجوم كل مرحلة رقم بمكانها. الإعادة تعطي أقل.
    A.st=(typeof A.st==='string'&&/^[0-3]{0,40}$/.test(A.st)?A.st:'').padEnd(level,'0');fresh=A.st[level-1]==='0';
    c=fresh?8+stars*4:stars*2;best=stars>+A.st[level-1];if(best)A.st=A.st.slice(0,level-1)+stars+A.st.slice(level);A.b=[...A.st].reduce((n,x)=>n+ +x,0)
-  }else if(levels.includes(id)){
-   A.st=typeof A.st==='string'&&/^[1-3]*$/.test(A.st)?A.st:'';fresh=level===A.st.length+1;
-   if(fresh){A.st+=stars;c=8+stars*4}else if(level<=A.st.length&&stars>+A.st[level-1])A.st=A.st.slice(0,level-1)+stars+A.st.slice(level);
-   A.b=A.st.length
+  }else if(levels.includes(id)||stage){
+   const k=stage?'ls':'st';let q=starsOf(A,id);fresh=stars>0&&level===q.length+1&&level<=maxOf(id);
+   if(fresh){q+=stars;c=8+stars*4}else if(level<=q.length&&stars>+q[level-1]){q=q.slice(0,level-1)+stars+q.slice(level);best=true}
+   A[k]=q;if(!stage)A.b=q.length
   }else{best=score>n0(A.b);c=stars*6+(best&&stars?6:0);A.b=Math.max(n0(A.b),score)}
   c=Math.min(c,Math.max(0,90-T.ad.c));T.ad.c+=c;
-  let bonus=null;if(id===daily(now)&&T.dc!==d&&(levels.includes(id)?fresh:stars>=2)){T.dc=d;bonus={c:30,g:1,e:0};a.p+=act(T,'daily',now).p}
+  let bonus=null;if(id===daily(now)&&T.dc!==d&&(levels.includes(id)||stage?fresh||stars>=2&&starsOf(A,id).length>=maxOf(id):stars>=2)){T.dc=d;bonus={c:30,g:1,e:0};a.p+=act(T,'daily',now).p}
   return {...a,c,best,fresh,bonus}
  }
- return {MIN,HOUR,day,week,weekend,season,theme,seasonEnd,slot,slotEnd,starSlot,starEnd,eggs,beasts,wear,themes,road,STEP,STEPS,stamps,clean,act,stageEgg,nest,hatch,star,orders,order,offers,daily,arcade,levels,games,EVERY,GROW,sizeOf}
+ return {MIN,HOUR,day,week,weekend,season,theme,seasonEnd,slot,slotEnd,starSlot,starEnd,eggs,beasts,wear,themes,road,STEP,STEPS,stamps,clean,act,stageEgg,nest,hatch,star,orders,order,offers,daily,arcade,levels,STAGED,maxOf,starsOf,giftOf,chest,games,EVERY,GROW,sizeOf}
 })();
 /* treasure-rules:end */
 
@@ -5036,7 +5053,10 @@ const arcadeGames=[
  ['math','⚡','سباق الأرقام','6–15','دقيقة وحدة من الحساب السريع. اختار مستوى عمرك.']];
 let arcadeMod=null,arcadeRun=null,arcadeNow='';
 const arcOf=id=>S&&AID?trData().arc[id]||{}:{};
-const arcLevel=id=>typeof arcOf(id).st==='string'?arcOf(id).st.length+1:1;
+const hasMap=id=>TR.levels.includes(id)||TR.STAGED.includes(id);
+// الزاير بدون حساب يلعب المراحل بعد، ونجومه تبقى لين يسكر الصفحة.
+const guestStars={},stStars=id=>S&&AID?TR.starsOf(arcOf(id),id):guestStars[id]||'';
+const arcLevel=id=>Math.min(TR.maxOf(id),stStars(id).length+1);
 function obbyLook(){
  const mine=S&&AID,L=mine?S.look:DEF_LOOK,O=OUTS[L.out]||OUTS.hoodie,own=L.out==='hoodie',id=mine?petId():0,pet=id>4?TR.beasts[id-5][2]:petsSG[id][1];
  return{skin:SKINS[L.sk]||SKINS[0],hair:HAIRC[L.hc]||HAIRC[0],head:L.hd,cloth:own?(mine?myCol():ACOLS[0]):O.c,hood:!!O.hood&&(!own||['cat','bear','bunny'].includes(L.hd)),ear:O.ear||'',earc:O.earc||'',pat:O.pat||'',trim:O.trim||'',belly:O.belly||'',cape:O.cape||(L.acc==='cape'?'#ff4fa3':''),
@@ -5171,7 +5191,7 @@ const seekArt='<svg viewBox="0 0 120 64" aria-hidden="true"><g stroke="#241038" 
 const obbyArt='<svg viewBox="0 0 120 64" aria-hidden="true"><g stroke="#241038" stroke-width="2.500" stroke-linejoin="round"><path d="M76 28V18a13 13 0 0 1 26 0V28" fill="none" stroke="#241038" stroke-width="10"/><path d="M76 28V18a13 13 0 0 1 26 0V28" fill="none" stroke="#5ef0bf" stroke-width="5"/><path d="M66 28H112L103 43H75Z" fill="#e39a5d"/><path d="M64 25H114V31Q110 38 106 32 101 40 96 32 90 37 86 32 80 39 75 32 69 37 64 31Z" fill="#ff7fbe"/><path d="M7 47H52L45 60H14Z" fill="#e39a5d"/><path d="M5 44H54V50Q49 57 45 51 40 58 35 51 29 56 25 51 19 58 14 51 9 56 5 50Z" fill="#ffd23f"/><path d="M27 13 29 4 36 9H42L49 4 51 13Q53 25 39 25 25 25 27 13Z" fill="#5ef0bf"/><path d="M31 25H47L49 37H29Z" fill="#5ef0bf"/><ellipse cx="39" cy="17" rx="8" ry="6" fill="#ffe0c7"/></g><circle cx="36" cy="16.500" r="1.500" fill="#241038"/><circle cx="42" cy="16.500" r="1.500" fill="#241038"/><circle cx="62" cy="17" r="5" fill="#ffd23f" stroke="#241038" stroke-width="2"/></svg>';
 function arcadeList(){
  const today=TR.daily(Date.now()),won=S&&AID&&trData().dc===TR.day(Date.now());
- return `<button class="palsTop" data-party="" data-voice="pals"><i>👫</i><span><b>العب مع ربعك</b><small>كل الألعاب · رقم أو 📷</small></span></button><section class="arcList"><b>ألعاب التحدي</b><div>${S&&AID?'':`<button data-city class="obbyTile cityTile"><em>جديدة</em>${cityArt}<span><b>مدينة السلايم</b></span></button>`}<div class="duo wide"><button data-arc="obby" class="obbyTile">${obbyArt}<span><b>تحدي القفز</b><small>${num(arcOf('obby').b)?'نجومك '+digits(num(arcOf('obby').b))+' من 9':'نط فوق الجزر'}</small></span></button>${withPals('obby','تحدي القفز')}</div><button data-party="seek" class="obbyTile seekTile"><em>جديدة</em>${seekArt}<span><b>غميضة بالمدينة</b><small>👫 مع ربعك</small></span></button>${arcadeGames.map(([id,art,n,age])=>{const a=arcOf(id),lv=TR.levels.includes(id);return `<div class="duo${id===today?' today':''}"><button data-arc="${id}">${id===today?`<em>${won?'تحدي اليوم ✓':'تحدي اليوم 🎁'}</em>`:['diff','track','sea','beat'].includes(id)&&!a.n?'<em class="new">جديدة</em>':''}<span class="pgArt">${art}</span><b>${n}</b>${lv||a.b?`<small>${lv?'⭐ '+digits(arcLevel(id)):id==='track'?'🥇 '+digits(num(a.w)):'🏅 '+digits(a.b)}</small>`:''}</button>${withPals(id,n)}</div>`}).join('')}</div></section>`
+ return `<button class="palsTop" data-party="" data-voice="pals"><i>👫</i><span><b>العب مع ربعك</b><small>كل الألعاب · رقم أو 📷</small></span></button><section class="arcList"><b>ألعاب التحدي</b><div>${S&&AID?'':`<button data-city class="obbyTile cityTile"><em>جديدة</em>${cityArt}<span><b>مدينة السلايم</b></span></button>`}<div class="duo wide"><button data-arc="obby" class="obbyTile">${obbyArt}<span><b>تحدي القفز</b><small>${num(arcOf('obby').b)?'نجومك '+digits(num(arcOf('obby').b))+' من 9':'نط فوق الجزر'}</small></span></button>${withPals('obby','تحدي القفز')}</div><button data-party="seek" class="obbyTile seekTile"><em>جديدة</em>${seekArt}<span><b>غميضة بالمدينة</b><small>👫 مع ربعك</small></span></button>${arcadeGames.map(([id,art,n,age])=>{const a=arcOf(id),lv=hasMap(id);return `<div class="duo${id===today?' today':''}"><button data-arc="${id}">${id===today?`<em>${won?'تحدي اليوم ✓':'تحدي اليوم 🎁'}</em>`:['diff','track','sea','beat'].includes(id)&&!a.n?'<em class="new">جديدة</em>':''}<span class="pgArt">${art}</span><b>${n}</b>${lv||a.b?`<small>${lv?'🗺️ '+digits(arcLevel(id)):id==='track'?'🥇 '+digits(num(a.w)):'🏅 '+digits(a.b)}</small>`:''}</button>${withPals(id,n)}</div>`}).join('')}</div></section>`
 }
 function champions(id){
  const rows=ACC.list.map(a=>({n:a.name,b:num((a.id===AID?S:loadSave(a.id))?.tr?.arc?.[id]?.[id==='track'?'w':'b'])})).filter(r=>r.b).sort((a,b)=>b.b-a.b).slice(0,5);
@@ -5181,11 +5201,32 @@ function arcadeOpen(id,level){
  if(id==='obby')return obbyOpen();
  const g=arcadeGames.find(x=>x[0]===id);if(!g)return;
  arcadeStop();arcadeNow=id;show('arcade');$('#arcade h2').textContent=g[2];
- const lv=TR.levels.includes(id),at=level||arcLevel(id),max=arcLevel(id),today=TR.daily(Date.now())===id&&!(S&&AID&&trData().dc===TR.day(Date.now()));
- setTimeout(()=>cur==='arcade'&&arcadeNow===id&&playName('g-'+id));
- $('#arcHost').innerHTML=`<div class="arcCard"><span class="pgArt">${g[1]}</span><h3>${g[2]}</h3><button class="hear" data-voice="g-${id}" aria-label="اسمع الشرح">🔊</button><p>${g[4]}</p>${today?`<p class="trNews">🎁 تحدي اليوم: ${lv?'خلّص مرحلة جديدة':'جيب نجمتين'} وخذ 30 ذهب وجوهرة وبيضة خضراء</p>`:''}${lv&&max>1?`<label>المرحلة <select id="arcLv">${Array.from({length:Math.min(max,arcMax(id))},(_,i)=>i+1).reverse().map(n=>`<option value="${n}" ${n===at?'selected':''}>${digits(n)}${n<max?' '+'★'.repeat(+arcOf(id).st[n-1]):''}</option>`).join('')}</select></label>`:lv||id==='track'?'':num(arcOf(id).b)?`<p class="mut">أفضل نتيجة عندك: ${digits(num(arcOf(id).b))}</p>`:''}<button class="big" id="arcGo">▶ العب</button>${palsBig(id)}${id==='sea'?seaBtn:id==='track'?carBtn:''}${champions(id)}</div>`;
- if(id==='sea')$('#seaBook').onclick=seaAlbum;if(id==='track'){$('#carShop').onclick=carShop;import('./play/arcade.mjs').then(m=>m.warm(id)).catch(()=>{})}
- $('#arcGo').onclick=()=>arcadeStart(id,+$('#arcLv')?.value||at)
+ if(!chestHot(id))setTimeout(()=>cur==='arcade'&&arcadeNow===id&&playName('g-'+id));
+ if(hasMap(id))return mapOpen(id,g);
+ const today=TR.daily(Date.now())===id&&!(S&&AID&&trData().dc===TR.day(Date.now()));
+ $('#arcHost').innerHTML=`<div class="arcCard"><span class="pgArt">${g[1]}</span><h3>${g[2]}</h3><button class="hear" data-voice="g-${id}" aria-label="اسمع الشرح">🔊</button><p>${g[4]}</p>${today?`<p class="trNews">🎁 تحدي اليوم: جيب نجمتين وخذ 30 ذهب وجوهرة وبيضة خضراء</p>`:''}<button class="big" id="arcGo">▶ العب</button>${palsBig(id)}${id==='track'?carBtn:''}${champions(id)}</div>`;
+ if(id==='track'){$('#carShop').onclick=carShop;import('./play/arcade.mjs').then(m=>m.warm(id)).catch(()=>{})}
+ $('#arcGo').onclick=()=>arcadeStart(id,1)
+}
+// خريطة اللعبة: ٣٠ مرحلة بنجومها وصناديقها، و♾️ للعب بدون نهاية.
+let mapMod=null,mapRun=null;
+async function mapOpen(id,g){
+ const host=$('#arcHost'),today=TR.daily(Date.now())===id&&!(S&&AID&&trData().dc===TR.day(Date.now())),free=TR.STAGED.includes(id);
+ host.innerHTML='<div class="mapTop"></div>';
+ try{mapMod??=await import('./play/map.mjs')}catch{if(cur==='arcade'&&arcadeNow===id){host.innerHTML='<p>ما تحمّلت اللعبة. تأكد من الاتصال.</p><button class="big" id="arcGo">جرّب مرة ثانية</button>';$('#arcGo').onclick=()=>arcadeOpen(id)}return}
+ if(cur!=='arcade'||arcadeNow!==id||arcadeRun)return;mapRun?.stop();
+ const st=stStars(id),all=TR.maxOf(id),n=[...st].reduce((a,x)=>a+ +x,0);
+ host.innerHTML=`<div class="mapTop"><span class="pgArt">${g[1]}</span><b class="mapStars"><s class="on"></s>${digits(n)}<small>/${digits(all*3)}</small></b><button class="hear" data-voice="mp-map" aria-label="اسمع الشرح">🔊</button>${id==='sea'?'<button class="mapSide" id="seaBook" data-voice="sea-book" aria-label="ألبوم البحر">📖</button>':''}</div>${today?'<p class="trNews mapDay">🎁 تحدي اليوم: خلّص مرحلة جديدة وخذ 30 ذهب وجوهرة وبيضة</p>':''}<div id="mapAt"></div><div class="mapFoot">${free?`<button id="arcFree" class="mapSide" data-voice="mp-free" aria-label="العب بدون نهاية">♾️${num(arcOf(id).b)?`<small>🏅 ${digits(num(arcOf(id).b))}</small>`:''}</button>`:''}<button class="big" id="arcGo">▶ ${digits(arcLevel(id))}</button><button class="mapSide pals" data-party="${id}" data-voice="pals" aria-label="العب مع ربعك">👫</button></div>${champions(id)}`;
+ const lk=S&&AID?S.look:DEF_LOOK,cl=S&&AID?myCol():ACOLS[0];
+ mapRun=mapMod.stageMap($('#mapAt'),{max:all,st,got:S&&AID?num(arcOf(id).gf,16):Math.floor(st.length/5),reduce:reduceWorld.matches,sound,say:playName,kid:(c,x,y,z,t)=>drawKid(c,x,y,z,PI/2,t,false,cl,lk),play:n=>arcadeStart(id,n),open:()=>openChest(id)});
+ $('#arcGo').onclick=()=>arcadeStart(id,arcLevel(id));if(free)$('#arcFree').onclick=()=>arcadeStart(id,0);if(id==='sea')$('#seaBook').onclick=seaAlbum;mapRun.focus();if(mapRun.hot!=null)playName('mp-gift')
+}
+// صندوق كل خمس مراحل: ينفتح بضغطة ويطلع اللي فيه كبير.
+function openChest(id){
+ if(!(S&&AID))return;const p=TR.chest(trData(),id);if(!p)return arcadeOpen(id);
+ const list=give(p);save();coinsUI();sound('win');mapRun?.stop();
+ const host=$('#arcHost');host.innerHTML=`<div class="arcCard end chestCard"><span class="chestBig">🎁</span><div class="chestGot">${p.c?`<span><sg-coin></sg-coin><b>${digits(p.c)}</b></span>`:''}${p.g?`<span><i>💎</i><b>${digits(p.g)}</b></span>`:''}${p.e!=null?`<span><i>🥚</i><b>1</b></span>`:''}</div><p class="mut">${coined(list.join(' · '))}</p><button class="big" id="arcNext">▶ ${digits(arcLevel(id))}</button><button class="ghost" id="arcMap">🗺️</button></div>`;
+ $('#arcNext').onclick=()=>arcadeStart(id,arcLevel(id));$('#arcMap').onclick=()=>arcadeOpen(id);scrollTo(0,0);host.inert=true;setTimeout(()=>host.inert=false,500)
 }
 const seaBtn='<button class="ghost" id="seaBook" data-voice="sea-book">📖 ألبوم البحر</button>';
 const carBtn='<button class="big alt carBtn" id="carShop" data-voice="tk-garage">🎨 زيّن سيارتي</button>';
@@ -5201,15 +5242,14 @@ async function carShop(){
   buy(k,i){const p=rules.GARAGE[k][i][1];if(!mine||has(k,i)||S.coins<p)return false;S.coins-=p;A.g.o.push(k+i);save();coinsUI();return true}});
  $('#carGo').onclick=()=>arcadeStart('track',1)
 }
-const arcMax=id=>id==='diff'?30:id==='ice'?60:80;
 function arcTone(f){if(!ac||quiet||ac.state!=='running')return;const t=ac.currentTime,o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f;o.type='sine';v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(.06,t+.008);v.gain.exponentialRampToValueAtTime(.0001,t+.14);o.connect(v);v.connect(ac.destination);o.start(t);o.stop(t+.16)}
 async function arcadeStart(id,level){
  if(id==='sea'){loadSea().catch(()=>{});if(S&&AID)import('./factory/rules.mjs').then(m=>facRules??=m).catch(()=>{})}
  const host=$('#arcHost');host.innerHTML='<div id="arcBox"><p>نجهّز اللعبة…</p></div>';scrollTo(0,0);
  try{arcadeMod??=await import('./play/arcade.mjs')}catch{arcadeMod=null;if(cur==='arcade'){host.innerHTML='<p>ما تحمّلت اللعبة. تأكد من الاتصال.</p><button class="big" id="arcGo">جرّب مرة ثانية</button>';$('#arcGo').onclick=()=>arcadeStart(id,level)}return}
  if(cur!=='arcade'||arcadeNow!==id)return;
- arcadeStop();level=Math.min(level,arcMax(id));document.body.classList.add('arcOn');
- arcadeRun=arcadeMod.mount($('#arcBox'),id,arcCtx({level,wins:num(arcOf('boss').w,1e6),best:num(arcOf(id).b),done(r){if(cur==='arcade'&&arcadeNow===id)arcadeEnd(id,{level,...r})}}))
+ arcadeStop();mapRun?.stop();level=Math.min(level,TR.maxOf(id));document.body.classList.add('arcOn');
+ arcadeRun=arcadeMod.mount($('#arcBox'),id,arcCtx({level,knows:S&&AID&&trData().band!=null||guestKnows,wins:num(arcOf('boss').w,1e6),best:num(arcOf(id).b),done(r){if(cur==='arcade'&&arcadeNow===id)arcadeEnd(id,{level,...r})}}))
 }
 let guestBand=0;const myBand=()=>S&&AID?num(S.tr?.band,2):guestBand;
 function arcCtx(more){
@@ -5221,7 +5261,7 @@ function arcCtx(more){
   folk:shopGuest,goods(c,x,y,z,t,i){const l=(S&&AID?S.sl:[]).filter(s=>s&&!s.big).slice(0,8);if(!l.length)return false;paintSlime(c,l[i%l.length],x,y,z,t);return true},
   pickBand,look:obbyLook(),track:(A=>({next:num(A.n,1e6),wins:A.w,car:A.g}))(carData()),points:(p,s)=>(1000-[0,0,300,500,600][p]||400)+Math.min(20,s)*2,fish:seaData().f,haul(f,p){if(S&&AID){seaBank(f,p);save()}},...more}
 }
-function pickBand(b){if(S&&AID){trData().band=b;save()}else guestBand=b}
+let guestKnows=false;function pickBand(b){guestKnows=true;if(S&&AID){trData().band=b;save()}else guestBand=b}
 /* ---------- كل الألعاب مع الربع ---------- */
 let party=null;
 // ألبوم البحر: كم مرة صاد كل نوع، وكم لؤلؤة، وأي هدايا انفتحت.
@@ -5281,17 +5321,33 @@ function arcadeStop(){arcadeRun?.stop();arcadeRun=null;document.body.classList.r
 // كم عملاق غلبت، بروحك أو مع ربعك: يفتح شخصية «صيّاد العمالقة».
 function bossWin(){const A=trData().arc,b=A.boss&&typeof A.boss==='object'?A.boss:A.boss={};b.w=num(b.w,1e6)+1}
 function arcadeEnd(id,r){
- arcadeStop();const lv=TR.levels.includes(id),stars=r.stars??arcadeMod.starsFor(id,r.score);let gain='',best=false;
+ arcadeStop();if(TR.STAGED.includes(id)&&r.level)return stageEnd(id,r);const lv=TR.levels.includes(id),stars=r.stars??arcadeMod.starsFor(id,r.score);let gain='',best=false;
  if(S&&AID){
   const a=TR.arcade(trData(),id,{score:num(r.score),level:r.level,stars},Date.now());best=a.best&&stars>0;const list=give({c:a.c});
   if(r.won)bossWin();if(id==='track'&&r.place===1)carData().w++;if(id==='sea')list.push(...seaBank(r.fish,r.pearls));if(a.p)list.push('⭐ +'+digits(a.p));if(a.egg>=0)list.push('كنز نهاية الأسبوع: '+TR.eggs[a.egg].n);if(a.bonus)list.push('🎁 تحدي اليوم: '+give(a.bonus).join(' · '));
   save();coinsUI();gain=list.length?`<p class="trNews">${coined(list.join('<br>'))}</p>`:stars?'<p class="mut">أخذت كل ذهب ألعاب التحدي لليوم. كمّل للمتعة ورقمك ينحفظ.</p>':'<p class="mut">جيب نجمة وحدة على الأقل عشان تكسب ذهب.</p>'
  }else gain='<p class="mut">سوّ حسابك من الرئيسية عشان تنحفظ نتيجتك وتكسب جوائز.</p>';
  if(stars>1||best)sound('win');
- const next=lv&&r.level<arcMax(id);
- $('#arcHost').innerHTML=`<div class="arcCard end"><div class="arcStars">${[1,2,3].map(n=>`<i class="${n<=stars?'on':''}" style="--d:${n*.14}s">★</i>`).join('')}</div><h3>${lv?'خلّصت المرحلة '+digits(r.level)+'!':id==='boss'?r.won?'غلبت العملاق! 🎉':'قرّبت! مرة ثانية 💪':id==='track'?['','أنت الأول! 🥇','الثاني! 🥈','الثالث! 🥉','وصلت! 🏁'][r.place]:digits(r.score)}</h3>${best&&id!=='track'?'<p class="arcNew">رقم جديد لك!</p>':''}${id==='sea'?`<div class="seaHaul">${r.fish.map((n,i)=>n?`<span>${seaPic(i,n)}<b>×${digits(n)}</b></span>`:'').join('')}${r.pearls?`<span><i>⚪</i><b>×${digits(r.pearls)}</b></span>`:''}</div>`:''}${gain}${next?'<button class="big" id="arcNext">المرحلة الجاية</button>':''}<button class="${next?'ghost':'big'}" id="arcAgain">مرة ثانية</button>${palsBig(id)}${id==='sea'?seaBtn:id==='track'?carBtn:''}<button class="ghost" data-go="games">لعبة ثانية</button>${champions(id)}</div>`;if(id==='sea'){$('#seaBook').onclick=seaAlbum;loadSea().then(()=>seaPaint($('#arcHost')))}if(id==='track')$('#carShop').onclick=carShop;
- if(next)$('#arcNext').onclick=()=>arcadeStart(id,r.level+1);$('#arcAgain').onclick=()=>arcadeStart(id,r.level);scrollTo(0,0);
+ if(lv&&!(S&&AID))guestStage(id,r.level,stars);const next=lv&&r.level<TR.maxOf(id),box=lv&&chestHot(id);
+ $('#arcHost').innerHTML=`<div class="arcCard end"><div class="arcStars">${[1,2,3].map(n=>`<i class="${n<=stars?'on':''}" style="--d:${n*.14}s">★</i>`).join('')}</div><h3>${lv?'خلّصت المرحلة '+digits(r.level)+'!':id==='boss'?r.won?'غلبت العملاق! 🎉':'قرّبت! مرة ثانية 💪':id==='track'?['','أنت الأول! 🥇','الثاني! 🥈','الثالث! 🥉','وصلت! 🏁'][r.place]:digits(r.score)}</h3>${best&&id!=='track'?'<p class="arcNew">رقم جديد لك!</p>':''}${id==='sea'?`<div class="seaHaul">${r.fish.map((n,i)=>n?`<span>${seaPic(i,n)}<b>×${digits(n)}</b></span>`:'').join('')}${r.pearls?`<span><i>⚪</i><b>×${digits(r.pearls)}</b></span>`:''}</div>`:''}${gain}${box?chestBtn:''}${next&&!box?'<button class="big" id="arcNext">▶ المرحلة الجاية</button>':''}<button class="${next||box?'ghost':'big'}" id="arcAgain">مرة ثانية</button>${hasMap(id)?mapBtn:''}${palsBig(id)}${id==='sea'?seaBtn:id==='track'?carBtn:''}<button class="ghost" data-go="games">لعبة ثانية</button>${champions(id)}</div>`;if(id==='sea'){$('#seaBook').onclick=seaAlbum;loadSea().then(()=>seaPaint($('#arcHost')))}if(id==='track')$('#carShop').onclick=carShop;
+ if(box)$('#arcChest').onclick=()=>openChest(id);else if(next)$('#arcNext').onclick=()=>arcadeStart(id,r.level+1);if(hasMap(id))$('#arcMap').onclick=()=>arcadeOpen(id);$('#arcAgain').onclick=()=>arcadeStart(id,r.level);scrollTo(0,0);
  const host=$('#arcHost');host.inert=true;setTimeout(()=>host.inert=false,500) // the last tap of the game must not press a button here
+}
+const mapBtn='<button class="ghost" id="arcMap" data-voice="mp-map">🗺️ الخريطة</button>',chestBtn='<button class="big chestGo" id="arcChest" data-voice="mp-gift">🎁 افتح</button>';
+const chestHot=id=>S&&AID&&(num(arcOf(id).gf,16)+1)*5<=stStars(id).length;
+function guestStage(id,l,n){if(!n)return;const s=guestStars[id]||'';guestStars[id]=l===s.length+1?s+n:l<=s.length&&n>+s[l-1]?s.slice(0,l-1)+n+s.slice(l):s}
+// نهاية مرحلة من الخريطة: فوز بنجوم، أو «قرّبت» وزر واحد كبير.
+function stageEnd(id,r){
+ const n=r.won?num(r.stars,3):0,mine=S&&AID;let gain='';
+ if(mine){
+  const a=TR.arcade(trData(),id,{score:num(r.score),level:r.level,stars:n,stage:true},Date.now()),list=give({c:a.c});if(id==='sea')list.push(...seaBank(r.fish,r.pearls));if(a.p)list.push('⭐ +'+digits(a.p));if(a.egg>=0)list.push('كنز نهاية الأسبوع: '+TR.eggs[a.egg].n);if(a.bonus)list.push('🎁 تحدي اليوم: '+give(a.bonus).join(' · '));
+  save();coinsUI();if(list.length)gain=`<p class="trNews">${coined(list.join('<br>'))}</p>`
+ }else{guestStage(id,r.level,n);gain='<p class="mut">سوّ حسابك من الرئيسية عشان تنحفظ نجومك.</p>'}
+ const box=chestHot(id),next=n&&r.level<TR.maxOf(id),host=$('#arcHost');sound(n?'win':'tick');
+ host.innerHTML=`<div class="arcCard end stEnd${n?'':' lost'}"><span class="stNo">${digits(r.level)}</span><div class="arcStars">${[1,2,3].map(k=>`<i class="${k<=n?'on':''}" style="--d:${k*.14}s">★</i>`).join('')}</div><h3>${n?'خلّصت المرحلة '+digits(r.level)+'! 🎉':'قرّبت! 💪'}</h3>${id==='sea'&&r.fish.some(Boolean)?`<div class="seaHaul">${r.fish.map((k,i)=>k?`<span>${seaPic(i,k)}<b>×${digits(k)}</b></span>`:'').join('')}${r.pearls?`<span><i>⚪</i><b>×${digits(r.pearls)}</b></span>`:''}</div>`:''}${gain}${n&&box?chestBtn:next?`<button class="big" id="arcNext">▶ ${digits(r.level+1)}</button>`:''}<div class="stBtns"><button class="${n?'ghost':'big'}" id="arcAgain" aria-label="مرة ثانية">🔄</button><button class="ghost" id="arcMap" aria-label="الخريطة">🗺️</button><button class="ghost" data-go="games" aria-label="لعبة ثانية">🎮</button></div></div>`;
+ if(id==='sea')loadSea().then(()=>seaPaint(host));if(n&&box)$('#arcChest').onclick=()=>openChest(id);else if(next)$('#arcNext').onclick=()=>arcadeStart(id,r.level+1);
+ $('#arcAgain').onclick=()=>arcadeStart(id,r.level);$('#arcMap').onclick=()=>arcadeOpen(id);scrollTo(0,0);if(!n)playName('mp-lost');else if(r.level===TR.maxOf(id))playName('mp-all');else if(box)playName('mp-gift');
+ host.inert=true;setTimeout(()=>host.inert=false,500)
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-arc]');if(b)arcadeOpen(b.dataset.arc)});
 $('#arcBack').onclick=()=>{if(arcadeRun)return arcadeOpen(arcadeNow);if(cityFrom)return cityOpen();show('games')};

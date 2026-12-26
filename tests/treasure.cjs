@@ -71,7 +71,7 @@ const HOUR=36e5,at=s=>Date.parse(s+'+03:00');
  async arcade(){
   const p=await open(0,'#games');await p.waitForSelector('.arcList');assert.equal(await p.locator('[data-arc]').count(),14);
   // without an account the games work and nothing is saved
-  await p.click('[data-arc=stack]');await p.click('#arcGo');await p.waitForSelector('.arcCanvas');assert.equal(await p.evaluate(()=>localStorage.getItem('slime-giants-accounts')),null);
+  await p.click('[data-arc=stack]');await p.click('#arcFree');await p.waitForSelector('.arcCanvas');assert.equal(await p.evaluate(()=>localStorage.getItem('slime-giants-accounts')),null);
   await p.click('#arcBack');await p.click('#arcBack');await p.waitForSelector('.arcList');await p.goto('about:blank');await p.goto(url);await p.click('[data-isle=quick]:visible');await close(p);
   await p.click('#tiles [data-go=games]');
   // solve the first level of both level games with real touches
@@ -79,7 +79,7 @@ const HOUR=36e5,at=s=>Date.parse(s+'+03:00');
   await p.click('[data-arc=ice]');await p.click('#arcGo');await p.waitForSelector('.arcCanvas');
   const m=A.makeIce(1),path=A.routeIce(m,m.start[0],m.start[1]);for(const d of path){await p.keyboard.press(['ArrowUp','ArrowRight','ArrowDown','ArrowLeft'][d]);await p.waitForTimeout(520)}
   await p.waitForSelector('#arcNext');let s=await S(p);assert.equal(s.tr.arc.ice.st.length,1);assert(s.coins>120);
-  await p.click('[data-go=games]:visible');await p.click('[data-arc=math]');await p.click('#arcGo');await p.click('[data-digits]');await p.click('[data-band="0"]');
+  await p.click('[data-go=games]:visible');await p.click('[data-arc=math]');await p.click('#arcFree');await p.click('[data-digits]');await p.click('[data-band="0"]');
   for(let i=0;i<8;i++){const q=(await p.locator('.arcQ span').allTextContents()),a=+q[0],n=+q[2],v=q[1]==='+'?a+n:a-n;await p.click(`.arcA [data-v="${v}"]`);await p.waitForTimeout(230)}
   assert(+(await p.locator('.arcScore').textContent())>=80);await p.click('#arcBack');assert.equal(await p.locator('.arcMath').count(),0);
   assert(!asked.some(u=>u.includes('/plaza/')&&u.startsWith('ws')));console.log('challenge games, guest mode and level rewards OK')

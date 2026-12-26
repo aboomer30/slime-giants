@@ -8,16 +8,18 @@ export const FISH=[['ميد',.02,.45,46,15,5,22],['شعم',.1,.6,52,17,8,18],['�
 // اللؤلؤ يفتح أغراض للسلايم: العدد، والقسم، والغرض، والاسم.
 export const PEARLS=[[5,'b','gl_pearl','خرز لؤلؤ'],[15,'h','pearl','لؤلؤة'],[35,'m','shell','صدفة'],[70,'w','shell','وعاء الصدفة']];
 export class Sea{
- constructor(rand=Math.random,W=360,H=600,secs=75){
-  Object.assign(this,{rand,W,H,top:H<450?92:118,floor:H-(H<450?26:44),secs,t:0,score:0,over:false,fish:[],shells:[],jelly:[],junk:[],bx:W/2,tx:W/2,net:{s:'idle',x:W/2,y:0,ty:0,held:[]},wish:null,big:0,got:Array(FISH.length).fill(0),pearls:0,stun:0,drop:7,gift:null,next:0});
+ // stage: هدف المرحلة. النوع المطلوب يطلع أكثر، والعلب واللؤلؤ بعد.
+ constructor(rand=Math.random,W=360,H=600,secs=75,stage=null){
+  Object.assign(this,{rand,W,H,stage,cleaned:0,top:H<450?92:118,floor:H-(H<450?26:44),secs,t:0,score:0,over:false,fish:[],shells:[],jelly:[],junk:[],bx:W/2,tx:W/2,net:{s:'idle',x:W/2,y:0,ty:0,held:[]},wish:null,big:0,got:Array(FISH.length).fill(0),pearls:0,stun:0,drop:7,gift:null,next:0});
   this.q=Math.max(1,(this.floor-this.top)/340);// الشاشة الطويلة شبكتها أسرع، فالوقت واحد عند الكل
   const n=2;for(let i=0;i<n;i++)this.shells.push({x:W*(i+.5+(rand()-.5)*.4)/n,t:rand()*6,k:rand()});
   for(let i=0;i<(W>500?7:5);i++)this.spawn(true)
  }
+ get made(){const Q=this.stage;return !Q?0:Q.kind==='one'?this.got[Q.want]:Q.kind==='junk'?this.cleaned:Q.kind==='pearl'?this.pearls:this.got.reduce((a,b)=>a+b,0)}
  get R(){return this.big>0?66:36}
  depth(k){return this.top+44+(this.floor-this.top-62)*k}
  spawn(first){
-  const r=this.rand,late=this.t>10,list=FISH.filter(f=>late||f.w>9);let k=r()*list.reduce((n,f)=>n+f.w,0),f=list.find(f=>(k-=f.w)<0)||list[0];
+  const r=this.rand,late=this.t>10,Q=this.stage?.kind==='one'?this.stage.want:-1,list=FISH.filter(f=>late||f.w>9||f.id===Q);if(Q>=0&&r()<.34)list.splice(0,99,FISH[Q]);let k=r()*list.reduce((n,f)=>n+f.w,0),f=list.find(f=>(k-=f.w)<0)||list[0];
   const d=r()<.5?-1:1,y=f.id===4?this.floor-6:this.depth(f.a+(f.b-f.a)*r()),n=f.id<2&&r()<.6?3:1;
   for(let i=0;i<n;i++)this.fish.push({f,d,x:first?this.W*r():d>0?-40-i*30:this.W+40+i*30,y:y+(i%2?16:0),v:f.v*(.8+r()*.4)*(1+Math.min(.35,this.t/200)),t:r()*9})
  }
@@ -31,11 +33,11 @@ export class Sea{
   for(const q of this.fish){q.t+=dt;q.x+=q.d*q.v*dt;q.y+=Math.sin(q.t*2.2)*(q.f.id===4?0:7)*dt}
   this.fish=this.fish.filter(q=>!q.off&&q.x>-130&&q.x<W+130);
   if((this.next-=dt)<=0){this.next=.75;if(this.fish.length<(W>500?8:7))this.spawn()}
-  for(const s of this.shells){const a=Math.floor(s.t/SHUT);s.t+=dt;if(Math.floor(s.t/SHUT)>a)s.k=this.rand()}
+  for(const s of this.shells){const a=Math.floor(s.t/SHUT);s.t+=dt;if(Math.floor(s.t/SHUT)>a)s.k=this.rand()*(this.stage?.kind==='pearl'?.4:1)}
   for(const j of this.jelly){j.t+=dt;j.x+=j.d*20*dt;j.y+=Math.sin(j.t*1.6)*16*dt}this.jelly=this.jelly.filter(j=>j.x>-50&&j.x<W+50);
-  if(this.t>14&&!this.jelly.length&&r()<dt*.22){const d=r()<.5?-1:1;this.jelly.push({d,x:d>0?-30:W+30,y:this.depth(.2+r()*.5),t:r()*5})}
+  if(this.t>14&&!(this.stage?.l<4)&&!this.jelly.length&&r()<dt*.22){const d=r()<.5?-1:1;this.jelly.push({d,x:d>0?-30:W+30,y:this.depth(.2+r()*.5),t:r()*5})}
   for(const j of this.junk){j.t+=dt;j.x+=j.d*14*dt}this.junk=this.junk.filter(j=>!j.off&&j.x>-40&&j.x<W+40);
-  if(!this.junk.length&&r()<dt*.12){const d=r()<.5?-1:1;this.junk.push({d,k:r()<.5?0:1,x:d>0?-24:W+24,y:this.depth(r()*.7),t:r()*5})}
+  if(this.junk.length<(this.stage?.kind==='junk'?3:1)&&r()<dt*(this.stage?.kind==='junk'?.6:.12)){const d=r()<.5?-1:1;this.junk.push({d,k:r()<.5?0:1,x:d>0?-24:W+24,y:this.depth(r()*.7),t:r()*5})}
   if(this.gift){this.gift.y-=26*dt;if(this.gift.y<this.top+14)this.gift=null}else if((this.drop-=dt)<=0){this.drop=17+r()*6;this.gift={x:40+r()*(W-80),y:this.floor-10}}
   // البوم يمشي فوق المكان، والشبكة تنزل، تفتح، وترجع باللي صادته.
   if(n.s==='go'){const d=this.tx-this.bx;this.bx+=Math.sign(d)*Math.min(Math.abs(d),620*dt);if(Math.abs(this.tx-this.bx)<4){n.s='down';n.y=this.top+6;on('cast')}n.x=this.bx}
@@ -54,7 +56,7 @@ export class Sea{
  }
  land(on){
   const h=this.net.held,fish=h.filter(q=>q.f);let p=0;
-  for(const q of h){if(q.f){p+=q.f.p;const fresh=!this.got[q.f.id]++;on('fish',{f:q.f,fresh})}else if(q.pearl){p+=q.pearl>1?50:20;this.pearls+=q.pearl;on('pearl',q)}else{p+=10;on('clean',q)}}
+  for(const q of h){if(q.f){p+=q.f.p;const fresh=!this.got[q.f.id]++;on('fish',{f:q.f,fresh})}else if(q.pearl){p+=q.pearl>1?50:20;this.pearls+=q.pearl;on('pearl',q)}else{p+=10;this.cleaned++;on('clean',q)}}
   if(fish.length>2){const b=fish.length*5;p+=b;on('many',{n:fish.length,b})}
   this.score+=p;if(p)on('land',{p,n:h.length});this.net.held=[]
  }

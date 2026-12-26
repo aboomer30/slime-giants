@@ -58,7 +58,7 @@
 
 سبع ألعاب فردية بدون بوتات: نطّة السلايم، دمج السلايم، برج الكيك، رتّب الألوان، مكعبات السلايم، زحليقة الثلج، سباق الأرقام. تفتح من [قائمة الألعاب](https://slime-giants.pages.dev/#games) وتشتغل بدون حساب. مع الحساب تنحفظ أرقامك وتكسب لين ٩٠ ذهب باليوم، ولعبة «تحدي اليوم» لها جائزة إضافية. إذا على الجهاز أكثر من حساب يظهر ترتيب «أبطال البيت».
 
-الملف `play/arcade.mjs` يتحمّل وقت اللعب فقط. للاختبار: `node tests/arcade.mjs` و`node tests/treasure.mjs` و`node tests/treasure.cjs`.
+الملف `play/arcade.mjs` يتحمّل وقت اللعب فقط. خريطة الـ٣٠ مرحلة وأهدافها في `play/stages.mjs` و`play/map.mjs`. للاختبار: `node tests/stages.mjs` و`node tests/levels.cjs` و`node tests/arcade.mjs` و`node tests/treasure.mjs` و`node tests/treasure.cjs`.
 
 ## ألعاب الطاولة التسع
 
