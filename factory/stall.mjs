@@ -1,5 +1,6 @@
 // رسم «محلي»: الأماكن، الكشك من داخل ومن برّا، علب السلايم، والكاميرا. رسم بس، بدون قواعد ولا شبكة.
 import {isLux,luxArt} from './lux.mjs';
+import {growBack,growFront,HALF} from './grow.mjs';
 const TAU=Math.PI*2,INK='#33174e';
 const el=(c,x,y,rx,ry,f)=>{c.fillStyle=f;c.beginPath();c.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,TAU);c.fill()};
 const box=(c,x,y,w,h,r,f,s=0)=>{c.beginPath();c.roundRect?.(x,y,w,h,r);if(f){c.fillStyle=f;c.fill()}if(s){c.strokeStyle=INK;c.lineWidth=s;c.stroke()}};
@@ -109,14 +110,17 @@ export function drapes(c,x,y,w,h,s){
  const n=9;c.strokeStyle='#5a3a2a';c.lineWidth=s*.6;c.beginPath();c.moveTo(x+w*.2,y);c.quadraticCurveTo(x+w*.5,y+h*.3,x+w*.8,y);c.stroke();for(let i=1;i<n;i++){const t=i/n,X=x+w*(.2+.6*t),Y=y+h*.6*t*(1-t);el(c,X,Y+s*1.6,s*2.6,s*2.6,'#ffe27a44');el(c,X,Y+s*1.6,s*1.3,s*1.6,'#ffe27a')}
 }
 // كشك كامل من برّا: للشراء، وللأكشاك الثانية بالحديقة، ولصورة الشكل بالمتجر.
-export function stallArt(c,x,y,W,id,font,who){
- if(isLux(id))return luxArt(c,x,y,W,id,who,(a,b,d,e,s)=>sign(c,a,b,d,e,font,id,s),(a,b,d,e)=>awning(c,a,b,d,e,id,7,Math.max(1,W*.014)));
+// l المستوى من ١ لين ٥: المحل نفسه ما يتغير قياسه، واللي ينضاف يطلع حوله (HALF وHIGH بملف grow.mjs).
+export function stallArt(c,x,y,W,id,font,who,l=1){
+ const more=l>1?(c,f)=>{if(f)return growFront(c,id,l);c.fillStyle='#0002';c.beginPath();c.ellipse(0,0,HALF[l],.05,0,0,TAU);c.fill();growBack(c,id,l,(a,b,d,e)=>awning(c,a,b,d,e,id,7,.014))}:null;
+ if(isLux(id))return luxArt(c,x,y,W,id,who,(a,b,d,e,s)=>sign(c,a,b,d,e,font,id,s),(a,b,d,e)=>awning(c,a,b,d,e,id,7,Math.max(1,W*.014)),more);
+ const unit=f=>{c.save();c.translate(x,y);c.scale(W,W);c.lineJoin='round';more(c,f);c.restore()};if(more)unit(0);
  const H=W*1.02,g=LOOK[id]||LOOK.mint,s=Math.max(1,W*.018),X=x-W/2;c.save();c.lineJoin='round';el(c,x,y,W*.56,W*.05,'#0003');
  if(id==='tent')for(const [q,k] of [[-.26,.98],[.26,.98],[0,1.12]]){c.beginPath();c.moveTo(x+q*W-W*.3,y-H*.78);c.lineTo(x+q*W,y-H*k);c.lineTo(x+q*W+W*.3,y-H*.78);c.closePath();c.fillStyle=q?'#8f1f27':'#fff3dc';c.fill();c.strokeStyle=INK;c.lineWidth=s;c.stroke()}
  box(c,X+W*.08,y-H*.74,W*.84,H*.42,0,'#7a4a3a');for(const q of [.08,.86])box(c,X+W*q,y-H*.78,W*.06,H*.78,0,g[2],s);
  who?.(c,x,y-H*.2,W*.5);if(id==='tent')drapes(c,X+W*.1,y-H*.62,W*.8,H*.3,s);
  box(c,X+W*.02,y-H*.36,W*.96,H*.08,W*.02,g[2],s);box(c,X+W*.06,y-H*.29,W*.88,H*.29,W*.02,'#fff3e0',s);for(let i=0;i<5;i++){c.fillStyle=stripe(id,i*2);c.globalAlpha=.85;c.fillRect(X+W*(.1+i*.17),y-H*.26,W*.1,H*.23);c.globalAlpha=1}
- awning(c,X-W*.02,y-H*.8,W*1.04,H*.24,id,8,s);sign(c,x,y-H*.87,W*.74,H*.2,font,id,s);c.restore()
+ awning(c,X-W*.02,y-H*.8,W*1.04,H*.24,id,8,s);sign(c,x,y-H*.87,W*.74,H*.2,font,id,s);c.restore();if(more)unit(1)
 }
 // علبة شفافة فيها السلايم، على الطاولة.
 export function tubArt(c,x,y,w,draw,on,plus=true){

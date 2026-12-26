@@ -50,6 +50,23 @@ assert(gold>=9000&&gems>=100&&top===12000,`${gold} ${gems} ${top}`);
  // صندوق اليوم وكأس الأسبوع: الأسبوع يبدي الأحد.
  const g=mk();assert(!F.goalUp(g));g.d.v=9;assert.equal(F.goalTake(g),null);g.d.v=30;assert.deepEqual([F.goalTake(g),F.goalTake(g),F.goalTake(g)],[F.GOALS[0],F.GOALS[1],null]);g.d.v=99;assert.deepEqual(F.goalTake(g),F.GOALS[2]);assert.equal(F.goalUp(g),false);assert.equal(F.clean(g,t0,6).d.g,0);
  assert.deepEqual([2,3,9,10].map(F.weekOf),[0,1,1,2]);const k=mk();F.lure(k,2);F.serve(k,0);F.serve(k,0);assert.deepEqual([F.weekSold(k,5),F.weekSold(k,9),F.weekSold(k,10)],[2,2,0]);k.d.d=10;F.lure(k,1);F.serve(k,0);assert.deepEqual(k.v.wk,[2,1])}
+// التطوير: كل محل من ١ لين ٥، والمميزات تبقى وتنجمع من كل محلاته، وكل شي يرجع من الحفظ.
+{const D=6e4,t0=Math.floor(now/864e5)*864e5+6*H,L=(t,c)=>({t,c,seed:1}),mk=x=>F.clean({v:{k:1,t:[L('jelly','#ff0000')],...x}},t0,5);
+ for(const id of Object.keys(F.GROW)){assert.match(F.GROW[id],/^[npszgr]{4}$/);const p=[1,2,3,4].map(l=>F.growPrice(id,l)),t=[1,2,3,4].map(l=>F.growTime(id,l));for(let i=1;i<4;i++)assert(p[i]>p[i-1]&&t[i]>t[i-1],id+p);assert(p[0]>0&&t[3]<=3*H,id);assert.deepEqual([F.growPrice(id,5),F.growTime(id,5)],[0,0])}
+ assert.deepEqual(Object.keys(F.GROW).sort(),[F.STALL,...F.LUX.map(x=>x.id)].sort());assert.deepEqual([1,2,3,4].map(l=>F.growPrice('stall',l)),[400,800,1500,2500]);
+ let o=mk();assert.deepEqual([F.lvl(o,'stall'),F.lvl(o,'fort'),F.worn(o),F.lvl(F.clean({},t0,5),'stall')],[1,0,'stall',0]);assert.deepEqual(F.perks(o),{n:0,p:0,s:0,z:0,g:0,r:0});
+ for(const id of ['fort','zz','constructor',undefined])assert(!F.growStart(o,id,t0),String(id));const day=F.shopDay(o);assert(F.growStart(o,'stall',t0));assert(!F.growStart(o,'stall',t0)&&!F.buildStart(o,'truck',t0),'شغلين مع بعض');
+ assert.equal(F.growDone(o,t0+5*D-1),null);o=F.clean(JSON.parse(JSON.stringify(o)),t0+D,5);assert.deepEqual([o.v.g.i,F.buildLeft(o,t0+D)],['stall',4*D]);assert.equal(F.buildHit(o,t0+D),5*D);assert.deepEqual(F.growDone(o,t0+D),{id:'stall',l:2});assert.deepEqual([F.lvl(o,'stall'),o.v.g,F.shopDay(o)],[2,null,day+F.PERK.n]);
+ // الصورة، والنوم، والسعر، وآخر مستوى يوقف. والمميزات ما تروح إذا غيّر شكل محله.
+ const up=id=>{assert(F.growStart(o,id,t0));F.buildCut(o,F.buildLeft(o,t0));return F.growDone(o,t0).l};assert.equal(up('stall'),3);assert.equal(F.lureOf(o),F.LURE+3);assert.equal(up('stall'),4);assert.equal(F.napOf(o),F.NAP-3*D);const pay=F.shopPay(o,{});assert.equal(up('stall'),5);assert.equal(F.shopPay(o,{}),pay+1);assert(!F.growStart(o,'stall',t0));
+ F.gain(o,'c','fort');o.v.st='fort';assert.deepEqual([F.worn(o),F.lvl(o,'fort'),F.lvl(o,'stall')],['fort',1,5]);assert.equal(F.king(o,{i:30}),false);up('fort');up('fort');up('fort');assert.deepEqual(F.perks(o),{n:2,p:2,s:1,z:1,g:0,r:1});assert.deepEqual([F.king(o,{i:30}),F.king(o,{i:31})],[true,false]);
+ o.v.q=[{i:30,s:0},{i:31,s:0}];const k=F.serve(o,0),n=F.serve(o,0);assert.equal(k,n*F.PERK.r);
+ const back=F.clean(JSON.parse(JSON.stringify(o)),t0,5);assert.deepEqual([back.v.lv,F.perks(back)],[{stall:5,fort:4},F.perks(o)]);F.gain(o,'c','sweet');const g0=F.goalAt(o,0);up('sweet');assert.equal(F.goalAt(o,0)[1],g0[1]+F.PERK.g);
+ // حفظ خربان: مستوى لمحل ما يملكه، أو رقم غلط، أو تطوير واقف.
+ const b=mk({lv:{stall:9,fort:3,zz:2,truck:'x'},g:{i:'fort',t:t0+H,h:0}});assert.deepEqual([F.lvl(b,'stall')<=5,F.lvl(b,'fort'),b.v.g],[true,0,null]);for(const x of [1,'x',{},{i:'gold',t:1},{i:'stall',t:'x'}])assert.equal(mk({g:x}).v.g,null);const far=mk({g:{i:'stall',t:t0+99*H,h:t0+9*H}});assert.equal(F.buildLeft(far,t0),F.growTime('stall',1));
+ assert.deepEqual([undefined,3,9,"x"].map(l=>F.seeCard({k:1,st:"fort",l}).l),[1,3,5,1]);
+ // المكينة المطورة تعطي أكثر لكل علبة، والحد بالعلب.
+ const m=F.clean({m:[{l:0,s:L('jelly','#ff0000'),at:t0},{l:2,s:L('jelly','#ff0000'),at:t0}]},t0,5);const late=t0+H,c0=F.stock(m,m.m[0],late),c2=F.stock(m,m.m[1],late);assert.deepEqual([F.collect(m,m.m[0],late),F.collect(m,m.m[1],late),m.d.j],[c0,c2*3,c0+c2]);console.log('shop levels and machine pay rules OK')}
 // ينامون إذا خلصوا، ويرجعون ٥ كل نص ساعة لين ٦ مرات. وقبل نص الليل العداد يوقف على نص الليل.
 {const L=(t,c)=>({t,c,seed:1}),noon=Math.floor(now/864e5)*864e5+6*H,o=F.clean({v:{k:1,t:[L('jelly','#ff0000')]}},noon,5),sell=t=>{let n=0;while(F.shopRest(o)){if(!o.v.q.length)F.lure(o,3);while(o.v.q.length){for(const s of o.v.t)if(s)s.p=F.SERV;F.serve(o,0,t);n++}}return n};
  F.shopTick(o,noon);assert.equal(sell(noon),F.DAYQ);assert.deepEqual([o.v.nz,F.napLeft(o,noon),F.napOver(o,noon)],[noon,H/2,false]);let t=noon;

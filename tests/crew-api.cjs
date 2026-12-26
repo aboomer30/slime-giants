@@ -39,7 +39,8 @@ const {DatabaseSync}=require('node:sqlite'),assert=require('node:assert/strict')
  // The shop card keeps known shapes of data only; one heart a day, from accepted friends only, and the count goes with the account.
  const S={c:'#ff0000',t:'jelly',seed:3,n:'free text',m:'cat',e:'<b>',g:[['gl_star','#ffffff',1],['x','bad']],h:['bow','No Way'],big:50,extra:{a:1}};
  await crew(a,'pulse',{home:{shop:{k:2,st:'gold',pl:'<i>',t:[S,null,'x'],b:S,note:'text'}}});const shop=(await crew(b,'list')).friends[0].home.shop;
- assert.deepEqual(shop,{k:2,st:'gold',pl:'',t:[{c:'#ff0000',t:'jelly',seed:3,m:'cat',big:50,h:['bow'],g:[['gl_star','#ffffff',1]]},null,null,null],b:{c:'#ff0000',t:'jelly',seed:3,m:'cat',big:50,h:['bow'],g:[['gl_star','#ffffff',1]]},w:0,n:0});
+ assert.deepEqual(shop,{k:2,st:'gold',l:0,pl:'',t:[{c:'#ff0000',t:'jelly',seed:3,m:'cat',big:50,h:['bow'],g:[['gl_star','#ffffff',1]]},null,null,null],b:{c:'#ff0000',t:'jelly',seed:3,m:'cat',big:50,h:['bow'],g:[['gl_star','#ffffff',1]]},w:0,n:0});
+ for(const [l,n] of [[4,4],[9,0],['x',0]]){await crew(a,'pulse',{home:{shop:{k:1,st:'fort',l}}});assert.equal((await crew(b,'list')).friends[0].home.shop.l,n)}
  for(const bad of [{k:0},{k:9},'x',[],{k:0,b:{c:'red',t:'jelly',big:10}}]){await crew(a,'pulse',{home:{shop:bad}});assert.equal((await crew(b,'list')).friends[0].home.shop,undefined)}
  assert.equal((await crew(b,'heart',{to:A})).loves,1);await crew(b,'heart',{to:A},429);assert.equal((await crew(a,'pulse')).loves,1);let lf=(await crew(b,'list')).friends[0];assert.deepEqual([lf.loves,lf.loved],[1,1]);lf=(await crew(a,'list')).friends[0];assert.deepEqual([lf.loves,lf.loved],[0,0]);
  db.exec('UPDATE hearts SET day=day-1');assert.equal((await crew(b,'list')).friends[0].loved,0);assert.equal((await crew(b,'heart',{to:A})).loves,2);assert.equal((await crew(a,'list')).loves,2);await crew(b,'heart',{to:B},400);

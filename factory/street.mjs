@@ -2,6 +2,7 @@
 // كل اللي ينعرض أرقام وأسماء رسم معروفة (rules.mjs seeCard)، وما فيه كتابة بين اللاعبين.
 import {seeCard,STAR,weekOf} from './rules.mjs';
 import {placeArt,stallArt,tubArt} from './stall.mjs';
+import {growFit} from './grow.mjs';
 const TAU=Math.PI*2,INK='#33174e',clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 export const streetCss=`
 .fac .mStreet{position:absolute;z-index:3;top:6px;left:6px;width:52px;height:52px;border-radius:50%;background:#5ef0bf;font-size:28px;display:grid;place-items:center;box-shadow:0 4px 0 #1f9f76}.fac .mStreet u{position:absolute;top:-4px;right:-6px;text-decoration:none;background:#ff4a8c;color:#fff;border:2px solid #fff;border-radius:99px;font-size:13px;font-weight:900;padding:0 6px;direction:ltr}.fac .mCar{top:66px;background:#ffd23f;box-shadow:0 4px 0 #c08a12}
@@ -9,6 +10,7 @@ export const streetCss=`
 .fac .sCard{position:relative;border-radius:24px;overflow:hidden;border:4px solid #ffffff30;background:#33174e;color:#fff;padding:0;display:block}.fac .sCard canvas{display:block;width:100%;height:clamp(150px,25dvh,250px)}.fac .sCard.me{border-color:#ffd23f}
 .fac .sCard div{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 10px;font-weight:900;font-size:17px}.fac .sCard span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fac .sCard em{font-style:normal;direction:ltr;flex:none}.fac .sCard i{position:absolute;top:8px;left:8px;width:16px;height:16px;border-radius:50%;background:#4cd964;border:3px solid #fff}
 .fac .sCup{grid-column:1/-1;border-radius:18px;background:#1f0a36b0;padding:4px 14px!important;justify-content:center!important;gap:12px!important}.fac .sCup b{font-size:30px;line-height:1.2}.fac .sCup span{display:flex;align-items:center;gap:5px}.fac .sCup i{width:15px;height:15px;border-radius:50%;background:#ffd23f}.fac .sCup .off{background:#ffffff2b}.fac .sTown>.sCup{display:flex;align-items:center;color:#fff}.fac .sMed{position:absolute;top:2px;right:4px;font-size:42px;line-height:1.1;filter:drop-shadow(0 2px 2px #0006)}.fac .sStar{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);font-size:13px;letter-spacing:-1px;background:#1f0a36c9;border-radius:99px;padding:1px 9px;white-space:nowrap}
+.fac .sCard .sStar i{position:static;display:inline-block;width:auto;height:auto;border:0;border-radius:99px;background:#ffd23f;color:#33174e;font-style:normal;font-size:14px;letter-spacing:0;line-height:19px;padding:0 7px}
 .fac .sNone{flex:1;display:grid;place-items:center;align-content:center;gap:18px;padding:20px;text-align:center}.fac .sNone b{font-size:clamp(76px,22vw,130px);line-height:1}.fac .sNone button{min-width:190px;height:84px;border-radius:26px;background:#5ef0bf;font-size:42px;box-shadow:0 7px 0 #1f9f76}
 .fac .sName{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:2;background:#33174ee0;color:#fff;border-radius:99px;font-weight:900;font-size:19px;padding:5px 18px;display:flex;gap:10px;max-width:62%;white-space:nowrap}.fac .sName span{overflow:hidden;text-overflow:ellipsis}.fac .sName em{font-style:normal;direction:ltr;color:#ff9ecb}
 @media(max-height:480px){.fac .sNone{grid-auto-flow:column;justify-content:center;padding:8px}.fac .sNone b{font-size:76px}}
@@ -22,8 +24,8 @@ export function openStreet(K){
  const paint=(k,s,x,y,Z,o)=>api.paint(k,s,x,y,Z,tm,o);
  // من بعيد: المحل وصاحبه، وأكبر سلايم جنبه.
  function front(k,W,H,o,who){
-  const s=o.shop;placeArt(k,W,H,s.pl,H*.44);const Z=Math.min(W*(s.b?.56:.7),H*.78),X=s.k?s.b?W*.36:W*.5:W*.3,y=H*.95;
-  if(s.k)stallArt(k,X,y,Z,s.st,font(),(c,x,yy,z)=>who(c,x,yy,z*.78));else who(k,X,y,H*.5);
+  const s=o.shop;placeArt(k,W,H,s.pl,H*.44);const Z=Math.min(W*(s.b?.56:.7),H*.78,growFit(W*(s.b?1.1:1.02),H*.94,s.l)),X=s.k?s.b?W*.36:W*.5:W*.3,y=H*.95;
+  if(s.k)stallArt(k,X,y,Z,s.st,font(),(c,x,yy,z)=>who(c,x,yy,z*.78),s.l);else who(k,X,y,H*.5);
   if(s.b){const q=Math.min(W*.2,H*.27);api.paint(k,s.b,W*.79,y-q*.62,q,0)}
  }
  async function open(player=''){
@@ -34,21 +36,21 @@ export function openStreet(K){
   if(!list.length){body.innerHTML=`<div class="sNone"><b>${bad?'📶':'👫'}</b>${bad?'<button data-street aria-label="جرّب مرة ثانية">🔁</button>':'<button data-addpal aria-label="ضيف ربعك">➕</button>'}<button class="mBack" data-room="mine" aria-label="محلي">${K.KIO}</button></div>`;if(!bad)api.say('v-nopal');return}
   // كأس الأسبوع: منو باع لزباين أكثر من يوم الأحد. الثلاث الأوائل لهم ميداليات، وكل واحد تحته كم زبون.
   const day=K.day(),week=weekOf(day),sold=s=>s?.w===week?s.n:0,all=[{me:1,shop:K.mine(),loves:api.loves()},...list.map((f,i)=>({...f,i}))].map(o=>({...o,n:sold(o.shop)})).sort((a,b)=>b.n-a.n||(a.me?-1:b.me?1:0)),left=(week+1)*7-4-day,top=all.filter(o=>o.n).length;
-  body.innerHTML=`<div class="sTown"><div class="sCup" aria-label="كأس الأسبوع"><b>🏆</b><span>⏳ ${Array.from({length:7},(_,i)=>`<i class="${i<left?'':'off'}"></i>`).join('')}</span></div>${all.map((o,j)=>`<button class="sCard${o.me?' me':''}" ${o.me?'data-room="mine" aria-label="محلي"':`data-visit="${o.i}" aria-label="محل ${esc(o.nick)}"`}><canvas></canvas>${o.online?'<i></i>':''}${o.n&&j<3&&top>1?`<b class="sMed">${['🥇','🥈','🥉'][j]}</b>`:''}${STAR[o.shop?.st]?`<b class="sStar">${'⭐'.repeat(STAR[o.shop.st])}</b>`:''}<div><span>${o.me?K.KIO:esc(o.nick)}</span><em>${o.n?`🏃 ${o.n} `:''}❤️ ${o.loves}</em></div></button>`).join('')}</div>`;
+  body.innerHTML=`<div class="sTown"><div class="sCup" aria-label="كأس الأسبوع"><b>🏆</b><span>⏳ ${Array.from({length:7},(_,i)=>`<i class="${i<left?'':'off'}"></i>`).join('')}</span></div>${all.map((o,j)=>`<button class="sCard${o.me?' me':''}" ${o.me?'data-room="mine" aria-label="محلي"':`data-visit="${o.i}" aria-label="محل ${esc(o.nick)}"`}><canvas></canvas>${o.online?'<i></i>':''}${o.n&&j<3&&top>1?`<b class="sMed">${['🥇','🥈','🥉'][j]}</b>`:''}${STAR[o.shop?.st]||o.shop?.l>1?`<b class="sStar">${'⭐'.repeat(STAR[o.shop.st]||0)}${o.shop.l>1?` <i>${o.shop.l}</i>`:''}</b>`:''}<div><span>${o.me?K.KIO:esc(o.nick)}</span><em>${o.n?`🏃 ${o.n} `:''}❤️ ${o.loves}</em></div></button>`).join('')}</div>`;
   body.querySelectorAll('.sCard canvas').forEach((v,j)=>{const [k,W,H]=K.fit(v),o=all[j],i=!o.me;if(!o.shop){placeArt(k,W,H,'park',H*.44);return api.me(k,W/2,H*.95,H*.6)}front(k,W,H,o,i?(c,x,y,z)=>api.mate(c,x,y,z,o):(c,x,y,z)=>api.me(c,x,y,z))});api.say(top>1&&turn%2?'v-cup':'v-street')
  }
  function visit(i){
   stop();at=i;const o=list[i],s=o.shop;body.innerHTML=`<div class="mWrap"><div class="mStage"><canvas aria-label="محل ${esc(o.nick)}"></canvas><div class="sName"><span>${esc(o.nick)}</span><em>❤️ ${o.loves}</em></div></div><div class="mBar"><button class="sLove${o.loved?' done':' hint'}" data-love aria-label="حط قلب"><i>${o.loved?'💖':'❤️'}</i></button><button data-party="" aria-label="العبوا مع بعض"><i>👫</i></button>${list.length>1?'<button data-next aria-label="المحل اللي بعده"><i>➡️</i></button>':''}<button data-street aria-label="كل المحلات"><i>🏘️</i></button></div></div>`;
   cv=$('.mStage canvas');[c,w,h]=K.fit(cv);back=null;fx=[];last=0;wob=1;cv.onpointerdown=touch;raf=requestAnimationFrame(frame);api.say(o.loved?'v-visit2':'v-visit')
  }
- function geo(){const wide=w>h*1.15,CT=h*(wide?.72:.76),tw=Math.min(w*(wide?.12:.205),(h-CT)*.95),s=list[at].shop,Z=Math.min(w*(wide?.34:s.b?.52:.62),CT*(wide?.86:.56));return{wide,CT,tw,X:w*(s.b?wide?.3:.31:.5),y:CT-h*.02,Z,big:s.b&&{x:w*(wide?.7:.775),Z:Math.min(w*(wide?.17:.17),CT*(wide?.36:.24))},tubs:[0,1,2,3].map(i=>({x:w/2+(i-1.5)*tw*1.14,y:CT+(h-CT)*.52+tw*.36}))}}
+ function geo(){const wide=w>h*1.15,CT=h*(wide?.72:.76),tw=Math.min(w*(wide?.12:.205),(h-CT)*.95),s=list[at].shop,Z=Math.min(w*(wide?.34:s.b?.52:.62),CT*(wide?.86:.56),growFit(w*(wide?.62:s.b?1.02:.98),CT*(wide?.96:.8),s.l));return{wide,CT,tw,X:w*(s.b?wide?.3:.31:.5),y:CT-h*.02,Z,big:s.b&&{x:w*(wide?.7:.775),Z:Math.min(w*(wide?.17:.17),CT*(wide?.36:.24))},tubs:[0,1,2,3].map(i=>({x:w/2+(i-1.5)*tw*1.14,y:CT+(h-CT)*.52+tw*.36}))}}
  const at2=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
  // لمسة على السلايم: يهتز.
  function touch(e){const [x,y]=at2(e),s=list[at].shop,i=G?.tubs.findIndex((t,i)=>s.t[i]&&Math.abs(x-t.x)<G.tw/2&&y>t.y-G.tw&&y<t.y+8);if(i>=0){poke=i;wob=1;return api.sound('squish')}if(G?.big&&Math.abs(x-G.big.x)<G.big.Z&&y<G.CT&&y>G.CT-G.big.Z*2.4){poke=9;wob=1;api.sound('boing')}}
  function frame(ms){
   if(dead||!cv||!body.contains(cv)){raf=0;return}raf=requestAnimationFrame(frame);if(document.hidden){last=ms;return}const dt=Math.min(.05,(ms-(last||ms))/1000);last=ms;tm+=dt;wob=Math.max(0,wob-dt*1.4);
   if(cv.clientWidth!==w||cv.clientHeight!==h){[c,w,h]=K.fit(cv);back=null}const o=list[at],s=o.shop;
-  if(!back){G=geo();const L=Math.max(2,Math.min(w,h)*.006);back=layer(w,h,k=>{placeArt(k,w,h,s.pl,h*.42);if(s.k){if(s.k>1&&!G.wide)stallArt(k,w*.86,h*.42*1.12,w*.2,s.st,font());if(s.k>2)stallArt(k,w*.6,h*.42*1.05,w*.13,s.st,font());stallArt(k,G.X,G.y,G.Z,s.st,font(),(c,x,y,z)=>api.mate(c,x,y,z*.8,o))}else api.mate(k,G.X,G.y,G.Z*.7,o);
+  if(!back){G=geo();const L=Math.max(2,Math.min(w,h)*.006);back=layer(w,h,k=>{placeArt(k,w,h,s.pl,h*.42);if(s.k){if(s.k>1&&!G.wide)stallArt(k,w*.86,h*.42*1.12,w*.2,s.st,font());if(s.k>2)stallArt(k,w*.6,h*.42*1.05,w*.13,s.st,font());stallArt(k,G.X,G.y,G.Z,s.st,font(),(c,x,y,z)=>api.mate(c,x,y,z*.8,o),s.l)}else api.mate(k,G.X,G.y,G.Z*.7,o);
     if(G.big){const {x,Z}=G.big;k.fillStyle='#ffd23f';k.strokeStyle=INK;k.lineWidth=L;k.beginPath();k.ellipse(x,G.CT-h*.02,Z*1.15,Z*.24,0,0,TAU);k.fill();k.stroke()}
     k.fillStyle='#e2965f';k.fillRect(0,G.CT,w,h-G.CT);k.fillStyle='#ffffff38';k.fillRect(0,G.CT,w,(h-G.CT)*.07);k.strokeStyle=INK;k.lineWidth=L;k.beginPath();k.moveTo(0,G.CT);k.lineTo(w,G.CT);k.stroke()})}
   c.clearRect(0,0,w,h);c.drawImage(back,0,0,w,h);const jig=i=>poke===i?Math.sin(wob*22)*.07*wob:0;

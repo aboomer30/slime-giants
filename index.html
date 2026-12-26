@@ -5097,7 +5097,7 @@ const guestLooks=new Map(),shortBit={gl_star:'نجوم',gl_heart:'قلوب',gl_r
 // السرية: نوع ولون وزينة مع بعض. نفس أسرار المختبر ونفس الألبوم.
 // المحل اللي يشوفونه الربع المضافين. الخادم يفحصه ويشيل أي شي ما يعرفه.
 const shopSlime=s=>s?{c:s.c,t:s.t,g:s.g,gl:s.gl,a:s.a,w:s.w,seed:s.seed,m:s.m,e:s.e,h:s.h,gk:s.gk,x:s.x,dy:s.dy,big:s.big,pal:s.pal}:null;
-function shopCard(){const v=S.fac?.v,b=S.sl.filter(s=>s&&s.big).sort((a,b)=>b.big-a.big)[0];return v?.k||b?{k:num(v?.k,4),st:v?.st||'',pl:v?.pl||'',t:(v?.t||[]).map(shopSlime),b:shopSlime(b),w:num(v?.wk?.[0],9999),n:num(v?.wk?.[1],99999)}:null}
+function shopCard(){const v=S.fac?.v,b=S.sl.filter(s=>s&&s.big).sort((a,b)=>b.big-a.big)[0];return v?.k||b?{k:num(v?.k,4),st:v?.st||'',l:v?.k?num(v.lv?.[/^(truck|sweet|tree|fort|royal|shell|ufo|crystal)$/.test(v.st)?v.st:'stall']||1,5):0,pl:v?.pl||'',t:(v?.t||[]).map(shopSlime),b:shopSlime(b),w:num(v?.wk?.[0],9999),n:num(v?.wk?.[1],99999)}:null}
 const crewHome=()=>{const shop=shopCard();return shop?{...shopView(),shop}:shopView()};
 // كم قلب وصل محلي من الربع. فاضي لين يرد الخادم.
 let lovesOf='',lovesN=null;const heardLoves=n=>{lovesOf=AID;lovesN=num(n,1e6)},myLoves=()=>lovesOf===AID?lovesN:null;

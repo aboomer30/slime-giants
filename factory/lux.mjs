@@ -1,20 +1,21 @@
 // رسم المحلات الفخمة: من برّا، ومن داخل، وموقع البنا. كل محل له شكل مو لون. رسم بس، بدون قواعد ولا شبكة.
-const TAU=Math.PI*2,INK='#33174e',L=.017;
+const TAU=Math.PI*2;
+export const INK='#33174e',L=.017;
 const rnd=(i,k)=>((Math.sin(i*127.1+k*311.7)*43758.5)%1+1)%1;
 // الرسم من برّا بوحدة وحدة: عرض المحل ١، والأرض صفر، وفوق بالسالب.
 const st=(c,s)=>{if(s){c.strokeStyle=INK;c.lineWidth=s;c.stroke()}};
-const B=(c,x,y,w,h,r,f,s=L)=>{c.beginPath();c.roundRect?.(x,y,w,h,r);c.fillStyle=f;c.fill();st(c,s)};
-const P=(c,f,p,s=L)=>{c.beginPath();p.forEach(q=>c.lineTo(q[0],q[1]));c.closePath();c.fillStyle=f;c.fill();st(c,s)};
-const E=(c,x,y,rx,ry,f,s=0)=>{c.beginPath();c.ellipse(x,y,Math.max(1e-4,rx),Math.max(1e-4,ry),0,0,TAU);c.fillStyle=f;c.fill();st(c,s)};
-const line=(c,k,w,...p)=>{c.strokeStyle=k;c.lineWidth=w;c.beginPath();p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.stroke()};
-const gem=(c,x,y,r,f,s=L*.7)=>{P(c,f,[[x-r,y-r*.25],[x-r*.55,y-r*.8],[x+r*.55,y-r*.8],[x+r,y-r*.25],[x,y+r]],s);P(c,'#ffffff80',[[x-r*.55,y-r*.8],[x,y-r*.8],[x-r*.2,y-r*.2],[x-r,y-r*.25]],0)};
-const RAIN=['#ff5f7e','#ff9f3c','#ffd23f','#5fd07a','#4aa8ff','#a97bff'];
+export const B=(c,x,y,w,h,r,f,s=L)=>{c.beginPath();c.roundRect?.(x,y,w,h,r);c.fillStyle=f;c.fill();st(c,s)};
+export const P=(c,f,p,s=L)=>{c.beginPath();p.forEach(q=>c.lineTo(q[0],q[1]));c.closePath();c.fillStyle=f;c.fill();st(c,s)};
+export const E=(c,x,y,rx,ry,f,s=0)=>{c.beginPath();c.ellipse(x,y,Math.max(1e-4,rx),Math.max(1e-4,ry),0,0,TAU);c.fillStyle=f;c.fill();st(c,s)};
+export const line=(c,k,w,...p)=>{c.strokeStyle=k;c.lineWidth=w;c.beginPath();p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.stroke()};
+export const gem=(c,x,y,r,f,s=L*.7)=>{P(c,f,[[x-r,y-r*.25],[x-r*.55,y-r*.8],[x+r*.55,y-r*.8],[x+r,y-r*.25],[x,y+r]],s);P(c,'#ffffff80',[[x-r*.55,y-r*.8],[x,y-r*.8],[x-r*.2,y-r*.2],[x-r,y-r*.25]],0)};
+export const RAIN=['#ff5f7e','#ff9f3c','#ffd23f','#5fd07a','#4aa8ff','#a97bff'];
 // عمود حلاوة: خطوط مايلة داخل مستطيل.
-const cane=(c,x,y,w,h,s,a='#fff',b='#ff4a6e')=>{c.save();c.beginPath();c.roundRect?.(x,y,w,h,w*.45);c.fillStyle=a;c.fill();c.clip();c.strokeStyle=b;c.lineWidth=w*.42;for(let q=y-w;q<y+h+w*2;q+=w*1.05){c.beginPath();c.moveTo(x-w*.2,q+w);c.lineTo(x+w*1.2,q-w*.1);c.stroke()}c.restore();c.beginPath();c.roundRect?.(x,y,w,h,w*.45);st(c,s)};
-const dome=(c,x,y,r,f)=>{c.beginPath();c.moveTo(x-r*.72,y);c.bezierCurveTo(x-r*1.55,y-r*.7,x-r*.55,y-r*1.3,x,y-r*2.05);c.bezierCurveTo(x+r*.55,y-r*1.3,x+r*1.55,y-r*.7,x+r*.72,y);c.closePath();c.fillStyle=f;c.fill();st(c,L);c.strokeStyle='#fff8';c.lineWidth=r*.13;c.lineCap='round';c.beginPath();c.moveTo(x-r*.72,y-r*.4);c.quadraticCurveTo(x-r*.6,y-r*.95,x-r*.24,y-r*1.3);c.stroke();E(c,x,y-r*2.16,r*.15,r*.15,'#fff0a8',L*.8)};
-const shard=(c,x,w,h,f,g,y=0)=>{P(c,f,[[x-w/2,y],[x-w/2,y-h*.76],[x,y-h],[x+w/2,y-h*.76],[x+w/2,y]]);P(c,g,[[x+w*.08,y],[x+w*.08,y-h*.7],[x,y-h],[x+w/2,y-h*.76],[x+w/2,y]],0);line(c,'#ffffffc0',L*1.1,[x-w*.28,y-h*.2],[x-w*.28,y-h*.66])};
-const bricks=(c,x,y,w,h,n,k)=>{for(let i=0;i<n;i++)B(c,x+w*(.06+rnd(i,3)*.74),y+h*(.08+rnd(i,7)*.8),w*.14,h*.045,.008,k,0)};
-const slimey=(c,x,y,r,f)=>{c.beginPath();c.moveTo(x-r,y);c.bezierCurveTo(x-r*1.05,y-r*1.35,x+r*1.05,y-r*1.35,x+r,y);c.quadraticCurveTo(x+r*.72,y+r*.34,x+r*.45,y+r*.05);c.quadraticCurveTo(x+r*.18,y+r*.5,x-r*.1,y+r*.06);c.quadraticCurveTo(x-r*.5,y+r*.3,x-r,y);c.closePath();c.fillStyle=f;c.fill();st(c,L);for(const q of [-1,1])E(c,x+q*r*.33,y-r*.42,r*.11,r*.14,INK);c.strokeStyle=INK;c.lineWidth=r*.08;c.lineCap='round';c.beginPath();c.arc(x,y-r*.32,r*.17,.2,Math.PI-.2);c.stroke();E(c,x-r*.42,y-r*.78,r*.17,r*.09,'#fff9')};
+export const cane=(c,x,y,w,h,s,a='#fff',b='#ff4a6e')=>{c.save();c.beginPath();c.roundRect?.(x,y,w,h,w*.45);c.fillStyle=a;c.fill();c.clip();c.strokeStyle=b;c.lineWidth=w*.42;for(let q=y-w;q<y+h+w*2;q+=w*1.05){c.beginPath();c.moveTo(x-w*.2,q+w);c.lineTo(x+w*1.2,q-w*.1);c.stroke()}c.restore();c.beginPath();c.roundRect?.(x,y,w,h,w*.45);st(c,s)};
+export const dome=(c,x,y,r,f)=>{c.beginPath();c.moveTo(x-r*.72,y);c.bezierCurveTo(x-r*1.55,y-r*.7,x-r*.55,y-r*1.3,x,y-r*2.05);c.bezierCurveTo(x+r*.55,y-r*1.3,x+r*1.55,y-r*.7,x+r*.72,y);c.closePath();c.fillStyle=f;c.fill();st(c,L);c.strokeStyle='#fff8';c.lineWidth=r*.13;c.lineCap='round';c.beginPath();c.moveTo(x-r*.72,y-r*.4);c.quadraticCurveTo(x-r*.6,y-r*.95,x-r*.24,y-r*1.3);c.stroke();E(c,x,y-r*2.16,r*.15,r*.15,'#fff0a8',L*.8)};
+export const shard=(c,x,w,h,f,g,y=0)=>{P(c,f,[[x-w/2,y],[x-w/2,y-h*.76],[x,y-h],[x+w/2,y-h*.76],[x+w/2,y]]);P(c,g,[[x+w*.08,y],[x+w*.08,y-h*.7],[x,y-h],[x+w/2,y-h*.76],[x+w/2,y]],0);line(c,'#ffffffc0',L*1.1,[x-w*.28,y-h*.2],[x-w*.28,y-h*.66])};
+export const bricks=(c,x,y,w,h,n,k)=>{for(let i=0;i<n;i++)B(c,x+w*(.06+rnd(i,3)*.74),y+h*(.08+rnd(i,7)*.8),w*.14,h*.045,.008,k,0)};
+export const slimey=(c,x,y,r,f)=>{c.beginPath();c.moveTo(x-r,y);c.bezierCurveTo(x-r*1.05,y-r*1.35,x+r*1.05,y-r*1.35,x+r,y);c.quadraticCurveTo(x+r*.72,y+r*.34,x+r*.45,y+r*.05);c.quadraticCurveTo(x+r*.18,y+r*.5,x-r*.1,y+r*.06);c.quadraticCurveTo(x-r*.5,y+r*.3,x-r,y);c.closePath();c.fillStyle=f;c.fill();st(c,L);for(const q of [-1,1])E(c,x+q*r*.33,y-r*.42,r*.11,r*.14,INK);c.strokeStyle=INK;c.lineWidth=r*.08;c.lineCap='round';c.beginPath();c.arc(x,y-r*.32,r*.17,.2,Math.PI-.2);c.stroke();E(c,x-r*.42,y-r*.78,r*.17,r*.09,'#fff9')};
 
 /* كل محل: اللي ورا صاحبه، ومكانه، واللي قدامه، ومكان اللوحة، وطوله. */
 const SHOP={
@@ -55,10 +56,10 @@ const SHOP={
 };
 export const isLux=id=>Object.hasOwn(SHOP,id),luxTall=id=>SHOP[id].h;
 // كامل من برّا. اللوحة والمظلة من ملف الكشك، عشان نفس الخط ونفس الشكل.
-export function luxArt(c,x,y,W,id,who,sign,awning){
+export function luxArt(c,x,y,W,id,who,sign,awning,more){
  const q=SHOP[id],unit=f=>{c.save();c.translate(x,y);c.scale(W,W);c.lineJoin='round';f(c);c.restore()};
- unit(c=>{E(c,0,0,.56,.045,'#0003');q.back(c)});who?.(c,x+q.who[0]*W,y+q.who[1]*W,W*q.who[2]);unit(q.front);
- if(q.awn){const [a,b,d,e]=q.awn;awning(x+a*W,y+b*W,d*W,e*W)}const [a,b,d,e]=q.sign;sign(x+a*W,y+b*W,d*W,e*W,Math.max(.8,W*.012))
+ unit(c=>{more?.(c,0);E(c,0,0,.56,.045,'#0003');q.back(c)});who?.(c,x+q.who[0]*W,y+q.who[1]*W,W*q.who[2]);unit(q.front);
+ if(q.awn){const [a,b,d,e]=q.awn;awning(x+a*W,y+b*W,d*W,e*W)}const [a,b,d,e]=q.sign;sign(x+a*W,y+b*W,d*W,e*W,Math.max(.8,W*.012));if(more)unit(c=>more(c,1))
 }
 
 /* من داخل: العمدان والطاولة والسقف. g فيه w,h وحافة الطاولة CT وأول السقف top وطوله aw وسمك الخط s. */
@@ -112,11 +113,12 @@ export function luxFx(c,g,id,t){
 }
 /* موقع البنا: المحل باهت، واللي انبنى منه واضح من تحت لفوق، والسقالة حوله. pic كانفس فيه المحل كامل. */
 export const SHOWN=[0,.36,.7,1];
-export function siteArt(c,x,y,W,id,pic,part,t,busy){
- const H=SHOP[id].h*W,top=y-H*part,l=Math.max(1.2,W*.012);c.save();c.lineJoin=c.lineCap='round';
- if(part<1){c.globalAlpha=.2;c.drawImage(pic,x-W*.65,y-W*1.25,W*1.3,W*1.35);c.globalAlpha=1}
- c.save();c.beginPath();c.rect(x-W,top,W*2,H*2);c.clip();c.drawImage(pic,x-W*.65,y-W*1.25,W*1.3,W*1.35);c.restore();
- if(part<1){const Y=Math.min(y-W*.16,top-W*.03);for(const q of [-.62,-.5,.5,.62])for(const [k,z] of [[INK,3],['#ffb35c',1.6]])line(c,k,l*z,[x+q*W,y],[x+q*W,Y-W*.1]);for(let i=1;y-i*W*.3>Y-W*.02;i++)for(const q of [-1,1])for(const [k,z] of [[INK,3.4],['#e2965f',2]])line(c,k,l*z,[x+q*W*.46,y-i*W*.3],[x+q*W*.67,y-i*W*.3]);for(const [k,z] of [[INK,5],['#e2965f',3.2]])line(c,k,l*z,[x-W*.68,Y],[x+W*.68,Y]);
+// والتطوير نفس الشي: base المحل الحين، وpic المحل بعد ما يكبر، وhalf وhigh قياسه، وbox قياس الصورة.
+export function siteArt(c,x,y,W,id,pic,part,t,busy,{base=null,half=.57,high=0,box=[1.3,1.35,1.25],ghost=.2}={}){
+ const H=(high||SHOP[id].h)*W,top=y-H*part,l=Math.max(1.2,W*.012),put=p=>c.drawImage(p,x-W*box[0]/2,y-W*box[2],W*box[0],W*box[1]);c.save();c.lineJoin=c.lineCap='round';
+ if(base)put(base);if(part<1){c.globalAlpha=ghost;put(pic);c.globalAlpha=1}
+ c.save();c.beginPath();c.rect(x-W*2,top,W*4,H*2);c.clip();put(pic);c.restore();if(base&&!busy){c.restore();return}
+ if(part<1){const Y=Math.min(y-W*.16,top-W*.03);for(const q of [-half-.05,.07-half,half-.07,half+.05])for(const [k,z] of [[INK,3],['#ffb35c',1.6]])line(c,k,l*z,[x+q*W,y],[x+q*W,Y-W*.1]);for(let i=1;y-i*W*.3>Y-W*.02;i++)for(const q of [-1,1])for(const [k,z] of [[INK,3.4],['#e2965f',2]])line(c,k,l*z,[x+q*W*(half-.11),y-i*W*.3],[x+q*W*(half+.1),y-i*W*.3]);for(const [k,z] of [[INK,5],['#e2965f',3.2]])line(c,k,l*z,[x-W*(half+.11),Y],[x+W*(half+.11),Y]);
   for(const [a,b] of [[0,0],[1,0],[2,0],[.5,1],[1.5,1],[1,2]])B(c,x-W*.44+a*W*.095,y+W*.05-b*W*.05,W*.09,W*.046,W*.008,'#e0714a',l*.8);for(const q of [.34,.5]){P(c,'#ff8a2f',[[x+q*W-W*.045,y+W*.095],[x+q*W,y-W*.03],[x+q*W+W*.045,y+W*.095]],l*.8);line(c,'#fff',l*1.6,[x+q*W-W*.02,y+W*.045],[x+q*W+W*.02,y+W*.045])}
   if(busy)for(let i=0;i<4;i++){const k=(t*1.1+i*.25)%1;c.globalAlpha=(1-k)*.55;E(c,x+Math.sin(i*2.3+Math.floor(t*1.1+i*.25))*W*.4,Y-k*W*.12,W*(.02+k*.04),W*(.02+k*.04),'#fff')}c.globalAlpha=1}
  c.restore()

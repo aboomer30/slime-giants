@@ -97,10 +97,12 @@ export function pay(f,s,q,boost=1){
 export const LOTS=[0,60,150,300],UPS=[40,90],SPEED=[10*MIN,8*MIN,6*MIN],HOLD=[6,9,12],JARS=60;
 export const left=f=>Math.max(0,JARS-f.d.j);
 export const stock=(f,m,now)=>m&&m.s?Math.min(HOLD[m.l],left(f),Math.max(0,Math.floor((now-m.at)/SPEED[m.l]))):0;
+// كل علبة: ذهبة، ومع كل ترقية للمكينة ذهبة زيادة.
+export const jarPay=m=>m.l+1;
 export const nextIn=(m,now)=>SPEED[m.l]-(now-m.at)%SPEED[m.l];
 export function collect(f,m,now){
  const n=stock(f,m,now);if(!n)return 0;
- m.at=n>=HOLD[m.l]?now:m.at+n*SPEED[m.l];f.d.j+=n;return n
+ m.at=n>=HOLD[m.l]?now:m.at+n*SPEED[m.l];f.d.j+=n;return n*jarPay(m)
 }
 
 // الخلطة الكبيرة تنحفظ بكل خطوة: اللي يطلع من اللعبة يرجع لنفس المكان وأغراضه ما تضيع.
@@ -114,15 +116,26 @@ function bigSave(q){
 export const DAYQ=14,EXTRA=6,LURE=8,GAP=3e4,AWAY=15*MIN,AWAYMAX=8,EXGAP=15*MIN,EXPAY=4,EXDAY=12,SEATS=9,FOLK=24;
 // إذا خلصوا الزباين ينامون: كل نص ساعة يرجعون ٥، لين ٦ مرات، وبعدها لين نص الليل. nz متى ناموا، وr كم مرة رجعوا اليوم.
 export const NAP=30*MIN,BACK=5,BACKS=6,midnight=now=>864e5-(now+108e5)%864e5;
-export const napLeft=(f,now)=>Math.min(midnight(now),f.v.nz&&f.d.r<BACKS?Math.max(0,f.v.nz+NAP-now):Infinity),napOver=(f,now)=>f.v.k>0&&!shopRest(f)&&f.d.r<BACKS&&f.v.nz>0&&now-f.v.nz>=NAP;
+export const napLeft=(f,now)=>Math.min(midnight(now),f.v.nz&&f.d.r<BACKS?Math.max(0,f.v.nz+napOf(f)-now):Infinity),napOver=(f,now)=>f.v.k>0&&!shopRest(f)&&f.d.r<BACKS&&f.v.nz>0&&now-f.v.nz>=napOf(f);
+/* تطوير المحلات: الكشك وكل محل فخم عنده يكبر من ١ لين ٥، وكل مستوى معه ميزة. كل المميزات تنجمع مع بعض وتبقى، حتى لو غيّر محله.
+   n زباين زيادة باليوم، p ذهب زيادة من كل زبون، s زباين زيادة مع كل صورة، z دقايق أقل من النوم، g ذهب زيادة بصندوق المحل، r زبون ملكي يدفع ٣ أضعاف. */
+export const MAXL=5,STALL='stall',PERK={n:3,p:1,s:3,z:3,g:10,r:3},GROW={stall:'nszp',truck:'npzn',sweet:'gnsp',tree:'zgnp',fort:'pnrp',royal:'grpp',shell:'nzsn',ufo:'zsnz',crystal:'sprp'};
+export const worn=f=>Object.hasOwn(STAR,f.v.st)?f.v.st:STALL,lvl=(f,id)=>(id===STALL?f.v.k>0:f.o2.includes('c:'+id))?f.v.lv?.[id]||1:0;
+export function perks(f){const o={n:0,p:0,s:0,z:0,g:0,r:0};for(const id in GROW)for(let i=0,l=lvl(f,id)-1;i<l;i++)o[GROW[id][i]]++;return o}
+export const napOf=f=>NAP-PERK.z*MIN*perks(f).z,lureOf=f=>LURE+PERK.s*perks(f).s;
+// السعر والوقت من المستوى l للي بعده.
+export const growPrice=(id,l)=>{if(id===STALL)return[400,800,1500,2500][l-1]||0;const x=thing('c',id),q=[.25,.35,.5,.75][l-1]||0;return x.gp?Math.round(x.gp*q):Math.round(x.p*q/50)*50};
+export const growTime=(id,l)=>Math.round(([5,15,40,90][l-1]||0)*(1+(STAR[id]||0)/5))*MIN;
+// الزبون الملكي: واحد من كل ١٠ زباين، ومع محلين ٨، ومع ثلاثة ٦. هو نفسه من يجي لين يشتري.
+export const king=(f,q)=>{const r=perks(f).r;return r>0&&q.i%[0,10,8,6][Math.min(3,r)]===0};
 export const hired=(f,id)=>f.o2.includes('j:'+id);
 // نجوم المحلات اللي كملها: محل الذهب يزيد ذهبة لكل زبون بكل نجمة، ومحل الجواهر يزيد زبون بكل رجعة. ومن كل نوع ينحسب أحسن واحد.
 const best=(f,gem)=>LUX.reduce((m,x)=>!!x.gp===gem&&f.o2.includes('c:'+x.id)?Math.max(m,STAR[x.id]):m,0);
 export const goldStar=f=>best(f,false),gemStar=f=>best(f,true),backs=f=>BACK+gemStar(f);
 export const slim=s=>JSON.parse(JSON.stringify({c:s.c,t:s.t,g:s.g||[],gl:s.gl,a:s.a,w:s.w,seed:s.seed,m:s.m,e:s.e,h:s.h,gk:s.gk,x:s.x,dy:s.dy,big:s.big,pal:s.pal,dr:s.dr}));
-export const shopOpen=f=>f.v.k>0&&f.v.t.some(Boolean),shopDay=f=>DAYQ+EXTRA*Math.max(0,f.v.k-1)+LURE*f.d.s+f.d.h+backs(f)*(f.d.r||0),shopRest=f=>f.v.k?Math.max(0,shopDay(f)-f.d.v):0,shopRoom=f=>Math.min(SEATS,3+2*f.v.k);
+export const shopOpen=f=>f.v.k>0&&f.v.t.some(Boolean),shopDay=f=>DAYQ+EXTRA*Math.max(0,f.v.k-1)+PERK.n*perks(f).n+lureOf(f)*f.d.s+f.d.h+backs(f)*(f.d.r||0),shopRest=f=>f.v.k?Math.max(0,shopDay(f)-f.d.v):0,shopRoom=f=>Math.min(SEATS,3+2*f.v.k);
 // السلايم الملبّس يدفعون فيه أكثر: شكل، وجه، وشي على راسه. ومع الخلّاط ذهبة زيادة.
-export const shopPay=(f,s)=>5+(s?.m?1:0)+(s?.e?1:0)+(s?.h?.length?1:0)+(hired(f,'mix')?1:0)+goldStar(f);
+export const shopPay=(f,s)=>5+(s?.m?1:0)+(s?.e?1:0)+(s?.h?.length?1:0)+(hired(f,'mix')?1:0)+goldStar(f)+perks(f).p;
 // كل سلايم يكفي ٥ زباين. وهو على الطاولة باقيه بالعلبة (p)، والسلايم نفسه يبقى بالألبوم وباقيه (lf) صفر، فما ينحط مرتين.
 export const SERV=5,servLeft=s=>s.big?0:int(s.lf??SERV,SERV),twin=(a,b)=>a.seed===b.seed&&a.c===b.c&&a.t===b.t,onShelf=(f,s)=>f.v.t.findIndex(t=>t&&twin(t,s));
 const tubOf=s=>{const t={...slim(s),p:servLeft(s)};s.lf=0;return t},stocked=v=>[0,1,2,3].filter(i=>v.t[i]);
@@ -144,23 +157,27 @@ export function shopTick(f,now,r=Math.random){
 export const weekOf=d=>Math.floor((d+4)/7);
 function sold(f,n){f.d.v+=n;const w=weekOf(f.d.d),k=f.v.wk;f.v.wk=k?.[0]===w?[w,k[1]+n]:[w,n];buildCut(f,n*CUTS.sell)}
 export const weekSold=(f,d)=>f.v.wk?.[0]===weekOf(d)?f.v.wk[1]:0;
-/* البنا: يدفع حق الجزء، ينطر وقته، ويقدر يقصّره بالبيع والخلط والمطرقة، أو يخلصه بالذهب. جزء واحد كل مرة. b = اللي ينبني الحين، وbs = كم جزء خلص. */
+/* البنا: يدفع حق الجزء، ينطر وقته، ويقدر يقصّره بالبيع والخلط والمطرقة، أو يخلصه بالذهب. جزء واحد كل مرة. b = اللي ينبني الحين، وbs = كم جزء خلص.
+   والتطوير نفس الشي: g = اللي يكبر الحين، وlv = كل محل وصل كم. مو داخل b، لأن الصفحة القديمة المفتوحة تمسح اللي ما تعرفه منه. */
+export const work=f=>f.v.b||f.v.g||null;
 export const CUTS={sell:2*MIN,mix:5*MIN,hit:5*MIN},HITWAIT=2*MIN;
 export const partPrice=(id,i)=>{const x=thing('c',id),p=x.gp||x.p,u=x.gp?1:50,a=Math.floor(p*.25/u)*u,b=Math.floor(p*.35/u)*u;return[a,b,p-a-b][i]??0};
 export const partsDone=(f,id)=>f.o2.includes('c:'+id)?STEPS:f.v.bs?.[id]||0,partTime=(id,i)=>STEPMIN[STAR[id]-1][i]*MIN;
-export const buildLeft=(f,now)=>f.v.b?Math.max(0,f.v.b.t-now):0,buildCost=(f,now)=>Math.max(5,Math.ceil(buildLeft(f,now)/MIN)),hitWait=(f,now)=>f.v.b?Math.max(0,f.v.b.h+HITWAIT-now):0;
-export function buildStart(f,id,now){const i=STAR[id]?partsDone(f,id):STEPS;if(i>=STEPS||f.v.b||!f.v.k)return false;f.v.b={i:id,t:now+partTime(id,i),h:0};return true}
-export function buildCut(f,ms){if(!f.v.b)return 0;f.v.b.t-=ms;return ms}
-export function buildHit(f,now){if(!f.v.b||hitWait(f,now))return 0;f.v.b.h=now;return buildCut(f,CUTS.hit)}
+export const buildLeft=(f,now)=>work(f)?Math.max(0,work(f).t-now):0,buildCost=(f,now)=>Math.max(5,Math.ceil(buildLeft(f,now)/MIN)),hitWait=(f,now)=>work(f)?Math.max(0,work(f).h+HITWAIT-now):0;
+export function buildStart(f,id,now){const i=STAR[id]?partsDone(f,id):STEPS;if(i>=STEPS||work(f)||!f.v.k)return false;f.v.b={i:id,t:now+partTime(id,i),h:0};return true}
+export function buildCut(f,ms){const b=work(f);if(!b)return 0;b.t-=ms;return ms}
+export function growStart(f,id,now){const l=Object.hasOwn(GROW,id)?lvl(f,id):0;if(!l||l>=MAXL||work(f))return false;f.v.g={i:id,t:now+growTime(id,l),h:0};return true}
+export function growDone(f,now){const g=f.v.g;if(f.v.b||!g||g.t>now)return null;const l=Math.min(MAXL,lvl(f,g.i)+1);f.v.g=null;(f.v.lv??={})[g.i]=l;return{id:g.i,l}}
+export function buildHit(f,now){if(!work(f)||hitWait(f,now))return 0;work(f).h=now;return buildCut(f,CUTS.hit)}
 // خلص الجزء؟ يرجع رقمه. وبعد الثالث المحل صار له، ويوقف مكان القديم.
 export function buildDone(f,now){const b=f.v.b;if(!b||b.t>now)return null;const n=partsDone(f,b.i)+1;f.v.b=null;f.v.bs??={};if(n>=STEPS){delete f.v.bs[b.i];gain(f,'c',b.i);f.v.st=b.i}else f.v.bs[b.i]=n;return{id:b.i,n}}
 /* صندوق المحل: ثلاث هدايا باليوم على عدد الزباين اللي باع لهم. */
-export const GOALS=[[10,20,0],[25,50,0],[45,0,1]],goalAt=f=>GOALS[f.d.g]||null,goalUp=f=>f.v.k>0&&!!goalAt(f)&&f.d.v>=goalAt(f)[0];
+export const GOALS=[[10,20,0],[25,50,0],[45,0,1]],goalAt=f=>{const g=GOALS[f.d.g];return g?[g[0],g[1]+PERK.g*perks(f).g,g[2]]:null},goalUp=f=>f.v.k>0&&!!goalAt(f)&&f.d.v>=goalAt(f)[0];
 export function goalTake(f){if(!goalUp(f))return null;const g=goalAt(f);f.d.g++;return g}
-export function serve(f,j,now=0){const q=f.v.q[j],s=q&&f.v.t[q.s];if(!s)return 0;const n=shopPay(f,s);f.v.q.splice(j,1);sold(f,1);scoop(f,q.s);if(now&&!shopRest(f))f.v.nz=now;return n}
+export function serve(f,j,now=0){const q=f.v.q[j],s=q&&f.v.t[q.s];if(!s)return 0;const n=shopPay(f,s)*(king(f,q)?PERK.r:1);f.v.q.splice(j,1);sold(f,1);scoop(f,q.s);if(now&&!shopRest(f))f.v.nz=now;return n}
 // الصورة تنحفظ بأي وقت. اللي تجيب زباين: وحدة باليوم، ومع المصوّر ثنتين.
 export const snapReady=f=>shopOpen(f)&&f.d.s<(hired(f,'shot')?2:1);
-export function snap(f,now,r=Math.random){if(!snapReady(f))return 0;f.d.s++;lure(f,LURE,r);f.v.at=now;return LURE}
+export function snap(f,now,r=Math.random){if(!snapReady(f))return 0;f.d.s++;const n=lureOf(f);lure(f,n,r);f.v.at=now;return n}
 // الزبون العملاق: مرة باليوم، ياخذ سلايم كبير ويدفع أكثر من سعر أغراضه.
 export const giantUp=f=>shopOpen(f)&&!f.d.z,giantFed=f=>f.v.k>0&&f.d.z>0,giantPay=n=>kitCost(n)+([40,70,100,150,250][rankBig(n)]||0);
 const int=(v,m)=>Math.max(0,Math.min(m,Math.floor(+v||0)));
@@ -170,6 +187,9 @@ function shopSave(v,f,now){
  v.k=int(v.k,MAXK);v.t=[0,1,2,3].map(i=>{const s=paint(v.t?.[i]);return s?{...slim(s),p:Math.max(1,int(v.t[i].p??SERV,SERV))}:null});v.at=at(v.at);v.ex=at(v.ex);v.nz=Number.isFinite(v.nz)?Math.max(0,Math.min(v.nz,now)):0;v.till=int(v.till,9999);v.hs=int(v.hs,1e6);v.st=mine('c',v.st);v.pl=mine('p',v.pl);
  v.bs=Object.fromEntries(Object.entries(v.bs&&typeof v.bs==='object'?v.bs:{}).filter(([id,n])=>Object.hasOwn(STAR,id)&&!mine('c',id)&&int(n,STEPS-1)).map(([id,n])=>[id,int(n,STEPS-1)]));
  const b=v.b;v.b=b&&Object.hasOwn(STAR,b.i)&&!mine('c',b.i)&&Number.isFinite(b.t)?{i:b.i,t:Math.min(b.t,now+partTime(b.i,v.bs[b.i]||0)),h:at(b.h||0)}:null;
+ // المستوى واحد ما ينكتب. واللي يكبر الحين لازم يكون محله، ومو واصل آخر مستوى.
+ v.lv=Object.fromEntries(Object.entries(v.lv&&typeof v.lv==='object'?v.lv:{}).filter(([id,n])=>Object.hasOwn(GROW,id)&&(id===STALL?v.k:mine('c',id))&&int(n,MAXL)>1).map(([id,n])=>[id,int(n,MAXL)]));
+ const g=v.g,l=g&&Object.hasOwn(GROW,g.i)?lvl({v,o2:f.o2},g.i):0;v.g=l&&l<MAXL&&Number.isFinite(g.t)?{i:g.i,t:Math.min(g.t,now+growTime(g.i,l)),h:at(g.h||0)}:null;
  v.wk=Array.isArray(v.wk)?[int(v.wk[0],9999),int(v.wk[1],99999)]:[0,0];
  v.q=(Array.isArray(v.q)?v.q:[]).filter(q=>q&&Number.isInteger(q.i)&&!ids.has(q.i)&&ids.add(q.i)&&[0,1,2,3].includes(q.s)&&v.t[q.s]).slice(0,SEATS);
  v.pics=(Array.isArray(v.pics)?v.pics:[]).filter(p=>p&&thing('p',p.p)&&Array.isArray(p.s)&&p.s.some(paint)).slice(0,12).map(p=>({p:p.p,s:p.s.filter(paint).slice(0,3).map(slim),x:(Array.isArray(p.x)?p.x:[]).filter(Number.isFinite).slice(0,3)}));return v
@@ -216,7 +236,7 @@ export function seeSlime(s){
  if(!paint(s))return null;const o={c:s.c,t:s.t,g:(Array.isArray(s.g)?s.g:[]).filter(q=>Array.isArray(q)&&WORD.test(q[0])&&HEXA.test(q[1])).slice(0,3).map(q=>[q[0],q[1],q[2]?1:0]),gl:s.gl?1:0,a:s.a>=.3&&s.a<=1?Math.round(s.a*100)/100:1,w:s.w?1:0,seed:int(s.seed,1e9)};
  const h=(Array.isArray(s.h)?s.h:[]).filter(x=>thing('h',x)).slice(0,3);for(const [k,v] of [['m',known('m',s.m)],['e',known('e',s.e)],['gk',known('g',s.gk)],['x',['cubes','fruit','loops'].includes(s.x)?s.x:undefined],['h',h.length?h:undefined],['dy',s.dy?1:undefined],['big',rankBig(s.big)>=0?s.big:undefined],['pal',int(s.pal,4)||undefined]])if(v!==undefined)o[k]=v;return o
 }
-export function seeCard(o){if(!o||typeof o!=='object')return null;const b=seeSlime(o.b),k=int(o.k,MAXK);return k||b?.big?{k,st:known('c',o.st)||'mint',pl:known('p',o.pl)||'park',t:[0,1,2,3].map(i=>seeSlime(o.t?.[i])),b:b?.big?b:null,w:int(o.w,9999),n:int(o.n,99999)}:null}
+export function seeCard(o){if(!o||typeof o!=='object')return null;const b=seeSlime(o.b),k=int(o.k,MAXK);return k||b?.big?{k,st:known('c',o.st)||'mint',l:int(o.l,MAXL)||1,pl:known('p',o.pl)||'park',t:[0,1,2,3].map(i=>seeSlime(o.t?.[i])),b:b?.big?b:null,w:int(o.w,9999),n:int(o.n,99999)}:null}
 /* سلايم الربع: بوكس واحد وكلهم يعصرون. المرحلة من مجموع الكل: غراء، رغوة، معلقة، منشط. وكل ما زادوا كبر السلايم. */
 export const PARTS=[['glue',.4],['foam',.64],['stir',.86],['act',1]],TAP=10,TAPGAP=190;
 export const partAt=f=>{const i=PARTS.findIndex(p=>f<p[1]-1e-9);return i<0?4:i},palSize=n=>n>3?50:n>2?30:20;
