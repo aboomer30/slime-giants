@@ -67,7 +67,7 @@ export function openHide(host,ctx){
  view.draw=(dt,t)=>{
   const g=game,p=g.p,seek=g.state===3,boss=seek?null:pals.get(g.seeker),mask=seek?g.mask:boss?.to?.mask||0;if((sayT-=dt)<=0)say.classList.remove('on');
   idol.scale.set(1+Math.sin(t*3)*.05,.85-Math.sin(t*3)*.05,.95);
-  const put=(o,x,z,a,v,show)=>{o.g.visible=show;o.g.position.set(x,v>.5?Math.abs(Math.sin(t*11))*.09:0,z);o.g.rotation.y=a;o.f.tick(t,Math.min(1,v/5));o.lens.visible=o.slot===g.seeker;o.lens.rotation.y=t*2};
+  const put=(o,x,z,a,v,show)=>{o.g.visible=show;o.g.position.set(x,v>.5?Math.abs(Math.sin(t*11))*.09:0,z);o.g.rotation.y=a;o.f.tick(t,Math.min(1,v/5));kit.stride(o.f,t,Math.min(1,v/5));o.lens.visible=o.slot===g.seeker;o.lens.rotation.y=t*2};
   put(mine,p.x,p.z,p.a,p.v,g.state!==1);
   for(const o of pals.values()){if(!o.to)continue;const k=1-Math.exp(-dt*9),x=o.x,z=o.z;if(Math.hypot(o.to.x-o.x,o.to.z-o.z)>9){o.x=o.to.x;o.z=o.to.z}else{o.x+=(o.to.x-o.x)*k;o.z+=(o.to.z-o.z)*k}o.v+=(Math.hypot(o.x-x,o.z-z)/Math.max(dt,.004)-o.v)*Math.min(1,dt*10);o.a+=Math.atan2(Math.sin(o.to.a-o.a),Math.cos(o.to.a-o.a))*k;put(o,o.x,o.z,o.a,o.v,o.to.state!==1&&P.peers().some(q=>q.slot===o.slot))}
   // المكان اللي داخله أحد يهتز ويطل كل شوي.

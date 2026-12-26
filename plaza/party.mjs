@@ -31,7 +31,7 @@ export function message(R,s,c,d,now,emit){
  if(d.t==='sc'){
   // النتيجة ما تنزل، وما تنحسب قبل البداية ولا بعد ما يخلص الوقت.
   if(c.phase!=='race'||!v.on||v.fin||now<c.at||now>c.end+GRACE||!d.f&&now-s.scored<350)return;
-  s.scored=now;v.n=Math.max(v.n||0,int(d.n,TOP));if(d.f===true&&(now>=c.end-1500||c.game==='track'&&v.n>=FIN||c.game==='seek'))v.fin=true;R.keep(s);
+  s.scored=now;v.n=Math.max(v.n||0,int(d.n,TOP));if(d.f===true&&(now>=c.end-1500||c.game==='track'&&v.n>=FIN||c.game==='seek'||c.game==='show'))v.fin=true;R.keep(s);
   R.cast(code,{t:'sc',i:v.slot,n:v.n},s);if(isTeam(c.game)&&beaten(R.group(code),c.len,c.game))return R.finish(code);if(v.fin)R.settle(code);return
  }
  // مكان السيارة: أرقام صحيحة بس، وقت اللعب بس، وما يزيد عن ٦ بالثانية.
