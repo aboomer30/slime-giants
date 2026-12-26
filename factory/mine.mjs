@@ -1,6 +1,6 @@
 // «محلي»: اللاعب واقف داخل كشكه، والزباين يجونه. يحط سلايماته بالعلب، يصورها، يبيع، ويوظف ويكبر.
 // القواعد والأسعار بـrules.mjs، والرسم بـstall.mjs، والأدوات المشتركة تجي من المصنع.
-import {KIOSK,MAXK,JOBS,STALLS,PLACES,shopTick,serve,snap,snapReady,shopRest,shopOpen,firstTubs,lure,hired,giantUp,giantPay,slim,thing,shopRoom,hearts,shelve,servLeft,onShelf,twin,SERV,LURE} from './rules.mjs';
+import {KIOSK,MAXK,JOBS,STALLS,PLACES,shopTick,serve,snap,snapReady,shopRest,shopOpen,firstTubs,lure,hired,giantUp,giantPay,slim,thing,shopRoom,hearts,shelve,servLeft,onShelf,twin,SERV,LURE,EXTRA,HEARTS,BACK,napLeft,midnight,giantFed} from './rules.mjs';
 import {placeArt,awning,sign,drapes,stallArt,tubArt,cameraArt,photoArt,shotZ} from './stall.mjs';
 import {bowlBack,bowlFront} from './art.mjs';
 const TAU=Math.PI*2,INK='#33174e',clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -12,7 +12,9 @@ export const mineCss=`
 .fac .mWrap{flex:1;min-height:0;display:flex;flex-direction:column}.fac .mStage{position:relative;flex:1;min-height:0;overflow:hidden}.fac .mStage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .fac .mTub,.fac .mHit{position:absolute;background:none;border-radius:18px;padding:0;min-width:44px;min-height:44px}.fac .mTub.edit{animation:mShake .32s infinite alternate;border:3px dashed #ffd23f}
 .fac .mHit b{position:absolute;left:50%;top:-6px;transform:translateX(-50%);direction:ltr;background:#ffd23f;color:#33174e;border:2.5px solid #33174e;border-radius:99px;padding:2px 10px;font-size:18px;font-weight:900;white-space:nowrap;animation:fHop .5s infinite alternate}
-.fac .mTill{position:absolute;z-index:3;min-width:64px;height:58px;border-radius:20px;background:#5ef0bf;color:#123;font-size:22px;font-weight:900;display:flex;align-items:center;gap:6px;padding:0 13px;box-shadow:0 5px 0 #1f9f76;direction:ltr;animation:fHop .6s infinite alternate}.fac .mTill svg{height:34px;width:34px}
+.fac .mTill{position:absolute;z-index:5;min-width:64px;height:58px;border-radius:20px;background:#5ef0bf;color:#123;font-size:22px;font-weight:900;display:flex;align-items:center;gap:6px;padding:0 13px;box-shadow:0 5px 0 #1f9f76;direction:ltr;animation:fHop .6s infinite alternate}.fac .mTill svg{height:34px;width:34px}
+.fac .mRest{position:absolute;z-index:4;transform:translate(-50%,-100%);left:50%;width:max-content;max-width:calc(100% - 28px);border-radius:22px;background:#1f0a36e6;color:#fff;padding:7px 10px 9px;display:grid;gap:6px;justify-items:center}.fac .mRest p{margin:0;display:flex;align-items:center;gap:8px;font-size:26px;line-height:1.1}.fac .mRest b,.fac .mNap b{direction:ltr;font-variant-numeric:tabular-nums;font-weight:900}.fac .mRest b{color:#ffd23f}.fac .mRest.till p{justify-self:start}.fac .mRest div{display:flex;gap:7px;justify-content:center}.fac .mRest button{min-width:58px;min-height:62px;border-radius:17px;background:#5ef0bf;color:#123;font-weight:900;font-size:14px;line-height:1.15;display:grid;justify-items:center;align-content:center;gap:1px;padding:4px 6px}.fac .mRest i{font-style:normal;font-size:27px;line-height:1}.fac .mRest i svg{width:31px;height:29px;display:block}.fac .mRest u{text-decoration:none;direction:ltr}.fac .mRest .gold{font-size:12px}
+.fac .mNap{position:absolute;z-index:3;min-height:44px;border-radius:99px;background:#1f0a36d9;color:#fff;font-size:15px;padding:0 11px;display:flex;align-items:center;gap:5px}
 .fac .mLeft{position:absolute;inset-inline-end:6px;z-index:2;transform:translateY(-100%);border-radius:99px;background:#1f0a36c9;color:#fff;font-weight:900;font-size:14px;line-height:1.2;padding:3px 9px;direction:ltr;pointer-events:none}
 .fac .mBar{flex:none;display:flex;gap:7px;padding:9px 10px calc(10px + env(safe-area-inset-bottom));background:#1f0a36;border-radius:22px 22px 0 0;justify-content:center}
 .fac .mBar button{position:relative;flex:1 1 0;min-width:0;max-width:130px;height:74px;border-radius:19px;background:#47266f;color:#fff;font-weight:800;font-size:13px;display:grid;justify-items:center;align-content:center;gap:3px;font-size:clamp(11px,3.3vw,15px)}.fac .mBar i{font-style:normal;font-size:33px;line-height:1.05}.fac .mBar .shoot{background:#ffd23f;color:#33174e}.fac .mBar .on{background:#5ef0bf;color:#123}.fac .mBar u{display:none;position:absolute;top:-9px;left:50%;transform:translateX(-50%);direction:ltr;text-decoration:none;white-space:nowrap;background:#ff4a8c;color:#fff;border:2.5px solid #fff;border-radius:99px;padding:0 8px;font-size:14px}.fac .mBar .ready u{display:block}.fac .mBack{width:74px;height:56px;border-radius:18px;background:#ffd23f;display:grid;place-items:center;margin:0 auto 10px;font-size:34px}
@@ -25,7 +27,7 @@ export const mineCss=`
 .fac .mStudio{background:#1f0a36;border-radius:24px 24px 0 0;padding:9px 0 calc(10px + env(safe-area-inset-bottom));display:grid;gap:7px;flex:none}.fac .mShut{justify-self:center;width:86px;height:86px;border-radius:50%;background:#fff;border:7px solid #ff6fae;font-size:46px;display:grid;place-items:center;box-shadow:0 5px 0 #b02a78}.fac .mShut:active{transform:translateY(4px)}
 .fac .mFlash{position:absolute;inset:0;background:#fff;z-index:13;pointer-events:none;animation:mFlash .5s forwards}.fac .mPic{position:absolute;inset:0;z-index:12;background:#12061fd9;display:grid;place-items:center;align-content:center;gap:12px}.fac .mPic canvas{width:min(78vw,52dvh);height:min(90vw,60dvh);animation:mDrop .6s cubic-bezier(.3,1.5,.5,1)}.fac .mPic button{width:112px;height:80px;border-radius:26px;background:#5ef0bf;color:#123;display:grid;place-items:center}.fac .mPic svg{width:46px}
 @keyframes mFlash{to{opacity:0}}@keyframes mDrop{from{transform:translateY(-70%) rotate(-14deg);opacity:0}}@keyframes mShake{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
-@media(min-width:700px){.fac .mBar button{height:96px;font-size:18px;max-width:170px}.fac .mBar i{font-size:44px}.fac .mShelf{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}.fac .mShelf canvas{height:110px}.fac .mStrip button{flex-basis:112px;height:92px}.fac .mStrip{justify-content:safe center}.fac .mShut{width:112px;height:112px;font-size:60px}.fac .mTill{height:72px;font-size:27px}.fac .mJobs button{font-size:20px}}
+@media(min-width:700px){.fac .mRest p{font-size:38px}.fac .mRest button{min-width:88px;min-height:88px;font-size:19px}.fac .mRest i{font-size:40px}.fac .mRest i svg{width:46px;height:42px}.fac .mRest .gold{font-size:16px}.fac .mNap{font-size:20px;min-height:52px}.fac .mBar button{height:96px;font-size:18px;max-width:170px}.fac .mBar i{font-size:44px}.fac .mShelf{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}.fac .mShelf canvas{height:110px}.fac .mStrip button{flex-basis:112px;height:92px}.fac .mStrip{justify-content:safe center}.fac .mShut{width:112px;height:112px;font-size:60px}.fac .mTill{height:72px;font-size:27px}.fac .mJobs button{font-size:20px}}
 @media(min-aspect-ratio:1/1){.fac .mWrap{flex-direction:row}.fac .mBar{flex-direction:column;border-radius:0 24px 24px 0;width:112px;padding:8px}.fac .mBar button{width:100%;max-width:none;flex:1 1 0;height:auto;max-height:110px}.fac .mStudio{width:min(38%,380px);border-radius:0 24px 24px 0;align-content:center;grid-template-columns:minmax(0,1fr)}.fac .mStrip{flex-wrap:wrap;overflow-y:auto;max-height:34dvh}}
 @media(max-height:480px){.fac .mBar{width:84px;gap:5px;padding:5px}.fac .mBar button{font-size:11px;border-radius:14px;gap:0}.fac .mBar i{font-size:24px}.fac .mShut{width:66px;height:66px;font-size:34px}.fac .mStrip button{flex-basis:62px;height:50px}.fac .mBuy{height:62px;font-size:22px}.fac .mSave{bottom:86px}.fac .mJobs canvas{height:104px}}`;
 // شكل كل موظف ثابت، وكل واحد بيده شي يدل على شغله.
@@ -36,7 +38,10 @@ export function openMine(K){
  let raf=0,cv=null,c,w,h,last=0,tm=0,dead=false,G=null,back=null,front=null,sprites=new Map,folk=new Map,fx=[],hold=null,view='',flash=0,sellIn=0,busy=0,told=0,pic=null,drag=-1;
  const layer=(W,H,paint)=>{const d=Math.min(2,devicePixelRatio||1),x=document.createElement('canvas');x.width=Math.round(W*d);x.height=Math.round(H*d);const k=x.getContext('2d');k.setTransform(d,0,0,d,0,0);paint(k);return x};
  const crew=(c,id,x,y,z,t=0)=>{const q=CREW[id];api.person(c,x,y,z,q.look,q.col,t)};
- const now=()=>Date.now();
+ const now=()=>Date.now(),clock=t=>{const s=Math.max(0,Math.ceil(t/1e3)),p=x=>String(x).padStart(2,'0');return`${Math.floor(s/3600)}:${p(Math.floor(s/60)%60)}:${p(s%60)}`};
+ // نايمين: يرجعون بعد شوي، أو باجر.
+ const rests=()=>v().k>0&&!v().q.length&&!shopRest(F()),napSay=()=>napLeft(F(),now())<midnight(now())?'v-nap':'v-tom';
+ const clocks=()=>{const a=$('.mRest b'),b=$('.mNap b');if(a)a.textContent=clock(napLeft(F(),now()));if(b)b.textContent=clock(midnight(now()))};
 
  /* مقاسات المنظر من داخل الكشك */
  function geo(){
@@ -73,6 +78,7 @@ export function openMine(K){
  function scene(dt){
   const {CT,seats}=G,q=v().q;c.clearRect(0,0,w,h);c.drawImage(back,0,0,w,h);
   if(giantUp(F())){const {x,y,z}=G.big,s=sprite('giant',z,(k,X,Y,Z)=>api.giant(k,X,Y,Z));stamp(s,x,y,z,1,1+.012*Math.sin(tm*2))}
+  else if(giantFed(F())){const {x,y,z}=G.big;stamp(sprite('gnap',z,(k,X,Y,Z)=>api.giant(k,X,Y,Z,'sleep')),x,y,z,1,1+.02*Math.sin(tm*1.1))}
   if(hired(F(),'shot')){const z=G.Z*.66,x=w*(G.wide?.2:.11),y=CT-h*(G.wide?.03:.115);stamp(sprite('shot',z,(k,X,Y,Z)=>crew(k,'shot',X,Y,Z)),x,y,z);cameraArt(c,x+z*.4,y-z*(G.wide?.48:.58),z*.3,G.wide?z*.3:0);if(tm%7<.12){c.fillStyle='#ffffffb0';c.beginPath();c.arc(x+z*.5,y-z*.55,z*.6,0,TAU);c.fill()}}
   // كل زبون يمشي لمكانه، والقريب ينرسم فوق البعيد.
   const live=new Set(q.map(x=>x.i));for(const [i,p] of folk)if(!live.has(i)&&!p.out)folk.delete(i);
@@ -94,7 +100,6 @@ export function openMine(K){
   if(giantUp(F())){const r=h*.042,x=Math.min(G.big.x+G.big.z*.36,w-r*2.6),y=Math.max(G.top+G.aw+r*1.2,G.big.y-G.big.z*.9);bubble(x,y,r,()=>{c.font=`900 ${r}px sans-serif`;c.textAlign='center';c.textBaseline='middle';c.save();c.translate(x-r*.62,y-r*.5);c.scale(r/32,r/32);c.drawImage(TUBPIC(),0,0,44*.95,34*.95);c.restore()})}
   for(const p of fx){p.t+=dt;if(p.k==='fly'){const k=Math.min(1,p.t/.34),x=p.x+(p.tx-p.x)*k,y=p.y+(p.ty-p.y)*k-Math.sin(k*Math.PI)*h*.09;tubArt(c,x,y,G.tw*(1-.45*k),(c,X,Y,W)=>api.paint(c,p.s,X,Y-W*.26,W*.44,0));continue}p.vy+=h*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;c.globalAlpha=clamp(1.2-p.t,0,1);api.shape(c,p.k,p.x,p.y,p.r,p.c);c.globalAlpha=1}
   fx=fx.filter(p=>p.t<(p.k==='fly'?.34:1.2));
-  if(!q.length&&shopOpen(F())&&!shopRest(F())){c.fillStyle='#1f0a36b8';c.beginPath();c.roundRect?.(w*.2,CT-h*.27,w*.6,h*.17,26);c.fill();c.font=`${h*.09}px sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText('🌙😴',w/2,CT-h*.18)}
   // البايع يبيع بروحه وهو واقف.
   if(hired(F(),'sell')&&!busy&&!hold&&q.length&&!$('.fAsk,.mSheet')&&(sellIn+=dt)>6){sellIn=0;const j=q.slice(0,3).findIndex(x=>v().t[x.s]);if(j>=0)give(q[j].s,true,j)}
  }
@@ -116,7 +121,7 @@ export function openMine(K){
   }else{
    tick(true);body.innerHTML=`<div class="mWrap"><div class="mStage"><canvas aria-label="محلي"></canvas><button class="fRound fSay" data-say aria-label="اسمع الشرح">🔊</button>${STREET()}<div class="mSpots"></div></div><div class="mBar">${BAR().map(([k,i,n])=>`<button data-mroom="${k}" class="${k==='shoot'?'shoot':''}"><i>${i}</i>${n}${k==='shoot'?`<u>+${LURE} 🏃</u>`:''}</button>`).join('')}</div></div>`;
    if(love){quiet=true;api.saveHere();K.later(500,()=>{if(!cv)return;K.float('❤️ +'+love,w/2,h*.36,cv);api.sound('win');api.say('v-hearts');for(let i=0;i<18;i++)fx.push({k:'heart',x:w*(.2+Math.random()*.6),y:h*.55,vx:(Math.random()-.5)*w*.4,vy:-h*(.3+Math.random()*.4),r:8+Math.random()*10,c:'#ff5f9e',t:0})})}
-   if(!quiet)api.say(!shopOpen(F())?'v-shelf':giantUp(F())&&V.gs!==F().d.d?(V.gs=F().d.d,'v-giant'):V.q.length?'v-sell':snapReady(F())?'v-photo':'v-sell')
+   if(!quiet)api.say(!shopOpen(F())?'v-shelf':giantUp(F())&&V.gs!==F().d.d?(V.gs=F().d.d,'v-giant'):V.q.length?'v-sell':snapReady(F())?'v-photo':rests()?napSay():'v-sell')
   }
   cv=$('.mStage canvas');[c,w,h]=K.fit(cv);sprites.clear();back=null;if(view==='shop'){layers();spots()}ring();last=0;raf=requestAnimationFrame(frame);hint()
  }
@@ -130,7 +135,10 @@ export function openMine(K){
    stalls.slice(0,V.k-1).map((q,i)=>`<button class="mHit" data-till="${i}" style="${px(q.x-q.W/2,q.y-q.W*.9,q.W,q.W*.9)}" aria-label="كشك ${i+2}"></button>`).join('')+
    // الزبون نفسه ينضغط: ياخذ اللي يبيه.
    [1,2,0].filter(j=>V.q[j]).map(j=>{const s=G.seats[j],r=Math.min(s.z*.24,w*.095),y=Math.max(G.top+G.aw,s.y-s.z*.93-r*2.3),W=Math.max(48,s.z*.68),x=clamp(s.x-W/2,2,w-W-2);return`<button class="mHit" data-seat="${j}" style="${px(x,y,W,G.CT-y)}" aria-label="بيع للزبون"></button>`}).join('')+
-   (V.till?`<button class="mTill" style="left:${G.wide?w*.05:12}px;top:${G.top+G.aw+10}px" data-till aria-label="خذ الذهب">💰 ${K.gold('+'+V.till)}</button>`:'')+`<div class="mLeft" style="top:${G.CT}px" aria-label="زباين باقين اليوم">👥 ${shopRest(F())}</div>`
+   (V.till?`<button class="mTill" style="left:${G.wide?w*.05:12}px;top:${G.top+G.aw+10}px" data-till aria-label="خذ الذهب">💰 ${K.gold('+'+V.till)}</button>`:'')+`<div class="mLeft" style="top:${G.CT}px" aria-label="زباين باقين اليوم">👥 ${shopRest(F())}</div>`+
+   (giantFed(F())&&!giantUp(F())?`<button class="mNap" data-asleep style="right:${G.wide?w*.05:8}px;top:${G.top+G.aw+8}px" aria-label="العملاق نايم لين باجر">😴 <b></b></button>`:'')+
+   // نايمين: متى يرجعون، وكل زر يجيب زباين الحين أو ذهب.
+   (rests()?`<div class="mRest${V.till?' till':''}" style="top:${G.CT-8}px${G.wide?';left:46%':''}"><p>😴 ⏳ <b></b></p><div>${snapReady(F())?`<button data-mroom="shoot" aria-label="صوّر ويجونك زباين"><i>${CAM}</i><u>+${LURE} 🏃</u></button>`:''}${F().d.h<HEARTS?'<button data-street aria-label="قلوب ربعك تجيب زباين"><i>❤️</i><u>+1 🏃</u></button>':''}${V.k<MAXK?`<button data-kiosk aria-label="كشك ثاني يجيب زباين"><i>${KIO}</i><u>+${EXTRA} 🏃</u>${K.gold(KIOSK)}</button>`:''}<button data-room="mix" aria-label="اخلط وبيع للزباين الثانين"><i>🥣</i><sg-coin></sg-coin></button></div></div>`:'');clocks()
  }
  // أول مرة أو محتار: اليد تدله على اللي بعده.
  function hint(){K.hand(null);if(view!=='shop')return;const V=v(),i=V.t.findIndex(x=>!x);if(hold)K.later(300,()=>hold&&$('.mTub')&&K.hand($('.mTub')));else if(!shopOpen(F())&&i>=0)K.later(700,()=>$(`[data-tub="${i}"]`)&&K.hand($(`[data-tub="${i}"]`)));else if(V.q.length&&F().vs<3)K.later(1400,()=>{const b=v().q[0]&&$(`[data-tub="${v().q[0].s}"]`);if(b&&!$('.mSheet,.fAsk'))K.hand(b)})}
@@ -138,12 +146,12 @@ export function openMine(K){
  function give(i,auto,at=-1){
   const V=v(),j=at>=0?at:V.q.slice(0,3).findIndex(x=>x.s===i);K.hand(null);
   if(!V.t[i])return picker(i);
-  if(j<0){if(!V.q.length){api.sound('squish');return api.say(shopRest(F())?'v-photo':'v-tom')}busyTub=i;api.sound('squish');K.later(280,()=>busyTub=-1);return}
-  const x=V.q[j],p=folk.get(x.i),s=V.t[i],n=serve(F(),j);if(!n)return;busy++;F().vs=Math.min(99,(F().vs||0)+1);api.earn(n);api.saveHere();api.sound('plop');sellIn=0;
+  if(j<0){if(!V.q.length){api.sound('squish');return api.say(shopRest(F())||snapReady(F())?'v-photo':napSay())}busyTub=i;api.sound('squish');K.later(280,()=>busyTub=-1);return}
+  const x=V.q[j],p=folk.get(x.i),s=V.t[i],n=serve(F(),j,now());if(!n)return;busy++;F().vs=Math.min(99,(F().vs||0)+1);api.earn(n);api.saveHere();api.sound('plop');sellIn=0;
   if(p&&G){fx.push({k:'fly',x:G.tubs[i].x,y:G.tubs[i].y,tx:p.x,ty:p.y-p.z*.3,s,t:0});K.later(330,()=>{p.s=s;p.out=.01;p.dir=p.x>w/2?1:-1;for(let k=0;k<7;k++)fx.push({k:'heart',x:p.x+(Math.random()-.5)*p.z*.5,y:p.y-p.z*.8,vx:(Math.random()-.5)*w*.5,vy:-h*(.25+Math.random()*.2),r:p.z*.1,c:'#ff5f9e',t:0});api.sound('win');K.float('+'+n,p.x,p.y-p.z*1.1,cv);K.coins()})}
-  K.later(420,()=>{busy--;spots();ring();if(!v().t[i]){if(G)K.float('🥣',G.tubs[i].x,G.tubs[i].y-G.tw*.6,cv);api.say('v-out');hint()}else if(!v().q.length&&!shopRest(F())&&!told){told=1;api.say('v-tom')}else if(!auto)hint()})
+  K.later(420,()=>{busy--;spots();ring();if(!v().t[i]){if(G)K.float('🥣',G.tubs[i].x,G.tubs[i].y-G.tw*.6,cv);api.say('v-out');hint()}else if(!v().q.length&&!shopRest(F())&&!told){told=1;api.say(napSay())}else if(!auto)hint()})
  }
- function tick(first){const V=v(),a=V.q.length,b=V.till;shopTick(F(),now());if(hired(F(),'mix')){const n=K.jars();if(n)V.till+=n}if(!first&&(V.q.length!==a||V.till!==b)&&!busy){spots();api.saveHere()}if(!first)ring()}
+ function tick(first){const V=v(),a=V.q.length,b=V.till,r=F().d.r;shopTick(F(),now());if(F().d.r>r){told=0;api.saveHere();if(!first){spots();if(V.q.length){K.float('🏃🏃🏃',w/2,h*.4,cv);api.sound('win');api.say('v-come')}}}else if(!first)clocks();if(hired(F(),'mix')){const n=K.jars();if(n)V.till+=n}if(!first&&(V.q.length!==a||V.till!==b)&&!busy){spots();api.saveHere()}if(!first)ring()}
 
  /* النوافذ */
  function sheet(html){$('.mSheet')?.remove();K.hand(null);const d=document.createElement('div');d.className='mSheet';d.innerHTML=`<div role="dialog"><button class="x" data-shut aria-label="سكّر">${K.NO}</button>${html}</div>`;el.append(d);d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-shut]')){e.stopPropagation();d.remove();hint()}});return d}
@@ -156,7 +164,7 @@ export function openMine(K){
   if(i<0){hold=s;shut();spots();hint();api.sound('plop');return api.say('v-tub')}
   shelve(F(),i,s,now(),api.slimes());hold=null;busyTub=i;K.later(420,()=>busyTub=-1);api.save();api.sound('win');shut();$('[data-mroom=shelf]')?.classList.remove('on');spots();ring();hint();
   if(G)for(let k=0;k<12;k++)fx.push({k:'star',x:G.tubs[i].x+(Math.random()-.5)*G.tw,y:G.tubs[i].y-G.tw*.5,vx:(Math.random()-.5)*w*.5,vy:-h*(.2+Math.random()*.25),r:6+Math.random()*8,c:['#ffd23f','#5ef0bf','#ff8cc6'][k%3],t:0});
-  api.say(V.q.length?'v-sell':shopRest(F())?'v-photo':'v-tom')
+  api.say(V.q.length?'v-sell':shopRest(F())||snapReady(F())?'v-photo':napSay())
  }
  function picker(i){
   const all=small(),none=!all.length,on=s=>onShelf(F(),s)>=0;
@@ -179,7 +187,7 @@ export function openMine(K){
   const n=giantPay(s.big),d=document.createElement('div');d.className='fAsk';d.innerHTML=`<div role="dialog" aria-label="تبيعه للعملاق؟"><canvas style="width:230px;height:150px"></canvas><b class="price gold">+${n}</b><div class="two"><button data-yes aria-label="بيعه">${K.OK}</button><button class="no" data-no aria-label="لا">${K.NO}</button></div></div>`;el.append(d);{const [k,W,H]=K.fit(d.querySelector('canvas'));K.hugeArt(k,W,H,s)}
   d.onclick=e=>{if(e.target.closest('[data-yes]')){d.remove();if(!giantUp(F()))return;F().d.z=1;api.sell(s,n);api.save();shut();api.sound('win');for(let i=0;i<40;i++)fx.push({k:i%3?'star':'heart',x:w*.75+(Math.random()-.5)*w*.3,y:h*.4,vx:(Math.random()-.5)*w,vy:-h*(.2+Math.random()*.4),r:8+Math.random()*10,c:['#ffd23f','#ff5f9e','#5ef0bf'][i%3],t:0});K.float('😍 +'+n,w/2,h*.4,cv);K.rain(n,cv);api.say('v-yum');K.later(300,spots)}else if(e.target===d||e.target.closest('[data-no]'))d.remove()}
  }
- function buyKiosk(){K.ask((k,W,H)=>stallArt(k,W/2,H*.97,Math.min(W*.8,H*.86),style(),font()),KIOSK,()=>{const V=v();V.k++;if(V.k===1){V.t=firstTubs(api.slimes());V.at=V.ex=now();lure(F(),3)}else V.ex=now();shut();K.float('🎉',w/2,h*.4,cv);api.save();open()},{name:'كشك'})}
+ function buyKiosk(){K.ask((k,W,H)=>stallArt(k,W/2,H*.97,Math.min(W*.8,H*.86),style(),font()),KIOSK,()=>{const V=v();V.k++;if(V.k===1){V.t=firstTubs(api.slimes());V.at=V.ex=now();lure(F(),3)}else{V.ex=now();lure(F(),3)}shut();K.float('🎉',w/2,h*.4,cv);api.save();open()},{name:'كشك'})}
 
  /* الاستوديو: المكان، السلايمات، وكبسة. */
  function studio(){
@@ -215,6 +223,7 @@ export function openMine(K){
   if(d.cook){K.cook('mine',+d.cook);return true}
   if(d.put){const [i,j]=d.put.split(':').map(Number),s=small()[j];if(s)place1(s,i);return true}
   if('giant'in d){giant();return true}
+  if('asleep'in d){api.sound('squish');api.say('v-giant3');return true}
   if(d.huge2){const s=K.huge().filter(s=>!s.pal)[+d.huge2];if(s&&giantUp(F()))deal(s);return true}
   if('till'in d){const V=v(),n=V.till;if(!n){api.sound('squish');return true}V.till=0;api.earn(n);api.save();api.sound('win');K.rain(n,cv);K.float('+'+n,w/2,h*.45,cv);spots();return true}
   if(d.job){const j=thing('j',d.job);if(hired(F(),j.id)){api.sound('squish');return true}K.ask((k,W,H)=>jobArt(k,W,H,j.id),j.p,()=>{K.gain('j',j.id);sprites.clear();shut();spots();ring()},{name:j.n});return true}
@@ -222,7 +231,7 @@ export function openMine(K){
   if(d.spot){const x=thing('p',d.spot),use=()=>{pic.p=x.id;strips()};if(own('p',x.id)){api.sound('plop');use()}else K.ask((a,W,H)=>K.picture(a,W,H,'p',x.id),x.p,()=>{K.gain('p',x.id);use()},{gem:x.gp,name:x.n});return true}
   if(d.star){const s=studio.list[+d.star],i=pic.s.findIndex(y=>studio.same(s,y));if(i>=0){if(pic.s.length>1)pic.s.splice(i,1)}else{if(pic.s.length>2)pic.s.shift();pic.s.push(slim(s))}pic.x=[];api.sound('plop');strips();return true}
   if('shut2'in d){shoot();return true}
-  if('say'in d){api.say(view==='lot'?'v-open':view==='studio'?'v-snap':!shopOpen(F())?'v-shelf':v().q.length?'v-sell':shopRest(F())?'v-photo':'v-tom');return true}
+  if('say'in d){api.say(view==='lot'?'v-open':view==='studio'?'v-snap':!shopOpen(F())?'v-shelf':v().q.length?'v-sell':shopRest(F())||snapReady(F())?'v-photo':napSay());return true}
   return false
  }
  return{open,studio,stop,click,place:place1,giant:deal,tick(){if(view==='shop'&&cv&&body.contains(cv)&&!$('.fAsk,.mSheet'))tick()},photo:show1,close(){dead=true;stop()},test:{get view(){return view},get G(){return G},get busy(){return busy},folk}}

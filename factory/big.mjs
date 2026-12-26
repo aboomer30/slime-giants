@@ -1,6 +1,6 @@
 // أكبر سلايم: بوكس بلاستيك، تعصر علب الغراء، تعصر الرغوة، تخلط بمعلقة كبيرة، تزيد المنشط شوي شوي، وتطلّعه.
 // القواعد والأسعار بـrules.mjs، والأدوات المشتركة (شراء، صوت، رسم) تجي من المصنع.
-import {BOXES,SPOONS,DROPS,BIGSTEPS,SQUEEZE,FOAMS,DOSES,sizeOf,rankBig,kitCost,bigStart,bigKind,lerp,mix,thing} from './rules.mjs';
+import {BOXES,SPOONS,DROPS,BIGSTEPS,SQUEEZE,FOAMS,DOSES,sizeOf,rankBig,kitCost,bigCost,bigStart,bigKind,lerp,mix,thing} from './rules.mjs';
 import {pic,FLOW} from './art.mjs';
 const TAU=Math.PI*2,INK='#33174e',clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),ease=t=>t*t*(3-2*t);
 const HUES=['#ff8cc6','#5fd0ff','#ffd23f','#a97bff','#ff8a3c'],WIDE=[.66,.74,.82,.91,1],ROOMY=[.8,.86,.92,.96,1],TALL=[.42,.54,.67,.83,1];
@@ -10,7 +10,8 @@ export const bigCss=`
 .fac .bWrap{flex:1;min-height:0;overflow-y:auto;padding:8px 12px calc(16px + env(safe-area-inset-bottom));display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));max-width:900px;width:100%;margin:auto;align-content:start}
 .fac .bBox{position:relative;border-radius:24px;background:#1f0a36b0;border:3px solid transparent;color:#fff;font-weight:800;padding:8px 6px;display:grid;justify-items:center;gap:5px}
 .fac .bBox canvas{width:100%;height:clamp(104px,17dvh,190px);display:block}.fac .bBox.mine{background:#1c6b59c9}.fac .bPals{background:linear-gradient(130deg,#ff6fae,#8a4be0)}.fac .bPals span{position:absolute;top:4px;inset-inline-start:8px;font-size:34px}.fac .bPals canvas{height:clamp(130px,21dvh,220px)}.fac .bBox:last-child:nth-child(odd){grid-column:1/-1}
-.fac .bBox b{border-radius:99px;padding:3px 13px;background:#33174e;color:#ffd23f;font-size:18px}.fac .bBox em{position:absolute;top:6px;inset-inline-start:8px;font-style:normal;font-size:24px}
+.fac .bBox b{border-radius:99px;padding:3px 13px;background:#33174e;color:#ffd23f;font-size:18px}.fac .bBox.cant b{background:#5a1f3c;color:#ffb3c4}.fac .bBox.cant canvas{opacity:.5}.fac .bBox.hint{border-color:#ffd23f;animation:fHint .6s infinite alternate}.fac .fAsk .two.three{gap:9px}.fac .fAsk .two.three button{width:84px;height:74px;font-size:32px}.fac .fAsk .two .earn{background:#8a4be0;color:#fff;display:flex;align-items:center;justify-content:center;gap:2px}.fac .fAsk .two .earn i{font-style:normal}
+.fac .bBox em{position:absolute;top:6px;inset-inline-start:8px;font-style:normal;font-size:24px}
 .fac .bKit{width:100%;display:grid;gap:8px}.fac .bKit>div{display:flex;align-items:center;gap:9px;background:#33174e;border-radius:18px;padding:6px 10px;font-weight:800;font-size:19px}.fac .bKit>div>:last-child{margin-inline-start:auto}
 .fac .bKit canvas{width:64px!important;height:46px!important}.fac .bKit svg{width:auto!important;height:44px!important}.fac .bKit .ok{color:#5ef0bf;font-size:26px}
 .fac .bGlue{display:flex;gap:6px;width:100%;overflow-x:auto;scrollbar-width:none}.fac .bGlue button{flex:0 0 54px;height:62px;border-radius:15px;background:#33174e;border:3px solid transparent;display:grid;place-items:center}.fac .bGlue svg{height:48px!important}.fac .bGlue [aria-pressed=true]{border-color:#5ef0bf;background:#5f3a96}
@@ -78,18 +79,21 @@ export function openBig(K){
 
  /* اختيار البوكس */
  function pick(){
-  stop();body.innerHTML=`<div class="bWrap">${`<button class="bBox bPals" data-party="slime" aria-label="سلايم كبير مع ربعك"><span>👫</span><canvas></canvas></button>`+BOXES.map(b=>`<button class="bBox${own('x',b.id)?' mine':''}" data-box="${b.id}" aria-label="${b.n}"><canvas></canvas>${own('x',b.id)?'<em>✅</em>':''}<b>${K.gold(own('x',b.id)?kitCost(b.n10):kitCost(b.n10)+b.p)}</b></button>`).join('')}</div>`;
+  // اللي يكفيه ذهبه ينور، وأكبرهم يدق له.
+  const can=b=>api.coins()>=bigCost(f(),b.id),best=BOXES.filter(can).sort((a,b)=>own('x',b.id)-own('x',a.id)||b.n10-a.n10)[0];
+  stop();body.innerHTML=`<div class="bWrap">${`<button class="bBox bPals" data-party="slime" aria-label="سلايم كبير مع ربعك"><span>👫</span><canvas></canvas></button>`+BOXES.map(b=>`<button class="bBox${own('x',b.id)?' mine':''}${can(b)?'':' cant'}${b===best?' hint':''}" data-box="${b.id}" aria-label="${b.n}"><canvas></canvas>${own('x',b.id)?'<em>✅</em>':''}<b>${K.gold(bigCost(f(),b.id))}</b></button>`).join('')}</div>`;
   body.querySelectorAll('canvas').forEach((v,i)=>{const [c,w,h]=K.fit(v);if(i)return boxPic(c,w,h,BOXES[i-1].id,api.me);const W=Math.min(w*.3,h*.5),G=tubGeo(w/2,h*.97,W);tubBack(c,G);['#ff8cc6','#5fd0ff','#ffd23f'].forEach((q,k)=>bottle(c,w/2+(k-1)*W*.62,G.Y+W*.06,Math.min(h*.5,W*1.1),.5*(k%2),.8,q));tubFront(c,G,30,2,true)})
  }
  // كل اللي يحتاجه بنافذة وحدة: البوكس، المعلقة، والأغراض. اللي عنده عليه صح.
  function kitAsk(id){
-  let u=q()?.u||'white';const b=thing('x',id),spoon=!f().sp,cost=kitCost(b.n10)+(own('x',id)?0:b.p)+(spoon?SPOONS[0].p:0),can=api.coins()>=cost,glues=K.glues(),d=document.createElement('div');d.className='fAsk';
+  let u=q()?.u||'white';const b=thing('x',id),spoon=!f().sp,cost=bigCost(f(),id),can=api.coins()>=cost,glues=K.glues(),d=document.createElement('div');d.className='fAsk';
   const row=(a,ok,p)=>`<div>${a}${ok?'<span class="ok">✓</span>':K.gold(p)}</div>`;
-  d.innerHTML=`<div class="bAsk" role="dialog" aria-label="أغراض أكبر سلايم"><div class="bKit">${row('<canvas data-k="x"></canvas>',own('x',id),b.p)}${row('<canvas data-k="s"></canvas>',!spoon,SPOONS[0].p)}${row(`${pic('g','white')}<bdi>×${b.n10}</bdi>${pic('a','foam')}${pic('k','norm')}`,0,kitCost(b.n10))}</div>${glues.length>1?`<div class="bGlue">${glues.map(g=>`<button data-glue="${g}" aria-pressed="${g===u}" aria-label="${thing('g',g).n}">${pic('g',g)}</button>`).join('')}</div>`:''}<b class="price gold">${cost}</b><div class="two">${can?`<button data-yes aria-label="اشتر الكل">${K.OK}</button>`:'<button class="fill" data-tr="open-pay" aria-label="تعبئة">💎<i>+</i></button>'}<button class="no" data-no aria-label="لا">${K.NO}</button></div></div>`;
+  d.innerHTML=`<div class="bAsk" role="dialog" aria-label="أغراض أكبر سلايم"><div class="bKit">${row('<canvas data-k="x"></canvas>',own('x',id),b.p)}${row('<canvas data-k="s"></canvas>',!spoon,SPOONS[0].p)}${row(`${pic('g','white')}<bdi>×${b.n10}</bdi>${pic('a','foam')}${pic('k','norm')}`,0,kitCost(b.n10))}</div>${glues.length>1?`<div class="bGlue">${glues.map(g=>`<button data-glue="${g}" aria-pressed="${g===u}" aria-label="${thing('g',g).n}">${pic('g',g)}</button>`).join('')}</div>`:''}<b class="price gold">${cost}</b><div class="two${can?'':' three'}">${can?`<button data-yes aria-label="اشتر الكل">${K.OK}</button>`:'<button class="earn" data-room="mix" aria-label="اخلط وبيع واجمع ذهب"><i>🥣</i><sg-coin></sg-coin></button><button class="fill" data-tr="open-pay" aria-label="تعبئة">💎<i>+</i></button>'}<button class="no" data-no aria-label="لا">${K.NO}</button></div></div>`;
   el.append(d);{const [c,w,h]=K.fit(d.querySelector('[data-k=x]'));boxPic(c,w,h,id)}{const [c,w,h]=K.fit(d.querySelector('[data-k=s]'));spoonArt(c,w*.22,h*.72,h*1.15,f().sp||'wood',1)}
   if(!can)api.say('f-gold');else api.say('b-kit');
   d.onclick=e=>{const g=e.target.closest('[data-glue]');if(g){u=g.dataset.glue;d.querySelectorAll('[data-glue]').forEach(x=>x.setAttribute('aria-pressed',x===g));return api.sound('plop')}
    if(e.target.closest('[data-yes]')){d.remove();if(!api.spend(cost,false))return;if(!own('x',id))K.gain('x',id);if(spoon){K.gain('s','wood');f().sp='wood'}f().big=bigStart(id,u);api.save();K.coins();api.sound('win');K.big('🎉');work()}
+   else if(e.target.closest('[data-room]')){d.remove();api.sound('plop');K.show('mix')}
    else if(e.target===d||e.target.closest('[data-no],[data-tr]'))d.remove()}
  }
 
@@ -207,5 +211,5 @@ export function openBig(K){
   if('say'in d){api.say(VOICE[q()?.s]||'b-box');return true}
   return false
  }
- return{show(){if(q())work();else{pick();api.say('b-box')}},stop,click,tray,close(){dead=true;stop()},test:{squeeze,stirBy,get step(){return q()?.s},get need(){return need},get pull(){return pull},out,get th(){return th}}}
+ return{show(){if(q())work();else{pick();api.say('b-box')}},ask(id){if(!q())kitAsk(id)},stop,click,tray,close(){dead=true;stop()},test:{squeeze,stirBy,get step(){return q()?.s},get need(){return need},get pull(){return pull},out,get th(){return th}}}
 }

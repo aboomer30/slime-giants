@@ -23,6 +23,8 @@ export const ROOMS=list(['base','المصنع',0],['candy','حلاوة',300],['s
 export const BOXES=list(['b10','يكفي 10 غراء',30],['b20','يكفي 20 غراء',60],['b30','يكفي 30 غراء',90],['b50','يكفي 50 غراء',150],['b100','يكفي 100 غراء',300]).map(x=>({...x,n10:+x.id.slice(1)}));
 export const SPOONS=list(['wood','خشب',40],['pink','وردية',90],['star','نجمة',160],['gold','ذهبية',400],['magic','سحرية',0,6]);
 export const sizeOf=id=>BOXES.find(b=>b.id===id)?.n10||0,rankBig=n=>BOXES.findIndex(b=>b.n10===n),kitCost=n=>n*10;
+// كل اللي يحتاجه عشان يبدي الحين: الأغراض، والبوكس والمعلقة إذا ما عنده.
+export const bigCost=(f,id)=>{const b=BOXES.find(x=>x.id===id);return kitCost(b.n10)+(owns(f,'x',id)?0:b.p)+(f.sp?0:SPOONS[0].p)};
 export const BIGNAME=['كبير','ضخم','جبار','خارق','عملاق'],BIGGEM=[1,2,3,5,10],BIGSTEPS=['glue','color','bits','foam','stir','act','pull'];
 // ١٠ مرات تنزل العلب، وكل مرة ضغطتين. الرغوة ١٠ ضغطات، والمنشط ٤ مرات ومع كل مرة تحريك.
 export const SQUEEZE=20,FOAMS=10,DOSES=4;
@@ -45,7 +47,7 @@ export const thing=(sec,id)=>Object.hasOwn(SHELF,sec)?SHELF[sec].find(x=>x.id===
 export const brew=(g,a)=>thing('a',a)?.k||thing('g',g)?.k||{lava:'glow',gold:'glitter',galaxy:'glitter',crystal:'clear'}[g]||'classic';
 export const recipe=t=>{const a=ADDS.find(x=>x.k===t);return a?['white',a.id]:[GLUES.find(x=>x.k===t)?.id||'white','']};
 // مفتوح؟ أنواع الغراء والإضافات القديمة محفوظة مع الأنواع، والزينة بمكانها، والباقي كله بـo.
-export const owns=(f,sec,id,have)=>{const x=thing(sec,id);return!!x&&(!x.p&&!x.gp||(x.k?f.u.includes(x.k)||have(sec,x):(f.o.includes(sec+':'+id)||f.o2.includes(sec+':'+id))||sec==='b'&&(f.b.includes(id)||have(sec,x))))};
+export const owns=(f,sec,id,have)=>{const x=thing(sec,id);return!!x&&(!x.p&&!x.gp||(x.k?f.u.includes(x.k)||have(sec,x):(f.o.includes(sec+':'+id)||f.o2.includes(sec+':'+id))||sec==='x'&&BOXES.some(b=>b.n10>x.n10&&f.o2.includes('x:'+b.id))/* البوكس الكبير يكفي حق الأصغر */||sec==='b'&&(f.b.includes(id)||have(sec,x))))};
 export function gain(f,sec,id){const x=thing(sec,id);if(!x)return;const [to,v]=x.k?[f.u,x.k]:'xscpj'.includes(sec)||LATE.includes(sec+':'+id)?[f.o2,sec+':'+id]:[f.o,sec+':'+id];/* الزينة بعد هني: صفحة قديمة مفتوحة تشيل من f.b اللي ما تعرفه */if(!to.includes(v))to.push(v)}
 
 /* الألوان تختلط مثل ألوان الرسم: أصفر + أزرق = أخضر. */
@@ -108,9 +110,12 @@ function bigSave(q){
 /* محلي. الزباين ياخذون من العلب اللي حطها الطفل، والسلايم يبقى عنده لأنه يبيع علب منه.
    باليوم: ١٤ زبون، و٦ لكل كشك زيادة، و٨ لكل صورة. الأكشاك الزيادة تبيع بروحها شوي شوي، والبايع يبيع حتى والطفل طالع. */
 export const DAYQ=14,EXTRA=6,LURE=8,GAP=3e4,AWAY=15*MIN,AWAYMAX=8,EXGAP=15*MIN,EXPAY=4,EXDAY=12,SEATS=9,FOLK=24;
+// إذا خلصوا الزباين ينامون: كل ساعتين يرجعون ٥، لين ٣ مرات، وبعدها لين نص الليل. nz متى ناموا، وr كم مرة رجعوا اليوم.
+export const NAP=120*MIN,BACK=5,BACKS=3,midnight=now=>864e5-(now+108e5)%864e5;
+export const napLeft=(f,now)=>Math.min(midnight(now),f.v.nz&&f.d.r<BACKS?Math.max(0,f.v.nz+NAP-now):Infinity),napOver=(f,now)=>f.v.k>0&&!shopRest(f)&&f.d.r<BACKS&&f.v.nz>0&&now-f.v.nz>=NAP;
 export const hired=(f,id)=>f.o2.includes('j:'+id);
 export const slim=s=>JSON.parse(JSON.stringify({c:s.c,t:s.t,g:s.g||[],gl:s.gl,a:s.a,w:s.w,seed:s.seed,m:s.m,e:s.e,h:s.h,gk:s.gk,x:s.x,dy:s.dy,big:s.big,pal:s.pal,dr:s.dr}));
-export const shopOpen=f=>f.v.k>0&&f.v.t.some(Boolean),shopDay=f=>DAYQ+EXTRA*Math.max(0,f.v.k-1)+LURE*f.d.s+f.d.h,shopRest=f=>f.v.k?Math.max(0,shopDay(f)-f.d.v):0,shopRoom=f=>Math.min(SEATS,3+2*f.v.k);
+export const shopOpen=f=>f.v.k>0&&f.v.t.some(Boolean),shopDay=f=>DAYQ+EXTRA*Math.max(0,f.v.k-1)+LURE*f.d.s+f.d.h+BACK*(f.d.r||0),shopRest=f=>f.v.k?Math.max(0,shopDay(f)-f.d.v):0,shopRoom=f=>Math.min(SEATS,3+2*f.v.k);
 // السلايم الملبّس يدفعون فيه أكثر: شكل، وجه، وشي على راسه. ومع الخلّاط ذهبة زيادة.
 export const shopPay=(f,s)=>5+(s?.m?1:0)+(s?.e?1:0)+(s?.h?.length?1:0)+(hired(f,'mix')?1:0);
 // كل سلايم يكفي ٥ زباين. وهو على الطاولة باقيه بالعلبة (p)، والسلايم نفسه يبقى بالألبوم وباقيه (lf) صفر، فما ينحط مرتين.
@@ -124,22 +129,23 @@ export function lure(f,n,r=Math.random){const v=f.v,tubs=[0,1,2,3].filter(i=>v.t
 export function shelve(f,i,s,now,list=[],r=Math.random){const v=f.v,was=shopOpen(f),old=v.t[i],home=old&&list.find(x=>!x.big&&twin(x,old));if(home)home.lf=old.p??SERV;v.t[i]=tubOf(s);for(const q of v.q)if(!v.t[q.s])q.s=i;if(!was)v.at=v.ex=now;const n=v.q.length?0:lure(f,was?1:2,r);for(const q of n?v.q.slice(-n):[])q.s=i;return n}
 // زبون كل نص دقيقة والمحل مفتوح قدامه. وإذا طلع: البايع يبيع لين ٨ زباين، والأكشاك الزيادة تجمع ذهبها.
 export function shopTick(f,now,r=Math.random){
- const v=f.v;if(!shopOpen(f)){v.at=v.ex=now;return}
+ const v=f.v;if(napOver(f,now)){f.d.r++;v.nz=0;lure(f,BACK,r)}else if(!v.k||shopRest(f))v.nz=0;else v.nz||=now;
+ if(!shopOpen(f)){v.at=v.ex=now;return}
  const gone=now-v.at;if(hired(f,'sell')&&gone>=AWAY){const most=Math.min(Math.floor(gone/AWAY),AWAYMAX-f.d.w,shopRest(f));let n=0;for(;n<most;n++){const on=stocked(v);if(!on.length)break;const i=on[n%on.length];v.till+=shopPay(f,v.t[i]);scoop(f,i)}if(n>0){f.d.w+=n;f.d.v+=n;v.q.length=Math.min(v.q.length,shopRest(f))}}
  const n=Math.floor(gone/GAP);if(n>0){lure(f,Math.min(n,SEATS),r);v.at+=n*GAP}
  const e=Math.floor((now-v.ex)/EXGAP),k=v.k-1;if(e>0){const m=Math.min(Math.min(e,10)*k,EXDAY*k-f.d.x);if(m>0){v.till+=m*EXPAY;f.d.x+=m}v.ex+=e*EXGAP}
 }
-export function serve(f,j){const q=f.v.q[j],s=q&&f.v.t[q.s];if(!s)return 0;const n=shopPay(f,s);f.v.q.splice(j,1);f.d.v++;scoop(f,q.s);return n}
+export function serve(f,j,now=0){const q=f.v.q[j],s=q&&f.v.t[q.s];if(!s)return 0;const n=shopPay(f,s);f.v.q.splice(j,1);f.d.v++;scoop(f,q.s);if(now&&!shopRest(f))f.v.nz=now;return n}
 // الصورة تنحفظ بأي وقت. اللي تجيب زباين: وحدة باليوم، ومع المصوّر ثنتين.
 export const snapReady=f=>shopOpen(f)&&f.d.s<(hired(f,'shot')?2:1);
 export function snap(f,now,r=Math.random){if(!snapReady(f))return 0;f.d.s++;lure(f,LURE,r);f.v.at=now;return LURE}
 // الزبون العملاق: مرة باليوم، ياخذ سلايم كبير ويدفع أكثر من سعر أغراضه.
-export const giantUp=f=>shopOpen(f)&&!f.d.z,giantPay=n=>kitCost(n)+([40,70,100,150,250][rankBig(n)]||0);
+export const giantUp=f=>shopOpen(f)&&!f.d.z,giantFed=f=>f.v.k>0&&f.d.z>0,giantPay=n=>kitCost(n)+([40,70,100,150,250][rankBig(n)]||0);
 const int=(v,m)=>Math.max(0,Math.min(m,Math.floor(+v||0)));
 const paint=s=>s&&typeof s==='object'&&/^#[0-9a-f]{6}$/i.test(s.c||'')&&kind(s.t)?s:null;
 function shopSave(v,f,now){
  if(!v||typeof v!=='object'||Array.isArray(v))v={};const at=x=>Number.isFinite(x)?Math.min(x,now):now,mine=(k,id)=>f.o2.includes(k+':'+id)?id:'',ids=new Set;
- v.k=int(v.k,MAXK);v.t=[0,1,2,3].map(i=>{const s=paint(v.t?.[i]);return s?{...slim(s),p:Math.max(1,int(v.t[i].p??SERV,SERV))}:null});v.at=at(v.at);v.ex=at(v.ex);v.till=int(v.till,9999);v.hs=int(v.hs,1e6);v.st=mine('c',v.st);v.pl=mine('p',v.pl);
+ v.k=int(v.k,MAXK);v.t=[0,1,2,3].map(i=>{const s=paint(v.t?.[i]);return s?{...slim(s),p:Math.max(1,int(v.t[i].p??SERV,SERV))}:null});v.at=at(v.at);v.ex=at(v.ex);v.nz=Number.isFinite(v.nz)?Math.max(0,Math.min(v.nz,now)):0;v.till=int(v.till,9999);v.hs=int(v.hs,1e6);v.st=mine('c',v.st);v.pl=mine('p',v.pl);
  v.q=(Array.isArray(v.q)?v.q:[]).filter(q=>q&&Number.isInteger(q.i)&&!ids.has(q.i)&&ids.add(q.i)&&[0,1,2,3].includes(q.s)&&v.t[q.s]).slice(0,SEATS);
  v.pics=(Array.isArray(v.pics)?v.pics:[]).filter(p=>p&&thing('p',p.p)&&Array.isArray(p.s)&&p.s.some(paint)).slice(0,12).map(p=>({p:p.p,s:p.s.filter(paint).slice(0,3).map(slim),x:(Array.isArray(p.x)?p.x:[]).filter(Number.isFinite).slice(0,3)}));return v
 }
@@ -172,8 +178,8 @@ export function clean(f,now,day){
  f.q=(Array.isArray(f.q)?f.q:[]).filter(wishOk).slice(0,CROWD);
  const p=f.pt;if(p&&Array.isArray(p.q)&&p.q.length===3&&p.q.every(wishOk)){p.s=[0,1,2].map(i=>paint(p.s?.[i])?slim(p.s[i]):0);p.i=int(p.i,1e6);p.p=PAPERS.includes(p.p)?p.p:'';p.b=BOWS.includes(p.b)?p.b:'';p.z=int(p.z,2);p.n=int(p.n,1e6);p.o=p.o?1:0;if(p.z&&!(p.s.every(Boolean)&&p.p&&p.b))p.z=0}else delete f.pt;
  if(!f.d||f.d.d!==day)f.d={d:day,c:0,j:0};f.d.c=int(f.d.c,999);f.d.j=int(f.d.j,JARS);
- // v = زباين المحل اليوم، s = صور جابت زباين، w = باعهم البايع بغيابه، x = بيع الأكشاك الزيادة، z = العملاق، h = زباين جابتهم قلوب الربع.
- for(const k of ['v','s','w','x','z'])f.d[k]=int(f.d[k],999);f.d.h=int(f.d.h,HEARTS);f.vs=int(f.vs,99);f.v=shopSave(f.v,f,now);
+ // v = زباين المحل اليوم، s = صور جابت زباين، w = باعهم البايع بغيابه، x = بيع الأكشاك الزيادة، z = العملاق، h = زباين جابتهم قلوب الربع، r = كم مرة رجعوا بعد النوم.
+ for(const k of ['v','s','w','x','z'])f.d[k]=int(f.d[k],999);f.d.h=int(f.d.h,HEARTS);f.d.r=int(f.d.r,BACKS);f.vs=int(f.vs,99);f.v=shopSave(f.v,f,now);
  return f
 }
 /* مع الربع. القلوب اليديدة من الربع تجيب زباين: زبون لكل قلب، لين ٥ باليوم. */

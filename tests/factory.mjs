@@ -36,17 +36,27 @@ assert(gold>=9000&&gems>=100&&top===5000,`${gold} ${gems} ${top}`);
  o.big={b:'b20',u:'lava',s:'foam',p:.4,d:'rb',g:['gl_star','nope']};assert.deepEqual(F.clean(JSON.parse(JSON.stringify(o)),now,6).big,{b:'b20',u:'lava',s:'foam',p:.4,d:'rb',g:['gl_star']});
  for(const bad of [1,'x',[],{b:'b7',u:'white',s:'glue'},{b:'b10',u:'zz',s:'glue'},{b:'b10',u:'white',s:'zz'}])assert.equal(F.clean({big:bad},now,5).big,null);assert.equal(F.clean({big:{b:'b10',u:'white',s:'stir',p:9,d:'zz',g:3}},now,5).big.p,1);assert.equal(F.clean({sp:'gold'},now,5).sp,'');
  for(const g of F.GLUES)assert(F.kindOf(F.bigKind(g.id)));assert.equal(F.bigKind('white'),'fluffy')}
+// ينامون إذا خلصوا، ويرجعون ٥ كل ساعتين لين ٣ مرات. وقبل نص الليل العداد يوقف على نص الليل.
+{const L=(t,c)=>({t,c,seed:1}),noon=Math.floor(now/864e5)*864e5+6*H,o=F.clean({v:{k:1,t:[L('jelly','#ff0000')]}},noon,5),sell=t=>{let n=0;while(F.shopRest(o)){if(!o.v.q.length)F.lure(o,3);while(o.v.q.length){for(const s of o.v.t)if(s)s.p=F.SERV;F.serve(o,0,t);n++}}return n};
+ F.shopTick(o,noon);assert.equal(sell(noon),F.DAYQ);assert.deepEqual([o.v.nz,F.napLeft(o,noon),F.napOver(o,noon)],[noon,2*H,false]);let t=noon;
+ for(let i=1;i<=F.BACKS;i++){F.shopTick(o,t+F.NAP-1);assert.equal(F.shopRest(o),0);t+=F.NAP;assert(F.napOver(o,t));F.shopTick(o,t);assert.deepEqual([o.d.r,F.shopRest(o),o.v.q.length,o.v.nz],[i,F.BACK,F.BACK,0]);assert.equal(sell(t),F.BACK)}
+ assert.equal(F.napLeft(o,t),F.midnight(t));F.shopTick(o,t+5*H);assert.deepEqual([o.d.r,F.shopRest(o)],[F.BACKS,0]);
+ assert.equal(F.midnight(noon),15*H);const late=noon+14.5*H,p=F.clean({v:{k:1,t:[L('jelly','#ff0000')],nz:late},d:{d:5,v:F.DAYQ}},late,5);assert.equal(F.napLeft(p,late),H/2);const q=F.clean(p,late+H,6);F.shopTick(q,late+H);assert.deepEqual([q.d.v,q.d.r,q.v.nz,F.shopRest(q)],[0,0,0,F.DAYQ]);
+ // العلب فاضية وهم نايمين: يرجعون وينتظرون السلايم.
+ const e=F.clean({v:{k:1,nz:noon},d:{d:5,v:F.DAYQ}},noon,5);F.shopTick(e,noon+F.NAP);assert.deepEqual([e.d.r,F.shopRest(e),e.v.q.length],[1,F.BACK,0]);assert.equal(F.clean({v:{k:1,nz:'x'},d:{d:5,r:99}},noon,5).d.r,F.BACKS)}
+// البوكس الكبير يكفي حق الأصغر منه، والسعر الكامل فيه الغراء والمعلقة.
+{const o=F.clean(null,now,5),has=()=>F.BOXES.filter(b=>F.owns(o,'x',b.id,no)).length;assert.deepEqual([has(),F.bigCost(o,'b10'),F.bigCost(o,'b100')],[0,170,1340]);F.gain(o,'x','b30');assert.deepEqual([has(),F.bigCost(o,'b10'),F.bigCost(o,'b50')],[3,140,690]);F.gain(o,'s','wood');o.sp='wood';assert.deepEqual([F.bigCost(o,'b30'),F.bigCost(F.clean(o,now,5),'b10')],[300,100])}
 // محلي: الزباين محدودين باليوم، والصورة تزيدهم، والكشك الثاني يوسّع المكان ويبيع بروحه.
 {const L=(t,c,x={})=>({t,c,seed:1,...x}),o=F.clean(null,now,5),r=()=>Math.random();assert.deepEqual([o.v.k,F.shopOpen(o),F.shopRest(o),F.giantUp(o),F.snapReady(o)],[0,false,0,false,false]);F.shopTick(o,now+H);assert.equal(o.v.q.length,0);
  o.v.k=1;o.v.t=F.firstTubs([L('jelly','#ff0000'),L('jelly','#ff0000'),L('jelly','#00ff00',{big:20}),L('butter','#ffff00',{m:'cat',e:'joy',h:['tiara']})]);assert.deepEqual(o.v.t.map(s=>s?.t),['jelly','butter',undefined,undefined]);
- let t=now;o.v.at=o.v.ex=t;assert.equal(F.lure(o,3),3);const day=()=>{let g=0,n=0;for(let i=0;i<300;i++){t+=F.GAP;F.shopTick(o,t);assert(o.v.q.length<=F.shopRoom(o));assert.equal(new Set(o.v.q.map(q=>q.i%F.FOLK)).size,o.v.q.length);while(o.v.q.length){for(const s of o.v.t)if(s)s.p=F.SERV;/* هني نختبر عدد الزباين، مو العلبة */g+=F.serve(o,0);n++}}return[n,g]};
+ let t=now;o.v.at=o.v.ex=t;assert.equal(F.lure(o,3),3);const day=()=>{let g=0,n=0;for(let i=0;i<200;i++){/* ١٠٠ دقيقة: قبل ما يرجعون من النوم */t+=F.GAP;F.shopTick(o,t);assert(o.v.q.length<=F.shopRoom(o));assert.equal(new Set(o.v.q.map(q=>q.i%F.FOLK)).size,o.v.q.length);while(o.v.q.length){for(const s of o.v.t)if(s)s.p=F.SERV;/* هني نختبر عدد الزباين، مو العلبة */g+=F.serve(o,0);n++}}return[n,g]};
  const a=day();assert.equal(a[0],F.DAYQ);assert(a[1]>=5*F.DAYQ&&a[1]<=8*F.DAYQ);assert.equal(o.v.till,0);assert.equal(F.shopRest(o),0);
  assert(F.snapReady(o));assert.equal(F.snap(o,t),F.LURE);assert.equal(o.v.q.length,5);assert.equal(F.snap(o,t),0);assert.equal(day()[0],F.LURE);
  F.gain(o,'j','shot');assert(F.snapReady(o));F.snap(o,t);assert(!F.snapReady(o));day();
  // كشك ثاني: ٦ زباين زيادة، وذهب يتجمع بحد كل يوم.
  o.v.k=2;o.v.ex=t;assert.equal(F.shopRoom(o),7);assert.equal(day()[0],F.EXTRA);t+=99*H;F.shopTick(o,t);F.shopTick(o,t+99*H);t+=99*H;assert(o.d.x<=F.EXDAY&&o.v.till===o.d.x*F.EXPAY&&o.v.till>0);
  // البايع يبيع بغيابه لين ٨، وما يعدي عدد زباين اليوم.
- const n=F.clean(JSON.parse(JSON.stringify(o)),t,6);assert.deepEqual(n.d,{d:6,c:0,j:0,v:0,s:0,w:0,x:0,z:0,h:0});n.v.till=0;n.v.q=[];n.v.at=n.v.ex=t;F.shopTick(n,t+9*F.AWAY);assert.equal(n.d.v,0);F.gain(n,'j','sell');n.v.q=[];n.v.at=n.v.ex=t;for(const s of n.v.t)if(s)s.p=F.SERV;F.shopTick(n,t+50*F.AWAY);assert.equal(n.d.w,F.AWAYMAX);assert.equal(n.d.v,F.AWAYMAX);assert(n.v.till>=F.AWAYMAX*5+40);F.shopTick(n,t+500*F.AWAY);assert.equal(n.d.w,F.AWAYMAX);
+ const n=F.clean(JSON.parse(JSON.stringify(o)),t,6);assert.deepEqual(n.d,{d:6,c:0,j:0,v:0,s:0,w:0,x:0,z:0,h:0,r:0});n.v.till=0;n.v.q=[];n.v.at=n.v.ex=t;F.shopTick(n,t+9*F.AWAY);assert.equal(n.d.v,0);F.gain(n,'j','sell');n.v.q=[];n.v.at=n.v.ex=t;for(const s of n.v.t)if(s)s.p=F.SERV;F.shopTick(n,t+50*F.AWAY);assert.equal(n.d.w,F.AWAYMAX);assert.equal(n.d.v,F.AWAYMAX);assert(n.v.till>=F.AWAYMAX*5+40);F.shopTick(n,t+500*F.AWAY);assert.equal(n.d.w,F.AWAYMAX);
  // العملاق يدفع أكثر من سعر الأغراض، مرة باليوم.
  for(const b of F.BOXES)assert(F.giantPay(b.n10)>F.kitCost(b.n10));assert(F.giantUp(n));n.d.z=1;assert(!F.giantUp(n));assert.equal(F.shopPay(n,L('jelly','#ff0000',{m:'cat',e:'joy',h:['bow']})),8);F.gain(n,'j','mix');assert.equal(F.shopPay(n,L('jelly','#ff0000')),6);
  // حفظ غريب.

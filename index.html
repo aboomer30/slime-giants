@@ -5142,7 +5142,7 @@ async function factoryOpen(){
   card:shopCard,friend:facFriend,loves:myLoves,love:to=>socialCall('heart',{to}),pals:()=>islandOpen('friends'),car:()=>arcadeOpen('car'),
   async friends(){if(!friendly())return[];const x=await socialCall('list',{home:crewHome(),card:myCard()});heardLoves(x.loves);return x.friends.filter(f=>f.accepted).map(f=>({...f,nick:palName(f),loves:num(f.loves,1e6),loved:!!f.loved}))},
   mate:(c,x,y,z,f,t=0)=>drawKid(c,x,y,z,PI/2,t,false,partyTint({slot:0,face:f.face||{}}),sanLook(f.face)),
-  guest:shopGuest,person:(c,x,y,z,look,col,t=0)=>drawKid(c,x,y,z,PI/2,t,false,col,look),giant:(c,x,y,z)=>drawGiant(c,x,y,z,TH[islandDay()%TH.length],PI/2,.4,''),
+  guest:shopGuest,person:(c,x,y,z,look,col,t=0)=>drawKid(c,x,y,z,PI/2,t,false,col,look),giant:(c,x,y,z,st='')=>drawGiant(c,x,y,z,TH[islandDay()%TH.length],PI/2,.4,st),
   vip(){const T=trData();if(!TR.orders(T,S.done))return null;const o=TR.order(T);return{t:o.t,who:o.who}},
   house:()=>S.pend?{svg:matSvg(lvInfo(S.pend.L).th),n:'من البيت'}:null,
   secrets:()=>secretWays.map(([t,d,g],k)=>({t,d,g,got:!!(worldData().album&1<<k),paint:secretPaint(facSlime({t,d,g:[g]}),k)})),
