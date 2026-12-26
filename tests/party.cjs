@@ -1,5 +1,5 @@
-// كل الألعاب مع الربع بالمتصفح: node tests/party.cjs play | new | track | seek | ball | show | table | host | routes | sizes | wide | four | scan.
-// يحتاج الخدمة المحلية 8784 مع --var RACE_FAST:6 (وseek وball وshow يحتاجون 2). ما يلمس الموقع المنشور.
+// كل الألعاب مع الربع بالمتصفح: node tests/party.cjs play | new | track | seek | ball | show | park | table | host | routes | sizes | wide | four | scan.
+// يحتاج الخدمة المحلية 8784 مع --var RACE_FAST:6 (وseek وball وshow وpark يحتاجون 2). ما يلمس الموقع المنشور.
 const {chromium}=require('playwright'),WS=require('ws'),fs=require('fs'),os=require('os'),path=require('path'),assert=require('node:assert/strict'),{PNG}=require('pngjs');
 const part=process.argv[2]||'play',SHOT=process.env.SHOT,url='https://slime-giants.pages.dev/',lab='party'+part+Date.now(),GL=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'],reel=path.join(os.tmpdir(),'sg-party-'+process.pid+'.y4m');
 function film(shot){const png=PNG.sync.read(shot),W=1280,H=960,y=Buffer.alloc(W*H,70),c=Buffer.alloc(W*H/2,128),k=700/png.width;for(let j=0;j<700;j++)for(let i=0;i<700;i++){const q=(Math.min(png.height-1,Math.floor(j/k))*png.width+Math.floor(i/k))*4;y[(120+j)*W+290+i]=Math.round(16+.859*(.299*png.data[q]+.587*png.data[q+1]+.114*png.data[q+2]))}const frame=Buffer.concat([Buffer.from('FRAME\n'),y,c]);fs.writeFileSync(reel,Buffer.concat([Buffer.from(`YUV4MPEG2 W${W} H${H} F10:1 Ip A1:1 C420\n`),...Array(4).fill(frame)]))}
@@ -16,7 +16,7 @@ function film(shot){const png=PNG.sync.read(shot),W=1280,H=960,y=Buffer.alloc(W*
  try{
   if(part==='play'){
    // ولد عنده حساب يفتح من زر اللعبة نفسها، وضيف يدخل بالرقم العربي.
-   const [a,c,d]=await Promise.all([open(390,844),open(820,1180,{player:false}),open(320,568)]);assert.equal(await count(a,'[data-party]'),27);const code=await host(a,'[data-party=merge]');assert(/^\d{4}$/.test(code));assert(await a.isDisabled('[data-pt=go]'));await a.waitForSelector('.ptQr canvas');
+   const [a,c,d]=await Promise.all([open(390,844),open(820,1180,{player:false}),open(320,568)]);assert.equal(await count(a,'[data-party]'),28);const code=await host(a,'[data-party=merge]');assert(/^\d{4}$/.test(code));assert(await a.isDisabled('[data-pt=go]'));await a.waitForSelector('.ptQr canvas');
    await tap(c,'.palsTop');await c.fill('#ptHost input',code.replace(/\d/g,n=>'٠١٢٣٤٥٦٧٨٩'[n]));await c.waitForSelector('.ptCrew');await enter(d,code);await a.waitForFunction(()=>document.querySelectorAll('.ptCrew canvas').length===3);assert.equal(await count(c,'[data-pt=go]'),0);assert.equal(await count(c,'[data-pt=kick]'),0);assert((await c.textContent('.ptGame')).includes('دمج السلايم'));
    await tap(c,'[data-pt=say][data-n="6"]');await a.waitForSelector('.ptPop');
    const gold=await coins(a);await begin(a,[a,c,d],'.arcCanvas');await a.waitForTimeout(900);
@@ -112,6 +112,20 @@ function film(shot){const png=PNG.sync.read(shot),W=1280,H=960,y=Buffer.alloc(W*
     await S.waitForFunction(()=>document.querySelector('.arcCanvas').state().seeking,null,{timeout:9000});assert.equal(await S.locator('.hkShut.on').count(),0);await G(S,'(g,k)=>{g.p.x=k===3?4.6:-4.6;g.p.z=1.2}',spot);await S.waitForTimeout(250);await shot(S,'seek-go'+n);await drag(S,await S.locator('.arcCanvas').boundingBox(),spot===3?1:-1,0,'found');await H.waitForFunction(()=>document.querySelector('.arcCanvas').state().state===2,null,{timeout:4000});assert.equal(await G(S,'g=>g.caught>0'),true);await shot(S,'seek-found'+n);await shot(H,'seek-caught'+n)
    }
    await Promise.all(ps.map(p=>p.waitForSelector('.ptCrew strong',{timeout:20000})));await shot(a,'seek-end');console.log('Hide and seek: turns, hiding, finding and an early finish OK')
+  }
+  if(part==='park'){
+   // ملاهي مع الربع: كل واحد يبني أماكنه، والسكة وحدة عند الكل، ويركبون نفس القطار.
+   const ps=await Promise.all([open(390,844),open(1180,820)]),[a,c]=ps;await a.evaluate(()=>{const m='sabcdefghij..';__sg.S.tr.arc.park={w:0,my:[m,m,m]}});const code=await host(a,'[data-party=park]');await enter(c,code);await begin(a,ps,'.arcCanvas');const G=(p,f,x)=>p.evaluate(`(${f})(document.querySelector('.arcCanvas').state(),${JSON.stringify(x??null)})`),wait=(p,f,t=20000)=>p.waitForFunction(`(()=>{const g=document.querySelector('.arcCanvas')?.state?.();return g&&(${f})(g)})()`,null,{timeout:t});
+   await Promise.all(ps.map(p=>wait(p,'g=>g.phase==="build"&&g.line.ring==="abcdefghij.."')));assert.equal(await G(a,'g=>g.place'),await G(c,'g=>g.place'));assert.equal(await c.locator('.pkBits .lock').count(),0,'مع الربع كل القطع مفتوحة');
+   const slot=await Promise.all(ps.map(p=>G(p,'g=>[g.mine,g.slot]')));assert.deepEqual(slot.map(s=>s[1]%2),slot.map(s=>s[0]));assert.deepEqual(slot.map(s=>s[0]).sort(),[0,1]);const i0=slot[0][0],i1=slot[1][0];
+   await a.locator(`[data-slot="${i1}"]`).dispatchEvent('click');assert.equal((await G(a,'g=>g.slot'))%2,i0,'أماكن غيره ما تنفتح له');
+   for(const [p,i,k] of [[a,i0,'h'],[c,i1,'j']]){await p.locator(`[data-slot="${i}"]`).dispatchEvent('click');await p.locator(`[data-bit="${k}"]`).dispatchEvent('click')}
+   await Promise.all(ps.map(p=>wait(p,`g=>g.line.ring[${i0}]==="h"&&g.line.ring[${i1}]==="j"&&g.line.ring.slice(2)==="cdefghij.."`,6000)));await shot(a,'park-build');await shot(c,'park-build-pad');
+   await a.locator('[data-do=ride]').dispatchEvent('click');await a.waitForTimeout(500);assert.equal(await G(a,'g=>g.phase'),'build','ينطر الثاني');await c.locator('[data-do=ride]').dispatchEvent('click');await Promise.all(ps.map(p=>wait(p,'g=>g.phase==="ready"',5000)));assert(await G(a,'g=>g.t<g.end+3&&g.end<20'),'بدوا قبل الوقت');assert.equal(await G(a,'g=>g.line.ring'),await G(c,'g=>g.line.ring'));assert.equal(await G(a,'g=>g.end'),await G(c,'g=>g.end'));
+   await Promise.all(ps.map(p=>wait(p,'g=>g.phase==="ride"&&g.now>.5',9000)));{const [x,y]=await Promise.all(ps.map(p=>G(p,'g=>[g.now,g.t]')));assert(Math.abs((x[0]-y[0])-(x[1]-y[1])*(await G(a,'g=>g.rate')))<.3,'نفس مكان القطار')}
+   // الأول بس يرفع إيده، والثاني يشوفه.
+   for(let i=0;i<4;i++){await a.locator('.pkHands').dispatchEvent('pointerdown');await a.waitForTimeout(700)}await wait(c,'g=>g.mates[0].d.hands>0',4000);await shot(a,'park-ride');await c.locator('.pkEye').dispatchEvent('click');await c.waitForTimeout(300);await shot(c,'park-ride-pad');
+   await Promise.all(ps.map(p=>p.waitForSelector('.ptCrew strong',{timeout:45000})));const l=await Promise.all(ps.map(p=>p.locator('.ptCrew strong').allTextContents()));assert.deepEqual([...l[0]].sort(),[...l[1]].sort());const n=l[0].map(t=>+t.replace(/\D/g,'')).sort((x,y)=>x-y);assert(n[0]===0&&n[1]>0,'نجوم اللي رفع إيده بس: '+l[0]);for(const k of ['pk-share','pk-ride'])assert(voices.includes(k),k);assert.deepEqual(await a.evaluate(()=>JSON.parse(JSON.stringify(__sg.S.tr.arc.park))),{w:0,my:['sabcdefghij..','sabcdefghij..','sabcdefghij..']},'قطاره بالبيت ما يتغير');await shot(a,'park-end');console.log('Theme park together: one shared track, own places, same train, stars on both OK')
   }
   if(part==='show'){
    // عرض مع الربع: نفس الموضوع، ما يشوفون لبس بعض إلا على المسرح، وكل واحد يعطي الثاني نجوم.
