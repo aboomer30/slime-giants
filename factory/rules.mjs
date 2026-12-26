@@ -1,4 +1,5 @@
 // قواعد مصنع السلايم: الأنواع، خلط الألوان، طلبات الزباين، والمكاين. بدون رسم وبدون شبكة.
+import {rare,rareBonus,farmSave,seeFarm} from './plant.mjs';
 const MIN=6e4;
 // النوع، والغراء والإضافات اللي يطلع منها بالمختبر، وسعر فتحه (0 = مفتوح من البداية)، وصورة صغيرة تدل عليه.
 export const KINDS=[
@@ -89,8 +90,8 @@ export const fits=(s,q)=>!!s&&!!q&&s.t===q.t&&(q.d===undefined||famOf(s)===famil
 // أول ١٢ زبون باليوم يدفعون كامل، وبعدها ذهبة وحدة. اللي ما يطابق الطلب ذهبتين.
 export function pay(f,s,q,boost=1){
  if(f.d.c>=PAID)return 1;
- if(!fits(s,q))return 2;
- return Math.round((5+(new Set(q.d).size>1?1:0)+(q.g?2:0)+(q.m?3:0)+(kind(q.t)?.p?2:0))*boost)
+ if(!fits(s,q))return 2+rareBonus(s);
+ return Math.round((5+(new Set(q.d).size>1?1:0)+(q.g?2:0)+(q.m?3:0)+(kind(q.t)?.p?2:0))*boost)+rareBonus(s)
 }
 
 /* المكاين: تطلّع من نفس السلايم علبة علبة، وتوقف إذا امتلت أو خلص حد اليوم. */
@@ -132,10 +133,10 @@ export const hired=(f,id)=>f.o2.includes('j:'+id);
 // نجوم المحلات اللي كملها: محل الذهب يزيد ذهبة لكل زبون بكل نجمة، ومحل الجواهر يزيد زبون بكل رجعة. ومن كل نوع ينحسب أحسن واحد.
 const best=(f,gem)=>LUX.reduce((m,x)=>!!x.gp===gem&&f.o2.includes('c:'+x.id)?Math.max(m,STAR[x.id]):m,0);
 export const goldStar=f=>best(f,false),gemStar=f=>best(f,true),backs=f=>BACK+gemStar(f);
-export const slim=s=>JSON.parse(JSON.stringify({c:s.c,t:s.t,g:s.g||[],gl:s.gl,a:s.a,w:s.w,seed:s.seed,m:s.m,e:s.e,h:s.h,gk:s.gk,x:s.x,dy:s.dy,big:s.big,pal:s.pal,dr:s.dr}));
+export const slim=s=>JSON.parse(JSON.stringify({c:s.c,t:s.t,g:s.g||[],gl:s.gl,a:s.a,w:s.w,seed:s.seed,m:s.m,e:s.e,h:s.h,gk:s.gk,x:s.x,dy:s.dy,big:s.big,pal:s.pal,dr:s.dr,rr:s.rr}));
 export const shopOpen=f=>f.v.k>0&&f.v.t.some(Boolean),shopDay=f=>DAYQ+EXTRA*Math.max(0,f.v.k-1)+PERK.n*perks(f).n+lureOf(f)*f.d.s+f.d.h+backs(f)*(f.d.r||0),shopRest=f=>f.v.k?Math.max(0,shopDay(f)-f.d.v):0,shopRoom=f=>Math.min(SEATS,3+2*f.v.k);
 // السلايم الملبّس يدفعون فيه أكثر: شكل، وجه، وشي على راسه. ومع الخلّاط ذهبة زيادة.
-export const shopPay=(f,s)=>5+(s?.m?1:0)+(s?.e?1:0)+(s?.h?.length?1:0)+(hired(f,'mix')?1:0)+goldStar(f)+perks(f).p;
+export const shopPay=(f,s)=>5+(s?.m?1:0)+(s?.e?1:0)+(s?.h?.length?1:0)+(hired(f,'mix')?1:0)+goldStar(f)+perks(f).p+rareBonus(s);
 // كل سلايم يكفي ٥ زباين. وهو على الطاولة باقيه بالعلبة (p)، والسلايم نفسه يبقى بالألبوم وباقيه (lf) صفر، فما ينحط مرتين.
 export const SERV=5,servLeft=s=>s.big?0:int(s.lf??SERV,SERV),twin=(a,b)=>a.seed===b.seed&&a.c===b.c&&a.t===b.t,onShelf=(f,s)=>f.v.t.findIndex(t=>t&&twin(t,s));
 const tubOf=s=>{const t={...slim(s),p:servLeft(s)};s.lf=0;return t},stocked=v=>[0,1,2,3].filter(i=>v.t[i]);
@@ -224,7 +225,7 @@ export function clean(f,now,day){
  const p=f.pt;if(p&&Array.isArray(p.q)&&p.q.length===3&&p.q.every(wishOk)){p.s=[0,1,2].map(i=>paint(p.s?.[i])?slim(p.s[i]):0);p.i=int(p.i,1e6);p.p=PAPERS.includes(p.p)?p.p:'';p.b=BOWS.includes(p.b)?p.b:'';p.z=int(p.z,2);p.n=int(p.n,1e6);p.o=p.o?1:0;if(p.z&&!(p.s.every(Boolean)&&p.p&&p.b))p.z=0}else delete f.pt;
  if(!f.d||f.d.d!==day)f.d={d:day,c:0,j:0};f.d.c=int(f.d.c,999);f.d.j=int(f.d.j,JARS);
  // v = زباين المحل اليوم، s = صور جابت زباين، w = باعهم البايع بغيابه، x = بيع الأكشاك الزيادة، z = العملاق، h = زباين جابتهم قلوب الربع، r = كم مرة رجعوا بعد النوم.
- for(const k of ['v','s','w','x','z'])f.d[k]=int(f.d[k],999);f.d.h=int(f.d.h,HEARTS);f.d.r=int(f.d.r,BACKS);f.d.g=int(f.d.g,GOALS.length);f.vs=int(f.vs,99);f.v=shopSave(f.v,f,now);
+ for(const k of ['v','s','w','x','z'])f.d[k]=int(f.d[k],999);f.d.h=int(f.d.h,HEARTS);f.d.r=int(f.d.r,BACKS);f.d.g=int(f.d.g,GOALS.length);f.vs=int(f.vs,99);f.v=shopSave(f.v,f,now);f.fm=farmSave(f.fm,now);
  return f
 }
 /* مع الربع. القلوب اليديدة من الربع تجيب زباين: زبون لكل قلب، لين ٥ باليوم. */
@@ -234,9 +235,9 @@ export function hearts(f,n,r=Math.random){const v=f.v,fresh=Math.max(0,int(n,1e6
 const WORD=/^[a-z_]{1,16}$/,HEXA=/^#[0-9a-f]{6}$/i,known=(k,id)=>thing(k,id)?id:undefined;
 export function seeSlime(s){
  if(!paint(s))return null;const o={c:s.c,t:s.t,g:(Array.isArray(s.g)?s.g:[]).filter(q=>Array.isArray(q)&&WORD.test(q[0])&&HEXA.test(q[1])).slice(0,3).map(q=>[q[0],q[1],q[2]?1:0]),gl:s.gl?1:0,a:s.a>=.3&&s.a<=1?Math.round(s.a*100)/100:1,w:s.w?1:0,seed:int(s.seed,1e9)};
- const h=(Array.isArray(s.h)?s.h:[]).filter(x=>thing('h',x)).slice(0,3);for(const [k,v] of [['m',known('m',s.m)],['e',known('e',s.e)],['gk',known('g',s.gk)],['x',['cubes','fruit','loops'].includes(s.x)?s.x:undefined],['h',h.length?h:undefined],['dy',s.dy?1:undefined],['big',rankBig(s.big)>=0?s.big:undefined],['pal',int(s.pal,4)||undefined]])if(v!==undefined)o[k]=v;return o
+ const h=(Array.isArray(s.h)?s.h:[]).filter(x=>thing('h',x)).slice(0,3);for(const [k,v] of [['m',known('m',s.m)],['e',known('e',s.e)],['gk',known('g',s.gk)],['x',['cubes','fruit','loops'].includes(s.x)?s.x:undefined],['h',h.length?h:undefined],['dy',s.dy?1:undefined],['rr',rare(s.rr)?s.rr:undefined],['big',rankBig(s.big)>=0?s.big:undefined],['pal',int(s.pal,4)||undefined]])if(v!==undefined)o[k]=v;return o
 }
-export function seeCard(o){if(!o||typeof o!=='object')return null;const b=seeSlime(o.b),k=int(o.k,MAXK);return k||b?.big?{k,st:known('c',o.st)||'mint',l:int(o.l,MAXL)||1,pl:known('p',o.pl)||'park',t:[0,1,2,3].map(i=>seeSlime(o.t?.[i])),b:b?.big?b:null,w:int(o.w,9999),n:int(o.n,99999)}:null}
+export function seeCard(o){if(!o||typeof o!=='object')return null;const b=seeSlime(o.b),k=int(o.k,MAXK),fm=seeFarm(o.fm);return k||b?.big||fm?{fm,k,st:known('c',o.st)||'mint',l:int(o.l,MAXL)||1,pl:known('p',o.pl)||'park',t:[0,1,2,3].map(i=>seeSlime(o.t?.[i])),b:b?.big?b:null,w:int(o.w,9999),n:int(o.n,99999)}:null}
 /* سلايم الربع: بوكس واحد وكلهم يعصرون. المرحلة من مجموع الكل: غراء، رغوة، معلقة، منشط. وكل ما زادوا كبر السلايم. */
 export const PARTS=[['glue',.4],['foam',.64],['stir',.86],['act',1]],TAP=10,TAPGAP=190;
 export const partAt=f=>{const i=PARTS.findIndex(p=>f<p[1]-1e-9);return i<0?4:i},palSize=n=>n>3?50:n>2?30:20;

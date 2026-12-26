@@ -120,6 +120,11 @@ CREATE TABLE IF NOT EXISTS hearts(
  target TEXT NOT NULL REFERENCES crew(player) ON DELETE CASCADE, sender TEXT NOT NULL REFERENCES crew(player) ON DELETE CASCADE,
  n INTEGER NOT NULL DEFAULT 1, day INTEGER NOT NULL, PRIMARY KEY(target,sender)
 ) WITHOUT ROWID;
+-- SG-68. Watering a friend's farm: same shape as hearts, one a day, only the count.
+CREATE TABLE IF NOT EXISTS waters(
+ target TEXT NOT NULL REFERENCES crew(player) ON DELETE CASCADE, sender TEXT NOT NULL REFERENCES crew(player) ON DELETE CASCADE,
+ n INTEGER NOT NULL DEFAULT 1, day INTEGER NOT NULL, PRIMARY KEY(target,sender)
+) WITHOUT ROWID;
 -- SG-62. A child's own four digits for adding a friend. They work only while the child's add page is open; miss counts wrong tries in one hour.
 CREATE TABLE IF NOT EXISTS pal_codes(
  player TEXT PRIMARY KEY REFERENCES crew(player) ON DELETE CASCADE,

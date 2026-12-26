@@ -4,6 +4,8 @@ import {KINDS,DROPS,BITS,SHELF,CROWD,LOTS,UPS,HOLD,JARS,lerp,newWish,fits,pay,st
 import {openBig,bigCss,boxPic,spoonArt,TUB} from './big.mjs';
 import {openMine,mineCss,KIO} from './mine.mjs';
 import {openStreet,streetCss} from './street.mjs';
+import {openFarm,farmCss,SPROUT} from './farm.mjs';
+import {farmHot} from './plant.mjs';
 import {openFeast,feastCss,feastKid} from './feast.mjs';
 import {openFeel,feelOf,popsOf} from './feel.mjs';
 import {awning,stallArt,placeArt,photoArt} from './stall.mjs';
@@ -72,17 +74,17 @@ const CSS=`
 @media(prefers-reduced-motion:reduce){.fac *{animation:none!important}}`;
 const OK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>',NO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>';
 const dropSvg=c=>`<svg viewBox="0 0 40 48" aria-hidden="true"><path d="M20 3C30 17 36 24 36 32a16 14 0 0 1-32 0C4 24 10 17 20 3Z" fill="${c}" stroke="#fff" stroke-width="2.500"/><ellipse cx="13" cy="31" rx="3.500" ry="6" fill="#fff" opacity=".6" transform="rotate(20 13 31)"/></svg>`;
-const TABS=[['mix','🥣','اخلط'],['big',TUB,'كبير'],['shop','🛒','المتجر'],['mine',KIO,'محلي'],['book','📖','ألبومي']],STEPS=[['glue',pic('g','white')],['add',pic('a','clay')],['color','💧'],['bits','⭐'],['act',pic('k','norm')],['stir','🥄'],['dress','🎀']];
+const TABS=[['mix','🥣','اخلط'],['big',TUB,'كبير'],['shop','🛒','المتجر'],['mine',KIO,'محلي'],['farm',SPROUT,'المزرعة'],['book','📖','ألبومي']],STEPS=[['glue',pic('g','white')],['add',pic('a','clay')],['color','💧'],['bits','⭐'],['act',pic('k','norm')],['stir','🥄'],['dress','🎀']];
 const AISLES=[['x','بوكسات','b30'],['s','ملاعق','star'],['g','غراء','white'],['a','إضافات','clay'],['k','منشط','norm'],['m','أشكال','cat'],['e','وجوه','cool'],['h','راسه','tiara'],['b','زينة','gl_bfly'],['w','أوعية','cat'],['r','المكان','candy'],['lux','محلات','fort'],['c','المظلة','pink'],['p','خلفيات','sea']],DRESS=[['m','🐱','شكل'],['e','😎','وجه'],['h','🍒','راسه'],['d','✏️','ارسم']],PENCOLS=['أسود','أبيض','أحمر','برتقالي','أصفر','أخضر','أزرق','بنفسجي','وردي','قوس قزح'],pen={c:0,w:1};
 // كل نوع له إحساس باللمس: قساوة، وتهدئة، وطول المط.
 
 export function openFactory(root,api,start='mix'){
  const legacy=(k,x)=>{if(k==='b')return api.have(x.id);const q=kindOf(x.k);return q.adds.length?q.adds.some(api.have):api.have(q.base)};
- if(!document.getElementById('facCss')){const s=document.createElement('style');s.id='facCss';s.textContent=CSS+bigCss+mineCss+streetCss+feastCss;document.head.append(s)}
+ if(!document.getElementById('facCss')){const s=document.createElement('style');s.id='facCss';s.textContent=CSS+bigCss+mineCss+streetCss+feastCss+farmCss;document.head.append(s)}
  const el=document.createElement('div');el.className='fac';root.append(el);
  el.innerHTML=`<div class="fTop"><button class="fBack" aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg></button><nav class="fNav" role="tablist">${TABS.map(([k,i,n])=>`<button role="tab" data-room="${k}">${i}<small>${n}</small></button>`).join('')}</nav><button class="gems fGem" data-gems data-tr="open-pay"></button><button class="coins fGold" data-coins data-tr="open-pay"></button></div><div class="fBody" style="display:contents"></div>`;
  const $=q=>el.querySelector(q),body=$('.fBody'),f=()=>api.f(),own=(k,id)=>owns(f(),k,id,legacy),open=()=>({kinds:KINDS.filter(k=>{const [g,a]=recipe(k.id);return own('g',g)&&(!a||own('a',a))}).map(k=>k.id),bits:BITS.filter(b=>own('b',b.id)).map(b=>b.id),moulds:SHELF.m.slice(1).filter(m=>own('m',m.id)).map(m=>m.id)});
- let room='mix',ph='glue',R=null,aisle='x',dress='m',bigRoom=null,mineRoom=null,street=null,feastRoom=null,feastAt=-1,friend=api.friend||'',flow=null,hue=0,sky=null,made=null,old=false,sel=0,raf=0,last=0,tm=0,dead=false,busy=0,idle=0,timers=[],spun=0,view=null,slimeCol='#ffffff',want='#ffffff',fill=0,fillTo=0,stirA=0,touch=null,fx=[],body2=null,pop=0,nextGuest=0,vipGone=0;
+ let room='mix',ph='glue',R=null,aisle='x',dress='m',bigRoom=null,mineRoom=null,street=null,farmRoom=null,feastRoom=null,feastAt=-1,friend=api.friend||'',flow=null,hue=0,sky=null,made=null,old=false,sel=0,raf=0,last=0,tm=0,dead=false,busy=0,idle=0,timers=[],spun=0,view=null,slimeCol='#ffffff',want='#ffffff',fill=0,fillTo=0,stirA=0,touch=null,fx=[],body2=null,pop=0,nextGuest=0,vipGone=0;
  const later=(ms,fn)=>{const t=setTimeout(()=>{timers=timers.filter(x=>x!==t);if(!dead)fn()},ms);timers.push(t)};
  const fit=cv=>{const d=Math.min(2,devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;cv.width=Math.round(w*d);cv.height=Math.round(h*d);const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return[c,w,h]};
  const say=(k,force)=>{if(force||f().w<3)api.say(k)},gold=n=>`<span class="gold">${n}</span>`;
@@ -237,8 +239,8 @@ export function openFactory(root,api,start='mix'){
  // نافذة شراء بالصورة: السعر، صح، وغلط. إذا ما يكفي يطلع زر التعبئة.
  function ask(paintIt,price,yes,{gem=0,html='',name=''}={}){
   const d=document.createElement('div'),can=gem?api.gems()>=gem:api.coins()>=price;d.className='fAsk';d.innerHTML=`<div role="dialog" aria-label="تشتريه؟">${html||'<canvas></canvas>'}${name?`<b>${name}</b>`:''}<b class="price${gem?' gemp':' gold'}">${gem?'💎 '+gem:price}</b><div class="two">${can?`<button data-yes aria-label="اشتره">${OK}</button>`:'<button class="fill" data-tr="open-pay" aria-label="تعبئة">💎<i>+</i></button>'}<button class="no" data-no aria-label="لا">${NO}</button></div></div>`;el.append(d);
-  const cv=d.querySelector('canvas');if(cv){const [c,w,h]=fit(cv);paintIt(c,w,h)}if(!can)api.say('f-gold');
-  d.onclick=e=>{if(e.target.closest('[data-yes]')){d.remove();if(api.spend(gem||price,!!gem)){yes();api.save();coins();api.sound('win');big('🎉')}}else if(e.target===d||e.target.closest('[data-no],[data-tr]'))d.remove()}
+  const cv=d.querySelector('canvas');if(cv){const [c,w,h]=fit(cv);paintIt(c,w,h)}if(!can)api.say('f-gold');const t0=performance.now();
+  d.onclick=e=>{if(e.isTrusted&&performance.now()-t0<250)return;/* لمسة قديمة ما تدفع */if(e.target.closest('[data-yes]')){d.remove();if(api.spend(gem||price,!!gem)){yes();api.save();coins();api.sound('win');big('🎉')}}else if(e.target===d||e.target.closest('[data-no],[data-tr]'))d.remove()}
  }
 
  /* سلايم ينمط: ٣٠ نقطة على الحافة، كل وحدة مربوطة بمكانها وباللي جنبها. */
@@ -368,11 +370,11 @@ export function openFactory(root,api,start='mix'){
 
  /* الغرف */
  function show(k){
-  room=k;hand(null);view=null;bigRoom?.stop();mineRoom?.stop();street?.stop();feastRoom?.stop();el.querySelectorAll('.fNav [data-room]').forEach(b=>b.setAttribute('aria-selected',b.dataset.room===(k==='mach'||k==='street'?'mine':k==='feast'?'mix':k)));coins();
+  room=k;hand(null);view=null;bigRoom?.stop();mineRoom?.stop();street?.stop();farmRoom?.stop();feastRoom?.stop();el.querySelectorAll('.fNav [data-room]').forEach(b=>b.setAttribute('aria-selected',b.dataset.room===(k==='mach'||k==='street'?'mine':k==='feast'?'mix':k)));coins();
   if(k==='mix'){
    body.innerHTML='<div class="fMix" style="flex:1;display:flex;flex-direction:column;min-height:0"><div class="fLine"></div><div class="fStage"><canvas aria-label="وعاء السلايم"></canvas><button class="fRound fSay" data-say aria-label="اسمع الشرح">🔊</button><button class="fRound fWipe" data-wipe aria-label="ابدأ من جديد">🧹</button><button class="fRound fBow" data-bow aria-label="غيّر شكله" hidden>🎀</button><button class="fRound fFeast" data-feast aria-label="طلبية الحفلة" hidden>🎂</button><div class="fDots"></div></div><div class="fTray"></div></div>';
    view=fit($('.fStage canvas'));stageEvents($('.fStage canvas'));crowd();if(!R)reset();else{line();tray()}
-  }else if(k==='feast')feast1().open();else if(k==='big'){if(placing)placing=null;big1().show()}else if(k==='mach')machines();else if(k==='street'){placing=null;(street??=openStreet({el,body,api,fit,KIO,mine:()=>seeCard(api.card()),day:()=>f().d.d})).open(friend);friend=''}else if(k==='mine'){placing=null;shopRoom().open()}else if(k==='shop'){shop();say('f-shop')}else book();
+  }else if(k==='feast')feast1().open();else if(k==='big'){if(placing)placing=null;big1().show()}else if(k==='mach')machines();else if(k==='farm')farm1().open();else if(k==='street'){placing=null;(street??=openStreet({el,farm(o){street.stop();room='farm';farm1().guest(o)},body,api,fit,KIO,mine:()=>seeCard(api.card()),day:()=>f().d.d})).open(friend);friend=''}else if(k==='mine'){placing=null;shopRoom().open()}else if(k==='shop'){shop();say('f-shop')}else book();
   backdrop();
   badge()
  }
@@ -384,8 +386,10 @@ export function openFactory(root,api,start='mix'){
  const shopRoom=()=>mineRoom??=openMine({el,body,api,f,own,sale,gold,cost,fit,hand,later,coins,ask,rain,picture,huge,hugeArt,show,OK,NO,TUB,cook(to,i=-1){dest=to;destAt=i;R=null;show('mix')},gain:(k,id)=>gain(f(),k,id),kidOf:api.guest,
   jars(){let n=0;for(const m of f().m)n+=collect(f(),m,Date.now());return n},
   float(t,x,y,cv){if(!cv)return;const d=big(t),a=cv.getBoundingClientRect(),o=el.getBoundingClientRect();d.style.left=clamp(a.left-o.left+x,60,o.width-60)+'px';d.style.top=Math.max(70,a.top-o.top+y)+'px'}});
+ // المزرعة: السلايم النادر يطلع جاهز ويتلبس وينباع مثل الباقي.
+ const farm1=()=>farmRoom??=openFarm({el,body,api,f,fit,gold,later,coins,big,ask,finish(r,fresh){const got=api.make({t:r.t,d:'',g:[],u:'white',x:'',k:'',rr:r.id,c:r.c,name:r.n,gem:fresh?1:0});faster();made=got.s;old=false;R={u:'white',x:'',d:'',g:[],k:'',house:false};api.save();pop=1;body2=null;hue=0;ph='dress';dress='m';show('mix');api.sound('win');big(got.gems?'💎 +'+got.gems:'✨');for(let i=0;i<40;i++)fx.push({k:'star',x:0,y:0,vx:(Math.random()-.5)*3.4,vy:-1.2-Math.random()*2,r:.04+Math.random()*.06,c:['#ffd23f','#5ef0bf','#ff8cc6','#8fe3ff'][i%4],t:0});api.say('rr-'+r.id);later(2300,()=>ph==='dress'&&made===got.s&&api.say('fa-rare'))}});
  const feast1=()=>feastRoom??=openFeast({el,body,api,open,fit,hand,later,rain,coins,big,gold,cook,paint,show,OK,mix(i){dest='party';feastAt=i;R=null;show('mix')}});
- function badge(){const now=Date.now(),n=f().m.some(m=>stock(f(),m,now)>=Math.min(HOLD[m.l],Math.max(1,left(f())))&&stock(f(),m,now)>0),b=$('.fNav [data-room=mine]');b.querySelector('i')?.remove();if((n||f().v.till||napOver(f(),now)||goalUp(f())||work(f())&&!buildLeft(f(),now))&&!['mach','mine','street'].includes(room))b.append(document.createElement('i'))}
+ function badge(){const now=Date.now(),n=f().m.some(m=>stock(f(),m,now)>=Math.min(HOLD[m.l],Math.max(1,left(f())))&&stock(f(),m,now)>0),b=$('.fNav [data-room=mine]');b.querySelector('i')?.remove();if((n||f().v.till||napOver(f(),now)||goalUp(f())||work(f())&&!buildLeft(f(),now))&&!['mach','mine','street'].includes(room))b.append(document.createElement('i'));const g=$('.fNav [data-room=farm]');g.querySelector('i')?.remove();if(room!=='farm'&&farmHot(f().fm,now))g.append(document.createElement('i'))}
  /* المتجر: كل قسم صورة، وكل غرض بسعره. اللي عنده عليه صح. */
  function shop(){
   const F=f(),worn=k=>k==='w'?F.bw:k==='r'?F.rm:k==='s'?F.sp:k==='c'?F.v.st||'mint':k==='p'?F.v.pl||'park':'',camp=aisle==='camp',luxe=aisle==='lux',next=x=>partPrice(x.id,partsDone(F,x.id)),all=camp?CAMP.map(([k,id])=>({...thing(k,id),sec:k})):luxe?LUX.map(x=>({...x,sec:'c'})):SHELF[aisle].filter(x=>sale(aisle,x)&&!(aisle==='c'&&STAR[x.id])).map(x=>({...x,sec:aisle})),rank=x=>own(x.sec,x.id)?1e6:x.gp?5e5+x.gp:x.p;if(camp&&!campSaid){campSaid=true;api.say('cm-hi')}
@@ -446,7 +450,7 @@ export function openFactory(root,api,start='mix'){
   const d=document.createElement('div');d.className='fAsk';d.innerHTML=`<div style="max-height:80%;overflow:auto"><div class="fShelf" style="width:100%">${list.map((_,j)=>`<button data-p="${j}"><canvas style="width:100%;height:54px"></canvas></button>`).join('')}</div><div class="two"><button class="no" data-no aria-label="سكّر">${NO}</button></div></div>`;el.append(d);d.querySelectorAll('canvas').forEach((cv,j)=>{const [c,w,h]=fit(cv);api.draw(c,w,h,list[j],0,true)});
   d.onclick=e=>{const b=e.target.closest('[data-p]');if(b){put(i,list[+b.dataset.p]);d.remove()}else if(e.target===d||e.target.closest('[data-no]'))d.remove()}
  }
- function put(i,s){const m=f().m[i],n=collect(f(),m,Date.now());if(n)api.earn(n);m.s=JSON.parse(JSON.stringify({c:s.c,t:s.t,g:s.g||[],gl:s.gl,a:s.a,w:s.w,seed:s.seed,m:s.m,e:s.e,h:s.h,gk:s.gk,x:s.x,dy:s.dy}));m.at=Date.now();placing=null;api.save();api.sound('win');coins();if(room==='mach')machines()}
+ function put(i,s){const m=f().m[i],n=collect(f(),m,Date.now());if(n)api.earn(n);m.s=JSON.parse(JSON.stringify({c:s.c,t:s.t,g:s.g||[],gl:s.gl,a:s.a,w:s.w,seed:s.seed,m:s.m,e:s.e,h:s.h,gk:s.gk,x:s.x,dy:s.dy,rr:s.rr}));m.at=Date.now();placing=null;api.save();api.sound('win');coins();if(room==='mach')machines()}
  function lot(i){
   const F=f(),m=F.m[i];
   if(!m){if(i!==F.m.length)return;return ask((c,w,h)=>machArt(c,w,h,{l:0},0),LOTS[i],()=>{F.m.push({l:0,s:null,at:Date.now()});machines()})}
@@ -458,7 +462,7 @@ export function openFactory(root,api,start='mix'){
   const b=e.target.closest('button');if(!b||b.closest('.fAsk')||busy)return;const d=b.dataset;idle=0;
   if(b.classList.contains('fBack'))return api.back();
   if(d.room){if(d.room==='mix'&&room==='mix'){if(dest==='party'){dest='';line();if(ph!=='wait')tray()}return}placing=null;dest='';return show(d.room)}
-  if(room==='street'&&street?.click(d))return;if(room==='feast'&&feastRoom?.click(d))return;if('feast'in d){api.sound('plop');return show('feast')}if(d.tocake)return toCake(+d.tocake);if('car'in d){api.sound('plop');return api.car()}if('street'in d){api.sound('plop');return show('street')}
+  if(room==='street'&&street?.click(d)||room==='farm'&&farmRoom?.click(d))return;if(room==='feast'&&feastRoom?.click(d))return;if('feast'in d){api.sound('plop');return show('feast')}if(d.tocake)return toCake(+d.tocake);if('car'in d){api.sound('plop');return api.car()}if('street'in d){api.sound('plop');return show('street')}
   if(room==='big'&&bigRoom?.click(d)||room==='mine'&&mineRoom?.click(d))return;
   if('say'in d)return say({glue:'f-glue',add:'f-add',color:'f-color',bits:'f-bits',act:'f-act',stir:'f-stir',dress:'f-dress',done:playLine()}[ph]||'f-stir',true);
   if('wipe'in d){if(ph==='wait')return;api.sound('mix');return reset()}
@@ -486,9 +490,9 @@ export function openFactory(root,api,start='mix'){
   if(d.mine||d.huge){made=d.huge?huge()[+d.huge]:mine()[+d.mine];old=true;R={u:'white',x:'',d:'',g:[],k:'',house:false};hue=0;ph='done';pop=0;body2=null;show('mix');return playSay()}
   if(d.try||d.secret){R=null;show('mix');const [g,a]=recipe(d.try||d.secret);if(!own('g',g)||a&&!own('a',a)){aisle=own('g',g)?'a':'g';return show('shop')}const t=$(`[data-pick="g:${g}"]`);if(t)hand(t)}
  });
- const beat=setInterval(()=>{if(dead||document.hidden)return;if(room==='mix'){if(!busy&&!['done','dress'].includes(ph)&&crowd()){line();api.saveHere();if(ph==='color'&&!$('.fAsk'))hintColor()}}else if(room==='mach'&&!$('.fAsk')&&!placing){const now=Date.now(),s=f().m.map(m=>stock(f(),m,now)).join();if(s!==tally){tally=s;machines()}else ticks()}else if(room==='mine')mineRoom?.tick();badge()},1000);
+ const beat=setInterval(()=>{if(dead||document.hidden)return;if(room==='mix'){if(!busy&&!['done','dress'].includes(ph)&&crowd()){line();api.saveHere();if(ph==='color'&&!$('.fAsk'))hintColor()}}else if(room==='mach'&&!$('.fAsk')&&!placing){const now=Date.now(),s=f().m.map(m=>stock(f(),m,now)).join();if(s!==tally){tally=s;machines()}else ticks()}else if(room==='mine')mineRoom?.tick();else if(room==='farm')farmRoom?.tick();badge()},1000);
  f().k|=KINDS.reduce((a,k,i)=>a|(api.slimes().some(s=>s.t===k.id)?1<<i:0),0);
  if(start==='camp'){aisle=api.camp?'camp':'c';start='shop'}show(start);raf=requestAnimationFrame(frame);
- return{close(){dead=true;bigRoom?.close();mineRoom?.close();street?.close();feastRoom?.close();cancelAnimationFrame(raf);clearInterval(beat);timers.forEach(clearTimeout);el.remove()},
-  test:{get big(){return bigRoom?.test},get mine(){return mineRoom?.test},get street(){return street?.test},get feast(){return feastRoom?.test},get ph(){return ph},get R(){return R},get made(){return made},get room(){return room},get spun(){return spun},guests,body:()=>body2,feel,stir:stirBy,get geo(){return geo}}}
+ return{close(){dead=true;bigRoom?.close();mineRoom?.close();street?.close();farmRoom?.close();feastRoom?.close();cancelAnimationFrame(raf);clearInterval(beat);timers.forEach(clearTimeout);el.remove()},
+  test:{get big(){return bigRoom?.test},get mine(){return mineRoom?.test},get street(){return street?.test},get farm(){return farmRoom?.test},get feast(){return feastRoom?.test},get ph(){return ph},get R(){return R},get made(){return made},get room(){return room},get spun(){return spun},guests,body:()=>body2,feel,stir:stirBy,get geo(){return geo}}}
 }

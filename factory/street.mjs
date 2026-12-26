@@ -3,6 +3,7 @@
 import {seeCard,STAR,weekOf} from './rules.mjs';
 import {placeArt,stallArt,tubArt} from './stall.mjs';
 import {growFit} from './grow.mjs';
+import {SPROUT} from './farmart.mjs';
 const TAU=Math.PI*2,INK='#33174e',clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 export const streetCss=`
 .fac .mStreet{position:absolute;z-index:3;top:6px;left:6px;width:52px;height:52px;border-radius:50%;background:#5ef0bf;font-size:28px;display:grid;place-items:center;box-shadow:0 4px 0 #1f9f76}.fac .mStreet u{position:absolute;top:-4px;right:-6px;text-decoration:none;background:#ff4a8c;color:#fff;border:2px solid #fff;border-radius:99px;font-size:13px;font-weight:900;padding:0 6px;direction:ltr}.fac .mCar{top:66px;background:#ffd23f;box-shadow:0 4px 0 #c08a12}
@@ -14,7 +15,7 @@ export const streetCss=`
 .fac .sNone{flex:1;display:grid;place-items:center;align-content:center;gap:18px;padding:20px;text-align:center}.fac .sNone b{font-size:clamp(76px,22vw,130px);line-height:1}.fac .sNone button{min-width:190px;height:84px;border-radius:26px;background:#5ef0bf;font-size:42px;box-shadow:0 7px 0 #1f9f76}
 .fac .sName{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:2;background:#33174ee0;color:#fff;border-radius:99px;font-weight:900;font-size:19px;padding:5px 18px;display:flex;gap:10px;max-width:62%;white-space:nowrap}.fac .sName span{overflow:hidden;text-overflow:ellipsis}.fac .sName em{font-style:normal;direction:ltr;color:#ff9ecb}
 @media(max-height:480px){.fac .sNone{grid-auto-flow:column;justify-content:center;padding:8px}.fac .sNone b{font-size:76px}}
-.fac .mBar .sLove{flex:1.7 1 0;max-width:210px;background:#ff4a8c}.fac .mBar .sLove i{font-size:44px}.fac .mBar .sLove.done{background:#5f3a96}
+.fac .mBar .sLove{flex:1.7 1 0;max-width:210px;background:#ff4a8c}.fac .mBar .sLove i{font-size:44px}.fac .mBar .sFarm{background:#2f9a6a}.fac .mBar .sFarm svg{width:52px;height:46px}.fac .mBar .sLove.done{background:#5f3a96}
 @media(min-width:700px){.fac .sTown{grid-template-columns:repeat(3,minmax(0,1fr))}.fac .sCard div{font-size:21px}.fac .mStreet{width:66px;height:66px;font-size:36px}.fac .mCar{top:82px}.fac .sName{font-size:25px}}
 @media(max-height:480px){.fac .sTown{grid-template-columns:repeat(4,minmax(0,1fr))}.fac .mBar .sLove{flex:1.5 1 0}.fac .mBar .sLove i{font-size:32px}.fac .mStreet{width:46px;height:46px;font-size:24px}.fac .mCar{top:6px;left:60px}}`;
 export function openStreet(K){
@@ -40,7 +41,7 @@ export function openStreet(K){
   body.querySelectorAll('.sCard canvas').forEach((v,j)=>{const [k,W,H]=K.fit(v),o=all[j],i=!o.me;if(!o.shop){placeArt(k,W,H,'park',H*.44);return api.me(k,W/2,H*.95,H*.6)}front(k,W,H,o,i?(c,x,y,z)=>api.mate(c,x,y,z,o):(c,x,y,z)=>api.me(c,x,y,z))});api.say(top>1&&turn%2?'v-cup':'v-street')
  }
  function visit(i){
-  stop();at=i;const o=list[i],s=o.shop;body.innerHTML=`<div class="mWrap"><div class="mStage"><canvas aria-label="محل ${esc(o.nick)}"></canvas><div class="sName"><span>${esc(o.nick)}</span><em>❤️ ${o.loves}</em></div></div><div class="mBar"><button class="sLove${o.loved?' done':' hint'}" data-love aria-label="حط قلب"><i>${o.loved?'💖':'❤️'}</i></button><button data-party="" aria-label="العبوا مع بعض"><i>👫</i></button>${list.length>1?'<button data-next aria-label="المحل اللي بعده"><i>➡️</i></button>':''}<button data-street aria-label="كل المحلات"><i>🏘️</i></button></div></div>`;
+  stop();at=i;const o=list[i],s=o.shop;body.innerHTML=`<div class="mWrap"><div class="mStage"><canvas aria-label="محل ${esc(o.nick)}"></canvas><div class="sName"><span>${esc(o.nick)}</span><em>❤️ ${o.loves}</em></div></div><div class="mBar"><button class="sLove${o.loved?' done':' hint'}" data-love aria-label="حط قلب"><i>${o.loved?'💖':'❤️'}</i></button>${s.fm?`<button class="sFarm${o.watered?'':' hint'}" data-palfarm aria-label="مزرعتهم">${SPROUT}</button>`:''}<button data-party="" aria-label="العبوا مع بعض"><i>👫</i></button>${list.length>1?'<button data-next aria-label="المحل اللي بعده"><i>➡️</i></button>':''}<button data-street aria-label="كل المحلات"><i>🏘️</i></button></div></div>`;
   cv=$('.mStage canvas');[c,w,h]=K.fit(cv);back=null;fx=[];last=0;wob=1;cv.onpointerdown=touch;raf=requestAnimationFrame(frame);api.say(o.loved?'v-visit2':'v-visit')
  }
  function geo(){const wide=w>h*1.15,CT=h*(wide?.72:.76),tw=Math.min(w*(wide?.12:.205),(h-CT)*.95),s=list[at].shop,Z=Math.min(w*(wide?.34:s.b?.52:.62),CT*(wide?.86:.56),growFit(w*(wide?.62:s.b?1.02:.98),CT*(wide?.96:.8),s.l));return{wide,CT,tw,X:w*(s.b?wide?.3:.31:.5),y:CT-h*.02,Z,big:s.b&&{x:w*(wide?.7:.775),Z:Math.min(w*(wide?.17:.17),CT*(wide?.36:.24))},tubs:[0,1,2,3].map(i=>({x:w/2+(i-1.5)*tw*1.14,y:CT+(h-CT)*.52+tw*.36}))}}
@@ -69,6 +70,7 @@ export function openStreet(K){
  function click(d){
   if('street'in d){api.sound('plop');open();return true}
   if(d.visit){api.sound('plop');visit(+d.visit);return true}
+  if('palfarm'in d){api.sound('plop');K.farm(list[at]);return true}
   if('love'in d){love();return true}
   if('next'in d){api.sound('plop');visit((at+1)%list.length);return true}
   if('addpal'in d){api.pals();return true}

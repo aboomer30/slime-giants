@@ -44,6 +44,9 @@ const {DatabaseSync}=require('node:sqlite'),assert=require('node:assert/strict')
  for(const bad of [{k:0},{k:9},'x',[],{k:0,b:{c:'red',t:'jelly',big:10}}]){await crew(a,'pulse',{home:{shop:bad}});assert.equal((await crew(b,'list')).friends[0].home.shop,undefined)}
  assert.equal((await crew(b,'heart',{to:A})).loves,1);await crew(b,'heart',{to:A},429);assert.equal((await crew(a,'pulse')).loves,1);let lf=(await crew(b,'list')).friends[0];assert.deepEqual([lf.loves,lf.loved],[1,1]);lf=(await crew(a,'list')).friends[0];assert.deepEqual([lf.loves,lf.loved],[0,0]);
  db.exec('UPDATE hearts SET day=day-1');assert.equal((await crew(b,'list')).friends[0].loved,0);assert.equal((await crew(b,'heart',{to:A})).loves,2);assert.equal((await crew(a,'list')).loves,2);await crew(b,'heart',{to:B},400);
+ // Farm: the card keeps only the level and small numbers, one watering a day from a friend, and the rare slime mark passes.
+ await crew(a,'pulse',{home:{shop:{fm:{l:3,p:[1,22,'x',-4,99,{a:1}],note:'text'},b:{...S,rr:'moon'}}}});{const s=(await crew(b,'list')).friends[0].home.shop;assert.deepEqual(s.fm,{l:3,p:[1,22,0,0,0,0]});assert.equal(s.b.rr,'moon')}await crew(a,'pulse',{home:{shop:{fm:{l:1,p:'x'}}}});assert.deepEqual((await crew(b,'list')).friends[0].home.shop.fm,{l:1,p:[]});
+ await crew(b,'water',{to:A});await crew(b,'water',{to:A},429);assert.equal((await crew(a,'pulse')).waters,1);let wf=(await crew(b,'list')).friends[0];assert.equal(wf.watered,1);assert.equal((await crew(a,'list')).friends[0].watered,0);db.exec('UPDATE waters SET day=day-1');assert.equal((await crew(b,'list')).friends[0].watered,0);await crew(b,'water',{to:A});assert.equal((await crew(a,'list')).waters,2);await crew(b,'water',{to:B},400);
  await crew(a,'invite',{to:B,room:'4821',game:7});
  assert.equal((await crew(b,'list')).friends[0].game,7);
  // The founder badge comes from the server and only an owner device can choose the account
