@@ -1,6 +1,6 @@
 // ألعاب غرفة الربع. نفس القائمة للخدمة وللعبة.
 // ثواني كل لعبة وقت.
-export const TIMED={boss:75,slime:90,run:60,stack:60,math:60,merge:90,blocks:90,ice:100,sort:120,car:75,sea:75,beat:60,track:90,seek:45};
+export const TIMED={boss:75,slime:90,run:60,stack:60,math:60,merge:90,blocks:90,ice:100,sort:120,car:75,sea:75,beat:60,track:90,seek:45,diff:90};
 // غميضة: الوقت هذا لكل دور، وكل واحد يدوّر مرة.
 export const span=(g,n)=>TIMED[g]*(g==='seek'?n:1);
 // وصل خط النهاية: نتيجته من هالرقم وفوق، فتخلص الجولة أول ما يوصلون كلهم.
@@ -15,6 +15,6 @@ export const goal=(g,n,len)=>g==='slime'?Math.round(POUR*Math.max(1,n)*(len||TIM
 export const TABLED=['fruit','tune','hide','spy','swap','tag','city','ludo','cards'];
 export const isGame=g=>typeof g==='string'&&(Object.hasOwn(TIMED,g)||TABLED.includes(g)||g==='obby');
 // ألعاب انضافت بعدين: كل لعبة والعلامة اللي ترسلها النسخة اللي تعرفها.
-export const NEWER={slime:'pour',car:'car',sea:'sea',beat:'sea',track:'trk',seek:'trk'};
+export const NEWER={slime:'pour',car:'car',sea:'sea',beat:'sea',track:'trk',seek:'trk',diff:'dif'};
 // ألعاب يشوفون فيها بعض وهم يتحركون: كل واحد يرسل مكانه أرقام بس.
 export const MOVES={track:1,seek:1};

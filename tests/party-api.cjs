@@ -39,7 +39,7 @@ const parts={
   a.put('game',{g:'seek'});await check(()=>room(c).game==='seek');a.put('go');await check(()=>room(c).phase==='race');assert.equal(room(c).len,6.75);await sleep(3600);b.put('mv',{d:[1,2,3,4,5,6,7]});await check(()=>a.last.mv?.d.length===7);for(const w of [a,b,c])w.put('sc',{n:10,f:true});await check(()=>room(a).phase==='result',600);
   // ألعاب ثانية ما ترسل أماكن.
   a.put('game',{g:'merge'});a.put('go');await check(()=>room(b).phase==='race'&&room(b).game==='merge');await sleep(3600);const n=mvs(b);a.put('mv',{d:[1,2]});await sleep(150);assert.equal(mvs(b),n);
-  const [o]=await party(1,'merge'),p=await connect();p.put('enter',{code:room(o).code,party:true,trk:1});await check(()=>room(p));o.put('game',{g:'track'});await check(()=>o.last.error?.reason==='old');assert.equal(room(o).game,'merge');console.log('Race and hide and seek: positions only while playing, only whole numbers, early finish, old versions kept out OK')
+  const [o]=await party(1,'merge'),p=await connect();p.put('enter',{code:room(o).code,party:true,trk:1});await check(()=>room(p));o.put('game',{g:'track'});await check(()=>o.last.error?.reason==='old');assert.equal(room(o).game,'merge');o.last.error=null;o.put('game',{g:'diff'});await check(()=>o.last.error?.reason==='old');const nw=await connect();nw.put('open',{party:true,game:'diff',dif:1,face:FACE});await check(()=>room(nw)?.game==='diff');console.log('Race and hide and seek: positions only while playing, only whole numbers, early finish, old versions kept out OK')
  },
  async tables(){
   const [a,b]=await party(2,'ludo');a.put('go');await check(()=>table(a)?.kind===7&&table(b)?.kind===7);assert.equal(table(a).players.length,2);assert.equal(room(a).phase,'table');

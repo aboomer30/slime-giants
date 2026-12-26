@@ -2,6 +2,7 @@
 // Rules are plain classes so tests/arcade.mjs can play thousands of rounds without a screen.
 import {TIMED,GIANT} from '../plaza/games.mjs';
 import {Sea,FISH,PEARLS,fish,pearl,oyster,jellyfish,litter,dhow,net,sea,waves} from './sea.mjs';
+import {makeDiff,drawScene,hit,reach,howMany} from './diff.mjs';
 import {Beat,band,stageArt,drum,balls,drumAt,LANES,LEAD} from './beat.mjs';
 import {HUES,dark,rr,dot,star,face,word,hand,tapAt,WORLDS,WORLD,worldAt,backdrop,gate,obstacle,spring,magnet,rainbow,wall,heights,snowy,penguin} from './art.mjs';
 export const seeded=seed=>{let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
@@ -950,6 +951,39 @@ const MAKERS={
   },ctx);
   refresh();host.append(foot);return s
  },
+ // وين الاختلاف؟ صورتين، والطفل يضغط على المختلف بأي وحدة. بدون وقت وبدون خسارة.
+ diff(host,ctx){
+  const level=ctx.level,m=makeDiff(level,seeded(level*7919+13)),n=m.diffs.length,top=hud(host,{...ctx,best:0}),wide=lying(),found=new Map(),party=ctx.party;host.querySelector('.arcBest').textContent='';
+  const W=wide?640:360,H=wide?innerHeight<500?290:360:tall(host,412,620,78),GAP=wide?14:12,w=wide?(W-GAP-12)/2:W-12,h=wide?H-12:(H-GAP-12)/2,at=[[6,6],wide?[6+w+GAP,6]:[6,6+h+GAP]];
+  let s,help=3,used=0,idle=0,glow=null,oops=null,wrong=0,rest=0,won=false;
+  const end=finish(ctx,()=>({score:level,level,stars:used>1?1:used?2:3}),party?500:1300),R=reach(w,h),pos=(d,k)=>[at[k][0]+d.u*w,at[k][1]+d.v*h],left=()=>m.diffs.findIndex((_,i)=>!found.has(i));
+  const show=()=>top.mid(m.diffs.map((_,i)=>i<found.size?'⭐':'<i class="dfTo"></i>').join(''));show();host.querySelector('.arcScore').hidden=!party;host.querySelector('.arcHud').classList.add('df');
+  const foot=document.createElement('div');foot.className='arcFoot one';
+  const refresh=()=>{foot.innerHTML=`<button data-k="help" aria-label="ساعدني" data-voice="df-help" ${help&&!won?'':'disabled'}>🔍 ${'●'.repeat(help)}</button>`};
+  foot.onclick=e=>{if(!e.target.closest('[data-k]')||!help||won||glow)return;const i=left();if(i<0)return;help--;used++;glow={i,t:0};idle=0;ctx.tone(520);refresh()};
+  s=stage(host,W,H,{label:'وين الاختلاف؟',id:'diff',state:()=>({m,found:[...found.keys()],w,h,at}),foot:78,
+   down(x,y){
+    if(won||rest>0)return;const k=at.findIndex(([a,b])=>x>=a&&x<=a+w&&y>=b&&y<=b+h);if(k<0)return;idle=0;
+    const i=hit(m,found,x-at[k][0],y-at[k][1],w,h);
+    if(i<0){if(m.diffs.some(d=>Math.hypot(pos(d,k)[0]-x,pos(d,k)[1]-y)<R))return;oops={x,y,t:0};ctx.tone(200);if(++wrong>=4){rest=1.2;wrong=0}return}
+    wrong=0;found.set(i,0);if(glow?.i===i)glow=null;ctx.found?.();ctx.tone(440+found.size*70);for(const j of [0,1]){const [a,b]=pos(m.diffs[i],j);s.burst(a,b,'#ffe26a',14)}show();
+    if(found.size===n){won=true;ctx.sound('win');refresh();for(let j=0;j<6;j++)s.burst(40+j*(W-80)/5,H*.45,HUES[j],14);end()}else ctx.sound('bell')
+   },
+   step(dt){idle+=dt;rest=Math.max(0,rest-dt);for(const [k,v] of found)found.set(k,v+dt);if(glow&&(glow.t+=dt)>6)glow=null;if(oops&&(oops.t+=dt)>.8)oops=null;foot.firstChild.classList.toggle('call',idle>14&&help>0&&!won)},
+   draw(c,t){
+    ['a','b'].forEach((side,k)=>{const [x,y]=at[k];c.save();c.fillStyle='#fff';rr(c,x-5,y-5,w+10,h+10,20);c.fill();rr(c,x,y,w,h,15);c.clip();c.translate(x,y);drawScene(c,m,side,w,h,t);c.restore()});
+    const ring=(x,y,r,col,wd)=>{c.lineWidth=wd+4;c.strokeStyle='#ffffffe0';c.beginPath();c.arc(x,y,r,0,TAU);c.stroke();c.lineWidth=wd;c.strokeStyle=col;c.stroke()};
+    for(const k of [0,1]){
+     for(const [i,v] of found){const [x,y]=pos(m.diffs[i],k),q=Math.min(1,v*4);ring(x,y,R*(1.5-.5*q),'#17b978',4.5);star(c,x+R*.7,y-R*.7,11*q)}
+     if(glow){const [x,y]=pos(m.diffs[glow.i],k),q=Math.min(1,glow.t/1.2);c.save();const [a,b]=at[k];rr(c,a,b,w,h,15);c.clip();c.globalAlpha=.6*q;c.fillStyle='#1b0c33';c.beginPath();c.rect(a,b,w,h);c.arc(x,y,R*1.25+(1-q)*w*.6,0,TAU,true);c.fill('evenodd');c.globalAlpha=1;ring(x,y,R*1.25+(1-q)*w*.6+Math.sin(t*6)*2,'#ffc928',5);c.restore()}
+    }
+    if(oops){c.globalAlpha=1-oops.t/.8;word(c,'👀',oops.x+Math.sin(oops.t*30)*4,oops.y-oops.t*14,30);c.globalAlpha=1}
+    // أول مرحلتين: الإصبع يوري الطفل أول اختلاف، بالصورتين.
+    const i=left();if(level<3&&!party&&!won&&!glow&&i>=0&&idle>(found.size?6:3)){const k=Math.floor(t/2.4)%2,[x,y]=pos(m.diffs[i],k);hand(c,x+4,y+6,tapAt(t,1.2),1)}
+   }
+  },ctx);
+  refresh();host.append(foot);return s
+ },
  ice(host,ctx){
   const level=ctx.level,m=makeIce(level);let [x,y]=m.start,moves=0,hint=2,helped=0,arrow=-1,anim=null,trail=[],s,won=false,from=null;
   const top=hud(host,{...ctx,best:0});top.mid('⭐ '+ar(level)+' · 👣 '+ar(m.par));host.querySelector('.arcBest').textContent='';
@@ -1021,10 +1055,10 @@ const MAKERS={
   return {stop(){dead=true;clearInterval(timer)}}
  }
 };
-// ألعاب المراحل مع الربع: نفس المراحل ورا بعض، واللي يحل أكثر يفوز.
+// ألعاب المراحل مع الربع: نفس المراحل ورا بعض، واللي يحل أكثر يفوز. الاختلافات تنحسب وحدة وحدة.
 function series(host,id,ctx){
- let n=0,run,dead=false;const first=2+Math.floor(ctx.party.rand(0)()*6),
-  next=()=>{run?.stop();host.replaceChildren();run=MAKERS[id](host,{...ctx,level:first+n,done(){if(dead)return;ctx.party.score(++n);next()}})};
+ let n=0,got=0,run,dead=false;const first=2+Math.floor(ctx.party.rand(0)()*6),one=id==='diff',
+  next=()=>{run?.stop();host.replaceChildren();run=MAKERS[id](host,{...ctx,level:first+n,found(){if(!dead)ctx.party.score(++got)},done(){if(dead)return;n++;if(!one)ctx.party.score(n);next()}})};
  next();return{stop(){dead=true;run.stop()}}
 }
-export function mount(host,id,ctx){host.replaceChildren();return ctx.party&&(id==='sort'||id==='ice')?series(host,id,ctx):MAKERS[id](host,ctx)}
+export function mount(host,id,ctx){host.replaceChildren();return ctx.party&&['sort','ice','diff'].includes(id)?series(host,id,ctx):MAKERS[id](host,ctx)}

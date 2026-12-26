@@ -25,7 +25,10 @@ const {DatabaseSync}=require('node:sqlite'),assert=require('node:assert/strict')
  {const mine=(await crew(a,'code')).code;assert.match(mine,/^[1-9]\d{3}$/);assert.equal((await crew(a,'code')).code,mine);await crew(a,'add',{code:mine},404);await crew(b,'add',{code:'12a4'},400);
   const other=mine==='5555'?'5556':'5555';await crew(b,'add',{code:other},404);assert.deepEqual((await crew(a,'code')).pals,[]);
   db.prepare('UPDATE pal_codes SET until=unixepoch()-1 WHERE player=?').run(A);await crew(b,'add',{code:mine},404);assert.equal((await crew(a,'code')).code,mine,'same digits next time');
-  const got=await crew(b,'add',{code:mine});assert.equal(got.player,A);assert.deepEqual((await crew(a,'code')).pals.map(p=>p.player),[B]);assert.equal((await crew(b,'near')).friends.length,1);
+  const got=await crew(b,'add',{code:mine});assert.equal(got.player,A);assert.deepEqual((await crew(a,'code')).pals.map(p=>p.player),[B]);
+  // الاسم يوصل للربع المقبولين بس، ومو أي نص.
+  {const name=v=>db.prepare('INSERT INTO names(account,name) SELECT account,? FROM player_profiles WHERE player=? ON CONFLICT(account) DO UPDATE SET name=excluded.name').run(v,A),seen=async()=>(await crew(b,'list')).friends[0].name;name('أبو سعد');assert.equal(await seen(),'أبو سعد');assert.equal((await crew(b,'near')).friends[0].name,'أبو سعد');for(const v of ['55512345','www.x.com','٥٥٥١٢٣٤٥']){name(v);assert.equal(await seen(),undefined,v)}name('منى 2');assert.equal(await seen(),'منى 2');
+   db.prepare('UPDATE bonds SET accepted=0,sender=?').run(A);const ask=(await crew(b,'list')).friends[0];assert(!ask.accepted&&!('name' in ask)&&!JSON.stringify(ask).includes('منى'),JSON.stringify(ask));assert.equal((await crew(b,'near')).friends.length,0);db.prepare('UPDATE bonds SET accepted=1').run();db.prepare('DELETE FROM names').run()}assert.equal((await crew(b,'near')).friends.length,1);
   await crew(a,'block',{to:B});await crew(b,'add',{code:mine},404);await crew(a,'unblock',{to:B});
   for(let i=0;i<12;i++)await crew(b,'add',{code:other},404);await crew(b,'add',{code:mine},429);db.prepare('UPDATE pal_codes SET hour=hour-1').run();await crew(b,'add',{code:mine});await crew(a,'drop',{to:B});assert.equal(db.prepare('SELECT count(*) n FROM bonds').get().n,0)}
  await crew(a,'request',{to:B});await crew(a,'accept',{to:B},403);

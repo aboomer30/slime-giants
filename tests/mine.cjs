@@ -32,13 +32,13 @@ const sizes=[[320,568],[390,844],[820,1180],[1180,820],[844,390]].filter(s=>!pro
   for(let i=0;i<5;i++)await tap(`[data-star="${i}"]`);const stars=await p.locator('[data-star][aria-pressed=true]').count();assert(stars>=1&&stars<=3,String(stars));
   {const b=await p.locator('.mStage canvas').boundingBox();await p.mouse.move(b.x+b.width*.5,b.y+b.height*.75);await p.mouse.down();await p.mouse.move(b.x+b.width*.2,b.y+b.height*.75,{steps:4});await p.mouse.up()}
   await touch('.mShut');await p.waitForSelector('.mPic button');await fits('.mPic button','تمام');await touch('.mPic button');await p.waitForSelector('.mTub');assert.deepEqual(await S(()=>{const v=__sg.S.fac.v;return[v.q.length,v.pics.length,v.pics[0].p,__sg.S.fac.d.s]}),[5,1,'sea',1]);
-  await p.waitForSelector('[data-mroom=kiosk].hint',{timeout:6000});assert.equal(await p.locator('.mBar .ready').count(),0);
+  await p.waitForSelector('[data-mroom=kiosk].hint',{timeout:6000});assert.equal(await p.locator('.mBar .ready:not([data-mroom=kiosk])').count(),0);
   // صورة ثانية بنفس اليوم تنحفظ بالألبوم بس.
   await tap('[data-mroom=shoot]');await tap('.mShut');await tap('.mPic button');await p.waitForSelector('.mTub');assert.deepEqual(await S(()=>[__sg.S.fac.v.pics.length,__sg.S.fac.d.s]),[2,1]);
   // كشك ثاني، مظلة، وموظفين. كل موظف ينشرى مرة.
   await touch('[data-mroom=kiosk]');await p.waitForSelector('.mSheet [data-kiosk]');c=await coins();await tap('.mSheet [data-kiosk]');await yes();assert.deepEqual([await coins(),await V('k')],[c-1000,2]);await tap('[data-mroom=kiosk]');await tap('[data-fit="c:pink"]');await yes();assert.deepEqual([await coins(),await V('st')],[c-1150,'pink']);assert.equal(await p.locator('.mSheet').count(),0);
   for(const [j,n] of [['sell',1000],['shot',2500],['mix',5000]]){c=await coins();await tap('[data-mroom=jobs]');await p.waitForSelector(`[data-job=${j}]`);await fits('[data-job]','موظفين');await tap(`[data-job=${j}]`);assert.equal(+await p.locator('.fAsk .price').textContent(),n);await yes();const d=c-await coins();assert(d<=n&&d>n-30,`${j} ${d}`)}
-  await tap('[data-mroom=jobs]');await tap('[data-job=sell]');assert.equal(await p.locator('.fAsk').count(),0);await tap('.mSheet [data-shut]');assert.equal(await p.locator('.mBar .ready').count(),1,'المصور يزيد صورة');
+  await tap('[data-mroom=jobs]');await tap('[data-job=sell]');assert.equal(await p.locator('.fAsk').count(),0);await tap('.mSheet [data-shut]');assert.equal(await p.locator('.mBar .ready:not([data-mroom=kiosk])').count(),1,'المصور يزيد صورة');
   // البايع يبيع بروحه.
   {const v=await S(()=>__sg.S.fac.d.v);await p.waitForFunction(v=>__sg.S.fac.d.v>v,v,{timeout:14000})}
   // العملاق: يشوف السلايم وسعره، «لا» ما تبيع، و«صح» تبيع مرة باليوم.

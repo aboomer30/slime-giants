@@ -577,11 +577,11 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
 .carCard{gap:6px}.carPurse span{display:inline-flex;align-items:center;gap:5px;background:#24103c;border-radius:999px;padding:3px 12px;font-size:18px}.carAt{width:100%}.big.alt.carBtn{background:#ff8cc6;color:#2a0d35;box-shadow:0 4px 0 #c04a86}
 @media(orientation:landscape) and (max-height:499px){.v3Top{padding:5px 60px 5px 8px}.v3Say{inset-block-start:12%;font-size:44px}.v3Shop{grid-template-columns:1fr 1.1fr;align-items:center}.v3Car{grid-row:1/4}.v3Bits button{width:54px;min-height:54px}}
 #arcade{background:radial-gradient(ellipse at top,#5a37a3,transparent 60%),#190d34;min-height:100dvh}#arcHost{max-width:520px;margin:auto;padding:8px 10px 14px;text-align:center}#arcBox{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:8px}#arcade h2{font-size:clamp(17px,5vw,24px);white-space:nowrap}.arcDigits{padding:10px;font-size:15px;color:#dccbf4;text-decoration:underline}.arcOn #arcHost:has(.arcCanvas){max-width:1120px}#arcHost:has(.arcQ,.arcBand){max-width:680px}.arcOn #arcHost :is(.arcHud,.arcFoot){max-width:640px}
-@media(orientation:landscape) and (max-height:499px){.arcOn :is(#arcHost,#ptHost) .arcFoot{position:fixed;left:14px;top:50%;transform:translateY(-30%);width:92px;grid-template-columns:1fr}.arcOn .arcQ{font-size:34px;padding:4px}.arcOn .arcPic{min-height:52px}.arcOn .arcA{grid-template-columns:repeat(4,1fr)}.arcOn .arcA button{min-height:74px}.arcOn .arcBand{min-height:66px}}
+@media(orientation:landscape) and (max-height:499px){.arcOn :is(#arcHost,#ptHost) .arcFoot{position:fixed;left:14px;top:50%;transform:translateY(-30%);width:92px;grid-template-columns:1fr}.arcOn .arcQ{font-size:34px;padding:4px}.arcOn .arcPic{min-height:52px}.arcOn .arcA{grid-template-columns:repeat(4,1fr)}.arcOn .arcA button{min-height:72px}.arcOn :has(>.arcFoot.one){margin-left:86px}.arcOn :is(#arcHost,#ptHost) .arcFoot.one{left:10px;width:74px}.arcFoot.one button{font-size:22px;letter-spacing:0;padding:6px 2px;min-height:78px}.arcOn .arcBand{min-height:66px}}
 .seaGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;width:100%}.seaGrid button{display:grid;justify-items:center;border-radius:18px;background:#173e78;border:2px solid #2f6cb0;padding:6px 2px;min-height:104px;line-height:1.2}.seaGrid .on{background:linear-gradient(#bff3ff,#58bfe6);border-color:#fff;color:#12325c}.seaGrid canvas{width:100%;max-width:120px}.seaGrid b{font-size:14px}.seaGrid small{font-weight:800}.seaPearls{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap}.seaPearls>b{font-size:24px}.seaPearls span{display:grid;justify-items:center;width:62px;padding:4px;border-radius:16px;background:#2b1650;opacity:.75}.seaPearls .on{opacity:1;background:#2f7a5c}.seaPearls img,.seaBowl{width:50px;height:50px}.seaBowl{font:normal 38px/50px sans-serif}.seaHaul{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}.seaHaul span{display:grid;justify-items:center;background:#1f5c9c;border-radius:14px;padding:2px 6px}.seaHaul canvas{width:58px}.seaHaul i{font:normal 34px/43px sans-serif}.seaHaul b{font-size:15px;color:#fff}.hop{animation:hopSG .4s}@keyframes hopSG{40%{transform:translateY(-9px) scale(1.06)}}
 .arcOn{overscroll-behavior:none}.arcOn #arcHost{user-select:none;-webkit-user-select:none}.arcCanvas{touch-action:none;display:block;border-radius:20px;-webkit-touch-callout:none}
 .arcHud{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;color:#dccbf4;min-height:34px}.arcScore{font-size:27px;color:#ffe26a;line-height:1}.arcMid{font-size:17px;font-weight:800;color:#fff}
-.arcFoot{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;width:100%}.arcFoot button{min-height:50px;border-radius:15px;background:#4b2f7d;border:1px solid #8a68c4;font-weight:800;font-size:16px}.arcFoot button:disabled{opacity:.45}
+.arcFoot{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;width:100%}.arcFoot button{min-height:50px;border-radius:15px;background:#4b2f7d;border:1px solid #8a68c4;font-weight:800;font-size:16px}.arcFoot button:disabled{opacity:.45}.arcFoot.one{grid-template-columns:minmax(0,230px);justify-content:center}.arcFoot.one button{min-height:58px;font-size:24px;color:#ffe26a;letter-spacing:3px}.arcFoot .call{animation:dfCall .9s ease-in-out infinite alternate;border-color:#ffe26a}@keyframes dfCall{to{transform:scale(1.07);background:#7b4fd0}}.arcHud.df{justify-content:center;gap:16px}.arcHud.df .arcBest{display:none}.arcHud.df .arcMid{display:flex;align-items:center;gap:6px;font-size:25px;line-height:34px}.dfTo{width:25px;height:25px;border:3px dashed #cbb5f2;border-radius:50%}
 .arcCard{width:100%;background:#38205e;border-radius:26px;padding:18px 16px;display:grid;gap:11px;justify-items:center;box-shadow:0 5px #12082a}.arcCard .pgArt{font-size:62px;line-height:1.1}.arcCard h3{font-size:29px;color:var(--sun)}.arcCard :is(.big,.ghost){width:100%}.arcCard .trNews{width:100%}.arcCard select{background:#27143f;color:#fff;border-radius:12px;padding:8px 14px;font:inherit;border:1px solid #7551ae}
 .arcStars{display:flex;gap:5px;direction:ltr}.arcStars i{font-style:normal;font-size:52px;line-height:1;color:#5b437f}.arcStars .on{color:#ffd84a;text-shadow:0 3px #a4660f}.arcNew{color:#7dffcf;font-weight:800;font-size:20px}
 @media(prefers-reduced-motion:no-preference){.arcStars .on{animation:arcPop .5s var(--d) cubic-bezier(.2,1.8,.5,1) backwards}@keyframes arcPop{from{transform:scale(0) rotate(-60deg)}}}
@@ -683,6 +683,10 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
 .socialRow bdi,.socialRow strong{font-weight:800;color:#77efcd}
 .friendCard .acts{display:grid;grid-template-columns:1fr 1fr;gap:4px}#worldBody .friendCard .acts button{width:100%}.friendCard{padding:10px;border-radius:15px;background:#321b52;margin:8px 0}
 #worldBody .friendCard summary{font-size:14px;color:#c8bbec}
+.palRow canvas{width:66px;height:66px}.palRow b{font-size:20px}.palActs{display:grid;grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:7px;margin-top:6px}#worldBody .palActs .palAct{display:grid;justify-items:center;gap:1px;width:100%;margin:0;min-height:74px;padding:6px 2px;border-radius:18px;background:#4b2f7d;border:2px solid #8a68c4;font-size:15px;font-weight:800}.palAct i{font-style:normal;font-size:33px;line-height:1.15}#worldBody .palActs .palAct.go{background:#5ef0bf;border-color:#fff;color:#1f0f33}
+.palAsk{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.palAsk canvas{width:58px;height:58px;flex:none}.palAsk>i{font-style:normal;font-size:30px}.palAsk>b{flex:1;font-size:18px}.palAsk>b small{display:block;font-size:14px;color:#c8bbec}
+#gov .ivCard{max-width:560px}.ivTop{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:8px}.ivTop canvas{width:72px;height:72px}.ivTop h2{margin:0;font-size:clamp(20px,6.6vw,32px);white-space:nowrap}#gov .ivTop .hear{width:52px;height:52px;min-height:0;flex:none;font-size:24px;margin:0}.ivGames button{position:relative}.ivGames button:last-child{grid-column:1/-1;min-height:78px}#worldBody .palActs+details summary{min-height:34px;font-size:17px;padding-top:8px}.ivGames em{position:absolute;top:4px;inset-inline-start:5px;font-style:normal;font-size:12px;font-weight:800;background:#241039;color:#fff;border-radius:9px;padding:0 6px}.giftPick canvas{width:100%;max-width:104px;aspect-ratio:1;justify-self:center}.giftPick+button,.ivGames+button{margin-top:12px}
+@media(max-height:500px){.ivGames{grid-template-columns:repeat(5,minmax(0,1fr))}.ivGames button,.ivGames button:last-child{min-height:84px;grid-column:auto}.ivTop{margin:0}.ivTop canvas{width:46px;height:46px}#gov .ivCard{max-width:720px}}
 #worldBody button:disabled{opacity:.65}
 .festival{background:linear-gradient(125deg,#77439c,#225b94)!important}
 #worldBody .festival h3{color:#ffefa9;font-size:23px}
@@ -4265,7 +4269,7 @@ const TR=(()=>{
   const choose=(list,seed)=>{const n=list.length;if(!n)return null;const o=mix([...list],rng(seed+Math.floor(at/n)*977));for(let i=0;i<n;i++){const k=o[(at+i)%n];if(!has(k))return k}return null};
   return {rare:choose(rare,11),plain:choose(plain,47),pack:at%4}
  }
- const levels=['sort','ice'],games=['run','merge','blocks','sort','stack','ice','math','car','sea','beat','track'];
+ const levels=['sort','ice','diff'],games=['run','merge','blocks','sort','stack','ice','math','car','sea','beat','track','diff'];
  const daily=now=>games[day(now)%games.length];
  // Coins for the solo games stop at 90 a day, so stages and slimes stay the main way to earn.
  function arcade(T,id,{score,level,stars},now){
@@ -5017,6 +5021,7 @@ document.addEventListener('click',e=>{
 
 /* ---------- ألعاب التحدي الفردية ---------- */
 const arcadeGames=[
+ ['diff','🔍','وين الاختلاف؟','6+','صورتين يتشابهون! دوّر الشي المختلف واضغط عليه. خذ راحتك، ما فيه وقت، والعدسة تساعدك.'],
  ['boss','👹','اغلبوا العملاق','6+','حرّك إصبعك تحت العملاق وارمِ عليه السلايم. ابتعد عن الدواير الحمرا، ومع ربعك تغلبونه أسرع.'],
  ['car','🚗','سيارة التوصيل','6+','سوق السيارة واتبع السهم، ووصل السلايم للبيوت قبل لا يخلص الوقت.'],
  ['sea','🎣','صيد البحر','6+','اضغط على السمك والشبكة تصيده. المحار إذا انفتح فيه لؤلؤة، وابتعد عن القنديل!'],
@@ -5166,7 +5171,7 @@ const seekArt='<svg viewBox="0 0 120 64" aria-hidden="true"><g stroke="#241038" 
 const obbyArt='<svg viewBox="0 0 120 64" aria-hidden="true"><g stroke="#241038" stroke-width="2.500" stroke-linejoin="round"><path d="M76 28V18a13 13 0 0 1 26 0V28" fill="none" stroke="#241038" stroke-width="10"/><path d="M76 28V18a13 13 0 0 1 26 0V28" fill="none" stroke="#5ef0bf" stroke-width="5"/><path d="M66 28H112L103 43H75Z" fill="#e39a5d"/><path d="M64 25H114V31Q110 38 106 32 101 40 96 32 90 37 86 32 80 39 75 32 69 37 64 31Z" fill="#ff7fbe"/><path d="M7 47H52L45 60H14Z" fill="#e39a5d"/><path d="M5 44H54V50Q49 57 45 51 40 58 35 51 29 56 25 51 19 58 14 51 9 56 5 50Z" fill="#ffd23f"/><path d="M27 13 29 4 36 9H42L49 4 51 13Q53 25 39 25 25 25 27 13Z" fill="#5ef0bf"/><path d="M31 25H47L49 37H29Z" fill="#5ef0bf"/><ellipse cx="39" cy="17" rx="8" ry="6" fill="#ffe0c7"/></g><circle cx="36" cy="16.500" r="1.500" fill="#241038"/><circle cx="42" cy="16.500" r="1.500" fill="#241038"/><circle cx="62" cy="17" r="5" fill="#ffd23f" stroke="#241038" stroke-width="2"/></svg>';
 function arcadeList(){
  const today=TR.daily(Date.now()),won=S&&AID&&trData().dc===TR.day(Date.now());
- return `<button class="palsTop" data-party="" data-voice="pals"><i>👫</i><span><b>العب مع ربعك</b><small>كل الألعاب · رقم أو 📷</small></span></button><section class="arcList"><b>ألعاب التحدي</b><div>${S&&AID?'':`<button data-city class="obbyTile cityTile"><em>جديدة</em>${cityArt}<span><b>مدينة السلايم</b></span></button>`}<div class="duo wide"><button data-arc="obby" class="obbyTile">${obbyArt}<span><b>تحدي القفز</b><small>${num(arcOf('obby').b)?'نجومك '+digits(num(arcOf('obby').b))+' من 9':'نط فوق الجزر'}</small></span></button>${withPals('obby','تحدي القفز')}</div><button data-party="seek" class="obbyTile seekTile"><em>جديدة</em>${seekArt}<span><b>غميضة بالمدينة</b><small>👫 مع ربعك</small></span></button>${arcadeGames.map(([id,art,n,age])=>{const a=arcOf(id),lv=TR.levels.includes(id);return `<div class="duo${id===today?' today':''}"><button data-arc="${id}">${id===today?`<em>${won?'تحدي اليوم ✓':'تحدي اليوم 🎁'}</em>`:['track','sea','beat'].includes(id)&&!a.n?'<em class="new">جديدة</em>':''}<span class="pgArt">${art}</span><b>${n}</b>${lv||a.b?`<small>${lv?'⭐ '+digits(arcLevel(id)):id==='track'?'🥇 '+digits(num(a.w)):'🏅 '+digits(a.b)}</small>`:''}</button>${withPals(id,n)}</div>`}).join('')}</div></section>`
+ return `<button class="palsTop" data-party="" data-voice="pals"><i>👫</i><span><b>العب مع ربعك</b><small>كل الألعاب · رقم أو 📷</small></span></button><section class="arcList"><b>ألعاب التحدي</b><div>${S&&AID?'':`<button data-city class="obbyTile cityTile"><em>جديدة</em>${cityArt}<span><b>مدينة السلايم</b></span></button>`}<div class="duo wide"><button data-arc="obby" class="obbyTile">${obbyArt}<span><b>تحدي القفز</b><small>${num(arcOf('obby').b)?'نجومك '+digits(num(arcOf('obby').b))+' من 9':'نط فوق الجزر'}</small></span></button>${withPals('obby','تحدي القفز')}</div><button data-party="seek" class="obbyTile seekTile"><em>جديدة</em>${seekArt}<span><b>غميضة بالمدينة</b><small>👫 مع ربعك</small></span></button>${arcadeGames.map(([id,art,n,age])=>{const a=arcOf(id),lv=TR.levels.includes(id);return `<div class="duo${id===today?' today':''}"><button data-arc="${id}">${id===today?`<em>${won?'تحدي اليوم ✓':'تحدي اليوم 🎁'}</em>`:['diff','track','sea','beat'].includes(id)&&!a.n?'<em class="new">جديدة</em>':''}<span class="pgArt">${art}</span><b>${n}</b>${lv||a.b?`<small>${lv?'⭐ '+digits(arcLevel(id)):id==='track'?'🥇 '+digits(num(a.w)):'🏅 '+digits(a.b)}</small>`:''}</button>${withPals(id,n)}</div>`}).join('')}</div></section>`
 }
 function champions(id){
  const rows=ACC.list.map(a=>({n:a.name,b:num((a.id===AID?S:loadSave(a.id))?.tr?.arc?.[id]?.[id==='track'?'w':'b'])})).filter(r=>r.b).sort((a,b)=>b.b-a.b).slice(0,5);
@@ -5196,7 +5201,7 @@ async function carShop(){
   buy(k,i){const p=rules.GARAGE[k][i][1];if(!mine||has(k,i)||S.coins<p)return false;S.coins-=p;A.g.o.push(k+i);save();coinsUI();return true}});
  $('#carGo').onclick=()=>arcadeStart('track',1)
 }
-const arcMax=id=>id==='ice'?60:80;
+const arcMax=id=>id==='diff'?30:id==='ice'?60:80;
 function arcTone(f){if(!ac||quiet||ac.state!=='running')return;const t=ac.currentTime,o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f;o.type='sine';v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(.06,t+.008);v.gain.exponentialRampToValueAtTime(.0001,t+.14);o.connect(v);v.connect(ac.destination);o.start(t);o.stop(t+.16)}
 async function arcadeStart(id,level){
  if(id==='sea'){loadSea().catch(()=>{});if(S&&AID)import('./factory/rules.mjs').then(m=>facRules??=m).catch(()=>{})}
@@ -5241,7 +5246,7 @@ function seaGift(sec,id){const c=document.createElement('canvas');c.width=c.heig
 // اللي ما غيّر شكله يلبس لون مكانه بالغرفة، عشان ما يتشابهون.
 const partyTint=p=>{const l=sanLook(p.face);return !p.face?.col&&l.hd==='cat'&&l.out==='hoodie'?['#ffd23f','#5ef0bf','#ff9ecb','#8fe3ff'][p.slot]:COLS[p.face?.col]||COLS[0]};
 const partyGames=()=>[...arcadeGames.map(([id,art,name])=>({id,art,name,say:'g-'+id})),{id:'slime',art:'🫙',name:'سلايم الربع',say:'g-slime'},{id:'seek',art:'🙈',name:'غميضة بالمدينة',say:'g-seek'},...['fruit','tune','hide','spy','swap','tag','city','ludo','cards'].map((id,i)=>({id,art:square.games[i][0],name:square.games[i][1],say:'g-'+i})),{id:'obby',art:'🏝️',name:'تحدي القفز',say:'g-obby'}];
-const partyOrder=['slime','boss','track','seek','car','sea','beat','cards','ludo','obby','run','merge','stack','fruit','tune','tag','hide','swap','spy','blocks','sort','ice','math','city'];
+const partyOrder=['slime','diff','boss','track','seek','car','sea','beat','cards','ludo','obby','run','merge','stack','fruit','tune','tag','hide','swap','spy','blocks','sort','ice','math','city'];
 async function partyOpen(id='',code=playInvite,take=null){
  playInvite='';partyStop();show('party');$('#party h2').textContent='العب مع ربعك 👫';const host=$('#ptHost');host.innerHTML='<p>نجهّز الغرفة…</p>';let mod;
  try{[mod,facRules]=await Promise.all([import('./play/party.mjs'),import('./factory/rules.mjs')])}catch{take?.[0].close();if(cur==='party')host.innerHTML='<p>ما تحمّلت الصفحة. تأكد من الاتصال.</p><button class="big" data-party="'+id+'">جرّب مرة ثانية</button>';return}
@@ -5321,7 +5326,9 @@ function arrangeHome(){
 const inviteIndex=n=>n===8?9:n===9?8:n;
 const clubGames=['قطار الفواكه','دقّات الرفاق','الغميضة','مين المخرب؟','بدّلها','أكفش','مافيا المدينة','لودو السلايم','ورق الألوان','حفلة الجزيرة'];
 // اللي ما كتب لقب: نجم ورقم، بدون أحرف إنجليزية. نفس الرقم بلوحة المالك.
-const friendTitle=id=>'نجم '+(parseInt(id.slice(-6),16)%900+100||id.length),palName=f=>f.nick||friendTitle(f.player);
+const friendTitle=id=>'نجم '+(parseInt(id.slice(-6),16)%900+100||id.length),palName=f=>f.name||f.nick||friendTitle(f.player);
+// زر عليه صورة وتحته كلمة وحدة: اللي ما يقرا يعرفه من صورته.
+const palAct=(a,icon,t,id,cl='')=>`<button class="palAct ${cl}" data-club="${a}" data-peer="${id}"><i>${icon}</i>${t}</button>`;
 const clubBtn=(a,t,id='',cl='ghost')=>`<button class="${cl}" data-club="${a}" data-peer="${id}">${t}</button>`;
 async function socialCall(action,data={}){
  const id=AID,secret=secretOf(id);if(!secret)throw Error('local');
@@ -5363,7 +5370,7 @@ document.addEventListener('click',e=>{
  if(e.target.closest('[data-nohop]')){const f=openRooms.find(f=>f.room+f.player!==ringOff);if(f)ringOff=f.room+f.player;ringBar()}
 });
 // 🤝 يحتاج «ربعي» مفعّل. أول مرة نسأل بموافقة ولي الأمر، نفس صفحة ربعي.
-const clubAsk='بموافقة ولي أمرك: ربعك اللي تضيفهم بس يشوفون لقبك وشكلك وبيتك ومحلك وسلايماتك، ومتى أنت موجود، ويدخلون غرفتك لما تفتحها.';
+const clubAsk='بموافقة ولي أمرك: ربعك اللي تضيفهم بس يشوفون اسمك وشكلك وبيتك ومحلك وسلايماتك، ومتى أنت موجود، ويدخلون غرفتك لما تفتحها.';
 function askFriends(){
  if(friendly())return Promise.resolve(true);if(!S||!AID||!secretOf(AID)){flash('احفظ حسابك من «حسابي» عشان تضيف ربعك');return Promise.resolve(false)}
  return new Promise(done=>{
@@ -5403,23 +5410,32 @@ async function friendsPage(action='list'){
   socialPage=x;
   if(!!worldData().social!==x.enabled){worldData().social=x.enabled;save()}
   if(!x.enabled){
-   host.innerHTML=playTogether()+wpart('ربعي ودوري الأصدقاء',`<p>${clubAsk} وتطلع نتائج أسبوعك بدوري الربع، ويرسلون لك دعوات وهدايا.</p>`+'<small>الاسم الحقيقي والإيميل ما يظهرون. تقدر توقف المشاركة وتحذف الصداقات بأي وقت.</small>'+clubBtn('on','فعّل ربعي','','big'));return
+   host.innerHTML=playTogether()+wpart('ربعي ودوري الأصدقاء',`<p>${clubAsk} وتطلع نتائج أسبوعك بدوري الربع، ويرسلون لك دعوات وهدايا.</p>`+'<small>اسمك يطلع لربعك بس، وبالساحات العامة يطلع لقبك. الإيميل ما يظهر لأحد. تقدر توقف المشاركة وتحذف الصداقات بأي وقت.</small>'+clubBtn('on','فعّل ربعي','','big'));return
   }
   const {friends,id}=x,yes=friends.filter(f=>f.accepted);
   $('#friendAlert').hidden=true;
-  host.innerHTML=playTogether()+'<button class="palsTop addTop" data-paladd data-voice="pal-add"><i class="plus">+</i><span><b>ضيف ربعك</b><small>٤ أرقام أو 📷</small></span></button>'+((l=>l&&wpart('الدعوات والطلبات',l))(friends.map(f=>f.room?`<div class="friendCard"><b>${esc(palName(f))} · ${clubGames[inviteIndex(f.game)]}</b>${clubBtn('join','دخول',f.player,'big')}${clubBtn('dismiss','تجاهل',f.player)}</div>`:f.accepted?'':`<div class="friendCard"><b>${esc(palName(f))}</b> ${f.sender===id?'⏳ بانتظار الرد':clubBtn('accept','✅ قبول',f.player,'big')}${clubBtn('drop',f.sender===id?'إلغاء':'رفض',f.player)}</div>`).join('')))+
-   wpart('ربعي · '+yes.length,yes.map((f,i)=>`<article class="friendCard"><div class="socialRow palRow"><canvas width="120" height="120" data-palface="${i}"></canvas><b>${esc(palName(f))}${f.founder?' <span class="bossTag">👑 مؤسس اللعبة</span>':''}</b>${f.open?`<button class="big" data-hop="${f.open}">▶️ ادخل عنده</button>`:`<small>${f.online?'🟢 موجود':'مو موجود'}</small>`}</div>
-    <div class="socialRow${f.home?.shop?' acts':''}">${clubBtn('party','دعوة لعب',f.player,'sm ok')}${f.home?.shop?clubBtn('shop','🏪 محله',f.player):''}${clubBtn('visit',f.home?.shop?'🏠 بيته':'زيارة',f.player)}${clubBtn('gift','هدية',f.player)}</div>
-    <details><summary>خيارات الصداقة</summary>${clubBtn('drop','حذف',f.player)}${clubBtn('block','حظر',f.player)}</details></article>`).join('')||'<p>👫 العبوا بغرفة وحدة واضغطوا 🤝 الاثنين، وتصيرون ربع. أو اضغط ➕ واكتبوا أرقام بعض.</p>')+
+  host.innerHTML=playTogether()+'<button class="palsTop addTop" data-paladd data-voice="pal-add"><i class="plus">+</i><span><b>ضيف ربعك</b><small>٤ أرقام أو 📷</small></span></button>'+((l=>l&&wpart('الدعوات والطلبات',l))(friends.map(f=>f.room?`<div class="friendCard palAsk"><canvas width="120" height="120" data-askface="${f.player}"></canvas><i>${square.art(inviteIndex(f.game))}</i><b>${esc(palName(f))}<small>${clubGames[inviteIndex(f.game)]}</small></b>${clubBtn('join','▶️ دخول',f.player,'big')}${clubBtn('dismiss','✕',f.player).replace('<button','<button aria-label="مو الحين"')}</div>`:f.accepted?'':`<div class="friendCard palAsk"><canvas width="120" height="120" data-askface="${f.player}"></canvas><b>${esc(palName(f))}</b> ${f.sender===id?'⏳ بانتظار الرد':clubBtn('accept','✅ قبول',f.player,'big')}${clubBtn('drop',f.sender===id?'إلغاء':'رفض',f.player)}</div>`).join('')))+
+   wpart('ربعي · '+yes.length,yes.map((f,i)=>`<article class="friendCard"><div class="socialRow palRow"><canvas width="120" height="120" data-palface="${i}"></canvas><b>${esc(palName(f))}${f.founder?' <span class="bossTag">👑 مؤسس اللعبة</span>':''}</b>${f.open?`<button class="big" data-hop="${f.open}">▶️ ادخل عنده</button>`:`<small>${f.online?'🟢 موجود':'😴 مو موجود'}</small>`}</div>
+    <div class="palActs">${palAct('party','🎮','نلعب',f.player,'go')}${f.home?.shop?palAct('shop','🏪','محله',f.player):''}${palAct('visit','🏠','بيته',f.player)}${palAct('gift','🎁','هدية',f.player)}</div>
+    <details><summary aria-label="خيارات الصداقة">⚙️</summary>${clubBtn('drop','🗑️ حذف',f.player)}${clubBtn('block','🚫 حظر',f.player)}</details></article>`).join('')||'<p>👫 العبوا بغرفة وحدة واضغطوا 🤝 الاثنين، وتصيرون ربع. أو اضغط ➕ واكتبوا أرقام بعض.</p>')+
    clubBtn('inbox','🎁 صندوق الهدايا')+
-   wpart('دوري الربع · أسبوعي',`<select class="inp" id="leagueChoice" aria-label="نتائج اللعبة"><option value="9">كل الألعاب</option>${clubGames.slice(0,9).map((n,i)=>'<option value="'+i+'">'+n+'</option>').join('')}</select><div id="leagueRows">${leagueHTML()}</div><small>فوزك بالساحة مع لاعب آخر يحتسب من الأحد بتوقيت الكويت. اللعب الفردي للتدريب.</small>`)+
+   wpart('دوري الربع · أسبوعي',`<select class="inp" id="leagueChoice" aria-label="نتائج اللعبة"><option value="9">🏆 كل الألعاب</option>${clubGames.slice(0,9).map((n,i)=>'<option value="'+i+'">'+square.art(i)+' '+n+'</option>').join('')}</select><div id="leagueRows">${leagueHTML()}</div><small>فوزك بالساحة مع لاعب آخر يحتسب من الأحد بتوقيت الكويت. اللعب الفردي للتدريب.</small>`)+
    wpart('الخصوصية',x.blocks.map((p,i)=>clubBtn('unblock','فك حظر '+(p.length===10?friendTitle(p):'ضيف '+(i+1)),p)).join('')+clubBtn('off','إيقاف المشاركة وحذف الصداقات'));
-  host.querySelectorAll('[data-palface]').forEach(c=>palFace(c,yes[+c.dataset.palface]));
+  host.querySelectorAll('[data-palface]').forEach(c=>palFace(c,yes[+c.dataset.palface]));host.querySelectorAll('[data-askface]').forEach(c=>palFace(c,friends.find(f=>f.player===c.dataset.askface)));
   $('#leagueChoice').onchange=e=>$('#leagueRows').innerHTML=leagueHTML(+e.target.value)
  }catch{if(current())host.innerHTML=wpart('ما قدرنا نفتح القائمة','<p>📶 ما فيه إنترنت الحين.</p>'+clubBtn('list','🔁 مرة ثانية')+goIsland('me','👤 حسابي'))}
 }
+// اختيار اللعبة بالصور: وجه صاحبه فوق، وكل لعبة صورتها وتحتها اسمها. الصوت يقول وش يسوي.
 function inviteGame(to){
- govShow(`<h2>وش نلعب؟</h2><p>بنفتح ساحة خاصة. الدعوة داخل اللعبة لمدة ١٠ دقايق، وتوافق على دخول صاحبك.</p><div class="isleGrid">${clubGames.map((n,i)=>clubBtn('pick'+i,n,to)).join('')}</div><button class="link" data-close>رجوع</button>`)
+ const f=socialPage?.friends?.find(v=>v.player===to);
+ govShow(`<div class="ivTop"><canvas width="120" height="120"></canvas><h2>شنو نلعب؟</h2><button class="hear" data-voice="iv-pick" aria-label="اسمع">🔊</button></div><div class="ptGames ivGames">${clubGames.map((n,i)=>`<button data-club="pick${i}" data-peer="${to}"><span class="ptArt">${square.art(i)}</span><b>${n}</b>${square.least(i)>2?`<em>👥 ${digits(square.least(i))}+</em>`:''}</button>`).join('')}</div><button class="ghost" data-close>رجوع</button>`);
+ $('#gov .card').classList.add('ivCard');palFace($('#gov .ivTop canvas'),f||{});playName('iv-pick')
+}
+// هدايا الربع بصورها: الطفل يشوف اللي بيرسله.
+function giftPics(){
+ const [a,b,c]=document.querySelectorAll('#gov .giftPick canvas');
+ for(const [cv,k] of [[a,'o:wavelet'],[b,'h:flower']])drawKid(cv.getContext('2d'),60,113,104,PI/2,0,false,myCol(),lookWith(k));
+ paintSlime(c.getContext('2d'),secretTile(0),60,72,54,1)
 }
 document.addEventListener('click',async e=>{
  const b=e.target.closest('[data-club]');if(!b||b.disabled||!AID)return;
@@ -5434,12 +5450,12 @@ document.addEventListener('click',async e=>{
   if(a.startsWith('pick')){$('#gov').classList.remove('on');return square.invitation('',+a.slice(4),to)}
   if(a==='shop'){facFriend=to;return show('street')}
   if(a==='visit'){
-   govShow(`<h2>بيت ${esc(palName(f))}</h2><canvas width="720" height="458" id="friendHouse"></canvas><p>آخر ديكور شاركه صاحبك</p>${clubBtn('party','ادعه للعب',to)}<button class="ghost" data-close>رجوع</button>`);
+   govShow(`<h2>بيت ${esc(palName(f))}</h2><canvas width="720" height="458" id="friendHouse"></canvas><p>آخر ديكور شاركه صاحبك</p>${clubBtn('party','🎮 نلعب',to,'big')}<button class="ghost" data-close>رجوع</button>`);
    const ctx=$('#friendHouse').getContext('2d');ctx.scale(2,2);paintHouse(ctx,f.home,true,0);return
   }
-  if(a==='gift')return govShow(`<h2>هدية لـ ${esc(palName(f))}</h2><p>هدية مجانية وحدة لكل صديق في اليوم، ما تنقص من أغراضك.</p>${['لبس بحّار اللؤلؤ','تاج ورد','سلايم غيمة الفجر'].map((t,i)=>clubBtn('send'+i,t,to)).join('')}<button class="link" data-close>إلغاء</button>`);
+  if(a==='gift')return govShow(`<h2>🎁 ${esc(palName(f))}</h2><p>هدية وحدة لكل صاحب باليوم، ببلاش.</p><div class="ptGames giftPick">${['بحّار اللؤلؤ','تاج ورد','سلايم'].map((t,i)=>`<button data-club="send${i}" data-peer="${to}"><canvas width="120" height="120"></canvas><b>${t}</b></button>`).join('')}</div><button class="ghost" data-close>رجوع</button>`),giftPics();
   if(a.startsWith('send')){
-   b.disabled=true;await socialCall('parcel',{to,item:+a.slice(4)});$('#gov').classList.remove('on');return flash('وصلت هديتك لصندوق صاحبك')
+   b.disabled=true;await socialCall('parcel',{to,item:+a.slice(4)});$('#gov').classList.remove('on');return flash('🎁 وصلت هديتك!')
   }
   if(a==='off'&&!confirm('تبي توقف المشاركة وتحذف كل الصداقات والدعوات؟'))return;
   if(a==='block'&&!confirm('نحذف الصداقة ونمنعكم من دخول نفس الساحة؟'))return;
@@ -5643,7 +5659,8 @@ function nickname(raw){
   socialCall('list',{home:crewHome()}).then(x=>{
    if(!room)return;
    const yes=x.friends?.filter(f=>f.accepted)||[];
-   govShow('<h2>دعوة من ربعي</h2><p>يستلم صاحبك الدعوة في «ربعي» لمدة ١٠ دقايق.</p>'+(yes.map(f=>clubBtn('direct',esc(palName(f)),f.player)).join('')||'<p>أضف صديق من ربعي أول</p>')+'<button class="link" data-close>رجوع</button>')
+   govShow('<h2>دعوة من ربعي</h2><p>يستلم صاحبك الدعوة في «ربعي» لمدة ١٠ دقايق.</p>'+('<div class="ptGames giftPick">'+yes.map(f=>`<button data-club="direct" data-peer="${f.player}"><canvas width="120" height="120"></canvas><b>${esc(palName(f))}</b></button>`).join('')+'</div>'||'')+(yes.length?'':'<p>أضف صديق من ربعي أول</p>')+'<button class="ghost" data-close>رجوع</button>');
+   document.querySelectorAll('#gov .giftPick canvas').forEach((c,i)=>palFace(c,yes[i]))
   }).catch(()=>flash('تعذر تحميل قائمة الأصدقاء'))
  }
  async function sendInvite(to,game=table?.phase==='wait'?table.kind:9){
@@ -6828,7 +6845,7 @@ function walk(x,y){
    case 'hit':send(key,{turn:n});break
   }
  };
- return {start,stop,invited,soloMenu,invitation,sendInvite,ludo:()=>playLocal('make',7),splash:()=>playLocal('make',8),games:gamesPG,party:partyTable}
+ return {start,stop,invited,soloMenu,invitation,sendInvite,ludo:()=>playLocal('make',7),splash:()=>playLocal('make',8),games:gamesPG,art:i=>gamesPG[i]?.[0]||'🏝️',least:i=>gamesPG[i]?.[3]||1,party:partyTable}
 })();
 
 function setupPhoneGuide(){
