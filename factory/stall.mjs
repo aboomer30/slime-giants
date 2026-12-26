@@ -1,6 +1,7 @@
 // رسم «محلي»: الأماكن، الكشك من داخل ومن برّا، علب السلايم، والكاميرا. رسم بس، بدون قواعد ولا شبكة.
 import {isLux,luxArt} from './lux.mjs';
-import {growBack,growFront,HALF} from './grow.mjs';
+import {growBack,growFront,kioskBack,kioskFront,HALF} from './grow.mjs';
+import {dressed,level,trim} from './skin.mjs';
 const TAU=Math.PI*2,INK='#33174e';
 const el=(c,x,y,rx,ry,f)=>{c.fillStyle=f;c.beginPath();c.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,TAU);c.fill()};
 const box=(c,x,y,w,h,r,f,s=0)=>{c.beginPath();c.roundRect?.(x,y,w,h,r);if(f){c.fillStyle=f;c.fill()}if(s){c.strokeStyle=INK;c.lineWidth=s;c.stroke()}};
@@ -88,7 +89,11 @@ export function placeArt(c,w,h,id,H=h*.5){
 /* الكشك: لونين للمظلة، ولون الخشب. */
 const LOOK={mint:['#2f9a72','#fff7ec','#d9945a'],pink:['#ff6fae','#fff3f9','#e8a06a'],sky:['#3f9cf0','#f1f9ff','#d9945a'],sun:['#ffc02e','#fffbe8','#c98a50'],rainbow:['','#fff','#e8a06a'],galaxy:['#3b1f8f','#8a5bff','#5a3a9a'],gold:['#e0a100','#fff0a8','#b87a10'],ice:['#7fd6f5','#f3fcff','#8fc4e8'],tent:['#b3262e','#fff3dc','#a8683c'],truck:['#ff5f9e','#fff3f9','#ffd23f'],sweet:['#ff8cc6','#fff8ee','#c47a3a'],tree:['#5fbf5a','#fff7ec','#8f5a30'],fort:['#8a5bff','#eeeaff','#857cb0'],royal:['#e0355f','#fff6dc','#ffc93d'],shell:['#ff9ec0','#fff3f9','#5fbfe0'],ufo:['#8a7bff','#e9e5ff','#5a4fd0'],crystal:['#c59bff','#f3ecff','#8d6cf0']};
 const RAIN=['#ff5f7e','#ff9f3c','#ffd23f','#5fd07a','#4aa8ff','#a97bff'];
-const stripe=(id,i)=>id==='rainbow'&&i%2===0?RAIN[(i/2)%6]:LOOK[id]?.[i%2]||LOOK.mint[i%2];
+// مظلة سيارة السلايم تتغير مع مستواها، والكشك لون مظلته من اختيار الطفل.
+const VAN=[,,['#1f8fe0','#fff'],['#ff5fae','#fff3f9'],['#ffd23f','#fff6dc'],['#7a4bff','#fff6d0']];
+const two=id=>id==='truck'&&VAN[level()]||LOOK[id]||LOOK.mint;
+export const cloth=id=>[id==='rainbow'?'#a97bff':(LOOK[id]||LOOK.mint)[0],(LOOK[id]||LOOK.mint)[1]];
+const stripe=(id,i)=>id==='rainbow'&&i%2===0?RAIN[(i/2)%6]:two(id)[i%2];
 export function awning(c,x,y,w,h,id,n=9,s=2){
  const k=w/n,d=h*.34;c.lineJoin='round';
  for(let i=0;i<n;i++){const a=x+i*k,p=w*.06,q=t=>x+p+(t-x)*(w-2*p)/w;c.fillStyle=stripe(id,i);c.beginPath();c.moveTo(q(a),y);c.lineTo(q(a+k),y);c.lineTo(a+k,y+h-d);c.arc(a+k/2,y+h-d,k/2,0,Math.PI);c.closePath();c.fill();c.fillStyle='#00000018';c.beginPath();c.moveTo(a,y+h-d);c.lineTo(a+k,y+h-d);c.arc(a+k/2,y+h-d,k/2,0,Math.PI);c.fill();c.strokeStyle=INK;c.lineWidth=s;c.beginPath();c.moveTo(a+k,y+h-d);c.arc(a+k/2,y+h-d,k/2,0,Math.PI);c.stroke()}
@@ -98,7 +103,7 @@ export function awning(c,x,y,w,h,id,n=9,s=2){
 }
 // اللوحة المضوية: «سلايم» بألوان، ونقط ضو حولها.
 export function sign(c,x,y,w,h,font,id,s=2,t=0){
- const g=LOOK[id]||LOOK.mint,r=h*.42;box(c,x-w/2,y-h/2,w,h,r,g[2],s);box(c,x-w/2+h*.13,y-h/2+h*.13,w-h*.26,h*.74,r*.8,'#fff8ec');
+ const g=LOOK[id]||LOOK.mint,r=h*.42;box(c,x-w/2,y-h/2,w,h,r,level()>1?trim(level()):g[2],s);box(c,x-w/2+h*.13,y-h/2+h*.13,w-h*.26,h*.74,r*.8,'#fff8ec');
  const drip=(X,q,k)=>{c.fillStyle=k;c.beginPath();c.moveTo(X,y-h*.37);c.lineTo(X+q*h*.95,y-h*.37);c.quadraticCurveTo(X+q*h*.86,y-h*.12,X+q*h*.7,y-h*.2);c.quadraticCurveTo(X+q*h*.6,y+h*.1,X+q*h*.48,y-h*.1);c.quadraticCurveTo(X+q*h*.36,y+h*.26,X+q*h*.22,y);c.quadraticCurveTo(X+q*h*.06,y+h*.06,X,y-h*.05);c.fill()};
  c.save();c.beginPath();c.roundRect?.(x-w/2+h*.13,y-h/2+h*.13,w-h*.26,h*.74,r*.8);c.clip();if(w>h*3){drip(x-w/2+h*.13,1,'#7ee07f');drip(x+w/2-h*.13,-1,'#ff8cc6')}c.restore();
  const m=Math.max(6,Math.round(w/(h*.32)));for(let i=0;i<m;i++)for(const q of [-1,1]){const on=(i+Math.floor(t*3))%2;el(c,x-w/2+h*.32+(w-h*.64)*i/(m-1),y+q*h*.435,h*.045,h*.045,on?'#fff6b8':'#ffd23f')}
@@ -110,17 +115,18 @@ export function drapes(c,x,y,w,h,s){
  const n=9;c.strokeStyle='#5a3a2a';c.lineWidth=s*.6;c.beginPath();c.moveTo(x+w*.2,y);c.quadraticCurveTo(x+w*.5,y+h*.3,x+w*.8,y);c.stroke();for(let i=1;i<n;i++){const t=i/n,X=x+w*(.2+.6*t),Y=y+h*.6*t*(1-t);el(c,X,Y+s*1.6,s*2.6,s*2.6,'#ffe27a44');el(c,X,Y+s*1.6,s*1.3,s*1.6,'#ffe27a')}
 }
 // كشك كامل من برّا: للشراء، وللأكشاك الثانية بالحديقة، ولصورة الشكل بالمتجر.
-// l المستوى من ١ لين ٥: المحل نفسه ما يتغير قياسه، واللي ينضاف يطلع حوله (HALF وHIGH بملف grow.mjs).
-export function stallArt(c,x,y,W,id,font,who,l=1){
- const more=l>1?(c,f)=>{if(f)return growFront(c,id,l);c.fillStyle='#0002';c.beginPath();c.ellipse(0,0,HALF[l],.05,0,0,TAU);c.fill();growBack(c,id,l,(a,b,d,e)=>awning(c,a,b,d,e,id,7,.014))}:null;
+// l المستوى من ١ لين ٥ (HALF وHIGH بملف grow.mjs قياسه). bare: المبنى بس بدون اللي حوله، للأكشاك الثانية بالحديقة.
+export function stallArt(c,x,y,W,id,font,who,l=1,bare=false){dressed(id,l,()=>stallAt(c,x,y,W,id,font,who,l,bare))}
+function stallAt(c,x,y,W,id,font,who,l,bare){
+ const more=l>1&&!bare?(c,f)=>{if(f)return growFront(c,id,l);c.fillStyle='#0002';c.beginPath();c.ellipse(0,0,HALF[l],.05,0,0,TAU);c.fill();growBack(c,id,l)}:null;
  if(isLux(id))return luxArt(c,x,y,W,id,who,(a,b,d,e,s)=>sign(c,a,b,d,e,font,id,s),(a,b,d,e)=>awning(c,a,b,d,e,id,7,Math.max(1,W*.014)),more);
- const unit=f=>{c.save();c.translate(x,y);c.scale(W,W);c.lineJoin='round';more(c,f);c.restore()};if(more)unit(0);
+ if(l>1){const [a,b]=cloth(id),unit=f=>{c.save();c.translate(x,y);c.scale(W,W);c.lineJoin='round';f();c.restore()};unit(()=>{more?.(c,0);kioskBack(c,l,a)});who?.(c,x,y-W*.2,W*.5);unit(()=>{const px=f=>(a,b,d,e)=>{c.save();c.scale(1/W,1/W);f(a*W,b*W,d*W,e*W);c.restore()},s=Math.max(1,W*.014);kioskFront(c,l,a,b,px((X,Y,w,h)=>awning(c,X,Y,w,h,id,Math.max(4,Math.round(w/W*9)),s)),px((X,Y,w,h)=>sign(c,X,Y,w,h,font,id,s)));more?.(c,1)});return}
  const H=W*1.02,g=LOOK[id]||LOOK.mint,s=Math.max(1,W*.018),X=x-W/2;c.save();c.lineJoin='round';el(c,x,y,W*.56,W*.05,'#0003');
  if(id==='tent')for(const [q,k] of [[-.26,.98],[.26,.98],[0,1.12]]){c.beginPath();c.moveTo(x+q*W-W*.3,y-H*.78);c.lineTo(x+q*W,y-H*k);c.lineTo(x+q*W+W*.3,y-H*.78);c.closePath();c.fillStyle=q?'#8f1f27':'#fff3dc';c.fill();c.strokeStyle=INK;c.lineWidth=s;c.stroke()}
  box(c,X+W*.08,y-H*.74,W*.84,H*.42,0,'#7a4a3a');for(const q of [.08,.86])box(c,X+W*q,y-H*.78,W*.06,H*.78,0,g[2],s);
  who?.(c,x,y-H*.2,W*.5);if(id==='tent')drapes(c,X+W*.1,y-H*.62,W*.8,H*.3,s);
  box(c,X+W*.02,y-H*.36,W*.96,H*.08,W*.02,g[2],s);box(c,X+W*.06,y-H*.29,W*.88,H*.29,W*.02,'#fff3e0',s);for(let i=0;i<5;i++){c.fillStyle=stripe(id,i*2);c.globalAlpha=.85;c.fillRect(X+W*(.1+i*.17),y-H*.26,W*.1,H*.23);c.globalAlpha=1}
- awning(c,X-W*.02,y-H*.8,W*1.04,H*.24,id,8,s);sign(c,x,y-H*.87,W*.74,H*.2,font,id,s);c.restore();if(more)unit(1)
+ awning(c,X-W*.02,y-H*.8,W*1.04,H*.24,id,8,s);sign(c,x,y-H*.87,W*.74,H*.2,font,id,s);c.restore()
 }
 // علبة شفافة فيها السلايم، على الطاولة.
 export function tubArt(c,x,y,w,draw,on,plus=true){

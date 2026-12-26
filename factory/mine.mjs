@@ -1,9 +1,10 @@
 // «محلي»: اللاعب واقف داخل كشكه، والزباين يجونه. يحط سلايماته بالعلب، يصورها، يبيع، ويوظف ويكبر.
 // القواعد والأسعار بـrules.mjs، والرسم بـstall.mjs، والأدوات المشتركة تجي من المصنع.
 import {KIOSK,MAXK,JOBS,STALLS,PLACES,shopTick,serve,snap,snapReady,shopRest,shopOpen,firstTubs,lure,hired,giantUp,giantPay,slim,thing,shopRoom,hearts,shelve,servLeft,onShelf,twin,SERV,LURE,EXTRA,HEARTS,BACK,napLeft,midnight,giantFed,STAR,LUX,STEPS,CUTS,partPrice,partsDone,partTime,buildLeft,buildCost,buildStart,buildCut,buildHit,buildDone,hitWait,goalUp,goalAt,goalTake,backs,work,worn,lvl,perks,lureOf,king,growPrice,growTime,growStart,growDone,GROW,MAXL,STALL,PERK} from './rules.mjs';
-import {growFit,growInside,growSign,crown,HALF,HIGH} from './grow.mjs';
+import {growFit,growInside,growPlace,growSign,kioskInside,crown,HALF,HIGH} from './grow.mjs';
+import {dressed,CLOTH} from './skin.mjs';
 import {isLux,luxInside,luxFx,siteArt,SHOWN,HAMMER} from './lux.mjs';
-import {placeArt,awning,sign,drapes,stallArt,tubArt,cameraArt,photoArt,shotZ} from './stall.mjs';
+import {placeArt,awning,sign,cloth,drapes,stallArt,tubArt,cameraArt,photoArt,shotZ} from './stall.mjs';
 import {bowlBack,bowlFront} from './art.mjs';
 const TAU=Math.PI*2,INK='#33174e',clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const CAM='<svg class="ic" viewBox="0 0 44 38" aria-hidden="true"><rect x="15" y="3" width="14" height="9" rx="3" fill="#5d4a86" stroke="#33174e" stroke-width="2.500"/><rect x="3" y="9" width="38" height="26" rx="6" fill="#ff6fae" stroke="#33174e" stroke-width="2.500"/><circle cx="22" cy="22" r="9.500" fill="#33174e"/><circle cx="22" cy="22" r="7" fill="#8fe3ff"/><circle cx="19.500" cy="19.500" r="2.200" fill="#fff"/><circle cx="36" cy="14.500" r="2.200" fill="#ffd23f"/></svg>';
@@ -68,19 +69,19 @@ const short=t=>clock(t).replace(/^0:/,'');
    stalls:[[.15,1.2,1],[.85,1.2,1],[.36,1.07,.62]].map(([x,y,s])=>({x:w*x,y:h*.44*y,W:Math.min(w*.27,h*.26)*s}))}
  }
  function layers(){
-  G=geo();const {CT,sg,aw,HZ,top}=G,s=Math.max(2,Math.min(w,h)*.006),id=style();
-  back=layer(w,h,k=>{placeArt(k,w,h,place(),HZ);G.stalls.slice(0,v().k-1).forEach((q,i)=>stallArt(k,q.x,q.y,q.W,id,font(),(c,x,y,z)=>K.kidOf(c,x,y+z*.3,z,i+7)))});
-  front=layer(w,h,k=>{
+  G=geo();const {CT,sg,aw,HZ,top}=G,s=Math.max(2,Math.min(w,h)*.006),id=style(),l=lvl(F(),worn(F())),lux=isLux(id),[ca,cb]=cloth(id),cl=lux?CLOTH[id][l-1]:ca;
+  back=layer(w,h,k=>{placeArt(k,w,h,place(),HZ);growPlace(k,{w,h,HZ,CT},l,cl);G.stalls.slice(0,v().k-1).forEach((q,i)=>stallArt(k,q.x,q.y,l<2?q.W:Math.min(q.W*.92,q.W*1.7/HIGH[l]),id,font(),(c,x,y,z)=>K.kidOf(c,x,y+z*.3,z,i+7),l,true))});
+  front=layer(w,h,k=>dressed(id,l,()=>{
    const wood={galaxy:['#5a3a9a','#472c80'],gold:['#f0b92e','#c98f10'],ice:['#b9e4fa','#8fc4e8'],tent:['#c08048','#96602f']}[id]||['#e2965f','#c97b4a'],pw=Math.max(10,w*.035);
-   if(isLux(id))luxInside(k,{w,h,CT,top,aw,s},id,(k,x,y,W,H)=>awning(k,x,y,W,H,id,Math.max(9,Math.round(w/46)),s));
-   else{for(const x of [pw*.5,w-pw*1.5]){k.fillStyle=wood[1];k.strokeStyle=INK;k.lineWidth=s;k.beginPath();k.rect(x,top,pw,CT-top+4);k.fill();k.stroke()}
+   if(lux)luxInside(k,{w,h,CT,top,aw,s},id,(k,x,y,W,H)=>awning(k,x,y,W,H,id,Math.max(9,Math.round(w/46)),s));
+   else{if(l>1)kioskInside(k,{w,h,CT,top,s},l,ca,cb);else{for(const x of [pw*.5,w-pw*1.5]){k.fillStyle=wood[1];k.strokeStyle=INK;k.lineWidth=s;k.beginPath();k.rect(x,top,pw,CT-top+4);k.fill();k.stroke()}
    k.fillStyle=wood[0];k.fillRect(0,CT,w,h-CT);k.fillStyle='#ffffff38';k.fillRect(0,CT,w,(h-CT)*.07);k.fillStyle=wood[1];k.fillRect(0,CT+(h-CT)*.86,w,h);k.strokeStyle=INK;k.lineWidth=s;k.beginPath();k.moveTo(0,CT);k.lineTo(w,CT);k.moveTo(0,CT+(h-CT)*.86);k.lineTo(w,CT+(h-CT)*.86);k.stroke();
-   k.strokeStyle='#00000014';k.lineWidth=2;for(let i=0;i<6;i++){k.beginPath();k.moveTo(w*(.03+i*.17),CT+(h-CT)*(.2+i%3*.2));k.lineTo(w*(.16+i*.17),CT+(h-CT)*(.2+i%3*.2));k.stroke()}
+   k.strokeStyle='#00000014';k.lineWidth=2;for(let i=0;i<6;i++){k.beginPath();k.moveTo(w*(.03+i*.17),CT+(h-CT)*(.2+i%3*.2));k.lineTo(w*(.16+i*.17),CT+(h-CT)*(.2+i%3*.2));k.stroke()}}
    awning(k,-w*.03,top,w*1.06,aw,id,Math.max(9,Math.round(w/46)),s);if(id==='tent')drapes(k,pw*1.4,top+aw*.74,w-pw*2.8,(CT-top)*.42,s)}
-   growInside(k,{w,h,CT,top,aw,s},lvl(F(),worn(F())));
+   growInside(k,{w,h,CT,top,aw,s,tubs:G.tubs,tw:G.tw},l,cl);
    // آخر صورة صورها معلقة على العمود.
    const p=v().pics[0];if(p){const z=Math.min(w*.17,h*.15);photoArt(k,G.wide?w*.1:z*.68,top+aw+z*.74,z,p,(c,s,x,y,Z)=>api.paint(c,s,x,y,Z,0),-.07)}
-  })
+  }))
  }
  // الشخصيات تنرسم مرة وتنحفظ صورة: المكان يزدحم والجهاز يبقى خفيف.
  function sprite(key,z,paint){let s=sprites.get(key);if(!s||s.z<z*.75){s={z,cv:layer(z*1.7,z*1.8,k=>paint(k,z*.85,z*1.62,z))};sprites.set(key,s);if(sprites.size>40)sprites.delete(sprites.keys().next().value)}return s}
@@ -107,7 +108,7 @@ const short=t=>clock(t).replace(/^0:/,'');
   for(const p of all){stamp(sprite(p.q.i,p.z,(k,X,Y,Z)=>K.kidOf(k,X,Y,Z,p.q.i)),p.x,p.y-p.hop,p.z);if(p.out&&p.s)draw(p.s,p.x,p.y-p.hop-p.z*.36,p.z*.2)}
   // الزبون الملكي: تاج على راسه، وإذا هو قدام التاج فوق طلبه. ويدفع ٣ أضعاف.
   const tiara=(x,y,z)=>{c.save();c.translate(x,y);c.scale(z,z);crown(c,0,0,.15);c.restore()};for(const p of all)if(!p.out&&p.j>2&&king(F(),p.q))tiara(p.x,p.y-p.hop-p.z*.9,p.z);
-  c.drawImage(front,0,0,w,h);sign(c,w/2,G.sg*.56+2,Math.min(w*.62,G.sg*4.6),G.sg,font(),style(),2.5,tm);growSign(c,w/2,G.sg*.56+2,Math.min(w*.62,G.sg*4.6),G.sg,lvl(F(),worn(F())),tm);if(isLux(style()))luxFx(c,{w,h,CT,top:G.top,aw:G.aw},style(),tm);
+  c.drawImage(front,0,0,w,h);const lv=lvl(F(),worn(F()));dressed(style(),lv,()=>sign(c,w/2,G.sg*.56+2,Math.min(w*.62,G.sg*4.6),G.sg,font(),style(),2.5,tm));growSign(c,w/2,G.sg*.56+2,Math.min(w*.62,G.sg*4.6),G.sg,lv,tm);if(isLux(style()))luxFx(c,{w,h,CT,top:G.top,aw:G.aw},style(),tm);
   if(hired(F(),'sell')){const z=G.Z*.72,x=w*(G.wide?.09:.1),y=CT+h*.05;stamp(sprite('sell',z,(k,X,Y,Z)=>crew(k,'sell',X,Y,Z)),x,y,z,1,1+.02*Math.sin(tm*4))}
   if(hired(F(),'mix')){const z=G.Z*.72,x=w*(G.wide?.91:.89),y=CT+h*.05,b=z*.17;stamp(sprite('mix',z,(k,X,Y,Z)=>crew(k,'mix',X,Y,Z)),x,y,z);const X=x-z*.06,Y=y-z*.12;bowlBack(c,X,Y,b,'pink');c.fillStyle='#7ee07f';c.beginPath();c.ellipse(X,Y+b*.06,b*.95,b*.26,0,0,TAU);c.fill();const a=Math.sin(tm*5)*b*.5;c.strokeStyle=INK;c.lineCap='round';c.lineWidth=b*.26;c.beginPath();c.moveTo(X+a,Y);c.lineTo(X+a*.4+b*.3,Y-b*1.3);c.stroke();c.strokeStyle='#ffb35c';c.lineWidth=b*.15;c.stroke();bowlFront(c,X,Y,b,'pink')}
   // العلب على الطاولة: سلايماته.
@@ -212,7 +213,7 @@ const short=t=>clock(t).replace(/^0:/,'');
  // المميزات بالصور: كل وحدة صورة ورقم، وإذا ضغطها الطفل يسمعها.
  const PK={n:['🏃',n=>`+${PERK.n*n}`,'زباين أكثر كل يوم'],p:['<sg-coin></sg-coin>',n=>`+${PERK.p*n}`,'ذهب أكثر من كل زبون'],s:['📸',n=>`+${PERK.s*n} 🏃`,'الصورة تجيب زباين أكثر'],z:['😴',n=>`-${PERK.z*n} ⏳`,'الزباين يرجعون أسرع'],g:['🎁',n=>`+${PERK.g*n} <sg-coin></sg-coin>`,'هدية الصندوق أكبر'],r:['👑',()=>`×${PERK.r} <sg-coin></sg-coin>`,'زبون ملكي يدفع ثلاث مرات']};
  const dots=l=>'●'.repeat(l)+`<s>${'●'.repeat(MAXL-l)}</s>`,look=id=>id===STALL?STAR[style()]?'mint':style():id;
- // صفحة التطوير: المحل الحين، واللي بينضاف له يلمع فوقه، وأربع مميزات بالترتيب، وتحتها كل اللي عنده من كل محلاته.
+ // صفحة التطوير: محله الحين صغير على اليمين، سهم، والمحل اليديد كبير يلمع. وأربع مميزات بالترتيب، وتحتها كل اللي عنده من كل محلاته.
  function grow(id,cheer=false){
   const V=v(),l=lvl(F(),id),max=l>=MAXL,up=Math.min(MAXL,l+1),b=work(F()),on=V.g?.i===id&&!V.b,gem=!!thing('c',id)?.gp,cost=growPrice(id,l),all=perks(F());siteOf=id;knock=0;
   const d=sheet(`<div class="mSite"><div class="mLot"><canvas></canvas><b class="mLvl" aria-label="المستوى">${l}${max?' 👑':` ⬆️ ${up}`}</b><button class="mAllS" data-mroom="shops" aria-label="كل المحلات">🏘️</button>${worn(F())===id?'':`<button class="mWear" data-wear="${id}" aria-label="خله محلي">${KIO}✓</button>`}</div>
@@ -220,13 +221,18 @@ const short=t=>clock(t).replace(/^0:/,'');
    max?`<div class="mActs"><button class="go" data-shut aria-label="تمام">👑 ${K.OK}</button></div>`:on?hurry():b?other(b):
    rich(id,cost)?`<div class="mActs"><button class="go hint" data-grow="${id}" aria-label="كبّر المحل">⬆️ ${price(cost,gem)}</button></div>`:poor(cost,gem)}
    ${Object.values(all).some(Boolean)?`<div class="mAll" aria-label="كل مميزاتك">${Object.keys(PK).filter(k=>all[k]).map(k=>`<button data-perk="${k}" aria-label="${PK[k][2]}">${PK[k][0]} ${PK[k][1](all[k])}</button>`).join('')}</div>`:''}</div>`,'up');
-  const cs=d.querySelector('.mLot canvas'),[k,W,H]=K.fit(cs),Z=growFit(W*.86,H*.88,up),gy=H*.91,box=[2.5,2.15,2],pic=n=>layer(Z*box[0],Z*box[1],k=>stallArt(k,Z*box[0]/2,Z*box[2],Z,look(id),font(),null,n)),base=pic(l),next=max?base:pic(up),bg=layer(W,H,k=>placeArt(k,W,H,place(),H*.5));let t=0,was=0;spark=[];
+  const cs=d.querySelector('.mLot canvas'),[k,W,H]=K.fit(cs),Z=growFit(W*.86,H*.88,up),gy=H*.91,box=[2.5,2.15,2],pic=n=>layer(Z*box[0],Z*box[1],k=>stallArt(k,Z*box[0]/2,Z*box[2],Z,look(id),font(),null,n)),base=pic(l),next=max?base:pic(up),Zn=growFit(W*.6,H*.86,up)/Z,Zc=growFit(W*.29,H*.5,l)/Z,put=(p,x,y,q)=>k.drawImage(p,x-Z*box[0]/2*q,y-Z*box[2]*q,Z*box[0]*q,Z*box[1]*q),bg=layer(W,H,k=>placeArt(k,W,H,place(),H*.5));let t=0,was=0;spark=[];
   if(cheer)for(let i=0;i<54;i++)spark.push({x:W/2+(Math.random()-.5)*Z*1.8,y:gy-Z*Math.random()*1.2,vx:(Math.random()-.5)*W*.8,vy:-H*(.4+Math.random()*.8),r:5+Math.random()*8,c:['#ffd23f','#5ef0bf','#ff8cc6','#8fe3ff'][i%4],k:i%2?'star':'heart',t:0});
   cs.onpointerdown=e=>{if(v().g?.i===id)bang(e.offsetX,e.offsetY)};d.lot={W,H,Z,gy};
   const loop=ms=>{if(dead||!cs.isConnected)return;requestAnimationFrame(loop);if(document.hidden||ms-was<30)return;const dt=Math.min(.06,(ms-(was||ms))/1000);was=ms;t+=dt;k.clearRect(0,0,W,H);k.drawImage(bg,0,0,W,H);
-   const g=v().g?.i===id,p=g?clamp(1-buildLeft(F(),now())/growTime(id,l),0,1):0,opt={base,half:HALF[up],high:HIGH[up],box,ghost:max?0:g?.22:.3+.28*Math.sin(t*2.6)};siteArt(k,W/2,gy,Z,id,next,g?.08+.88*p:0,t,g,opt);
+   const g=v().g?.i===id,p=g?clamp(1-buildLeft(F(),now())/growTime(id,l),0,1):0,opt={half:HALF[up],high:HIGH[up],box,ghost:.26};
+   // وهو يبني: المحل اليديد يطلع من تحت لفوق. وقبلها: محلك الحين، سهم، واليديد. وبعد ما يخلص يشوفه كبير ٣ ثواني.
+   const e=max?0:cheer?clamp((t-2.8)*1.6,0,1):1,m=(a,b)=>a+(b-a)*e*e*(3-2*e);if(g)siteArt(k,W/2,gy,Z,id,next,.08+.88*p,t,g,opt);
+   else{if(e){const x=m(-W*.4,W*.36),y=gy+Math.sin(t*2.6)*H*.006,r=W*.42,G=k.createRadialGradient(x,gy-H*.36,r*.1,x,gy-H*.36,r);G.addColorStop(0,'#fff6a8e0');G.addColorStop(1,'#fff6a800');k.fillStyle=G;k.fillRect(x-r,gy-H*.36-r,r*2,r*2);put(next,x,y,Zn)}
+    put(base,m(W/2,W*.835),m(gy,H*(worn(F())===id?.78:.7)),m(1,Zc));
+    if(e===1){const x=W*.7-Math.abs(Math.sin(t*3))*W*.02,y=H*.42,r=W*.062;k.beginPath();for(const [a,b] of [[-1,0],[.1,-1],[.1,-.45],[1,-.45],[1,.45],[.1,.45],[.1,1]])k.lineTo(x+a*r,y+b*r);k.closePath();k.lineJoin='round';k.fillStyle='#ffd23f';k.fill();k.strokeStyle=INK;k.lineWidth=3;k.stroke();for(const [a,b,c] of [[.12,.24,0],[.58,.2,2],[.08,.6,4]])api.shape(k,'star',W*a,H*b,W*.022*(1+.35*Math.sin(t*4+c)),'#fff')}}
    const z=Math.min(H*.3,W*.17);const X0=66+z*.5,X1=W-(worn(F())===id?8:74)-z*.5;if(g)for(const q of [-1,1]){const X=q<0?X0:X1,a=Math.abs(Math.sin(t*5+q));crew(k,q<0?'sell':'shot',X,H*.97-a*z*.05,z,t);mallet(k,X-q*z*.3,H*.97-z*.42,z,q,a)}
-   else api.me(k,X0,H*.97-(cheer||max?Math.abs(Math.sin(t*5))*z*.14:0),z,t);
+   else api.me(k,e===1?W*.7:X0,H*.97-(cheer||max?Math.abs(Math.sin(t*5))*z*.14:0),z,t);
    sparks(k,dt,H)};requestAnimationFrame(loop);
   siteClock();clocks();api.say(cheer==='new'?'v-built':cheer?'v-up2':on||b?'v-build':max?'v-built':rich(id,cost)?'v-up':'f-gold')
  }
