@@ -1,5 +1,5 @@
-// كل الألعاب مع الربع بالمتصفح: node tests/party.cjs play | new | track | seek | table | host | routes | sizes | wide | four | scan.
-// يحتاج الخدمة المحلية 8784 مع --var RACE_FAST:6 (وseek يحتاج 2). ما يلمس الموقع المنشور.
+// كل الألعاب مع الربع بالمتصفح: node tests/party.cjs play | new | track | seek | ball | table | host | routes | sizes | wide | four | scan.
+// يحتاج الخدمة المحلية 8784 مع --var RACE_FAST:6 (وseek وball يحتاجون 2). ما يلمس الموقع المنشور.
 const {chromium}=require('playwright'),WS=require('ws'),fs=require('fs'),os=require('os'),path=require('path'),assert=require('node:assert/strict'),{PNG}=require('pngjs');
 const part=process.argv[2]||'play',SHOT=process.env.SHOT,url='https://slime-giants.pages.dev/',lab='party'+part+Date.now(),GL=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'],reel=path.join(os.tmpdir(),'sg-party-'+process.pid+'.y4m');
 function film(shot){const png=PNG.sync.read(shot),W=1280,H=960,y=Buffer.alloc(W*H,70),c=Buffer.alloc(W*H/2,128),k=700/png.width;for(let j=0;j<700;j++)for(let i=0;i<700;i++){const q=(Math.min(png.height-1,Math.floor(j/k))*png.width+Math.floor(i/k))*4;y[(120+j)*W+290+i]=Math.round(16+.859*(.299*png.data[q]+.587*png.data[q+1]+.114*png.data[q+2]))}const frame=Buffer.concat([Buffer.from('FRAME\n'),y,c]);fs.writeFileSync(reel,Buffer.concat([Buffer.from(`YUV4MPEG2 W${W} H${H} F10:1 Ip A1:1 C420\n`),...Array(4).fill(frame)]))}
@@ -16,7 +16,7 @@ function film(shot){const png=PNG.sync.read(shot),W=1280,H=960,y=Buffer.alloc(W*
  try{
   if(part==='play'){
    // ولد عنده حساب يفتح من زر اللعبة نفسها، وضيف يدخل بالرقم العربي.
-   const [a,c,d]=await Promise.all([open(390,844),open(820,1180,{player:false}),open(320,568)]);assert.equal(await count(a,'[data-party]'),25);const code=await host(a,'[data-party=merge]');assert(/^\d{4}$/.test(code));assert(await a.isDisabled('[data-pt=go]'));await a.waitForSelector('.ptQr canvas');
+   const [a,c,d]=await Promise.all([open(390,844),open(820,1180,{player:false}),open(320,568)]);assert.equal(await count(a,'[data-party]'),26);const code=await host(a,'[data-party=merge]');assert(/^\d{4}$/.test(code));assert(await a.isDisabled('[data-pt=go]'));await a.waitForSelector('.ptQr canvas');
    await tap(c,'.palsTop');await c.fill('#ptHost input',code.replace(/\d/g,n=>'٠١٢٣٤٥٦٧٨٩'[n]));await c.waitForSelector('.ptCrew');await enter(d,code);await a.waitForFunction(()=>document.querySelectorAll('.ptCrew canvas').length===3);assert.equal(await count(c,'[data-pt=go]'),0);assert.equal(await count(c,'[data-pt=kick]'),0);assert((await c.textContent('.ptGame')).includes('دمج السلايم'));
    await tap(c,'[data-pt=say][data-n="6"]');await a.waitForSelector('.ptPop');
    const gold=await coins(a);await begin(a,[a,c,d],'.arcCanvas');await a.waitForTimeout(900);
@@ -112,6 +112,21 @@ function film(shot){const png=PNG.sync.read(shot),W=1280,H=960,y=Buffer.alloc(W*
     await S.waitForFunction(()=>document.querySelector('.arcCanvas').state().seeking,null,{timeout:9000});assert.equal(await S.locator('.hkShut.on').count(),0);await G(S,'(g,k)=>{g.p.x=k===3?4.6:-4.6;g.p.z=1.2}',spot);await S.waitForTimeout(250);await shot(S,'seek-go'+n);await drag(S,await S.locator('.arcCanvas').boundingBox(),spot===3?1:-1,0,'found');await H.waitForFunction(()=>document.querySelector('.arcCanvas').state().state===2,null,{timeout:4000});assert.equal(await G(S,'g=>g.caught>0'),true);await shot(S,'seek-found'+n);await shot(H,'seek-caught'+n)
    }
    await Promise.all(ps.map(p=>p.waitForSelector('.ptCrew strong',{timeout:20000})));await shot(a,'seek-end');console.log('Hide and seek: turns, hiding, finding and an early finish OK')
+  }
+  if(part==='ball'){
+   // كورة مع الربع: كل واحد يهجم لفوق عنده، نفس الكورة ونفس النتيجة، واللي يدخل قول يفرح والثاني يعرف.
+   const ps=await Promise.all([open(390,844),open(1180,820)]),[a,c]=ps,code=await host(a,'[data-party=ball]');await enter(c,code);await begin(a,ps,'.arcCanvas');const G=(p,f,x)=>p.evaluate(`(${f})(document.querySelector('.arcCanvas').state(),${JSON.stringify(x??null)})`);
+   await Promise.all(ps.map(p=>p.waitForFunction(()=>document.querySelector('.arcCanvas')?.state()?.t>.4,null,{timeout:20000})));const see=g=>JSON.stringify(g.all.map(q=>[q.slot,q.team]));assert.equal(await G(a,see),await G(c,see),'نفس الفرق');const [ta,tc]=await Promise.all(ps.map(p=>G(p,'g=>g.team')));assert.notEqual(ta,tc);
+   // يمشي لفوق بإصبعه: يقرب من قوله، والثاني يشوفه يتحرك.
+   const q=await a.locator('.arcCanvas').boundingBox(),z0=await G(a,'g=>g.p.z');await a.mouse.move(q.x+q.width*.35,q.y+q.height*.7);await a.mouse.down();await a.mouse.move(q.x+q.width*.35,q.y+q.height*.7-60,{steps:2});await a.waitForTimeout(450);await a.mouse.up();const z1=await G(a,'g=>g.p.z');assert((z1-z0)*(ta?1:-1)>.8,`فوق ${z0} ${z1}`);await c.waitForFunction(([s,z])=>Math.abs(document.querySelector('.arcCanvas').state().all.find(q=>q.slot===s).z-z)<2.2,[await G(a,'g=>g.me'),z1],{timeout:3000});
+   for(const [n,p,o] of [[0,a,c],[1,c,a]]){
+    await Promise.all(ps.map(x=>x.waitForFunction(n=>{const g=document.querySelector('.arcCanvas').state();return !g.cheer&&g.total===n},n,{timeout:9000})));
+    // الحارس يمكن يصدها، فيعيد لين تدخل.
+    for(let k=0;k<5&&await G(p,'g=>g.total')===n;k++){for(const x of ps)await G(x,'(g,s)=>{for(const q of g.all)if(q.mine&&q!==g.p){q.cool=2;if(q.z*s>0)q.x=-4}}',await G(p,'g=>g.team?1:-1'));
+     await G(p,'g=>{const s=g.team?1:-1;Object.assign(g.p,{x:2,z:s*7.6,a:g.team?0:Math.PI,held:0});g.h=-1;g.touch(g.p,()=>{});Object.assign(g.b,{x:2,z:s*8.6,y:0,vx:0,vz:0})}');await p.waitForSelector('.bkKick.mine');await p.tap('.bkKick');await p.waitForFunction(n=>document.querySelector('.arcCanvas').state().total===n+1,n,{timeout:1500}).catch(()=>{})}
+    await Promise.all(ps.map(x=>x.waitForFunction(n=>document.querySelector('.arcCanvas').state().total===n+1,n,{timeout:3000})));await p.waitForTimeout(200);await shot(p,'ball-goal'+n);await shot(o,'ball-oh'+n);assert.equal(await G(a,'g=>g.score.join()'),await G(c,'g=>g.score.join()'))
+   }
+   await Promise.all(ps.map(p=>p.waitForSelector('.ptCrew strong',{timeout:55000})));const [sa,sc]=await Promise.all(ps.map(p=>p.locator('.ptCrew strong').allTextContents()));assert.deepEqual([...sa].sort(),[...sc].sort());const t=await a.textContent('.ptCard h3'),u=await c.textContent('.ptCard h3');assert(/تعادل|فزتوا|قرّبتوا/.test(t)&&/تعادل|فزتوا|قرّبتوا/.test(u)&&(t.includes('تعادل')===u.includes('تعادل')),t+u);for(const k of ['bk-go','bk-goal','bk-oh'])assert(voices.includes(k),k);await shot(a,'ball-end');console.log('Football together: same teams, moving friend, goals and score the same on both OK')
   }
   if(part==='four'){
    // أربع أجهزة بمقاسات مختلفة، والخامس ما يدخل.

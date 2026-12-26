@@ -36,7 +36,7 @@ export function message(R,s,c,d,now,emit){
  }
  // مكان السيارة: أرقام صحيحة بس، وقت اللعب بس، وما يزيد عن ٦ بالثانية.
  if(d.t==='mv'){
-  if(c.phase!=='race'||!MOVES[c.game]||!v.on||now-s.moved<120||now<c.at-500||!Array.isArray(d.d)||d.d.length>7||!d.d.every(n=>Number.isInteger(n)&&Math.abs(n)<100000))return;
+  if(c.phase!=='race'||!MOVES[c.game]||!v.on||now-s.moved<120||now<c.at-500||!Array.isArray(d.d)||d.d.length>MOVES[c.game]||!d.d.every(n=>Number.isInteger(n)&&Math.abs(n)<100000))return;
   s.moved=now;return R.cast(code,{t:'mv',i:v.slot,d:d.d},s)
  }
  if(d.t==='fx'){if(c.phase!=='race'||!v.on||now-s.gift<5000)return;s.gift=now;return R.cast(code,{t:'fx',i:v.slot},s)}
