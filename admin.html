@@ -40,7 +40,7 @@ body button:disabled{opacity:.55}
 @media(max-width:779px){nav{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav a{flex:none;padding:10px 14px}section,form{scroll-margin-top:72px}body{padding-top:12px}h1{font-size:23px;margin:0}#msg{font-size:13px;margin:0}nav{margin:8px 0}#asks{margin:8px 0 18px;padding:12px}#askRows article{padding:12px}#askRows p{margin:4px 0}}
 @media(max-width:365px){nav a{font-size:12px}section,form{padding:12px}#figures strong{font-size:23px}}
 .who{font-size:20px;overflow-wrap:anywhere}
-#mateRows{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.mate{min-height:46px;padding:8px 14px;border-radius:99px;font-size:16px}.mate[aria-pressed=true]{background:#69f1ce;color:#1b1234;border-color:#69f1ce}.mate[aria-pressed=true]::before{content:'✓ '}
+#mateRows{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.mate{min-height:46px;padding:8px 14px;border-radius:99px;font-size:16px}.mate[aria-pressed=true]{background:#69f1ce;color:#1b1234;border-color:#69f1ce}.mate[aria-pressed=true]::before{content:'✓ '}.mate.pal:not([aria-pressed=true]){border:2px solid #69f1ce}.mate.pal:not([aria-pressed=true])::after{content:' 👫'}#pairRows article{padding:10px 0}#pairRows b{font-size:17px}#pairRows summary{min-height:32px}#pairRows article div{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}#pairRows button{min-height:42px;padding:6px 12px;border-radius:99px;font-size:15px}
 </style>
 <a href="/" id="backGame">‹ رجوع للعبة</a><small>سلايم العمالقة · للإدارة</small><h1>لوحة اللعبة</h1>
 <p role="status" id="msg">نتأكد من صلاحية الجهاز…</p>
@@ -55,7 +55,7 @@ body button:disabled{opacity:.55}
 <section id="rank"><h2>ترتيب الحسابات السحابية</h2><small>المراحل أولًا ثم عدد السلايمات. النشاط حسب المزامنة خلال آخر ٢٤ ساعة. الأرصدة من حفظ اللاعب، وقد تختلف عن الترتيب العام الاختياري.</small>
 <div class="line"><input type="search" id="search" placeholder="اسم أو رقم اللاعب" aria-label="اسم أو رقم اللاعب" maxlength="20"><button id="find">بحث</button></div>
 <div id="players"></div><button class="alt" hidden id="prev">السابق</button><button hidden id="next">التالي</button></section>
-<section id="mates"><div class="line"><h2>👫 الربع</h2><button class="alt" id="checkMates">تحديث</button></div><p>اختار العيال اللي تبيهم يصيرون ربع بعض، واضغط الزر.</p><div id="mateRows"></div><button id="mateGo" disabled>اختار اثنين أو أكثر</button><p id="mateNote" role="status"></p>
+<section id="mates"><div class="line"><h2>👫 الربع</h2><button class="alt" id="checkMates">تحديث</button></div><p>اختار مجموعة (لين ٢٤) واضغط الزر، وبعدها اختار مجموعة ثانية. ما ينمسح شي من قبل. اللي بمجموعتين يصير ربع الثنتين، والباقي ما يشوفون بعض. علامة 👫 = ربع اللي اخترتهم من قبل.</p><div id="mateRows"></div><button id="mateGo" disabled>اختار اثنين أو أكثر</button> <button id="mateNone" class="alt" hidden>امسح الاختيار</button><p id="mateNote" role="status"></p>
 <details><summary>الربع الحاليين · <span id="pairCount">0</span></summary><div id="pairRows"></div></details><small>خلها لعيال تعرفهم. الربع يشوفون من بعض: اللقب، الشكل، البيت، المحل والسلايمات، ومتى موجودين، ويدخلون غرف بعض. ما يطلع لهم إنك إنت اللي ضفتهم، وأي واحد يقدر يحذف أو يوقف من «ربعي».</small></section>
 <form id="giftForm"><h2>جهّز هدية</h2><p id="recipient">رابط خاص لأول حساب يستلمه</p><button type="button" id="clearRecipient" class="alt" hidden>ارجع لوضع الرابط</button><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
 <label>ذهبيات<input type="number" min="0" max="50000" value="0" id="coins" required></label>
@@ -122,7 +122,7 @@ async function safety(data={}){
 el('checkFlags').onclick=()=>safety();
 const whys=['ترتيب الغرفة','شطارة بالدراسة','حفظ قرآن','مساعدة بالبيت','نوم بدري','مناسبة حلوة'],gemText=n=>n===1?'جوهرة':n===2?'جوهرتين':n+(n>10?' جوهرة':' جواهر'),amount=r=>[r.coins&&r.coins+' ذهب',r.gems&&gemText(r.gems)].filter(Boolean).join(' و'),prices=['0.99','4.99','9.99','19.99','49.99','99.99'];
 // Your own labels for player numbers. They stay in this browser and are never sent.
-const tags=()=>{try{return JSON.parse(localStorage.getItem('sg-owner-names')||'{}')||{}}catch{return {}}},known={},calling=(p,n)=>{if(n)known[p]=n;const t=Object.hasOwn(tags(),p)?tags()[p]:known[p];return t?t+' ('+p+')':p},justName=(p,n)=>calling(p,n).replace(' ('+p+')','');
+const tags=()=>{try{return JSON.parse(localStorage.getItem('sg-owner-names')||'{}')||{}}catch{return {}}},known={},/* نفس اسم «نجم» اللي يشوفونه العيال */star=p=>'نجم '+(parseInt(p.slice(-6),16)%900+100),calling=(p,n)=>{if(n)known[p]=n;const t=Object.hasOwn(tags(),p)?tags()[p]:known[p];return(t||star(p))+' ('+p+')'},justName=(p,n)=>calling(p,n).replace(' ('+p+')','');
 function bossBtn(p){
  const b=node('button',p.founder?'👑 حساب المؤسس · حدّث الإيميل':'👑 هذا حسابي','alt');
  b.onclick=async()=>{if(!confirm('تخلي '+calling(p.player,p.name)+' حساب مؤسس اللعبة؟ يطلع عليه التاج، وإيميله المرتبط يقدر يفتح الطلبات. إذا فيه حساب مؤسس ثاني ينشال منه.'))return;
@@ -162,16 +162,22 @@ el('checkAsks').onclick=()=>{el('askNote').textContent='';asks()};
 const askTick=()=>{if(!document.hidden&&!document.querySelector('main').hidden&&!document.querySelector('#askRows button:disabled')&&!el('askRows').dataset.edited)asks()};
 for(const a of document.querySelectorAll('nav a'))a.onclick=()=>{for(const link of document.querySelectorAll('nav a'))link.classList.toggle('chosen',link===a)};
 // اختيار الربع: كل طفل زر، والمختارين ينربطون كلهم مع بعض بضغطة.
-const picked=new Set();
+const picked=new Set();let openPal='';
 async function mates(data={}){
  try{
   const x=await api('friends',data);if(x.off)return x;
-  const go=el('mateGo'),label=()=>{go.disabled=picked.size<2;go.textContent=picked.size<2?'اختار اثنين أو أكثر':picked.size===2?'👫 خلهم ربع':'👫 خل الـ'+picked.size+' كلهم ربع'};
+  const both=(a,b)=>x.pairs.some(q=>q.a===a&&q.b===b||q.a===b&&q.b===a),go=el('mateGo'),label=()=>{
+   const l=[...picked],fresh=l.reduce((n,a,i)=>n+l.slice(i+1).filter(b=>!both(a,b)).length,0);go.disabled=l.length<2||!fresh;el('mateNone').hidden=!l.length;
+   go.textContent=l.length<2?'اختار اثنين أو أكثر':!fresh?'كلهم ربع من قبل ✓':(l.length===2?'👫 خلهم ربع':'👫 خل الـ'+l.length+' كلهم ربع')+(fresh<l.length*(l.length-1)/2?' · '+fresh+' يديدة':'');
+   for(const b of el('mateRows').children)b.classList.toggle('pal',!!l.length&&!picked.has(b.dataset.p)&&l.every(p=>both(p,b.dataset.p)))};
   for(const p of [...picked])if(!x.players.some(q=>q.player===p))picked.delete(p);
-  el('mateRows').replaceChildren(...x.players.map(p=>{const b=node('button',justName(p.player,p.name),'alt mate'),paint=()=>{b.setAttribute('aria-pressed',picked.has(p.player))};
-   b.onclick=()=>{if(picked.has(p.player))picked.delete(p.player);else if(picked.size<8)picked.add(p.player);paint();label()};paint();return b}));label();
+  el('mateRows').replaceChildren(...x.players.map(p=>{const b=node('button',justName(p.player,p.name),'alt mate');b.dataset.p=p.player;const paint=()=>{b.setAttribute('aria-pressed',picked.has(p.player))};
+   b.onclick=()=>{if(picked.has(p.player))picked.delete(p.player);else if(picked.size<24)picked.add(p.player);else el('mateNote').textContent='٢٤ بالمرة الوحدة. اضغط الزر، وبعدها كمّل الباقي.';paint();label()};paint();return b}));label();el('mateNone').onclick=()=>{picked.clear();el('mateNote').textContent='';for(const b of el('mateRows').children)b.setAttribute('aria-pressed',false);label()};
   el('pairCount').textContent=x.pairs.length;
-  el('pairRows').replaceChildren(...x.pairs.map(q=>{const row=node('article','','line'),no=node('button','افصلهم','alt');no.onclick=async()=>{if(!confirm('تفصل '+justName(q.a,q.an)+' و'+justName(q.b,q.bn)+'؟'))return;no.disabled=true;if(await mates({op:'unlink',a:q.a,b:q.b}))el('mateNote').textContent='انفصلوا ✓'};row.append(node('span',justName(q.a,q.an)+' 👫 '+justName(q.b,q.bn)),no);return row}));
+  // كل طفل وتحته ربعه. الضغط على اسم الربع يفصلهم.
+  const groups=new Map;for(const q of x.pairs)for(const [p,n,o,m] of [[q.a,q.an,q.b,q.bn],[q.b,q.bn,q.a,q.an]]){justName(p,n);groups.set(p,[...(groups.get(p)||[]),[o,m]])}
+  el('pairRows').replaceChildren(...[...groups].sort((a,b)=>b[1].length-a[1].length).map(([p,list])=>{const row=node('article',''),fold=node('details',''),head=node('summary',''),box=node('div','');head.append(node('b',justName(p)+' · '+list.length));fold.append(head,box);row.append(fold);fold.open=openPal===p;fold.ontoggle=()=>{if(fold.open)openPal=p;else if(openPal===p)openPal=''};
+   box.append(...list.map(([o,m])=>{const no=node('button',justName(o,m)+' ✕','alt');no.setAttribute('aria-label','افصل '+justName(p)+' عن '+justName(o));no.onclick=async()=>{if(!confirm('تفصل '+justName(p)+' و'+justName(o)+'؟'))return;no.disabled=true;if(await mates({op:'unlink',a:p,b:o}))el('mateNote').textContent='انفصلوا ✓'};return no}));return row}));
   return x
  }catch{el('mateNote').textContent='ما اشتغلت. اضغط تحديث وتأكد قبل ما تعيد.'}
 }
@@ -181,7 +187,7 @@ el('mateGo').onclick=async()=>{
  let x=await mates({op:'link',players});
  if(x?.off){if(!confirm(x.off.map(p=>justName(p)).join(' و')+': ميزة الربع مسكرة عندهم. تفتحها لهم؟')){el('mateGo').disabled=false;return}x=await mates({op:'link',players,force:true})}
  if(!x)return;const both=(a,b)=>x.pairs.some(q=>q.a===a&&q.b===b||q.a===b&&q.b===a),miss=players.flatMap((a,i)=>players.slice(i+1).filter(b=>!both(a,b)).map(b=>justName(a)+' و'+justName(b)));
- picked.clear();for(const b of el('mateRows').children)b.setAttribute('aria-pressed',false);el('mateGo').disabled=true;el('mateGo').textContent='اختار اثنين أو أكثر';
+ el('mateNone').click();
  el('mateNote').textContent=miss.length?'صار كلهم إلا: '+miss.join('، ')+' (واحد منهم حاظر الثاني).':'تم ✓ '+names+' صاروا ربع. تطلع لهم أول ما يفتحون اللعبة.'
 };
 async function dashboard(){

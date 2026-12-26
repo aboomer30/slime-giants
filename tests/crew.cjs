@@ -35,13 +35,15 @@ const folds=p=>p.evaluate(()=>document.querySelectorAll('.meFold').forEach(d=>d.
   await p.waitForSelector('#meBody [data-go=hub]');if(p.viewportSize().width<600)await shot(p,'profile');
   await p.click('#linkCloud');await p.fill('#regName','crew-qa');await p.click('#createCloud');await p.waitForSelector('#meSince bdi');assert(!await p.isVisible('#gov.on'));
   const id=await p.innerText('#meSince bdi');
-  await p.click('#meBody [data-go=hub]');await p.locator('#hub [data-club=open]:visible').first().click();await p.click('[data-club=on]');await p.waitForSelector('#friendID');return id
+  await p.click('#meBody [data-go=hub]');await p.locator('#hub [data-club=open]:visible').first().click();await p.click('[data-club=on]');await p.waitForSelector('[data-paladd]');return id
  };
  try{
   a=await page();await shot(a,'welcome');const aid=await open(a);b=await page(false,820);const bid=await open(b);
-  await a.fill('#friendID',bid);await a.click('[data-club=request]');await a.waitForSelector('[data-club=drop]');
-  await b.click('[data-club=list]');await b.click('[data-club=accept]');await b.waitForSelector('[data-club=visit]');
-  await a.click('[data-club=list]');await a.click('[data-club=visit]');await a.waitForSelector('#friendHouse');await a.click('#gov [data-close]');
+  // رقم من ٤ أرقام: واحد يفتح رقمه والثاني يكتبه، ويطلعون عند بعض على طول.
+  await b.click('[data-paladd]');await b.waitForFunction(()=>/^\d{4}$/.test(document.querySelector('#palNum')?.textContent));const code=await b.innerText('#palNum');
+  await a.click('[data-paladd]');for(const k of code)await a.click(`#gov [data-key="${k}"]`);await a.waitForSelector('.palGot canvas');await b.waitForSelector('.palGot canvas');await shot(a,'added');
+  await b.click('#gov [data-close]');await b.waitForSelector('[data-club=visit]');
+  await a.click('#gov [data-close]');await a.click('[data-club=visit]');await a.waitForSelector('#friendHouse');await a.click('#gov [data-close]');
   await a.click('[data-club=gift]');await a.click('[data-club=send2]');await a.waitForSelector('#gov',{state:'hidden'});await shot(a,'friends');
   await b.click('#worldBack');await b.click('#hub .mechip');await folds(b);await b.click('[data-inbox]');await b.waitForSelector('.giftFrom:has-text("من ربعك")');await b.click('#giftTake',{force:true});
   await b.waitForFunction(()=>__sg.S.sl.some(s=>s.n==='سلايم غيمة الفجر'));await b.waitForFunction(()=>/استلمت هديتك/.test(document.querySelector('#gov .card').textContent));await b.click('#gov [data-close]');await b.click('#meBody [data-go=hub]');

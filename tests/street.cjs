@@ -23,7 +23,7 @@ const sizes=[[320,568],[390,844],[820,1180],[1180,820],[844,390]].filter(s=>!pro
   await S(()=>{__sg.S.coins=5000;__sg.S.tour=9;__sg.show('street')});await p.waitForSelector('[data-addpal]');await fits('.sNone button','زر');await shot('none');await tap('.mBack');await p.waitForSelector('.mStreet');await fits('.mStreet','زر الشارع');
   await S(()=>__sg.show('me'));await S(()=>document.querySelectorAll('.meFold').forEach(d=>d.open=true));await tap('#linkCloud');await p.fill('#regName','street-kid');await tap('#createCloud');await p.waitForSelector('#meSince bdi');const id=(await p.innerText('#meSince bdi')).trim();
   // يوافقون الأهل، ويضيف اثنين من ثلاثة: الثالث ما عنده محل فما يطلع بالشارع.
-  await S(()=>__sg.show('hub'));await p.locator('#hub [data-club=open]:visible').first().dispatchEvent('click');await tap('[data-club=on]');await p.waitForSelector('#friendID');
+  await S(()=>__sg.show('hub'));await p.locator('#hub [data-club=open]:visible').first().dispatchEvent('click');await tap('[data-club=on]');await p.waitForSelector('[data-paladd]');
   const me=db.prepare("SELECT player FROM crew WHERE enabled=1 AND player NOT IN(?,?,?)").get(one.player,two.player,three.player).player;assert(id.includes(me)||me.length===10);
   for(const f of [one,two,three]){const [a,b]=[me,f.player].sort();db.prepare('INSERT INTO bonds(a,b,sender,accepted) VALUES(?,?,?,1)').run(a,b,me)}
   await S(()=>__sg.show('street'));await p.waitForSelector('.sCard[data-visit]');assert.equal(await p.locator('.sCard[data-visit]').count(),2);assert.equal(await p.locator('.sCard.me').count(),1);await p.waitForTimeout(250);await shot('town');

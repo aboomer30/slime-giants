@@ -113,6 +113,10 @@ button.coins,button.gems{position:relative;min-height:40px;border:1px solid #fff
 @media(max-height:500px){#nap{gap:8px}#nap h2{font-size:28px}}
 #napHint{align-self:center;justify-self:center;margin:0 auto;padding:6px 16px;border-radius:999px;background:#2a1a5e;color:#ffe9a3;font-weight:700}#napHint[hidden]{display:none}
 .napPad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;width:min(100%,270px);margin:10px auto}.napPad button{min-height:56px;border-radius:16px;background:#4a2f80;color:#fff;font-size:25px;font-weight:800}.napPad button:active{background:#6a49ad}.napDots{display:flex;gap:12px;justify-content:center;min-height:24px;margin:6px 0}.napDots i{width:18px;height:18px;border-radius:50%;border:3px solid #ffd23f}.napDots i.on{background:#ffd23f}
+.palAdd{text-align:center;position:relative}.palAdd h2{margin:0 0 4px}.palMe{display:flex;align-items:center;justify-content:center;gap:14px;border-radius:20px;background:#ffd23f;color:#241039;padding:8px 12px}.palMe canvas{width:88px;height:88px;border-radius:12px;background:#fff;flex:none}.palMe small,.palYou small{display:block;font-size:16px;font-weight:800;opacity:.85}.palMe b{display:block;font-size:46px;line-height:1.1;letter-spacing:5px;font-variant-numeric:tabular-nums;white-space:nowrap}.palYou{margin-top:8px}.palDots{display:flex;gap:9px;justify-content:center;margin:4px 0}.palDots i{font-style:normal;width:46px;height:50px;border-radius:14px;border:3px solid #ffd23f80;display:grid;place-items:center;font-size:30px;font-weight:900;line-height:1}.palDots i.on{border-color:#5ef0bf;background:#5ef0bf26}.palDots.no{animation:palNo .12s 4 alternate}@keyframes palNo{from{transform:translateX(-7px)}to{transform:translateX(7px)}}.palAdd .napPad{width:min(100%,290px);gap:7px;margin:6px auto}.palAdd .napPad button{min-height:48px;padding:0}.palNote{min-height:22px;margin:2px 0;font-size:15px;font-weight:700}.palGot{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.palGot span{display:grid;justify-items:center;font-size:14px}.palGot canvas{width:52px;height:52px}.palYay{position:absolute;inset:-6px;z-index:3;border-radius:22px;background:#2a1245f2;display:grid;grid-template-columns:1fr auto 1fr;align-content:center;justify-items:center;align-items:center;gap:8px;overflow:hidden;animation:palPop .3s}.palYay canvas{width:min(100%,130px)}.palYay>i{font-style:normal;font-size:52px;animation:palPop .5s infinite alternate}.palYay>b{grid-column:1/-1;font-size:25px}@keyframes palPop{from{transform:scale(.86)}}
+#gov .palCard{max-width:460px}.plus,.palsTop i.plus{display:inline-grid;place-items:center;width:1.25em;height:1.25em;border-radius:50%;background:#22b07d;color:#fff;font-style:normal;font-weight:900;line-height:1;border:3px solid #fff}.palsTop i.plus{width:58px;height:58px;font-size:44px}
+@media(min-width:700px) and (min-height:600px){#gov .palCard{max-width:620px}.palMe canvas{width:150px;height:150px}.palMe b{font-size:84px}.palMe small,.palYou small{font-size:22px}.palDots i{width:66px;height:70px;font-size:44px}.palAdd .napPad{width:420px;gap:10px}.palAdd .napPad button{min-height:72px;font-size:34px}.palNote{font-size:20px}.palGot canvas{width:84px;height:84px}.palYay canvas{width:200px}.palYay>i{font-size:90px}.palYay>b{font-size:38px}}
+@media(max-height:500px){#gov .palCard{max-width:700px;padding:12px 16px}.palAdd .napPad{grid-template-columns:repeat(3,1fr)}.palAdd{display:grid;grid-template-columns:1fr 1.25fr;gap:4px 14px;align-items:center}.palAdd h2{grid-column:1}.palYou{grid-area:1/2/6/3;margin:0}.palMe{flex-direction:column;gap:4px;padding:6px}.palAdd .napPad button{min-height:44px}.palAdd .napPad{width:100%}}
 .napPick{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:6px 0 14px}.napPick button{min-height:54px;padding:4px;border-radius:16px;background:#4a2f80;color:#fff;font-weight:700;font-size:16px;line-height:1.25}.napPick button[aria-pressed=true]{background:#ffd23f;color:#1f0a36}.napPick button.wide{grid-column:1/-1}@media(max-height:500px){.napPad{grid-template-columns:repeat(6,1fr);width:min(100%,430px);gap:6px}.napPad button{min-height:46px}}
 .napErr{min-height:1.5em;color:#ffc2d6;margin:4px 0}
 .ov.on{display:grid}
@@ -3686,12 +3690,12 @@ let scanLive=null,scanTask=null;
 const pairTask={find:pairLink,take:t=>takePair(t),wrong:'هذا مو باركود ربط الحساب. اعرضه من «📱 جهاز ثاني».'};
 const scanBits=`<div id="scanBox" hidden><video id="scanCam" playsinline muted autoplay></video></div><button class="big" id="scanGo">📷 امسح الباركود</button><p id="scanNote" role="status"></p><label id="scanPhoto" class="big" hidden>📸 صوّر الباركود<input type="file" id="scanFile" accept="image/*" capture="environment"></label>`;
 // دعوة غرفة: رابط اللعبة ومعاه ٤ أرقام.
-const roomURL=(kind,code)=>location.origin+'/#'+kind+'='+code,roomLink=(kind,t)=>{const m=/^https:\/\/(?:[a-z0-9-]+\.)?slime-giants\.pages\.dev\/#(?:(race|square|play)=(\d{4})|(map)=([dsn](?:[a-h][1-9]){3,15}))$/.exec(String(t).trim());return m&&(m[1]||m[3])===kind?m[2]||m[4]:''};
+const roomURL=(kind,code)=>location.origin+'/#'+kind+'='+code,roomLink=(kind,t)=>{const m=/^https:\/\/(?:[a-z0-9-]+\.)?slime-giants\.pages\.dev\/#(?:(race|square|play|pal)=(\d{4})|(map)=([dsn](?:[a-h][1-9]){3,15}))$/.exec(String(t).trim());return m&&(m[1]||m[3])===kind?m[2]||m[4]:''};
 async function roomArt(canvas,kind,code){
  const {toCanvas}=await import('/qr.js');await toCanvas(canvas,roomURL(kind,code),{errorCorrectionLevel:'M',margin:2,scale:8,color:{dark:'#190e35',light:'#ffffff'}});canvas.removeAttribute('style');canvas.setAttribute('aria-label','كود الغرفة')
 }
 function scanRoom(kind,done){
- scanStop();scanTask={map:kind==='map',find:t=>roomLink(kind,t)||(kind==='play'?roomLink('race',t):kind==='race'?roomLink('play',t):''),take(code){scanStop();$('#gov').classList.remove('on');done(code)},wrong:kind==='map'?'هذا مو كود مرحلة. خلّ صاحبك يفتح مرحلته ويضغط 👫.':kind==='play'?'هذا مو كود غرفة لعب. خلّ صاحبك يفتح غرفته ويوريك الكود.':kind==='race'?'هذا مو كود غرفة تحدي القفز. خلّ صاحبك يفتح غرفته ويوريك الكود.':'هذا مو كود ساحة. خلّ صاحبك يفتح ساحته ويضغط «كود الدخول».'};
+ scanStop();scanTask={map:kind==='map',find:t=>roomLink(kind,t)||(kind==='play'?roomLink('race',t):kind==='race'?roomLink('play',t):''),take(code){scanStop();$('#gov').classList.remove('on');done(code)},wrong:kind==='map'?'هذا مو كود مرحلة. خلّ صاحبك يفتح مرحلته ويضغط 👫.':kind==='pal'?'هذا مو كود صاحبك. خلّه يفتح ➕ ويوريك الكود.':kind==='play'?'هذا مو كود غرفة لعب. خلّ صاحبك يفتح غرفته ويوريك الكود.':kind==='race'?'هذا مو كود غرفة تحدي القفز. خلّ صاحبك يفتح غرفته ويوريك الكود.':'هذا مو كود ساحة. خلّ صاحبك يفتح ساحته ويضغط «كود الدخول».'};
  govShow('<h2>امسح كود صاحبك</h2>'+scanBits+'<button class="ghost" data-close>'+(kind==='map'?'رجوع':'رجوع، بكتب الرقم')+'</button>');openScan()
 }
 function scanStop(){const live=scanLive;scanLive=null;live?.stream?.getTracks().forEach(t=>t.stop());const box=$('#scanBox');if(box)box.hidden=true}
@@ -5139,7 +5143,7 @@ async function factoryOpen(){
   // عنده: يلبسه على طول. ما عنده: يفتح الدولاب وهو مجربه.
   closet(k){if(owns(k)){wearKey(k,false);sound('win');return openLook('mine')}openLook('new','camp');clTry={key:k,n:itemOf(k).n,look:lookWith(k)};renderCloset()},
   me:(c,x,y,z,t=0)=>drawKid(c,x,y,z,PI/2,t,false,myCol(),S.look),
-  card:shopCard,friend:facFriend,loves:myLoves,love:to=>socialCall('heart',{to}),pals:()=>islandOpen('friends'),car:()=>arcadeOpen('car'),
+  card:shopCard,friend:facFriend,loves:myLoves,love:to=>socialCall('heart',{to}),pals:()=>palAdd('',()=>show('street')),car:()=>arcadeOpen('car'),
   async friends(){if(!friendly())return[];const x=await socialCall('list',{home:crewHome(),card:myCard()});heardLoves(x.loves);return x.friends.filter(f=>f.accepted).map(f=>({...f,nick:palName(f),loves:num(f.loves,1e6),loved:!!f.loved}))},
   mate:(c,x,y,z,f,t=0)=>drawKid(c,x,y,z,PI/2,t,false,partyTint({slot:0,face:f.face||{}}),sanLook(f.face)),
   guest:shopGuest,person:(c,x,y,z,look,col,t=0)=>drawKid(c,x,y,z,PI/2,t,false,col,look),giant:(c,x,y,z,st='')=>drawGiant(c,x,y,z,TH[islandDay()%TH.length],PI/2,.4,st),
@@ -5316,7 +5320,8 @@ function arrangeHome(){
 // Published invites use 8 for an island party and 9 for Splash. Keep existing invitations valid.
 const inviteIndex=n=>n===8?9:n===9?8:n;
 const clubGames=['قطار الفواكه','دقّات الرفاق','الغميضة','مين المخرب؟','بدّلها','أكفش','مافيا المدينة','لودو السلايم','ورق الألوان','حفلة الجزيرة'];
-const friendTitle=id=>'نجم '+id.slice(-4),palName=f=>f.nick||friendTitle(f.player);
+// اللي ما كتب لقب: نجم ورقم، بدون أحرف إنجليزية. نفس الرقم بلوحة المالك.
+const friendTitle=id=>'نجم '+(parseInt(id.slice(-6),16)%900+100||id.length),palName=f=>f.nick||friendTitle(f.player);
 const clubBtn=(a,t,id='',cl='ghost')=>`<button class="${cl}" data-club="${a}" data-peer="${id}">${t}</button>`;
 async function socialCall(action,data={}){
  const id=AID,secret=secretOf(id);if(!secret)throw Error('local');
@@ -5373,7 +5378,7 @@ async function presence(force=false){
  try{
   const x=await socialCall('pulse',{home:crewHome(),card:myCard()});heardLoves(x.loves);hasPals=!!x.pals;openRooms=x.rooms||[];ringBar();
   $('#friendAlert').textContent=x.n||'';$('#friendAlert').hidden=!x.n;
-  if(x.n&&cur==='world'&&islandPage==='friends'&&!$('#friendID')?.value&&!$('#gov').classList.contains('on'))friendsPage();
+  if(x.n&&cur==='world'&&islandPage==='friends'&&!$('#gov').classList.contains('on'))friendsPage();
   if(x.n&&cur==='hub'&&!$('#gov').classList.contains('on'))flash('عندك دعوة في «ربعي»')
  }catch{}
 }
@@ -5402,12 +5407,10 @@ async function friendsPage(action='list'){
   }
   const {friends,id}=x,yes=friends.filter(f=>f.accepted);
   $('#friendAlert').hidden=true;
-  host.innerHTML=playTogether()+((l=>l&&wpart('الدعوات والطلبات',l))(friends.map(f=>f.room?`<div class="friendCard"><b>${esc(palName(f))} · ${clubGames[inviteIndex(f.game)]}</b>${clubBtn('join','دخول',f.player,'big')}${clubBtn('dismiss','تجاهل',f.player)}</div>`:f.accepted?'':`<div class="friendCard"><b>${f.player}</b>${f.sender===id?'بانتظار الرد':clubBtn('accept','قبول',f.player,'big')}${clubBtn('drop',f.sender===id?'إلغاء':'رفض',f.player)}</div>`).join('')))+
+  host.innerHTML=playTogether()+'<button class="palsTop addTop" data-paladd data-voice="pal-add"><i class="plus">+</i><span><b>ضيف ربعك</b><small>٤ أرقام أو 📷</small></span></button>'+((l=>l&&wpart('الدعوات والطلبات',l))(friends.map(f=>f.room?`<div class="friendCard"><b>${esc(palName(f))} · ${clubGames[inviteIndex(f.game)]}</b>${clubBtn('join','دخول',f.player,'big')}${clubBtn('dismiss','تجاهل',f.player)}</div>`:f.accepted?'':`<div class="friendCard"><b>${esc(palName(f))}</b> ${f.sender===id?'⏳ بانتظار الرد':clubBtn('accept','✅ قبول',f.player,'big')}${clubBtn('drop',f.sender===id?'إلغاء':'رفض',f.player)}</div>`).join('')))+
    wpart('ربعي · '+yes.length,yes.map((f,i)=>`<article class="friendCard"><div class="socialRow palRow"><canvas width="120" height="120" data-palface="${i}"></canvas><b>${esc(palName(f))}${f.founder?' <span class="bossTag">👑 مؤسس اللعبة</span>':''}</b>${f.open?`<button class="big" data-hop="${f.open}">▶️ ادخل عنده</button>`:`<small>${f.online?'🟢 موجود':'مو موجود'}</small>`}</div>
     <div class="socialRow${f.home?.shop?' acts':''}">${clubBtn('party','دعوة لعب',f.player,'sm ok')}${f.home?.shop?clubBtn('shop','🏪 محله',f.player):''}${clubBtn('visit',f.home?.shop?'🏠 بيته':'زيارة',f.player)}${clubBtn('gift','هدية',f.player)}</div>
-    <details><summary>خيارات الصداقة</summary><bdi>${f.player}</bdi>${clubBtn('drop','حذف',f.player)}${clubBtn('block','حظر',f.player)}</details></article>`).join('')||'<p>👫 العبوا بغرفة وحدة واضغطوا 🤝 الاثنين، وتصيرون ربع. أو اكتب رقم صديقك فوق.</p>')+
-   wpart('رقم اللاعب · شاركه مع ربعك فقط',`<div class="socialRow"><bdi dir="ltr">${id}</bdi>${clubBtn('copy','نسخ')}${clubBtn('list','تحديث')}</div>
-   <div class="socialRow"><input class="inp" id="friendID" maxlength="10" aria-label="رقم اللاعب" placeholder="رقم صديقك" dir="ltr">${clubBtn('request','أضف صديق')}</div>`)+
+    <details><summary>خيارات الصداقة</summary>${clubBtn('drop','حذف',f.player)}${clubBtn('block','حظر',f.player)}</details></article>`).join('')||'<p>👫 العبوا بغرفة وحدة واضغطوا 🤝 الاثنين، وتصيرون ربع. أو اضغط ➕ واكتبوا أرقام بعض.</p>')+
    clubBtn('inbox','🎁 صندوق الهدايا')+
    wpart('دوري الربع · أسبوعي',`<select class="inp" id="leagueChoice" aria-label="نتائج اللعبة"><option value="9">كل الألعاب</option>${clubGames.slice(0,9).map((n,i)=>'<option value="'+i+'">'+n+'</option>').join('')}</select><div id="leagueRows">${leagueHTML()}</div><small>فوزك بالساحة مع لاعب آخر يحتسب من الأحد بتوقيت الكويت. اللعب الفردي للتدريب.</small>`)+
    wpart('الخصوصية',x.blocks.map((p,i)=>clubBtn('unblock','فك حظر '+(p.length===10?friendTitle(p):'ضيف '+(i+1)),p)).join('')+clubBtn('off','إيقاف المشاركة وحذف الصداقات'));
@@ -5426,7 +5429,6 @@ document.addEventListener('click',async e=>{
   if(a==='gather')return square.invitation('',9);
   if(a==='open')return islandOpen('friends');
   if(a==='inbox'){show('me');return gameInbox()}
-  if(a==='copy'){await navigator.clipboard.writeText(x.id);return flash('نسخنا رقم اللاعب')}
   if(a==='party')return inviteGame(to);
   if(a==='join')return square.invitation(f.room,inviteIndex(f.game));
   if(a.startsWith('pick')){$('#gov').classList.remove('on');return square.invitation('',+a.slice(4),to)}
@@ -5442,11 +5444,51 @@ document.addEventListener('click',async e=>{
   if(a==='off'&&!confirm('تبي توقف المشاركة وتحذف كل الصداقات والدعوات؟'))return;
   if(a==='block'&&!confirm('نحذف الصداقة ونمنعكم من دخول نفس الساحة؟'))return;
   if(['list','on','off'].includes(a))return friendsPage(a);
-  const player=a==='request'?$('#friendID').value.trim().toUpperCase():to;
-  if(a==='request'&&!/^[A-F0-9]{10}$/.test(player))return flash('اكتب رقم اللاعب من ١٠ خانات');
-  b.disabled=true;await socialCall(a,{to:player});await friendsPage()
- }catch(err){flash(err.message==='429'?'هديته اليوم، جرّب باجر':err.message==='404'?'تأكد من الرقم وتفعيل ربعي':'ما تمت العملية، تأكد من الاتصال والرقم')}finally{b.disabled=false}
+  b.disabled=true;await socialCall(a,{to});await friendsPage()
+ }catch(err){flash(err.message==='429'?'هديته اليوم، جرّب باجر':'ما تمت العملية، تأكد من الاتصال')}finally{b.disabled=false}
 });
+/* ---------- ضيف ربعك: كل واحد له ٤ أرقام على الشاشة. يكتب رقم صاحبه أو يمسح كوده، ويصيرون ربع على طول.
+   الرقم شغال والصفحة مفتوحة بس، عشان ما يضيفه أحد ما يعرفه. ---------- */
+async function palAdd(first='',after){
+ if(!await askFriends())return;
+ govShow(`<div class="palAdd"><h2><i class="plus">+</i> ضيف ربعك</h2><div class="palMe"><canvas id="palArt"></canvas><div><small>رقمي</small><b dir="ltr" id="palNum" aria-live="polite">• • • •</b></div></div>
+  <div class="palYou"><small>👇 رقم صاحبك</small><div class="palDots" dir="ltr" role="status"></div><div class="napPad" dir="ltr">${[1,2,3,4,5,6,7,8,9,'📷',0,'⌫'].map(k=>`<button data-key="${k}"${k==='📷'?' aria-label="امسح كود صاحبك"':k==='⌫'?' aria-label="امسح"':''}>${k}</button>`).join('')}</div></div>
+  <p class="palNote" role="status"></p><div class="palGot"></div><button class="ghost" data-close>رجوع</button></div>`);
+ $('#gov .card').classList.add('palCard');const card=$('#gov .palAdd'),q=s=>card.querySelector(s),dots=q('.palDots'),note=q('.palNote'),known=new Set,open=()=>card.isConnected&&$('#gov').classList.contains('on');
+ let typed='',mine='',busy=false,ready=false,next=0,fresh=0;
+ const paint=()=>{dots.innerHTML=[0,1,2,3].map(i=>`<i class="${typed[i]?'on':''}">${typed[i]||''}</i>`).join('')};paint();playName('pal-add');
+ // فرحة: شكلي وشكل صاحبي مع بعض، وبعدها يقدر يضيف غيره.
+ const party=f=>{
+  const old=known.has(f.player);known.add(f.player);if(old)return;fresh++;hasPals=true;sound('win');playName('pal-ok');note.textContent='';
+  const box=document.createElement('span');box.innerHTML=`<canvas width="120" height="120"></canvas><b>${esc(palName(f))}</b>`;q('.palGot').prepend(box);palFace(box.firstChild,f);
+  const y=document.createElement('div');y.className='palYay';y.innerHTML=`${giftRain()}<canvas width="120" height="120"></canvas><i>❤️</i><canvas width="120" height="120"></canvas><b>${esc(palName(f))}</b>`;card.append(y);const [a,b]=y.querySelectorAll('canvas');palFace(a,myCard());palFace(b,f);setTimeout(()=>y.remove(),2600)
+ };
+ const send=async code=>{
+  if(busy)return;typed=code;paint();
+  if(code===mine){typed='';note.textContent='😄 هذا رقمك! اكتب رقم صاحبك';dots.classList.add('no');setTimeout(()=>{dots.classList.remove('no');paint()},500);return}
+  busy=true;note.textContent='⏳';
+  try{const f=await socialCall('add',{code,card:myCard()});if(open()){known.delete(f.player);party(f)}}
+  catch(e){if(open()){dots.classList.add('no');setTimeout(()=>dots.classList.remove('no'),500);sound('squish');const m=e.message;if(m==='404')playName('pal-no');note.textContent=m==='404'?'خلّ صاحبك يفتح ➕ عنده، واكتب رقمه مرة ثانية':m==='429'?'🖐️ محاولات واجد. ارتاح شوي وارجع':'📶 ما فيه إنترنت الحين'}}
+  finally{busy=false;typed='';paint()}
+ };
+ const press=k=>{if(busy)return;if(k==='📷')return scanRoom('pal',code=>palAdd(code,after));note.textContent='';typed=k==='⌫'?typed.slice(0,-1):(typed+k).slice(0,4);paint();sound('plop');if(typed.length===4)setTimeout(()=>send(typed),140)};
+ q('.napPad').onclick=e=>{const k=e.target.closest('[data-key]')?.dataset.key;if(k)press(k)};
+ const pull=async()=>{
+  if(document.hidden||Date.now()<next)return;next=Date.now()+4000;
+  try{const x=await socialCall('code',{card:myCard()});if(!open())return;
+   if(x.code!==mine){mine=x.code;q('#palNum').textContent=mine;roomArt(q('#palArt'),'pal',mine).catch(()=>{})}
+   for(const f of x.pals){if(ready)party(f);else known.add(f.player)}ready=true
+  }catch(e){next=Date.now()+8000;if(open()&&!mine)note.textContent=e.message==='local'?'احفظ حسابك من «حسابي» أول':'📶 ما فيه إنترنت الحين'}
+ };
+ // يسكّر الصفحة: الربع الجدد يطلعون بالصفحة اللي وراها على طول.
+ const from=cur+islandPage,shut=()=>{clearInterval(timer);if(!fresh||cur+islandPage!==from||$('#gov').classList.contains('on'))return;fresh=0;if(after)after();else if(cur==='world'&&islandPage==='friends')friendsPage()};
+ const timer=setInterval(()=>open()?pull():shut(),500);q('[data-close]').addEventListener('click',()=>setTimeout(shut));
+ await pull();if(first&&open())send(first)
+}
+document.addEventListener('click',e=>{if(e.target.closest('[data-paladd]'))palAdd()});
+// كاميرا الجهاز نفسه تفتح الرابط: إذا اللعبة عنده وحسابه جاهز، يضيفه على طول.
+function palRoute(){const m=/^#pal=(\d{4})$/.exec(location.hash);if(!m)return false;history.replaceState(null,'',location.pathname);if(!AID||cur==='play'||MP)return false;palAdd(m[1]);return true}
+window.addEventListener('hashchange',palRoute);
 async function familyControls(host,token,auth){
  const settings=await parentCall('policy',token,{auth});
  host.innerHTML=`<h3>تحكم ولي الأمر بالساحات</h3><p>يسري على هالحساب بكل أجهزته. العبارات الجاهزة متاحة.</p>
@@ -6839,7 +6881,7 @@ function boot(d){
  if(readPair())return;
  cityHash();if(raceHash()&&!ACC.list.length){show('games');return playInvite?partyOpen():obbyOpen()}
  if(d&&d.aid&&d.S&&d.S.v===1&&accOf(d.aid)){AID=d.aid;S=JSON.parse(JSON.stringify(d.S));norm();show('me');cloud();return}
- entry();receiptRoute();resumeGoogle();
+ entry();receiptRoute();resumeGoogle();palRoute();
 }
 if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data||{});
 setupPhoneGuide();

@@ -131,7 +131,7 @@ async function friendsAdmin(db,d){
  const all=async(q,...a)=>(await db.prepare(q).bind(...a).all()).results;
  if(d.op==='link'){
   const ids=Array.isArray(d.players)?[...new Set(d.players)]:[],list=JSON.stringify(ids);
-  if(ids.length<2||ids.length>8||!ids.every(playerOK))return error(400);
+  if(ids.length<2||ids.length>24||!ids.every(playerOK))return error(400);
   const rows=await all('SELECT p.player,c.enabled FROM player_profiles p LEFT JOIN crew c USING(player) WHERE p.player IN (SELECT value FROM json_each(?))',list);
   if(rows.length!==ids.length)return error(409);
   const off=rows.filter(r=>r.enabled===0).map(r=>r.player);
@@ -144,7 +144,7 @@ async function friendsAdmin(db,d){
   const [a,b]=[d.a,d.b].sort();await db.prepare('DELETE FROM bonds WHERE a=? AND b=?').bind(a,b).run();await db.prepare('DELETE FROM invites WHERE (sender=? AND target=?) OR (sender=? AND target=?)').bind(a,b,b,a).run()
  }else if(d.op!==undefined)return error(400);
  const players=await all('SELECT p.player,coalesce(n.name,a.name) AS name FROM player_profiles p LEFT JOIN asks a USING(account) LEFT JOIN names n USING(account) ORDER BY p.last_seen DESC LIMIT 100'),
-  pairs=await all('SELECT b.a,b.b,(SELECT coalesce(n.name,k.name) FROM player_profiles p LEFT JOIN asks k USING(account) LEFT JOIN names n USING(account) WHERE p.player=b.a) AS an,(SELECT coalesce(n.name,k.name) FROM player_profiles p LEFT JOIN asks k USING(account) LEFT JOIN names n USING(account) WHERE p.player=b.b) AS bn FROM bonds b WHERE b.accepted=1 ORDER BY b.updated DESC LIMIT 100');
+  pairs=await all('SELECT b.a,b.b,(SELECT coalesce(n.name,k.name) FROM player_profiles p LEFT JOIN asks k USING(account) LEFT JOIN names n USING(account) WHERE p.player=b.a) AS an,(SELECT coalesce(n.name,k.name) FROM player_profiles p LEFT JOIN asks k USING(account) LEFT JOIN names n USING(account) WHERE p.player=b.b) AS bn FROM bonds b WHERE b.accepted=1 ORDER BY b.updated DESC LIMIT 1500');
  return reply({players,pairs})
 }
 async function askAdmin(db,d){
@@ -332,6 +332,27 @@ async function crewAPI(db,account,d){
  const mates=(more='')=>all(`SELECT c.player,c.seen>unixepoch()-105 AS online,k.nick,k.face,CASE WHEN k.until>unixepoch() THEN k.room END AS room,CASE WHEN k.until>unixepoch() THEN k.game END AS game
   FROM bonds b JOIN crew c ON c.player=CASE WHEN b.a=? THEN b.b ELSE b.a END LEFT JOIN cards k ON k.player=c.player
   WHERE (b.a=? OR b.b=?) AND b.accepted=1 AND c.enabled=1 ${more} ORDER BY k.until>unixepoch() DESC,online DESC,c.seen DESC LIMIT 24`,id,id,id).then(r=>r.map(x=>({...x,face:x.face?JSON.parse(x.face):null})));
+ // Four digits instead of the long letters. Showing them on an open page is the consent; they stop two minutes after the page closes.
+ if(action==='code'){
+  let row=await one('SELECT code,until-unixepoch() AS left FROM pal_codes WHERE player=? AND code IS NOT NULL AND (until>unixepoch() OR NOT EXISTS(SELECT 1 FROM pal_codes o WHERE o.code=pal_codes.code AND o.player<>pal_codes.player AND o.until>unixepoch()))',id);
+  for(let i=0;!row&&i<8;i++){
+   const n=String(crypto.getRandomValues(new Uint32Array(1))[0]%9000+1000);
+   row=await one('INSERT INTO pal_codes(player,code,until) SELECT ?,?,unixepoch()+120 WHERE NOT EXISTS(SELECT 1 FROM pal_codes WHERE code=? AND until>unixepoch()-2592000) ON CONFLICT(player) DO UPDATE SET code=excluded.code,until=excluded.until RETURNING code,120 AS left',id,n,n)
+  }
+  if(!row)return error(409);
+  if(row.left<80)await db.prepare('UPDATE pal_codes SET until=unixepoch()+120 WHERE player=?').bind(id).run();
+  return reply({code:row.code,pals:(await mates('AND b.updated>unixepoch()-25')).map(({player,nick,face})=>({player,nick,face}))})
+ }
+ if(action==='add'){
+  if(typeof d.code!=='string'||!/^\d{4}$/.test(d.code))return error(400);
+  if(!(await one('SELECT (SELECT COALESCE(sum(miss),0) FROM pal_codes WHERE hour=unixepoch()/3600)<200 AND NOT EXISTS(SELECT 1 FROM pal_codes WHERE player=? AND hour=unixepoch()/3600 AND miss>=15) AS ok',id)).ok)return error(429);
+  const pal=await one(`SELECT c.player,k.nick,k.face FROM pal_codes p JOIN crew c ON c.player=p.player LEFT JOIN cards k ON k.player=c.player WHERE p.code=?1 AND p.until>unixepoch() AND p.player<>?2 AND c.enabled=1
+   AND NOT EXISTS(SELECT 1 FROM plaza_blocks WHERE (actor=?2 AND peer=p.player) OR (actor=p.player AND peer=?2))
+   AND (SELECT count(*) FROM bonds WHERE a=?2 OR b=?2)<50 AND (SELECT count(*) FROM bonds WHERE a=p.player OR b=p.player)<50`,d.code,id);
+  if(!pal){await db.prepare('INSERT INTO pal_codes(player,miss,hour) VALUES(?,1,unixepoch()/3600) ON CONFLICT(player) DO UPDATE SET miss=CASE WHEN hour=excluded.hour THEN miss+1 ELSE 1 END,hour=excluded.hour').bind(id).run();return error(404)}
+  const [a,b]=[id,pal.player].sort();await db.prepare('INSERT INTO bonds(a,b,sender,accepted) VALUES(?,?,?,1) ON CONFLICT(a,b) DO UPDATE SET accepted=1,updated=unixepoch()').bind(a,b,id).run();
+  return reply({player:pal.player,nick:pal.nick,face:pal.face?JSON.parse(pal.face):null})
+ }
  if(action==='near')return reply({id,enabled:true,friends:await mates()});
  const loves=async who=>(await one('SELECT COALESCE(sum(n),0) AS n FROM hearts WHERE target=?',who)).n;
  if(action==='pulse'){
@@ -345,7 +366,7 @@ async function crewAPI(db,account,d){
     FROM bonds b JOIN crew c ON c.player=CASE WHEN b.a=? THEN b.b ELSE b.a END
     LEFT JOIN invites i ON i.sender=c.player AND i.target=? AND i.deadline>unixepoch() LEFT JOIN cards k ON k.player=c.player
     WHERE (b.a=? OR b.b=?) AND c.enabled=1 ORDER BY b.accepted,online DESC,b.updated DESC LIMIT 60`,id,todaySG(),id,id,id,id);
-  const friends=rows.map(x=>x.accepted?{...x,home:JSON.parse(x.home),face:x.face?JSON.parse(x.face):null}:{player:x.player,sender:x.sender,accepted:0});
+  const friends=rows.map(x=>x.accepted?{...x,home:JSON.parse(x.home),face:x.face?JSON.parse(x.face):null}:{player:x.player,sender:x.sender,accepted:0,...(x.sender!==id?{nick:x.nick,face:x.face?JSON.parse(x.face):null}:{})});
   const ids=[id,...friends.filter(f=>f.accepted).map(f=>f.player)];
   const wins=await all('SELECT player,game,wins FROM weekly_wins WHERE week=? AND player IN (SELECT value FROM json_each(?))',weekSG(),JSON.stringify(ids));
   const blocks=await all('SELECT peer FROM plaza_blocks WHERE actor=? LIMIT 100',id);
