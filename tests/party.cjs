@@ -16,7 +16,7 @@ function film(shot){const png=PNG.sync.read(shot),W=1280,H=960,y=Buffer.alloc(W*
  try{
   if(part==='play'){
    // ولد عنده حساب يفتح من زر اللعبة نفسها، وضيف يدخل بالرقم العربي.
-   const [a,c,d]=await Promise.all([open(390,844),open(820,1180,{player:false}),open(320,568)]);assert.equal(await count(a,'[data-party]:not([data-party=park])'),30);const code=await host(a,'[data-party=merge]');assert(/^\d{4}$/.test(code));assert(await a.isDisabled('[data-pt=go]'));await a.waitForSelector('.ptQr canvas');
+   const [a,c,d]=await Promise.all([open(390,844),open(820,1180,{player:false}),open(320,568)]);assert.equal(await count(a,'[data-party]:not([data-party=park])'),31);const code=await host(a,'[data-party=merge]');assert(/^\d{4}$/.test(code));assert(await a.isDisabled('[data-pt=go]'));await a.waitForSelector('.ptQr canvas');
    await tap(c,'.palsTop');await c.fill('#ptHost input',code.replace(/\d/g,n=>'٠١٢٣٤٥٦٧٨٩'[n]));await c.waitForSelector('.ptCrew');await enter(d,code);await a.waitForFunction(()=>document.querySelectorAll('.ptCrew canvas').length===3);assert.equal(await count(c,'[data-pt=go]'),0);assert.equal(await count(c,'[data-pt=kick]'),0);assert((await c.textContent('.ptGame')).includes('دمج السلايم'));
    await tap(c,'[data-pt=say][data-n="6"]');await a.waitForSelector('.ptPop');
    const gold=await coins(a);await begin(a,[a,c,d],'.arcCanvas');await a.waitForTimeout(900);
@@ -77,6 +77,12 @@ function film(shot){const png=PNG.sync.read(shot),W=1280,H=960,y=Buffer.alloc(W*
    for(const g of ['diff','sort','ice','blocks','stack']){await pick(a,g);await each('ready');await begin(a,ps,'.arcCanvas');await a.waitForTimeout(300);for(const [i,p] of ps.entries()){const out=await p.evaluate(()=>{const r=[...document.querySelectorAll('.arcCanvas,.arcFoot button,.ptTop')].map(e=>e.getBoundingClientRect());return r.filter(r=>r.bottom>innerHeight+1||r.right>innerWidth+1||r.left<-1).length});assert.equal(out,0,g+' outside '+sizes[i])}await shot(a,sizes[0].join('x')+'-'+g);await tap(a,'#ptBack');await tap(a,'[data-pt=stop]');await a.waitForSelector('[data-pt=pick]')}
    for(const g of ['ludo','cards','tag','swap','hide','spy']){await pick(a,g);await begin(a,ps,'#ptTable .seatPic');await a.waitForTimeout(150);await each(g);await tap(a,'#ptBack');await tap(a,'[data-pt=stop]');await a.waitForSelector('[data-pt=pick]')}
    console.log('Every screen fits',sizes.join(' '),'OK')
+  }
+  if(part==='abc'){
+   // صيد الحروف مع الربع: نفس الأسئلة بنفس الترتيب على أي مقاس، والأسرع يفوز، والنتيجة تبين عند الاثنين.
+   const ps=await Promise.all([open(320,692),open(1180,820)]),[a,c]=ps,code=await host(a,'[data-party=abc]');await enter(c,code);await begin(a,ps,'.arcCanvas');const lists=new Map(ps.map(p=>[p,[]]));
+   const bot=async(p,wait)=>{for(let i=0;i<900;i++){if(await count(p,'.ptCrew strong'))return;const g=await p.evaluate(()=>{const s=document.querySelector('.arcCanvas')?.state();if(!s)return null;const o=s.g.goal;return{n:s.g.asked,want:s.g.task.want,busy:!!s.g.jump||s.g.dizzy>0,at:o&&s.spot(o),t:s.g.t}}).catch(()=>null);if(!g){await p.waitForTimeout(80);continue}lists.get(p)[g.n]=g.want;if(g.t>.2&&!g.busy&&g.at){const q=await p.locator('.arcCanvas').boundingBox().catch(()=>null);if(q)await p.touchscreen.tap(q.x+q.width*g.at[0],q.y+q.height*g.at[1])}if(i===40)await shot(p,'abc-'+ps.indexOf(p));await p.waitForTimeout(wait)}};
+   await Promise.all([bot(a,180),bot(c,900)]);const [x,y]=ps.map(p=>lists.get(p));let same=0;y.forEach((v,i)=>{if(x[i]!==undefined){assert.equal(x[i],v,'question '+i);same++}});assert(same>8,'same '+same);assert((await a.textContent('.ptCard h3')).includes('أنت الأول'));assert((await c.textContent('.ptCard h3')).includes('الأول'));await shot(a,'abc-end');console.log('Letters together: same questions, live scores OK',x.length,y.length)
   }
   if(part==='new'){
    // صيد البحر وإيقاع السلايم مع الربع: نفس السمك ونفس الأغنية عند الاثنين، وصيد اللي عنده حساب يدخل ألبومه.
