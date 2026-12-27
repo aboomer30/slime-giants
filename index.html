@@ -978,7 +978,7 @@ button[data-phone-guide]{display:block;margin:0 auto;color:#aaeedf;font-size:15p
 </section>
 
 <section id="me" class="scr">
-  <header class="bar"><button class="back" data-go="hub" aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2>حسابي</h2><button class="gems" data-gems data-tr="open-pay">0</button><button class="coins" data-coins data-tr="open-pay">0</button></header>
+  <header class="bar"><button class="back" data-back aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2>حسابي</h2><button class="gems" data-gems data-tr="open-pay">0</button><button class="coins" data-coins data-tr="open-pay">0</button></header>
   <div class="mehero" id="meHero"><canvas id="meAv"></canvas><div><h1 id="meN"></h1><p id="meR"></p><p class="since" id="meSince"></p><div class="row" style="margin-top:8px"><button class="sm" id="meLook" style="background:var(--dark);color:#fff">👕 غيّر شكلي</button></div></div></div>
   <div class="stats" id="meStats"></div>
   <div class="cb" id="meBody"></div>
@@ -1097,9 +1097,9 @@ button[data-phone-guide]{display:block;margin:0 auto;color:#aaeedf;font-size:15p
   <div class="lookDone" id="lookDone" hidden><button class="big" id="avSave">تمام، يلا نلعب!</button></div>
 </section>
 
-<section class="scr" id="atlas"><header class="bar"><button class="back" data-go="hub" aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2>دليل العمالقة</h2></header><div class="cb" id="atlasGrid"></div></section>
+<section class="scr" id="atlas"><header class="bar"><button class="back" data-back aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2>دليل العمالقة</h2></header><div class="cb" id="atlasGrid"></div></section>
 <section class="scr" id="champ">
- <header class="bar"><button class="back" data-go="hub" aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2>الأبطال</h2><button class="sm ghost" id="refresh">تحديث</button></header>
+ <header class="bar"><button class="back" data-back aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2>الأبطال</h2><button class="sm ghost" id="refresh">تحديث</button></header>
  <div class="cb">
   <div class="arena"><p>كأس السلايم</p><h2>أبطال البيوت</h2><p>الأكثر مراحل، وبالتعادل الأكثر صنعًا للسلايم</p><div id="podium"></div></div>
   <div id="joinbox" class="sec"></div>
@@ -1343,8 +1343,36 @@ function coinsUI(){if(!S)return;for(const [k,n] of [['coins','ذهب'],['gems','
 // مكان واحد لكل شي: المختبر والمتجر القديم ومحلّي ومجموعتي صاروا «مصنع السلايم».
 const backIcon=$('#lookBack').innerHTML;
 const MOVED={craft:'mix',guide:'mix',shop:'shop',camp:'camp',myshop:'mix',coll:'book',street:'street'};let facRoom='mix',facFriend='';
+/* الرجوع خطوة وحدة: كل ما راح الطفل لمكان، نحفظ وين كان وشلون نرجّعه له. زر الرجوع يرجّعه للي قبله، وآخر الدرب الرئيسية.
+   كل مكان يطلع بالدرب مرة وحدة (آخر مرة)، عشان ما يلف بدايرة. والمدينة وقايمة الألعاب «فوق» ألعابها: الرجوع لهم يقص الدرب لين عندهم. */
+let TRAIL=[],leftAt=null,stepping=false,facAt=null,facSteps=[],gamesPage=false,tableOnly=false,arcCity=false,arcSub=false,arcTurn=0;
+const facKey=r=>'factory '+(r==='camp'?'shop':r.split(':')[0]);
+function here(){
+ const n=cur;
+ if(n==='hub'||n==='me'||n==='champ'||n==='mp')return{k:n,go:()=>show(n)};
+ if(n==='acc')return AID?null:{k:n,go:entry};
+ if(n==='factory'){const room=factory?factory.at():facRoom,steps=[...facSteps];return{k:facKey(room),go(){facAt={room,steps};show(n)}}}
+ if(n==='world'){const page=islandPage,tab=trTab;return page==='visit'?null:{k:'world '+page,go(){trTab=tab;islandOpen(page)}}}
+ if(n==='closet'){const tab=lookTab;return{k:n,go:()=>openLook(tab)}}
+ if(n==='plaza')return gamesPage?{k:'games',go:()=>show('games')}:{k:n,go:()=>show(n)};
+ if(n==='arcade'){const id=arcadeNow,city=arcCity,run=id==='fair'&&!!arcadeRun;return id==='obby'?{k:city?'city':id,go:()=>obbyOpen(city)}:{k:'arc '+id,go:()=>arcadeOpen(id,run)}}
+ if(n==='party')return{k:n,go:()=>partyOpen()};
+ if(n==='atlas')return{k:n,go:openAtlas};
+ return null // المرحلة تخلص بالطلعة منها، ما يرجع لها
+}
+function arrive(k){
+ const was=leftAt;leftAt=null;if(k==='hub'||k==='acc'){TRAIL=[];return}
+ const i=TRAIL.findIndex(x=>x.k===k);if(i>=0){if(k==='city'||k==='games'){TRAIL.length=i;return}TRAIL.splice(i,1)}
+ if(was&&!stepping&&was.k!==k)TRAIL.push(was)
+}
+function back(){
+ const p=TRAIL.pop();if(!AID&&!/^(games|city|obby|arc|party)/.test(p?.k||''))return entry();
+ stepping=true;try{p?p.go():show('hub')}finally{stepping=false}
+}
+const leaveSquare=()=>back(); // داخل الساحة اسم back لزرها
 function show(n){
- if(MOVED[n]){facRoom=MOVED[n];n='factory'}else if(n==='factory')facRoom='mix';
+ leftAt??=here();tableOnly=false;
+ if(MOVED[n]||n==='factory'){const a=facAt,r=a?a.room:MOVED[n]||'mix';facAt=null;facSteps=a?a.steps:cur==='factory'&&factory&&facKey(factory.at())===facKey(r)?facSteps:[];facRoom=r;n='factory'}
  const direct=n==='games';if(direct)n='plaza';
  if((n==='me'||n==='hub')&&S&&AID&&square.invited())n='plaza';
  if((n==='me'||n==='hub')&&S&&AID&&cityWait)setTimeout(()=>{if(cityWait&&S&&AID)cityOpen()});
@@ -1356,10 +1384,10 @@ function show(n){
  if(n==='factory'&&!(S&&AID))return entry();
  if(n!==cur){if(Date.now()-toastAt>500)$('#gtoast').classList.remove('show');stopGuide();if(cur==='hub')stopTrail()}
  if(cur==='play'&&n!=='play'){endStats(LV,false);stopLoop();}
- if(n==='closet'&&cur!=='closet'){lookFrom=cur==='world'&&UP[islandPage]==='closet'?'hub':['hub','world'].includes(cur)?cur:'me';lookTab=lookNext||'mine';$('#lookDone').hidden=true}
+ if(n==='closet'&&cur!=='closet'){lookTab=lookNext||'mine';$('#lookDone').hidden=true}
  if(n==='closet')lookNext='';
  $('#toCity').hidden=!cityFrom||n==='play'||n==='factory'||n==='party';
- cur=n;document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===n));
+ cur=n;gamesPage=direct;arrive(n==='factory'?facKey(facRoom):here()?.k);document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===n));
  coinsUI();
  if(n==='plaza'){if(direct){square.soloMenu();ringBar()}else square.start()}else if(n==='world')worldRender();else if(n==='champ')renderChamp();else if(n==='hub')renderHub();else if(n==='factory')factoryOpen();else if(n==='mp')renderMp();else if(n==='closet'){clTry=null;clEmo='';renderCloset()}else if(n==='me')renderMe();else if(n==='acc')renderAcc();
  if(n==='me'||n==='hub')refreshCloud();
@@ -1367,6 +1395,7 @@ function show(n){
  napGate(n)
 }
 document.addEventListener('click',e=>{
+ if(e.target.closest('[data-back]'))return back();
  const g=e.target.closest('[data-go]');if(g){$('#gov').classList.remove('on');show(g.dataset.go);return}
  const cl=e.target.closest('[data-close]');if(cl){$('#gov').classList.remove('on')}
 });
@@ -2508,7 +2537,7 @@ function stepPlay(){
  const frame=n=>{if(!box.isConnected||LV!==own||cur!=='play'||!$('#ov').classList.contains('on'))return;if(n-was>30){was=n;for(const [k,c,w,h] of list)stepArt(c,w,h,k,own.th,still?2.6:Math.max(0,n-at)/1000)}if(!still)stepRaf=requestAnimationFrame(frame)};
  frame(at)
 }
-const stepVoice=I=>I.tier?'lv-'+I.tier:'lv-steps',stepBack='<button class="ghost stepBack" data-a="hub" aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+const stepVoice=I=>I.tier?'lv-'+I.tier:'lv-steps',stepBack='<button class="ghost stepBack" data-a="back" aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
 // للأهل: نفس الشرح القديم كامل، مع مصدر الصوت وكتمه.
 const stepText=(I,h)=>`<details class="stepText"><summary>👪 الشرح للأهل</summary>${h}<small class="mut">صوت الرفيق مولّد بالذكاء الاصطناعي</small><button type="button" class="link" data-guide-toggle></button></details>`;
 function stepCard(L){
@@ -2529,14 +2558,15 @@ $('#ov').addEventListener('click',e=>{
  else if(a==='retry')LV.weekly?weeklyStart(LV.weekly.ranked):startLevel(LV.info.L);
  else if(a==='next'&&LV.over===1&&!MP&&S.done<TOTAL)launchStage(trailNext());
  else if(a==='hub')show('hub');
+ else if(a==='back')back();
  else if(a==='craft')show('factory');
  else if(a==='mpagain')mpStart();
  else if(a==='mplobby')mpLobby();
- else if(a==='mpleave'){mpLeave();show('hub')}
+ else if(a==='mpleave'){mpLeave();back()}
 });
 $('#quit').addEventListener('click',()=>{if(!LV)return;
  if(MP){ovShow(`<h2>تبي تطلع من الغرفة؟</h2><p>${MP.role==='host'?'انت صاحب الغرفة، إذا طلعت اللعب يخلص للكل.':'بتطلع من اللعب وأصحابك يكملون.'}</p><div class="row"><button class="big" data-a="spect">كمّل</button><button class="ghost" data-a="mpleave">اطلع</button></div>`);return}
- if(LV.over)return;stopGuide();LV.paused=true;ovShow(`<h2>تبي تطلع؟</h2><button class="big" data-a="resume">▶️ كمّل اللعب</button><button class="ghost" data-a="hub">🚪 اطلع</button><p class="mut">إذا طلعت تبدأ البيت من أوله.</p>`)});
+ if(LV.over)return;stopGuide();LV.paused=true;ovShow(`<h2>تبي تطلع؟</h2><button class="big" data-a="resume">▶️ كمّل اللعب</button><button class="ghost" data-a="back">🚪 اطلع</button><p class="mut">إذا طلعت تبدأ البيت من أوله.</p>`)});
 function resize(){
  if(cur!=='play')return;
  DPR=Math.min(2,devicePixelRatio||1);const w=innerWidth,h=innerHeight;
@@ -2964,11 +2994,11 @@ $('#mpBody').addEventListener('click',e=>{const t=e.target;
 });
 $('#mpBody').addEventListener('change',e=>{if(e.target.id==='mpLevel'&&MP)e.target.value=MP.L;if(e.target.id==='mpName'){S.name=e.target.value.trim().slice(0,14);save()}});
 $('#mpBody').addEventListener('input',e=>{if(e.target.id==='mpLevel'&&MP){const v=clamp(Math.round(+e.target.value)||1,1,TOTAL);MP.L=v;$('#mpLvName').textContent=lvInfo(v).name;lobbyCast(false)}});
-$('#mpBack').addEventListener('click',()=>{mpLeave();MPERR='';show('hub')});
+$('#mpBack').addEventListener('click',()=>{mpLeave();MPERR='';back()});
 addEventListener('pagehide',()=>mpLeave());
 
 /* ---------- شكلي: صفحة وحدة للون واللبس والوجه ---------- */
-let lookTab='mine',lookNext='',lookFrom='me',avTab='b',avRaf=0,clTab='out',clTry=null,clEmo='',clEt=0,CL=[];
+let lookTab='mine',lookNext='',avTab='b',avRaf=0,clTab='out',clTry=null,clEmo='',clEt=0,CL=[];
 const owns=k=>k==='o:hoodie'||k==='e:wave'||!!(S.own&&S.own[k]);
 function prevLoop(sel,scr,getL){cancelAnimationFrame(avRaf);const[c,w,h]=fitCanvas($(sel));let t=0,last=0;
  const f=ts=>{if(cur!==scr)return;avRaf=requestAnimationFrame(f);const dt=Math.min(.05,(ts-(last||ts))/1000);last=ts;t+=dt;if(clEmo){clEt+=dt;if(clEt>2.4){clEmo='';clEt=0}}
@@ -3038,8 +3068,8 @@ function renderCloset(){
 $('#meLook').addEventListener('click',()=>openLook());
 document.addEventListener('click',e=>{if(e.target.closest('[data-look]'))openLook('new')});
 $('#meAv').addEventListener('click',()=>openLook());
-$('#lookBack').addEventListener('click',()=>show(lookFrom));
-$('#avSave').addEventListener('click',()=>show(lookFrom));
+$('#lookBack').addEventListener('click',back);
+$('#avSave').addEventListener('click',back);
 $('#closet').addEventListener('click',e=>{
  const b=e.target.closest('[data-lookt],[data-col],[data-wear],[data-move],[data-clt],[data-try],[data-buy2],[data-wish],[data-from],[data-avt],[data-avo],[data-hero]');if(!b)return;const d=b.dataset;
  if(d.hero){const h=HEROES[+d.hero];S.look=sanLook({...S.look,out:h[0],hat:'',acc:''});save();sound('win');return renderCloset()}
@@ -3136,7 +3166,7 @@ function makeAcc(way){
  // The name is enough: the account saves online in the same tap. «جرّب بدون حفظ» keeps it on this device only.
  if(way!=='local'&&cloudSite)try{startCloud()}catch{flash('ما قدرنا نحفظ على الإنترنت الحين، جرّب من «حسابي»')}
  if(way==='mail'&&secretOf(id)){renderMe();return parentDialog(true)}
- if(cur==='plaza')return;openLook('face');lookFrom=pendingGift?'me':'hub';$('#lookDone').hidden=false;flash(`أهلين ${name}! صمّم شخصيتك`);
+ if(cur==='plaza')return;openLook('face');TRAIL=pendingGift?[{k:'me',go:()=>show('me')}]:[];$('#lookDone').hidden=false;flash(`أهلين ${name}! صمّم شخصيتك`);
 }
 function pinGo(){
  const a=accOf(accSel),v=latinDigits($('#accPinIn').value).trim(),err=$('#accPinErr');
@@ -3773,9 +3803,9 @@ const roomURL=(kind,code)=>location.origin+'/#'+kind+'='+code,roomLink=(kind,t)=
 async function roomArt(canvas,kind,code){
  const {toCanvas}=await import('/qr.js');await toCanvas(canvas,roomURL(kind,code),{errorCorrectionLevel:'M',margin:2,scale:8,color:{dark:'#190e35',light:'#ffffff'}});canvas.removeAttribute('style');canvas.setAttribute('aria-label','كود الغرفة')
 }
-function scanRoom(kind,done){
+function scanRoom(kind,done,again){
  scanStop();scanTask={map:kind==='map',find:t=>roomLink(kind,t)||(kind==='play'?roomLink('race',t):kind==='race'?roomLink('play',t):''),take(code){scanStop();$('#gov').classList.remove('on');done(code)},wrong:kind==='map'?'هذا مو كود مرحلة. خلّ صاحبك يفتح مرحلته ويضغط 👫.':kind==='pal'?'هذا مو كود صاحبك. خلّه يفتح ➕ ويوريك الكود.':kind==='play'?'هذا مو كود غرفة لعب. خلّ صاحبك يفتح غرفته ويوريك الكود.':kind==='race'?'هذا مو كود غرفة تحدي القفز. خلّ صاحبك يفتح غرفته ويوريك الكود.':'هذا مو كود ساحة. خلّ صاحبك يفتح ساحته ويضغط «كود الدخول».'};
- govShow('<h2>امسح كود صاحبك</h2>'+scanBits+'<button class="ghost" data-close>'+(kind==='map'?'رجوع':'رجوع، بكتب الرقم')+'</button>');openScan()
+ govShow('<h2>امسح كود صاحبك</h2>'+scanBits+'<button class="ghost" data-close>'+(kind==='map'?'رجوع':'رجوع، بكتب الرقم')+'</button>');if(again)$('#gov [data-close]').onclick=()=>setTimeout(again);openScan()
 }
 function scanStop(){const live=scanLive;scanLive=null;live?.stream?.getTracks().forEach(t=>t.stop());const box=$('#scanBox');if(box)box.hidden=true}
 function scanPixels(src,w,h,side){
@@ -4492,8 +4522,7 @@ function paintHouse(c,v,guest,t){
   if(!guest)drawKid(c,156,193,68,PI/2,t,false,myCol(),S.look);
   petArt(c,guest?180:220,198,25,v.pet,t,v.stage)
 }
-const UP={season:'treasure',week:'friends',pets:'closet',home:'closet',album:'home',vip:'me'};
-function islandOpen(k){if(k==='quests'){trTab='jobs';k='treasure'}islandPage=k;show('world')}
+function islandOpen(k){leftAt??=here();if(k==='quests'){trTab='jobs';k='treasure'}islandPage=k;show('world')}
 function worldRender(){
  const host=$('#worldBody'),k=islandPage,guest=k==='visit';$('#worldTitle').textContent=pageNames[k];
  $('#worldBack').setAttribute('aria-label',guest?'خروج':'رجوع');
@@ -4629,7 +4658,7 @@ document.addEventListener('click',async e=>{
  const b=e.target.closest('[data-isle]');if(!b||b.disabled)return;
  const [k,n,tag]=b.dataset.isle.split('-'),i=+n;
  if(k==='quick')return instantPlay();
- if(k==='back'){const up=UP[islandPage];return islandPage==='visit'?entry():!up?show('hub'):up==='closet'?openLook():up==='me'?show('me'):islandOpen(up)}
+ if(k==='back')return islandPage==='visit'?entry():back();
  if(k==='sample'&&visitData&&visitData.paints[i]){const color=visitData.paints[i];if(color)govShow('<h2>سلايم المحل</h2><canvas id="shopSample" style="width:100%;height:180px"></canvas><button class="ghost" data-close>رجوع</button>');const [c,w,h]=fitCanvas($('#shopSample'));return drawSlime(c,w,h,{...secretTile(0),c:color})}
  if(!AID)return;
  if(hasK(pageNames,k)&&k!=='visit')return islandOpen(k);
@@ -5139,12 +5168,12 @@ function obbyLook(){
 }
 // تحدي القفز: لعبة مجسمة بملفاتها، تتحمّل أول ما تنفتح بس.
 async function obbyOpen(city=false,take=null){
- arcadeStop();arcadeNow='obby';cityFrom=false;show('arcade');$('#arcade h2').textContent=city?'مدينة السلايم':'تحدي القفز';
+ leftAt??=here();arcadeStop();arcadeNow='obby';arcCity=city;arcSub=cityFrom=false;arcTurn++;show('arcade');$('#arcade h2').textContent=city?'مدينة السلايم':'تحدي القفز';
  const host=$('#arcHost');host.innerHTML='<div id="arcBox"><p>نجهّز اللعبة…</p></div>';scrollTo(0,0);let mod;
  try{mod=await import('./obby/obby.mjs')}catch{if(cur==='arcade'&&arcadeNow==='obby'){host.innerHTML='<p>ما تحمّلت اللعبة. تأكد من الاتصال.</p><button class="big" id="arcGo">جرّب مرة ثانية</button>';$('#arcGo').onclick=()=>obbyTry++?location.reload():obbyOpen(city)}return}
  if(cur!=='arcade'||arcadeNow!=='obby'||arcadeRun)return;
  const root=document.createElement('div');document.body.append(root);document.body.classList.add('arcOn');if(!city)playName('g-obby');
- const game=mod.openObby(root,{look:obbyLook(),stars:()=>String(arcOf('obby').st||''),muted:quiet,onMute:v=>{if(v!==quiet)$('#sound').click()},onHome:()=>show(city&&S&&AID?'hub':'games'),onFinish:obbyEnd,friends:racePals(),maps:obbyMaps(),kids:kidMaps(),voice:k=>k&&playName(k),city:{open:city,camp:campOn(),games:arcadeGames.filter(g=>g[0]!=='park').map(g=>g.slice(0,3)),onDoor:cityDoor}});
+ const game=mod.openObby(root,{look:obbyLook(),stars:()=>String(arcOf('obby').st||''),muted:quiet,onMute:v=>{if(v!==quiet)$('#sound').click()},onHome:back,onFinish:obbyEnd,friends:racePals(),maps:obbyMaps(),kids:kidMaps(),voice:k=>k&&playName(k),city:{open:city,camp:campOn(),games:arcadeGames.filter(g=>g[0]!=='park').map(g=>g.slice(0,3)),onDoor:cityDoor}});
  if(game.dead)palsFirst=false,raceInvite=mapInvite='';else if(take)game.adopt(...take);else if(palsFirst){palsFirst=false;game.join('')}else if(raceInvite&&game.join){const code=raceInvite;raceInvite='';game.join(code)}else if(mapInvite&&game.visit){const code=mapInvite;mapInvite='';game.visit(code)}
  arcadeRun={game,stop(){game.close();root.remove()}}
 }
@@ -5164,7 +5193,7 @@ const cityHash=()=>{if(location.hash!=='#city')return false;history.replaceState
 function cityDoor(id){
  if(!id.startsWith('arc:')&&!(S&&AID)){flash('سوّ حسابك أول، وبعدها ادخل كل الأبواب');cityWait=true;return entry()}
  cityFrom=true;if(id.startsWith('arc:'))return arcadeOpen(id.slice(4));
- ({giants:()=>launchStage(trailNext()),lab:()=>show('factory'),camp:()=>show('camp'),wear:()=>openLook('new'),trader:()=>{trTab='trader';islandOpen('treasure')},ludo:()=>{show('games');square.ludo()}})[id]?.()
+ ({giants:()=>launchStage(trailNext()),lab:()=>show('factory'),camp:()=>show('camp'),wear:()=>openLook('new'),trader:()=>{trTab='trader';islandOpen('treasure')},ludo:()=>{show('games');tableOnly=true;square.ludo()}})[id]?.()
 }
 $('#toCity').onclick=cityOpen;document.addEventListener('click',e=>{if(e.target.closest('[data-city]'))cityOpen()});
 // رابط أو كود غرفة: يفتح السباق على طول، ومن عنده حساب يدخل حسابه أول.
@@ -5231,7 +5260,7 @@ function spinHue(c,deg){
 }
 async function factoryOpen(){
  factoryStop();const id=AID,host=$('#factory');host.innerHTML='<p style="padding:30px;text-align:center;font-size:44px">🏭</p>';
- try{[facMod,facRules]=await Promise.all([import('./factory/factory.mjs'),import('./factory/rules.mjs')])}catch{if(cur==='factory'){host.innerHTML='<div class="cb" style="padding:30px;text-align:center"><p>ما تحمّل المصنع. تأكد من الاتصال.</p><button class="big" data-go="hub">رجوع</button></div>'}return}
+ try{[facMod,facRules]=await Promise.all([import('./factory/factory.mjs'),import('./factory/rules.mjs')])}catch{if(cur==='factory'){host.innerHTML='<div class="cb" style="padding:30px;text-align:center"><p>ما تحمّل المصنع. تأكد من الاتصال.</p><button class="big" data-back>رجوع</button></div>'}return}
  if(cur!=='factory'||AID!==id||factory)return;
  // خلطة قديمة ما خلصت، وسلايمات على رفوف المحل القديم: ترجع كلها للألبوم.
  let old=false;if(S.inMix?.s&&TYPES[S.inMix.s.t]){const q={...S.inMix.s,q:90};delete S.inMix;bankSlime(q,3,0);takeNews();old=true}
@@ -5264,8 +5293,8 @@ async function factoryOpen(){
   vip(){const T=trData();if(!TR.orders(T,S.done))return null;const o=TR.order(T);return{t:o.t,who:o.who}},
   house:()=>S.pend?{svg:matSvg(lvInfo(S.pend.L).th),n:'من البيت'}:null,
   secrets:()=>secretWays.map(([t,d,g],k)=>({t,d,g,got:!!(worldData().album&1<<k),paint:secretPaint(facSlime({t,d,g:[g]}),k)})),
-  say:playName,sound,tone:arcTone,audio:()=>!ac||quiet||document.hidden||ac.state!=='running'?null:ac,save:()=>save(),saveHere:()=>saveHere(),back:()=>cityFrom?cityOpen():show('hub')
- },facRoom)
+  say:playName,sound,tone:arcTone,audio:()=>!ac||quiet||document.hidden||ac.state!=='running'?null:ac,save:()=>save(),saveHere:()=>saveHere(),steps:facSteps,back
+ },facRoom);facFriend=''
 }
 const samples={},SAMPLEC={classic:'#ff5fa8',fluffy:'#b79bff',clear:'#8fe3ff',jelly:'#ff7a8a',butter:'#ffdf6b',crunchy:'#ff9f55',stretchy:'#5fe0a0',snow:'#d8f0ff',cloud:'#9fc4ff',glitter:'#ff8ce0',pearl:'#f1d9ff',glow:'#c6ff5a'};
 function sampleSlime(t){return samples[t]??=Object.assign(facSlime({t}),{c:SAMPLEC[t],seed:7})}
@@ -5286,10 +5315,11 @@ function champions(id){
  const rows=ACC.list.map(a=>({n:a.name,b:num((a.id===AID?S:loadSave(a.id))?.tr?.arc?.[id]?.[['track','ball'].includes(id)?'w':'b'])})).filter(r=>r.b).sort((a,b)=>b.b-a.b).slice(0,5);
  return rows.length>1?`<div class="arcTop"><b>🏠 أبطال البيت</b>${rows.map((r,i)=>`<p>${['🥇','🥈','🥉','4','5'][i]} ${esc(r.n)}<span>${digits(r.b)}</span></p>`).join('')}</div>`:''
 }
-function arcadeOpen(id,level){
+// straight: يدخل اللعبة على طول بدون صفحتها (لما يرجع لمدينة الملاهي).
+function arcadeOpen(id,straight){
  if(id==='obby')return obbyOpen();
  const g=arcadeGames.find(x=>x[0]===id);if(!g)return;
- arcadeStop();arcadeNow=id;show('arcade');$('#arcade h2').textContent=g[2];
+ leftAt??=here();arcadeStop();arcadeNow=id;arcSub=false;arcTurn++;show('arcade');$('#arcade h2').textContent=g[2];if(straight)return arcadeStart(id,0);
  if(!chestHot(id))setTimeout(()=>cur==='arcade'&&arcadeNow===id&&playName('g-'+id));
  if(hasMap(id))return mapOpen(id,g);if(id==='show')return showOpen(id,g);if(id==='park')return parkOpen(id,g);if(id==='hunt')return huntOpen(id,g);if(id==='fair')return fairOpen(id,g);
  const today=TR.daily(Date.now())===id&&!(S&&AID&&trData().dc===TR.day(Date.now()));
@@ -5303,7 +5333,7 @@ async function mapOpen(id,g){
  const host=$('#arcHost'),today=TR.daily(Date.now())===id&&!(S&&AID&&trData().dc===TR.day(Date.now())),free=TR.STAGED.includes(id);
  host.innerHTML='<div class="mapTop"></div>';
  try{mapMod??=await import('./play/map.mjs')}catch{if(cur==='arcade'&&arcadeNow===id){host.innerHTML='<p>ما تحمّلت اللعبة. تأكد من الاتصال.</p><button class="big" id="arcGo">جرّب مرة ثانية</button>';$('#arcGo').onclick=()=>arcadeOpen(id)}return}
- if(cur!=='arcade'||arcadeNow!==id||arcadeRun)return;mapRun?.stop();
+ if(cur!=='arcade'||arcadeNow!==id||arcadeRun||arcSub)return;mapRun?.stop();
  const st=stStars(id),all=TR.maxOf(id),n=[...st].reduce((a,x)=>a+ +x,0);
  host.innerHTML=`<div class="mapTop"><span class="pgArt">${g[1]}</span><b class="mapStars"><s class="on"></s>${digits(n)}<small>/${digits(all*3)}</small></b><button class="hear" data-voice="mp-map" aria-label="اسمع الشرح">🔊</button>${id==='sea'?'<button class="mapSide" id="seaBook" data-voice="sea-book" aria-label="ألبوم البحر">📖</button>':''}</div>${today?'<p class="trNews mapDay">🎁 تحدي اليوم: خلّص مرحلة جديدة وخذ 30 ذهب وجوهرة وبيضة</p>':''}<div id="mapAt"></div><div class="mapFoot">${free?`<button id="arcFree" class="mapSide" data-voice="mp-free" aria-label="العب بدون نهاية">♾️${num(arcOf(id).b)?`<small>🏅 ${digits(num(arcOf(id).b))}</small>`:''}</button>`:''}<button class="big" id="arcGo">▶ ${digits(arcLevel(id))}</button><button class="mapSide pals" data-party="${id}" data-voice="pals" aria-label="العب مع ربعك">👫</button></div>${champions(id)}`;
  const lk=S&&AID?S.look:DEF_LOOK,cl=S&&AID?myCol():ACOLS[0];
@@ -5313,7 +5343,7 @@ async function mapOpen(id,g){
 // صندوق كل خمس مراحل: ينفتح بضغطة ويطلع اللي فيه كبير.
 function openChest(id){
  if(!(S&&AID))return;const p=TR.chest(trData(),id);if(!p)return arcadeOpen(id);
- const list=give(p);save();coinsUI();sound('win');mapRun?.stop();
+ const list=give(p);save();coinsUI();sound('win');mapRun?.stop();arcSub=true;
  const host=$('#arcHost');host.innerHTML=`<div class="arcCard end chestCard"><span class="chestBig">🎁</span><div class="chestGot">${p.c?`<span><sg-coin></sg-coin><b>${digits(p.c)}</b></span>`:''}${p.g?`<span><i>💎</i><b>${digits(p.g)}</b></span>`:''}${p.e!=null?`<span><i>🥚</i><b>1</b></span>`:''}</div><p class="mut">${coined(list.join(' · '))}</p><button class="big" id="arcNext">▶ ${digits(arcLevel(id))}</button><button class="ghost" id="arcMap">🗺️</button></div>`;
  $('#arcNext').onclick=()=>arcadeStart(id,arcLevel(id));$('#arcMap').onclick=()=>arcadeOpen(id);scrollTo(0,0);host.inert=true;setTimeout(()=>host.inert=false,500)
 }
@@ -5334,7 +5364,7 @@ function showBank(r){
 async function showOpen(id,g){
  const host=$('#arcHost');host.innerHTML='<div class="mapTop"></div>';
  try{await loadShow()}catch{if(cur==='arcade'&&arcadeNow===id){host.innerHTML='<p>ما تحمّلت اللعبة. تأكد من الاتصال.</p><button class="big" id="arcGo">جرّب مرة ثانية</button>';$('#arcGo').onclick=()=>arcadeOpen(id)}return}
- if(cur!=='arcade'||arcadeNow!==id||arcadeRun)return;const pg=showPages(),nx=showMod.nextTheme(pg),col=S&&AID?myCol():ACOLS[0],today=TR.daily(Date.now())===id&&!(S&&AID&&trData().dc===TR.day(Date.now()));
+ if(cur!=='arcade'||arcadeNow!==id||arcadeRun||arcSub)return;const pg=showPages(),nx=showMod.nextTheme(pg),col=S&&AID?myCol():ACOLS[0],today=TR.daily(Date.now())===id&&!(S&&AID&&trData().dc===TR.day(Date.now()));
  host.innerHTML=`<div class="mapTop"><span class="pgArt">${g[1]}</span><b class="mapStars"><s class="on"></s>${digits(pg.reduce((n,p)=>n+(p?p[0]:0),0))}<small>/${digits(36)}</small></b><button class="hear" data-voice="g-show" aria-label="اسمع الشرح">🔊</button></div>${today?'<p class="trNews mapDay">🎁 تحدي اليوم: جيب نجمتين وخذ 30 ذهب وجوهرة وبيضة</p>':''}<div class="magGrid">${showMod.THEMES.map((t,i)=>`<button data-page="${i}" class="${i===nx?'now':''}${pg[i]?' done':''}" style="--a:${t.col[0]};--b:${t.col[1]}" data-voice="sh-${t.id}" aria-label="صفحة ${digits(i+1)}"><i>${t.e}</i>${pg[i]?'<canvas></canvas>':''}<span>${pg[i]?'★'.repeat(pg[i][0]):''}</span></button>`).join('')}</div><div class="mapFoot"><button class="big" id="arcGo">▶ <i class="magNext">${showMod.THEMES[nx].e}</i></button><button class="mapSide pals" data-party="show" data-voice="pals" aria-label="العب مع ربعك">👫</button></div>`;
  host.querySelectorAll('[data-page]').forEach((b,i)=>{b.onclick=()=>arcadeStart(id,i+1);const c=b.querySelector('canvas');if(c)avatar(c,col,sanLook({...(S&&AID?S.look:DEF_LOOK),out:pg[i][1],hat:pg[i][2],acc:pg[i][3]}))});
  $('#arcGo').onclick=()=>arcadeStart(id,nx+1);import('./play/arcade.mjs').then(m=>m.warm(id)).catch(()=>{})
@@ -5354,7 +5384,7 @@ const huntArt='<svg viewBox="0 0 200 120" aria-hidden="true"><path d="M14 18Q22 
 async function huntOpen(id,g){
  const host=$('#arcHost');host.innerHTML='<div class="mapTop"></div>';
  try{await loadHunt()}catch{if(cur==='arcade'&&arcadeNow===id){host.innerHTML='<p>ما تحمّلت اللعبة. تأكد من الاتصال.</p><button class="big" id="arcGo">جرّب مرة ثانية</button>';$('#arcGo').onclick=()=>arcadeOpen(id)}return}
- if(cur!=='arcade'||arcadeNow!==id||arcadeRun)return;const {n}=huntData(),done=huntDone(),left=Math.ceil(((TR.day(Date.now())+1)*864e5-108e5-Date.now())/6e4);
+ if(cur!=='arcade'||arcadeNow!==id||arcadeRun||arcSub)return;const {n}=huntData(),done=huntDone(),left=Math.ceil(((TR.day(Date.now())+1)*864e5-108e5-Date.now())/6e4);
  host.innerHTML=`<div class="arcCard huntCard"><div class="mapTop"><span class="pgArt">${g[1]}</span><b class="mapStars">💰 ${digits(n)}</b><button class="hear" data-voice="${done?'hn-tmrw':'g-hunt'}" aria-label="اسمع الشرح">🔊</button></div><div class="hnMap${done?' done':''}">${huntArt}<i>${done?huntMod.relicOf(n):'❔'}</i>${done?`<b dir="ltr">🌙 ${digits(Math.floor(left/60))}:${String(left%60).padStart(2,'0')}</b>`:''}</div>${huntShelf(n,done?n:n+1)}<button class="big" id="arcGo">🔍 ▶</button>${palsBig(id)}</div>`;
  $('#arcGo').onclick=()=>arcadeStart(id,0);if(done)playName('hn-tmrw');import('./play/arcade.mjs').then(m=>m.warm(id)).catch(()=>{})
 }
@@ -5373,7 +5403,7 @@ function parkBank(r){
 async function parkOpen(id,g){
  const host=$('#arcHost');host.innerHTML='<div class="mapTop"></div>';
  try{await loadPark()}catch{if(cur==='arcade'&&arcadeNow===id){host.innerHTML='<p>ما تحمّلت اللعبة. تأكد من الاتصال.</p><button class="big" id="arcGo">جرّب مرة ثانية</button>';$('#arcGo').onclick=()=>arcadeOpen(id)}return}
- if(cur!=='arcade'||arcadeNow!==id||arcadeRun)return;const d=parkData(),at=Math.min(2,num(parkGuest.at,2)),pick=d.w>=parkMod.PLACE[at]?at:0,ring=i=>(d.my[i]||'s............').slice(1);
+ if(cur!=='arcade'||arcadeNow!==id||arcadeRun||arcSub)return;const d=parkData(),at=Math.min(2,num(parkGuest.at,2)),pick=d.w>=parkMod.PLACE[at]?at:0,ring=i=>(d.my[i]||'s............').slice(1);
  host.innerHTML=`<div class="arcCard pkCard"><div class="mapTop"><span class="pgArt">${g[1]}</span><b class="mapStars">😍 ${digits(d.w)}</b><button class="hear" data-voice="g-park" aria-label="اسمع الشرح">🔊</button></div><div class="pkPlaces">${parkMod.PARKS.map((p,i)=>{const n=parkMod.PLACE[i]-d.w;return`<button data-place="${i}" class="pk-${p.id}${n>0?' lock':''}" aria-pressed="${i===pick}" aria-label="ملاهي ${digits(i+1)}${n>0?' مقفل':''}">${n>0?`<i>${p.e}</i><b>🔒 ${digits(n)}😍</b>`:`${parkArt.plan(p.at,ring(i))}<i>${p.e}</i>`}</button>`}).join('')}</div><button class="big" id="arcGo">🎢 ▶</button>${palsBig(id)}${fairBtn}</div>`;
  host.querySelectorAll('[data-place]').forEach((b,i)=>b.onclick=()=>{if(b.classList.contains('lock')){playName('pk-lock');return}parkGuest.at=i;arcadeStart(id,i+1)});$('#arcGo').onclick=()=>arcadeStart(id,pick+1);import('./play/arcade.mjs').then(m=>m.warm(id)).catch(()=>{})
 }
@@ -5395,7 +5425,7 @@ const fairArt='<svg viewBox="0 0 320 170" aria-hidden="true"><rect width="320" h
 async function fairOpen(id,g){
  const host=$('#arcHost');host.innerHTML='<div class="mapTop"></div>';
  try{await loadFair()}catch{if(cur==='arcade'&&arcadeNow===id){host.innerHTML='<p>ما تحمّلت اللعبة. تأكد من الاتصال.</p><button class="big" id="arcGo">جرّب مرة ثانية</button>';$('#arcGo').onclick=()=>arcadeOpen(id)}return}
- if(cur!=='arcade'||arcadeNow!==id||arcadeRun)return;const D=fairData();
+ if(cur!=='arcade'||arcadeNow!==id||arcadeRun||arcSub)return;const D=fairData();
  host.innerHTML=`<div class="arcCard frCardPage"><div class="mapTop"><span class="pgArt">${g[1]}</span><b class="mapStars">🎟️ ${digits(D.tk)}</b><button class="hear" data-voice="g-fair" aria-label="اسمع الشرح">🔊</button></div><div class="frPic">${fairArt}</div><div class="frStamps" aria-label="لعبت ${digits(fairMod.count(D.sm))} من ${digits(fairMod.RIDES.length)}">${fairMod.RIDES.map((r,i)=>`<i class="${D.sm>>i&1?'on':''}">${r.e}</i>`).join('')}</div><button class="big" id="arcGo">🎡 ▶</button>${palsBig(id)}<button class="ghost" data-arc="park" aria-label="ابنِ قطارك">🔧 🎢</button></div>`;
  $('#arcGo').onclick=()=>arcadeStart(id,0);import('./play/arcade.mjs').then(m=>m.warm(id)).catch(()=>{})
 }
@@ -5407,9 +5437,9 @@ function cupBank(place){const A=trData().arc.ball;if(!A)return;if(place===1){A.w
 // كراج الحلبة: الزينة بذهب اللعبة، وتبقى له بكل حلبة ومع ربعه.
 function carData(){const a=S&&AID?trData().arc:{},A=a.track&&typeof a.track==='object'?a.track:{};if(S&&AID)a.track=A;A.w=num(A.w,1e6);const g=A.g&&typeof A.g==='object'?A.g:{};A.g={o:(Array.isArray(g.o)?g.o:[]).filter(k=>/^[cwt]\d{1,2}$/.test(k)).slice(0,40),c:num(g.c,10),w:num(g.w,3),t:num(g.t,6)};return A}
 async function carShop(){
- const host=$('#arcHost');arcadeStop();host.innerHTML='<div class="arcCard carCard"><p>⏳</p></div>';scrollTo(0,0);let mod,rules;
+ const host=$('#arcHost'),turn=++arcTurn;arcSub=true;arcadeStop();host.innerHTML='<div class="arcCard carCard"><p>⏳</p></div>';scrollTo(0,0);let mod,rules;
  try{[mod,rules]=await Promise.all([import('./play/arcade.mjs').then(m=>(arcadeMod=m).garage()),import('./play/track.mjs')])}catch{if(cur==='arcade')arcadeOpen('track');return flash('تأكد من الاتصال')}
- if(cur!=='arcade'||arcadeNow!=='track')return;
+ if(turn!==arcTurn||cur!=='arcade'||arcadeNow!=='track')return;
  const A=carData(),mine=S&&AID,has=(k,i)=>!rules.GARAGE[k][i][1]||A.g.o.includes(k+i),card=host.firstChild;card.innerHTML='<div class="carPurse"><span><sg-coin></sg-coin><b data-coins></b></span></div><div class="carAt"></div><button class="big" id="carGo">🏁 ▶</button>';coinsUI();
  arcadeRun=mod.openGarage(card.querySelector('.carAt'),{look:obbyLook(),car:{c:A.g.c,w:A.g.w,t:A.g.t},has,sound,coins:()=>mine?S.coins:0,
   wear(g){Object.assign(A.g,g);if(mine)save()},
@@ -5418,10 +5448,11 @@ async function carShop(){
 }
 function arcTone(f){if(!ac||quiet||ac.state!=='running')return;const t=ac.currentTime,o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f;o.type='sine';v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(.06,t+.008);v.gain.exponentialRampToValueAtTime(.0001,t+.14);o.connect(v);v.connect(ac.destination);o.start(t);o.stop(t+.16)}
 async function arcadeStart(id,level){
+ const turn=++arcTurn;arcSub=true;
  if(id==='sea'){loadSea().catch(()=>{});if(S&&AID)import('./factory/rules.mjs').then(m=>facRules??=m).catch(()=>{})}
  const host=$('#arcHost');host.innerHTML='<div id="arcBox"><p>نجهّز اللعبة…</p></div>';scrollTo(0,0);
  try{arcadeMod??=await import('./play/arcade.mjs');if(id==='park')await loadPark();if(id==='hunt')await loadHunt();if(id==='fair')await loadFair()}catch{arcadeMod=null;if(cur==='arcade'){host.innerHTML='<p>ما تحمّلت اللعبة. تأكد من الاتصال.</p><button class="big" id="arcGo">جرّب مرة ثانية</button>';$('#arcGo').onclick=()=>arcadeStart(id,level)}return}
- if(cur!=='arcade'||arcadeNow!==id)return;
+ if(turn!==arcTurn||cur!=='arcade'||arcadeNow!==id)return;
  arcadeStop();mapRun?.stop();level=Math.min(level,TR.maxOf(id));document.body.classList.add('arcOn');
  arcadeRun=arcadeMod.mount($('#arcBox'),id,arcCtx({level,knows:S&&AID&&trData().band!=null||guestKnows,wins:num(arcOf('boss').w,1e6),cup:{w:num(arcOf('ball').w,1e6),l:num(arcOf('ball').l,9)},best:num(arcOf(id).b),theme:level-1,done(r){if(cur==='arcade'&&arcadeNow===id)arcadeEnd(id,{level,...r})}}))
 }
@@ -5433,7 +5464,7 @@ function arcCtx(more){
   kid(c,x,y,z,t,run){drawKid(c,x,y,z,PI/2,run?t*3:t,run,more.col||col,look)},
   // زباين المحل وسلايمات الطفل نفسها تركب سيارة التوصيل.
   folk:shopGuest,goods(c,x,y,z,t,i){const l=(S&&AID?S.sl:[]).filter(s=>s&&!s.big).slice(0,8);if(!l.length)return false;paintSlime(c,l[i%l.length],x,y,z,t);return true},
-  pickBand,look:obbyLook(),track:(A=>({next:num(A.n,1e6),wins:A.w,car:A.g}))(carData()),wear:wearCtx(),park:parkCtx(),hunt:huntCtx(),fair:fairCtx(),title(t){if(cur==='arcade'&&arcadeNow==='fair')$('#arcade h2').textContent=t||arcadeGames.find(g=>g[0]==='fair')[2]},points:(p,s)=>(1000-[0,0,300,500,600][p]||400)+Math.min(20,s)*2,fish:seaData().f,haul(f,p){if(S&&AID){seaBank(f,p);save()}},...more}
+  pickBand,look:obbyLook(),track:(A=>({next:num(A.n,1e6),wins:A.w,car:A.g}))(carData()),wear:wearCtx(),park:parkCtx(),hunt:huntCtx(),fair:fairCtx(),again:()=>arcadeStart(arcadeNow,more.level),title(t){if(cur==='arcade'&&arcadeNow==='fair')$('#arcade h2').textContent=t||arcadeGames.find(g=>g[0]==='fair')[2]},points:(p,s)=>(1000-[0,0,300,500,600][p]||400)+Math.min(20,s)*2,fish:seaData().f,haul(f,p){if(S&&AID){seaBank(f,p);save()}},...more}
 }
 let guestKnows=false;function pickBand(b){guestKnows=true;if(S&&AID){trData().band=b;save()}else guestBand=b}
 /* ---------- كل الألعاب مع الربع ---------- */
@@ -5451,7 +5482,8 @@ function seaBank(f,p){
 const seaPic=(id,n)=>`<canvas width="150" height="110" data-fish="${id}" data-n="${n}"></canvas>`;
 function seaPaint(host){for(const c of host.querySelectorAll('[data-fish]')){const x=c.getContext('2d'),i=+c.dataset.fish;+c.dataset.n?seaMod.fish(x,i,75,i===8?58:55,i===9?34:40,1):seaMod.shade(x,i,75,55,i===9?34:40,300)}}
 async function seaAlbum(){
- const host=$('#arcHost');try{await loadSea();facRules??=await import('./factory/rules.mjs')}catch{return flash('تأكد من الاتصال')}
+ const host=$('#arcHost'),turn=arcTurn;try{await loadSea();facRules??=await import('./factory/rules.mjs')}catch{return flash('تأكد من الاتصال')}
+ if(turn!==arcTurn||cur!=='arcade')return;arcTurn++;arcSub=true;
  const A=seaData(),n=A.f.filter(Boolean).length,has=S&&AID;arcadeStop();scrollTo(0,0);
  host.innerHTML=`<div class="arcCard seaBook"><h3>📖 ${digits(n)} / 12</h3><div class="seaGrid">${seaMod.FISH.map((f,i)=>`<button data-seafish="${i}" class="${A.f[i]?'on':''}" aria-label="${A.f[i]?f.n:'ما انصاد بعد'}">${seaPic(i,A.f[i])}${A.f[i]?`<b>${f.n}</b><small>×${digits(A.f[i])}</small>`:'<b>؟</b>'}</button>`).join('')}</div><div class="seaPearls"><b>⚪ ${digits(A.p)}</b>${seaMod.PEARLS.map(([k,sec,id,name],i)=>`<span class="${A.m&1<<i?'on':''}" aria-label="${name}">${seaGift(sec,id)}<small>${A.m&1<<i?'✓':'⚪ '+digits(k)}</small></span>`).join('')}</div><button class="big" id="seaGo">🎣 ▶</button></div>`;
  seaPaint(host);host.querySelectorAll('[data-seafish]').forEach(b=>b.onclick=()=>{const i=+b.dataset.seafish;A.f[i]?playName('fi-'+i):sound('tick');b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop')});$('#seaGo').onclick=()=>arcadeStart('sea',1)
@@ -5488,7 +5520,7 @@ function palSlime(cols,n,seed=7){
 const palPaint=(c,x,y,z,t,{cols,n,seed})=>paintSlime(c,palSlime(cols,n,seed),x,y,z,t);
 function bankPal(s){S.sl.unshift(s);for(const x of S.sl.filter(x=>x.pal).slice(12))S.sl.splice(S.sl.indexOf(x),1);if(S.sl.length>300)S.sl.splice(S.sl.findLastIndex(x=>!x.big),1)}
 function partyStop(keep){const p=party;party=null;p?.close(keep);document.body.classList.remove('arcOn')}
-$('#ptBack').onclick=()=>{if(!party?.back())show('games')};
+$('#ptBack').onclick=()=>{if(!party?.back())back()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-party]');if(!b)return;if(b.dataset.party==='obby'){palsFirst=true;return obbyOpen()}partyOpen(b.dataset.party)});
 const withPals=(id,name)=>`<button class="with" data-party="${id}" aria-label="${name} مع ربعك">👫</button>`,palsBig=id=>`<button class="big palsBig" data-party="${id}" data-voice="pals">👫 مع ربعك</button>`;
 function arcadeStop(){arcadeRun?.stop();arcadeRun=null;document.body.classList.remove('arcOn')}
@@ -5528,7 +5560,7 @@ function stageEnd(id,r){
 document.addEventListener('click',e=>{const b=e.target.closest('[data-arc]');if(b)arcadeOpen(b.dataset.arc)});
 // لعبة داخل لعبة (مثل ألعاب مدينة الملاهي): الرجوع يطلعه منها أول.
 const innerBack=()=>!document.dispatchEvent(new CustomEvent('gameback',{cancelable:true}));
-$('#arcBack').onclick=()=>{if(innerBack())return;if(arcadeRun)return arcadeOpen(arcadeNow);if(cityFrom)return cityOpen();show('games')};
+$('#arcBack').onclick=()=>{if(innerBack())return;if(arcadeNow!=='obby'&&(arcadeRun||arcSub))return arcadeOpen(arcadeNow);back()};
 $('#rankLine').onclick=()=>{const ri=rankOf(S.done);govShow(`<h2>مستويات اللعبة</h2><ol class="rankList">${RANKS.map((r,i)=>`<li class="${i<ri?'ok':i===ri?'cur':''}"><b>${i<ri?'✓ ':''}${r[1]}</b><small>من ${r[0]+1} إلى ${r[0]+TIER}</small></li>`).join('')}</ol><button class="big" data-close>تمام</button>`)};
 
 function seasonPage(host){
@@ -5721,7 +5753,7 @@ async function palAdd(first='',after){
   catch(e){if(open()){dots.classList.add('no');setTimeout(()=>dots.classList.remove('no'),500);sound('squish');const m=e.message;if(m==='404')playName('pal-no');note.textContent=m==='404'?'خلّ صاحبك يفتح ➕ عنده، واكتب رقمه مرة ثانية':m==='429'?'🖐️ محاولات واجد. ارتاح شوي وارجع':'📶 ما فيه إنترنت الحين'}}
   finally{busy=false;typed='';paint()}
  };
- const press=k=>{if(busy)return;if(k==='📷')return scanRoom('pal',code=>palAdd(code,after));note.textContent='';typed=k==='⌫'?typed.slice(0,-1):(typed+k).slice(0,4);paint();sound('plop');if(typed.length===4)setTimeout(()=>send(typed),140)};
+ const press=k=>{if(busy)return;if(k==='📷')return scanRoom('pal',code=>palAdd(code,after),()=>palAdd('',after));note.textContent='';typed=k==='⌫'?typed.slice(0,-1):(typed+k).slice(0,4);paint();sound('plop');if(typed.length===4)setTimeout(()=>send(typed),140)};
  q('.napPad').onclick=e=>{const k=e.target.closest('[data-key]')?.dataset.key;if(k)press(k)};
  const pull=async()=>{
   if(document.hidden||Date.now()<next)return;next=Date.now()+4000;
@@ -6303,9 +6335,8 @@ function walk(x,y){
   close(){if(!this.on)return;this.on=false;pgReset();solo=null;pgNext.before(pg)}};
  function turnFor(){return turnPG()}
  function soloBack(){
-  if(table||solo.loading)return soloMenu();
-  if(!AID)return entry();
-  show('hub')
+  if((table||solo.loading)&&!tableOnly)return soloMenu();
+  leaveSquare()
  }
  // Local choice, separate from the cloud save. Only the host supplies it at round start.
  const botLabels=['سهل','متوسط','صعب'];
@@ -7011,7 +7042,8 @@ function walk(x,y){
  people.onclick=togglePeople;
  back.onclick=()=>{
   if(solo)return soloBack();
-  if(!room){invite='';return show('hub')}
+  if(!room){invite='';return leaveSquare()}
+  const out=table&&pg.querySelector('[data-pg="leave"]');if(out)return out.click();
   if(!owner()||room.players.length===1||confirm('إذا طلعت، الإدارة تنتقل للاعب ثاني. تطلع؟'))start()
  };
  $('#sqWrap').onclick=async e=>{
@@ -7136,7 +7168,7 @@ function boot(d){
 }
 if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data||{});
 setupPhoneGuide();
-window.__sg={get fac(){return factory},get S(){return S},set S(v){S=v},show,startLevel,get LV(){return LV},get game(){return arcadeRun?.game}};
+window.__sg={get fac(){return factory},get S(){return S},set S(v){S=v},show,startLevel,get LV(){return LV},get game(){return arcadeRun?.game},get at(){return here()?.k||cur},get trail(){return TRAIL.map(x=>x.k)}};
 }
 </script>
 </body>

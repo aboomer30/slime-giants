@@ -139,6 +139,8 @@ export function openPark(host,ctx){
   board()
  }
  function ride1(){if(g.phase!=='build'||g.ready)return;g.ready=true;ctx.sound('bell');if(P){panel.classList.add('done');tell('⏳',9)}else begin()}
+ // الرجوع وهو راكب: يرجع للبناء، مو يطلع من اللعبة كلها.
+ const back=e=>{if(P||gone||g.phase==='build')return;e.preventDefault();ctx.again?.()};document.addEventListener('gameback',back);
  function begin(){g.phase='ready';g.t0=0;panel.hidden=true;hud.classList.add('ride');hud.classList.remove('build');sayT=0;count=9;lay();trip=ride(line);g.trip=trip;g.rate=P?Math.max(1,trip.time/Math.max(5,P.len-1.2-g.end-READY*k)):1;g.hold=HANDS*g.rate;voice('pk-ride');drawStars();if(!P)guests.forEach(q=>{q.ok=happy(line.ring,q.w)});
   // اللي طلبه موجود يركب وراي، والباقي ينطر بالمحطة.
   let c=1;for(const q of guests)if(q.ok){cars[c++].seat.add(q.o);q.o.position.set(0,.45,0);q.o.rotation.set(0,0,0);q.o.scale.setScalar(1.15);q.in=true}}
@@ -200,5 +202,5 @@ export function openPark(host,ctx){
   }
  };
  view.go();
- return{game:g,view,place:place1,ride:ride1,raise,stop(){gone=true;removeEventListener('keydown',key);view.stop()}}
+ return{game:g,view,place:place1,ride:ride1,raise,stop(){gone=true;document.removeEventListener('gameback',back);removeEventListener('keydown',key);view.stop()}}
 }

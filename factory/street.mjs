@@ -20,7 +20,7 @@ export const streetCss=`
 @media(max-height:480px){.fac .sTown{grid-template-columns:repeat(4,minmax(0,1fr))}.fac .mBar .sLove{flex:1.5 1 0}.fac .mBar .sLove i{font-size:32px}.fac .mStreet{width:46px;height:46px;font-size:24px}.fac .mCar{top:6px;left:60px}.fac .mDoor{top:6px;right:66px}.fac .mDoor .ic{width:30px;height:26px}}`;
 export function openStreet(K){
  const {el,body,api}=K,$=q=>el.querySelector(q),font=()=>getComputedStyle(el).fontFamily;
- let list=[],at=-1,raf=0,cv=null,c,w,h,last=0,tm=0,dead=false,turn=0,back=null,fx=[],wob=0,poke=-1,G=null;
+ let list=[],at=-1,past=[],raf=0,cv=null,c,w,h,last=0,tm=0,dead=false,turn=0,back=null,fx=[],wob=0,poke=-1,G=null;
  const layer=(W,H,paint)=>{const d=Math.min(2,devicePixelRatio||1),x=document.createElement('canvas');x.width=Math.round(W*d);x.height=Math.round(H*d);const k=x.getContext('2d');k.setTransform(d,0,0,d,0,0);paint(k);return x};
  const paint=(k,s,x,y,Z,o)=>api.paint(k,s,x,y,Z,tm,o);
  // من بعيد: المحل وصاحبه، وأكبر سلايم جنبه.
@@ -30,10 +30,10 @@ export function openStreet(K){
   if(s.b){const q=Math.min(W*.2,H*.27);api.paint(k,s.b,W*.79,y-q*.62,q,0)}
  }
  async function open(player=''){
-  stop();const my=++turn;at=-1;body.innerHTML='<div class="sNone"><b>👫</b></div>';let x=null,bad=false;
+  const deep=player.endsWith('+');if(deep)player=player.slice(0,-1);past=[];stop();const my=++turn;at=-1;body.innerHTML='<div class="sNone"><b>👫</b></div>';let x=null,bad=false;
   try{x=await api.friends()}catch{bad=true}if(dead||my!==turn||!body.querySelector('.sNone'))return;
   list=(x||[]).map(f=>({...f,shop:seeCard(f.home?.shop)})).filter(f=>f.shop);
-  if(player){const i=list.findIndex(f=>f.player===player);if(i>=0)return visit(i)}
+  if(player){const i=list.findIndex(f=>f.player===player);if(i>=0){if(deep)past=[-1];return visit(i)}}
   if(!list.length){body.innerHTML=`<div class="sNone"><b>${bad?'📶':'👫'}</b>${bad?'<button data-street aria-label="جرّب مرة ثانية">🔁</button>':'<button data-addpal aria-label="ضيف ربعك">➕</button>'}<button class="mBack" data-room="mine" aria-label="محلي">${K.KIO}</button></div>`;if(!bad)api.say('v-nopal');return}
   // كأس الأسبوع: منو باع لزباين أكثر من يوم الأحد. الثلاث الأوائل لهم ميداليات، وكل واحد تحته كم زبون.
   const day=K.day(),week=weekOf(day),sold=s=>s?.w===week?s.n:0,all=[{me:1,shop:K.mine(),loves:api.loves()},...list.map((f,i)=>({...f,i}))].map(o=>({...o,n:sold(o.shop)})).sort((a,b)=>b.n-a.n||(a.me?-1:b.me?1:0)),left=(week+1)*7-4-day,top=all.filter(o=>o.n).length;
@@ -79,12 +79,14 @@ export function openStreet(K){
  function stop(){turn++;cancelAnimationFrame(raf);raf=0;cv=null}
  function click(d){
   if('street'in d){api.sound('plop');open();return true}
-  if(d.visit){api.sound('plop');visit(+d.visit);return true}
+  if(d.visit){api.sound('plop');past=[-1];visit(+d.visit);return true}
   if('palfarm'in d){api.sound('plop');K.farm(list[at]);return true}
   if('love'in d){love();return true}
-  if('next'in d){api.sound('plop');visit((at+1)%list.length);return true}
+  if('next'in d){api.sound('plop');const i=(at+1)%list.length;past=past.filter(x=>x!==i&&x!==at).concat(at);visit(i);return true}
   if('addpal'in d){api.pals();return true}
   return false
  }
- return{open,stop,click,close(){dead=true;stop()},test:{get list(){return list},get G(){return G}}}
+ // من محل صاحبه للي قبله: القايمة، أو المحل اللي كان عنده.
+ function up(){if(at<0||!past.length)return false;const i=past.pop();i<0?open():visit(i);return true}
+ return{open,stop,click,back:up,get at(){return at<0?'':list[at].player+(past.length?'+':'')},close(){dead=true;stop()},test:{get list(){return list},get G(){return G}}}
 }

@@ -143,5 +143,5 @@ export function openFarm(K){
   if(d.rare){choose(d.rare,$(`[data-rare=${d.rare}]`));return true}
   return false
  }
- return{open,guest,stop,click,tick(){if(live()){friends(false);sides()}},close(){dead=true;stop()},test:{get mode(){return mode},get G(){return G},get seed(){return seed},stir:stirBy,get pot(){return pot},get spun(){return spun},idle:n=>{idle=n}}}
+ return{open,guest,stop,click,back(){if(mode!=='pot')return false;open();return true},tick(){if(live()){friends(false);sides()}},close(){dead=true;stop()},test:{get mode(){return mode},get G(){return G},get seed(){return seed},stir:stirBy,get pot(){return pot},get spun(){return spun},idle:n=>{idle=n}}}
 }

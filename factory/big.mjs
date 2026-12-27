@@ -211,5 +211,7 @@ export function openBig(K){
   if('say'in d){api.say(VOICE[q()?.s]||'b-box');return true}
   return false
  }
- return{show(){if(q())work();else{pick();api.say('b-box')}},ask(id){if(!q())kitAsk(id)},stop,click,tray,close(){dead=true;stop()},test:{squeeze,stirBy,get step(){return q()?.s},get need(){return need},get pull(){return pull},out,get th(){return th}}}
+ // يغيّر اختياره (اللون والزينة). العصر والخلط محفوظ وما ينشال.
+ function back(){const s=q()?.s;if(done||!(s==='bits'||s==='foam'&&!q().p))return false;if(s==='bits')q().d='';step(s==='bits'?'color':'bits');return true}
+ return{back,show(){if(q())work();else{pick();api.say('b-box')}},ask(id){if(!q())kitAsk(id)},stop,click,tray,close(){dead=true;stop()},test:{squeeze,stirBy,get step(){return q()?.s},get need(){return need},get pull(){return pull},out,get th(){return th}}}
 }

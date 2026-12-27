@@ -213,8 +213,10 @@ const short=t=>clock(t).replace(/^0:/,'');
  function tick(first){if(!first&&!busy&&!hold&&built())return;const V=v(),a=V.q.length,b=V.till,r=F().d.r;shopTick(F(),now());if(F().d.r>r){told=0;api.saveHere();if(!first){spots();if(V.q.length){K.float('🏃🏃🏃',w/2,h*.4,cv);api.sound('win');api.say('v-come')}}}else if(!first)clocks();if(hired(F(),'mix')){const n=K.jars();if(n)V.till+=n}if(!first&&(V.q.length!==a||V.till!==b)&&!busy){spots();api.saveHere()}if(!first)ring()}
 
  /* النوافذ */
- function sheet(html,cls=''){$('.mSheet')?.remove();K.hand(null);const d=document.createElement('div');d.className='mSheet '+cls;d.innerHTML=`<div role="dialog"><button class="x" data-shut aria-label="سكّر">${K.NO}</button>${html}</div>`;el.append(d);d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-shut]')){e.stopPropagation();d.remove();hint()}});return d}
- const shut=()=>$('.mSheet')?.remove();
+ // listed: صفحة المحل الواحد انفتحت من قايمة المحلات، فزرها يرجّع للقايمة مو يسكّر.
+ let listed=false;const ARROW='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ function sheet(html,cls=''){$('.mSheet')?.remove();K.hand(null);const d=document.createElement('div'),up=listed&&/mSite/.test(html);d.className='mSheet '+cls;d.innerHTML=`<div role="dialog"><button class="x" data-shut aria-label="${up?'رجوع':'سكّر'}">${up?ARROW:K.NO}</button>${html}</div>`;el.append(d);d.addEventListener('click',e=>{if(e.target!==d&&!e.target.closest('[data-shut]'))return;e.stopPropagation();if(up&&e.target.closest('.x'))return kiosk();shut();hint()});return d}
+ const shut=()=>{listed=false;$('.mSheet')?.remove()};
  // سلايماته الصغار، واللي على الطاولة عليه صح. ومن نفس المكان يخلط واحد جديد لمحله.
  const small=()=>api.slimes().filter(s=>!s.big&&(servLeft(s)||onShelf(F(),s)>=0)).slice(0,40);
  // يحطه بالعلبة: أول وحدة فاضية. وإذا كلهم مليانين يختار العلبة بيده.
@@ -304,6 +306,7 @@ const short=t=>clock(t).replace(/^0:/,'');
  }
  // محلاته أول وكل واحد وصل كم، وبعدها الفخمة اللي ما بناها، والأكشاك الزيادة، ولون المظلة، والمكان. اللون والمكان حق نفس المحل، مو محلات ثانية.
  function kiosk(){
+  listed=false;
   const V=v(),B=work(F()),own1=shops().sort((a,b)=>(b===worn(F()))-(a===worn(F()))),lux=LUX.filter(x=>!lvl(F(),x.id)),item=(k,x,on)=>{const ok=own(k,x.id);return`<button data-fit="${k}:${x.id}" class="${ok?'mine':''}${on?' on':''}" aria-label="${x.n}"><canvas data-g="${k}:${x.id}"></canvas><b>${ok?'✓':K.cost(x)}</b></button>`};
   const d=sheet(`<h3>⬆️ كبّر محلك</h3><div class="mLux mMine" style="clear:both">${own1.map(id=>{const l=lvl(F(),id),b=B?.i===id,k=GROW[id][l-1];return`<button data-site="${id}" class="mine${id===worn(F())?' on':''}${canGrow(id)&&!B?' can':''}" aria-label="${id===STALL?'كشكي':thing('c',id).n} مستوى ${l}"><canvas data-g="M:${id}"></canvas><em>${dots(l)}</em>${k?`<u>${PK[k][0]} ${PK[k][1](1)}</u>`:''}<b>${b?'🏗️ <span class="mB"></span>':k?`⬆️ ${price(growPrice(id,l),thing('c',id)?.gp)}`:'👑'}</b></button>`}).join('')}</div>
    <h3>➕ أكشاك زيادة <bdi>${V.k}/${MAXK}</bdi></h3><div class="mGrid mKs">${Array.from({length:MAXK},(_,i)=>i<V.k?`<div><canvas data-g="k"></canvas><em>✅</em></div>`:i===V.k?`<button data-kiosk aria-label="افتح كشك ثاني"><canvas data-g="k"></canvas><u>+${EXTRA} 🏃</u><b>${K.gold(KIOSK)}</b></button>`:'<div class="shut"><canvas data-g="k"></canvas><em>🔒</em></div>').join('')}</div>
@@ -358,7 +361,7 @@ const short=t=>clock(t).replace(/^0:/,'');
   if(d.cook){K.cook('mine',+d.cook);return true}
   if(d.put){const [i,j]=d.put.split(':').map(Number),s=small()[j];if(s)place1(s,i);return true}
   if('giant'in d){giant();return true}
-  if(d.site){api.sound('plop');site(d.site);return true}
+  if(d.site){api.sound('plop');listed=!!$('.mMine');site(d.site);return true}
   if(d.part){pay(d.part);return true}
   if(d.grow){payUp(d.grow);return true}
   if(d.perk){api.sound('plop');api.say('u-'+d.perk);return true}
@@ -377,5 +380,7 @@ const short=t=>clock(t).replace(/^0:/,'');
   if('say'in d){api.say(view==='lot'?'v-open':view==='studio'?'v-snap':!shopOpen(F())?'v-shelf':v().q.length?'v-sell':shopRest(F())||snapReady(F())?'v-photo':napSay());return true}
   return false
  }
- return{open,studio,stop,click,place:place1,giant:deal,site(id){if(v().k)site(id)},tick(){if(view!=='shop'||!cv||!body.contains(cv)||$('.fAsk'))return;if($('.mSite')){if(work(F())&&buildLeft(F(),now())<=0)built();else{siteClock();clocks()}}else if($('.mSheet'))clocks();else tick()},photo:show1,close(){dead=true;stop()},test:{get view(){return view},get G(){return G},get busy(){return busy},folk}}
+ // خطوة ورا داخل المحل: التصوير يرجع للمحل، ومن داخل يطلع برّا، واللي بيده سلايم يرجّعه.
+ function up(){if(view==='studio'||inn){if(view!=='studio')inn=false;open(true);return true}if(hold){hold=null;spots();hint();return true}return false}
+ return{open,back:up,studio,stop,click,place:place1,giant:deal,site(id){if(v().k)site(id)},tick(){if(view!=='shop'||!cv||!body.contains(cv)||$('.fAsk'))return;if($('.mSite')){if(work(F())&&buildLeft(F(),now())<=0)built();else{siteClock();clocks()}}else if($('.mSheet'))clocks();else tick()},photo:show1,close(){dead=true;stop()},test:{get view(){return view},get G(){return G},get busy(){return busy},folk}}
 }
