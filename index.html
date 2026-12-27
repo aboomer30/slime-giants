@@ -6010,9 +6010,10 @@ function nickname(raw){
  function fail(msg){
   stop();entryBox.innerHTML=`<section class="sec"><h3>${msg}</h3>${button('retry','قائمة الساحات','primary')}</section>`
  }
+ let sent=false; // دخل الغرفة على طول من دعوة أو لعبة، بدون ما يمر على قايمة الساحات
  function start(resume=false){
   if(!resume){
-   stop();invited();
+   stop();invited();sent=false;
    if(hostingLudo){hostingLudo=false;planned={code:'',game:7}}
   }
   entryBox.innerHTML=`<section class="sec"><p>نفتح الساحات…</p></section>`;
@@ -6027,7 +6028,7 @@ function nickname(raw){
     if(resume&&recoverSid){send('resume',{sid:recoverSid});recoverSid='';connecting=setTimeout(()=>{if(ws===sock&&resume)ws.close()},6000);return}
     if(!room&&!waiting)directory(d.rooms);
     if(planned&&!waiting){
-     const z=joiningGame=planned;planned=null;
+     const z=joiningGame=planned;planned=null;sent=true;
      if(z.code)join('enter',{code:z.code});else join('create',{title:6,mode:'private',max:z.game===7?4:24})
     }
     return
@@ -7044,7 +7045,7 @@ function walk(x,y){
   if(solo)return soloBack();
   if(!room){invite='';return leaveSquare()}
   const out=table&&pg.querySelector('[data-pg="leave"]');if(out)return out.click();
-  if(!owner()||room.players.length===1||confirm('إذا طلعت، الإدارة تنتقل للاعب ثاني. تطلع؟'))start()
+  if(!owner()||room.players.length===1||confirm('إذا طلعت، الإدارة تنتقل للاعب ثاني. تطلع؟'))sent?leaveSquare():start()
  };
  $('#sqWrap').onclick=async e=>{
   const b=e.target.closest('[data-sq]');if(!b)return;

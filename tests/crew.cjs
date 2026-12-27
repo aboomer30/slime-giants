@@ -57,7 +57,7 @@ const folds=p=>p.evaluate(()=>document.querySelectorAll('.meFold').forEach(d=>d.
   await b.click('#sqPeople');await b.click('[data-sq=report]');await b.click('[data-reason="0"]');await b.waitForSelector('#gtoast:has-text("وصل بلاغك")');
   const admin=await page(true);await admin.waitForSelector('#flags article');await shot(admin,'admin');await admin.click('a[href="#safety"]');await admin.click('#flags article button.alt');
   await admin.waitForSelector('#flags:has-text("ما فيه بلاغات")');await admin.close();
-  await a.click('#sqBack');await a.click('#sqBack');await a.waitForSelector('#hub.on');if(process.env.SHOTS)await a.waitForSelector('#gtoast.show',{state:'detached'});await shot(a,'hub');
+  /* من اللعبة للغرفة، ومن الغرفة لربعي (ما مر على قايمة الساحات)، ومن ربعي للرئيسية */await a.click('#sqBack');await a.waitForSelector(screen,{state:'detached'});assert(await a.isVisible('#sqLive'));await a.click('#sqBack');await a.waitForSelector('#world.on');await a.click('#worldBack');await a.waitForSelector('#hub.on');if(process.env.SHOTS)await a.waitForSelector('#gtoast.show',{state:'detached'});await shot(a,'hub');
   await a.click('#tiles [data-go=closet]');await a.click('[data-lookt=home]');await shot(a,'home');await a.click('[data-isle=expand]');await a.click('[data-isle=furn-0]');await a.click('[data-isle=place-0]');
   await a.locator('#scene').tap({position:{x:95,y:140}});await a.waitForFunction(()=>__sg.S.isle.layout?.[0]>0);
   await a.click('#worldBack');await a.click('#lookBack');await a.click('#tiles [data-tr=open-eggs]');await a.locator('.ready [data-isle=season]').dispatchEvent('click');

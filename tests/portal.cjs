@@ -138,7 +138,7 @@ const folds=p=>p.evaluate(()=>document.querySelectorAll('.meFold').forEach(d=>d.
   db.exec('UPDATE island_race SET start_ms=start_ms-8000');
   await a.evaluate(()=>{const l=__sg.LV;l.gs=[];l.key=null;l.sp.forEach(s=>s.s=2);l.p.x=l.m.ex[0]+.5;l.p.y=l.m.ex[1]+.5});
   await a.waitForSelector('#raceStatus:has-text("أفضل وقت")');await a.click('#ov [data-a=hub]');await a.click('#tiles [data-club=open]');await a.click('.picks [data-isle=week]');await a.waitForSelector('#weekList:has-text("ترتيبك")');await a.click('#worldBack');await a.waitForSelector('.picks');await a.click('#worldBack');
-  await a.click('#goBtn');await a.click('#ov [data-a=start]');await a.evaluate(()=>__sg.LV.activeSeconds=35);await a.click('#quit');await a.click('#ov [data-a=hub]');
+  await a.click('#goBtn');await a.click('#ov [data-a=start]');await a.evaluate(()=>__sg.LV.activeSeconds=35);await a.click('#quit');await a.click('#ov [data-a=back]');
   await owner.click('#reload');await owner.waitForSelector('#timeReport:has-text("جولة")');await a.click('.mechip');await folds(a);await a.click('#portalPanel summary');await a.click('[data-isle=metrics]');
   await a.waitForFunction(()=>!Object.keys(localStorage).some(k=>k.includes('island-stats')&&localStorage[k]==='yes'));
   assert.equal(db.prepare('SELECT count(*) AS n FROM island_rounds').get().n,0);

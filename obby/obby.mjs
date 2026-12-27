@@ -205,7 +205,7 @@ export function openObby(root,{look:wear={},stars=()=>'',muted=null,onMute=null,
  function result(){
   const all=w.got===w.coins.length,clean=!w.falls,s=Math.round(w.clock);if(w.stage.made)return madeResult(starRow(all,clean),s);
   const end=no===STAGES.length-1,gain=onFinish?.({stage:no,stars:1+all+clean,seconds:s})||[];
-  card(`<h2>${end?'خلصت التحدي!':'وصلت!'}</h2>${starRow(all,clean)}<p>الذهب ${w.got} من ${w.coins.length} · الوقت ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')} · الطيحات ${w.falls}</p><p class="obGain"></p>${end?'':`<button class="obBig" data-ob="go${no+1}">المرحلة الجاية</button>`}<button class="${end?'obBig':'obLess'}" data-ob="go${no}">عيدها</button><button class="obLess" data-ob="home">رجوع</button>`);
+  card(`<h2>${end?'خلصت التحدي!':'وصلت!'}</h2>${starRow(all,clean)}<p>الذهب ${w.got} من ${w.coins.length} · الوقت ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')} · الطيحات ${w.falls}</p><p class="obGain"></p>${end?'':`<button class="obBig" data-ob="go${no+1}">المرحلة الجاية</button>`}${end?`<button class="obBig" data-ob="go${no}">عيدها</button><button class="obLess" data-ob="home">رجوع</button>`:`<div class="obTwo"><button class="obLess" data-ob="go${no}">عيدها</button><button class="obLess" data-ob="home">رجوع</button></div>`}`);
   const g=$('.obGain');g.innerHTML=coined(gain);g.hidden=!gain.length;settle()
  }
  // ضغطة «اقفز» الأخيرة ما تضغط زر البطاقة.

@@ -71,6 +71,8 @@ const sizes=[[320,568],[390,844],[820,1180],[1180,820],[844,390]].filter(s=>!pro
   await S(()=>new Promise(r=>setTimeout(r,300)));
   assert(await S(()=>window.spoken)>=3,'الأصوات ما اشتغلت');
   // زر الصورة بالرئيسية ينطق اسمه بلمسة حقيقية، وكتم الصوت يسكته.
+  // الألبوم ← المكاين ← محلي ← الخلط ← المتجر ← الرئيسية: خطوة خطوة.
+  for(const k of ['mach','mine','mix','shop']){await tap('.fBack');await p.waitForFunction(k=>__sg.fac?.test.room===k,k)}
   await tap('.fBack');await p.waitForSelector('#hub.on');let said=await S(()=>window.spoken);await p.tap('#tiles [data-go=closet]');await p.waitForFunction(n=>window.spoken>n,said);assert(clips.has('look'));await tap('#lookBack');
   await p.waitForSelector('#hub.on');await tap('#sound');await p.waitForTimeout(150);said=await S(()=>window.spoken);await p.tap('#tiles [data-go=closet]');await p.waitForTimeout(500);assert.equal(await S(()=>window.spoken),said,'مكتوم');await tap('#lookBack');await tap('#sound');await tap('#tiles [data-go=factory]');await p.waitForSelector('.fNav');
   assert(['f-glue','f-stir','f-dress','m-foam','f-shop'].every(k=>clips.has(k))&&!clips.has('.mp3')&&!clips.has(''),'الأصوات انطلبت: '+[...clips]);
