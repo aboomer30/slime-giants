@@ -1,5 +1,5 @@
 // خريطة المراحل: ٣٠ مرحلة لكل لعبة، كل مرحلة هدف واحد واضح بالصورة، وتصعب شوي شوي. قواعد بس، بدون شاشة، وtests/stages.mjs يلعبها كلها.
-export const STAGES=30,EVERY=5,STAGED=['run','merge','blocks','stack','math','car','sea','beat','boss','abc'];
+export const STAGES=30,EVERY=5,STAGED=['run','merge','blocks','stack','math','car','sea','beat','boss','abc','secret'];
 const mix=(l,a,b,p=1)=>a+(b-a)*((Math.min(STAGES,Math.max(1,l))-1)/(STAGES-1))**p,int=Math.round;
 // الدمج: أي سلايم وكم مرة. الصياد: سمك أي نوع، أو نوع معين، أو تنظيف، أو لؤلؤ.
 const MERGE=[[3,1],[3,2],[4,1],[4,2],[5,1],[4,3],[5,1],[5,2],[4,4],[6,1],[5,2],[5,3],[6,1],[4,5],[6,2],[5,4],[6,1],[6,2],[5,5],[7,1],[6,2],[6,3],[7,1],[5,6],[7,1],[6,3],[7,1],[6,4],[7,2],[8,1]];
@@ -21,6 +21,7 @@ export function stageOf(id,l){
  if(id==='sea'){const g=SEA[l-1],n=Array.isArray(g)?g[1]:+g.slice(1),secs=int(18+n*({f:1.5,j:9,p:14}[g[0]]||6));return Array.isArray(g)?{...q,kind:'one',want:g[0],need:g[1],secs}:{...q,kind:{f:'any',j:'junk',p:'pearl'}[g[0]],icon:{j:'♻️',p:'⚪'}[g[0]],want:g[0]==='f'?1:-1,need:+g.slice(1),secs}}
  if(id==='beat')return{...q,icon:'🥁',secs:int(mix(l,22,46)),lev:l<7?0:l<17?1:2,ramp:l>3&&l%2===0};
  if(id==='abc'){const [kind,k,n,v,sh,sm,cloud]=ABC[l-1],word=kind==='word';return{...q,kind,n,v:mix(l,16,40),show:!!sh,same:!!sm,cloud:cloud||0,need:word?k*(l<16?3:4)+(l===30?2:0):k,...word?{count:k,words:span(v)}:Array.isArray(v)?{pool:v}:{max:v},icon:{one:'اب',num:'12',count:'🍎',pic:'🖼️',word:'✏️',up:'123',down:'🚀',sum:'➕',take:'➖'}[kind]}}
+ if(id==='secret')return{...q,icon:'🗝️',need:1};
  if(id==='boss')return{...q,icon:'👹',kind:(l-1)%5,hp:int(mix(l,1000,2250)/10)*10,need:1};
  return q
 }
@@ -34,6 +35,7 @@ export function stars(q,s){
  if(q.id==='blocks')return cut(s.n,...PIECES(q));
  if(q.id==='math')return cut(s.bad,1,3);
  if(q.id==='abc')return cut(s.bad,1,4);
+ if(q.id==='secret')return cut(s.bad,1,4);
  if(q.id==='car'||q.id==='sea')return cut(s.t/q.secs,q.id==='car'?.45:.36,.7);
  if(q.id==='boss')return cut(s.t,46,61);
  if(q.id==='beat')return s.k>=.9?3:s.k>=.7?2:s.k>=.45?1:0;

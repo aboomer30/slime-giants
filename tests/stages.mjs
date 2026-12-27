@@ -1,9 +1,11 @@
 // كل مرحلة من ٣٠ لكل لعبة تنفاز: طفل يغلط ويتأخر، ولاعب شاطر. بدون شاشة. node tests/stages.mjs [لعبة]
 import assert from 'node:assert/strict';
-import {Blocks,Merge,Runner,Stack,Boss,Car,TOWN,RADII,seeded,sum} from '../play/arcade.mjs';import {Sea} from '../play/sea.mjs';import {Beat} from '../play/beat.mjs';import {Hunt} from '../play/abc.mjs';import {TIMED} from '../plaza/games.mjs';
+import {Blocks,Merge,Runner,Stack,Boss,Car,TOWN,RADII,seeded,sum} from '../play/arcade.mjs';import {Sea} from '../play/sea.mjs';import {Beat} from '../play/beat.mjs';import {Hunt} from '../play/abc.mjs';import {Secret,MAP} from '../play/secret.mjs';import {brain,think} from './secret-bot.mjs';import {TIMED} from '../plaza/games.mjs';
 import {STAGES,STAGED,stageOf,stars,gift,PIECES,DROPS} from '../play/stages.mjs';
 const only=process.argv[2],N=+process.argv[3]||8,dt=1/60;
 const PLAY={
+ // الشاطر يغلط نادر، والثاني يلعب عشوائي شوي بأول كل غرفة وبعدها ينتبه.
+ secret(q,r,good){const s0=r()*1e6|0,g=new Secret({list:MAP[q.l-1],rng:i=>seeded(s0+i*977)}),m=brain();m.on=()=>{};let a=0,turn=0,until=0,at=-1;while(!g.over&&g.t<400){if(g.at!==at){at=g.at;until=g.t+(r()<(good?.12:.75)?3+r()*4:0)}if(g.t<until){if((turn-=1/30)<0){a=r()*6.3;turn=.3+r();g.act(m.on)}g.step(1/30,{x:Math.sin(a),z:Math.cos(a)-.3},m.on)}else g.step(1/30,think(g,m),m.on)}return{won:g.over,bad:g.bad}},
  abc(q,r,good){const g=new Hunt(seeded(r()*1e9|0),360,600,q);let at=good?.6:1.6;while(!g.over&&g.t<300){if(!g.jump&&!(g.dizzy>0)&&g.t>=at){const G=g.goal,c=G&&g.clouds.find(c=>!c.off&&Math.hypot((c.x-G.x)*.7,c.y-G.y)<c.r*.75);if(c)g.tap(c.x,c.y);else if(G){const o=r()<(good?.97:g.miss?.95:.8)?G:g.items.find(o=>!o.off&&!o.out&&o!==G)||G;g.tap(o.x,o.y)}at=g.t+(good?.7:1.6+r())}g.step(dt)}return{won:g.over,bad:g.bad}},
  blocks(q,r,good){const g=new Blocks(seeded(r()*1e9|0),q);assert(g.gems.size===q.need);
   while(!g.over&&g.n<400){let best=null;g.tray.forEach((t,i)=>{if(!t)return;for(let y=0;y<8;y++)for(let x=0;x<8;x++){if(!g.fits(t.s,x,y))continue;let v=r()*(good?.5:6);
