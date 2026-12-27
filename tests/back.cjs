@@ -15,6 +15,8 @@ const BACK={closet:'#lookBack',world:'#worldBack',factory:'.fBack',arcade:'#arcB
    const call=async(action,d={})=>{const r=await send('/api/cloud/crew',JSON.stringify({auth,action,home:{shop},...d}));return{status:r.status,...await r.json().catch(()=>({}))}},face={b:'round',ey:'round',hd:'cat',mo:'smile',hn:'',out:'hoodie',hat:'',acc:'',sk:1,hc:2,col:3};assert.equal((await call('on',{card:{nick,face}})).status,200);return{player:(await call('list')).id}};
   const L=(t,c,x={})=>({t,c,seed:7,g:[],...x}),one=await make('فستق',{k:3,st:'royal',l:4,pl:'sea',t:[L('jelly','#ff5c8a'),null,null,null],b:null,fm:{l:4,p:[1,22,13,24,5,26,7,0,21,2]}}),two=await make('توت',{k:1,st:'mint',pl:'park',t:[L('clear','#5ef0bf'),null,null,null],b:null});
   const ctx=await browser.newContext({viewport:{width:w,height:h},hasTouch:true,isMobile:true,reducedMotion:'reduce',locale:'ar-KW'}),p=await ctx.newPage(),errors=[];p.setDefaultTimeout(20000);p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());
+  // ولا اتصال غرف يطلع برّا: ينمسك هني وينعد.
+  let sockets=0;await p.routeWebSocket(/.*/,w=>{sockets++;w.close()});
   await p.route('**/*',async r=>{const u=new URL(r.request().url());if(u.origin+'/'!==url)return r.abort();if(u.pathname.startsWith('/api/')){const x=await send(u.pathname,r.request().postData()||'{}');return r.fulfill({status:x.status,contentType:'application/json',body:await x.text()})}
    const f=path.join(dist,u.pathname==='/'?'index.html':u.pathname);return fs.existsSync(f)?r.fulfill({contentType:mime[f.split('.').pop()]||'application/octet-stream',body:fs.readFileSync(f)}):r.fulfill({status:404,body:''})});
   const S=(f,a)=>p.evaluate(f,a),tap=async q=>{await p.waitForSelector(q,{state:'attached'});await p.locator(q).first().dispatchEvent('click')},at=()=>S(()=>__sg.at),room=()=>S(()=>__sg.fac?.test.room);
@@ -93,6 +95,6 @@ const BACK={closet:'#lookBack',world:'#worldBack',factory:'.fBack',arcade:'#arcB
   await S(()=>__sg.show('games'));await to('#plaza [data-arc=obby]','obby','[data-ob=go0]');const card=q=>p.waitForSelector(`.obCard.on ${q}`);await tap('[data-ob=mine]');await card('[data-ob=slot0]');await tap('[data-ob=slot0]');await p.waitForSelector('.ob.make');await tap('[data-mk=exit]');await card('[data-ob=slot0]');await tap('.obLess');await card('[data-ob=go0]');steps+=2;
   await tap('[data-ob=go0]');await p.waitForSelector('.ob.play');await tap('.ob [data-ob=home]');await card('[data-ob=go0]');assert.equal(await p.innerText('[data-ob=leave]'),'رجوع');await tap('[data-ob=leave]');await is('games');await back('hub');steps+=2
   }
-  assert.deepEqual(errors,[]);await ctx.close();console.log(tag,only||'all',steps,'رجعة، كل وحدة خطوة وحدة OK')
+  assert.deepEqual(errors,[]);await ctx.close();console.log(tag,only||'all',steps,'رجعة، كل وحدة خطوة وحدة OK','اتصالات غرف انمسكت: '+sockets)
  }}finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)});
