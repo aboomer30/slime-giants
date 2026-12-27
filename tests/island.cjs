@@ -7,6 +7,8 @@ const live=process.argv.includes('--live-test'),url='https://slime-giants.pages.
   const p=await b.newPage({viewport:{width,height:844},hasTouch:true,isMobile:true});
   p.setDefaultTimeout(15000);p.on('pageerror',e=>errors.push(e.message.slice(0,100)));
   await p.route('**/*',r=>{const u=r.request().url().split('#')[0];if(u===url)return live?r.continue():r.fulfill({path:'index.html',contentType:'text/html'});return files(r)||r.abort()});
+  // هالاختبار للبيت المسطح: يطلع بالأجهزة اللي مسكر فيها المجسم (المجسم له tests/house.cjs).
+  await p.addInitScript(()=>{const g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(k,...a){return/webgl/.test(k)?null:g.call(this,k,...a)}});
   await p.addInitScript(()=>{Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>window.copied=t}})});
   await p.goto(url+hash,{waitUntil:'domcontentloaded'});return p
  }

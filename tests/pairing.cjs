@@ -24,7 +24,7 @@ const folds=p=>p.evaluate(()=>document.querySelectorAll('.meFold').forEach(d=>d.
    if(u===url)return r.fulfill({path:'index.html',contentType:'text/html'});
    if(u===url+'qr.js'||u===url+'scan.js')return r.fulfill({path:u.slice(url.length),contentType:'text/javascript'});
    if(u===url+'scan.wasm')return r.fulfill({path:'scan.wasm',contentType:'application/wasm'});
-   if(!u.includes('/api/cloud/'))return r.abort();
+   if(!u.includes('/api/cloud/'))return require('./mix.helper.cjs').files(r)||r.abort();
    const post=req.postData(),res=await worker.fetch(new Request(u,{method:'POST',headers:{'Content-Type':'application/json',Origin:url.slice(0,-1),'Content-Length':String(post.length)},body:post}),env);
    return r.fulfill({status:res.status,contentType:'application/json',body:await res.text()})
   });
@@ -76,7 +76,7 @@ const folds=p=>p.evaluate(()=>document.querySelectorAll('.meFold').forEach(d=>d.
   console.log('automatic pairing, balances, inventory, reload, replay protection verified');
   await d.waitForSelector('#hub.on');await d.waitForSelector('#wearNow');await d.click('#gov [data-close]');await d.click('#tiles [data-club=open]');await d.click('.picks [data-isle=week]');
   await d.waitForFunction(()=>/منو بيكون|نجم/.test(document.querySelector('#weekList')?.innerText||''));
-  await d.click('#worldBack');await d.click('#worldBack');await d.click('#tiles [data-go=closet]');await d.click('[data-lookt=home]');await d.click('[data-isle=furn-1]');await d.click('#worldBack');await d.click('#lookBack');await d.click('#hub .mechip');await ready(d);
+  await d.click('#worldBack');await d.click('#worldBack');await d.click('#tiles [data-go=closet]');await d.click('[data-lookt=home]');await d.click('.hmFix');await d.click('[data-item="1"]');await d.click('.hmBar [data-hm=away]');await d.waitForFunction(()=>__sg.S.isle.hm?.r);await d.click('#arcBack');await d.click('#arcBack');await d.click('#lookBack');await d.click('#hub .mechip');await ready(d);
   await d.click('#meEdit');await d.fill('#edName','QR-second');await d.click('#edSave');await ready(d);
   await a.click('#gov [data-close]');await folds(a);await a.click('#me [data-sync-now]');await a.waitForFunction(()=>__sg.S.name==='QR-second');
   if(!live){
@@ -108,7 +108,7 @@ const folds=p=>p.evaluate(()=>document.querySelectorAll('.meFold').forEach(d=>d.
     await g.click('#scanGo');await ready(g);console.log('camera errors explained, refused play still scans')}finally{await cam.close();fs.unlinkSync(reel)}
    const none=await page(820);await join(none);await none.click('#scanGo');await none.waitForSelector('#scanNote:has-text("اكتب الرقم")');assert(await none.isVisible('#scanPhoto')&&await none.isVisible('#joinNumber')&&await none.isHidden('#scanBox'));await none.context().close();console.log('refused camera leaves the number and photo')
   }
-  assert.deepEqual(errors,[]);assert.equal(await a.evaluate(()=>__sg.S.isle.decor),1);console.log('weekly board read, pet and album restored, furniture change synced back')
+  assert.deepEqual(errors,[]);const homes=await Promise.all([a,d].map(p=>p.evaluate(()=>__sg.S.isle.hm?.r)));assert(homes[0]&&homes[0]===homes[1],'homes '+homes);console.log('weekly board read, pet and album restored, furniture change synced back')
  }finally{
   try{
    if(live&&account){

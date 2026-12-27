@@ -1,6 +1,6 @@
 // خلطة كاملة بالمصنع بلمسات حقيقية، لكل الفحوصات اللي تحتاج سلايم. وملفات المصنع من المستودع نفسه.
 const path=require('path');
-exports.files=r=>{const u=new URL(r.request().url());if(!/^\/factory\/[a-z]+\.mjs$/.test(u.pathname))return false;r.fulfill({path:path.join(__dirname,'..',u.pathname),contentType:'text/javascript'});return true};
+exports.files=r=>{const u=new URL(r.request().url());if(!/^\/(factory|obby|play|plaza|vendor)\/[\w.-]+\.m?js$/.test(u.pathname))return false;r.fulfill({path:path.join(__dirname,'..',u.pathname),contentType:'text/javascript'});return true};
 // كل نوع: الغراء والإضافة اللي يطلع منها، نفس recipe بالقواعد.
 const RECIPE={classic:['white'],clear:['clear'],jelly:['jelly'],glitter:['glit'],pearl:['pearl'],glow:['glow'],fluffy:['white','foam'],butter:['white','clay'],crunchy:['white','beads'],stretchy:['white','lotion'],snow:['white','snow'],cloud:['white','cloud']};
 exports.stir=async p=>{

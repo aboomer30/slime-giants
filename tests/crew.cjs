@@ -23,7 +23,7 @@ const folds=p=>p.evaluate(()=>document.querySelectorAll('.meFold').forEach(d=>d.
   await p.route('**/*',async route=>{
    const req=route.request(),u=req.url().split('#')[0];
    if(u===url||u===url+'admin')return route.fulfill({path:u===url?'index.html':'admin.html',contentType:'text/html'});
-   if(!u.startsWith(url+'api/'))return route.abort();
+   if(!u.startsWith(url+'api/'))return require('./mix.helper.cjs').files(route)||route.abort();
    const post=req.postData();const r=await worker.fetch(new Request(u,{method:'POST',headers:{Origin:url.slice(0,-1),'Content-Type':'application/json','Content-Length':String(Buffer.byteLength(post)),cookie:admin?'__Host-sgOwner='+owner:''},body:post}),env);
    return route.fulfill({status:r.status,contentType:'application/json',body:await r.text()})
   });
@@ -43,7 +43,7 @@ const folds=p=>p.evaluate(()=>document.querySelectorAll('.meFold').forEach(d=>d.
   await b.click('[data-paladd]');await b.waitForFunction(()=>/^\d{4}$/.test(document.querySelector('#palNum')?.textContent));const code=await b.innerText('#palNum');
   await a.click('[data-paladd]');for(const k of code)await a.click(`#gov [data-key="${k}"]`);await a.waitForSelector('.palGot canvas');await b.waitForSelector('.palGot canvas');await shot(a,'added');
   await b.click('#gov [data-close]');await b.waitForSelector('[data-club=visit]');
-  await a.click('#gov [data-close]');await a.click('[data-club=visit]');await a.waitForSelector('#friendHouse');await a.click('#gov [data-close]');
+  await a.click('#gov [data-close]');await a.click('[data-club=visit]');await a.waitForFunction(()=>document.querySelector('.arcCanvas')?.state?.().ready);await a.click('#arcBack');
   await a.click('[data-club=gift]');await a.click('[data-club=send2]');await a.waitForSelector('#gov',{state:'hidden'});await shot(a,'friends');
   await b.click('#worldBack');await b.click('#hub .mechip');await folds(b);await b.click('[data-inbox]');await b.waitForSelector('.giftFrom:has-text("من ربعك")');await b.click('#giftTake',{force:true});
   await b.waitForFunction(()=>__sg.S.sl.some(s=>s.n==='سلايم غيمة الفجر'));await b.waitForFunction(()=>/استلمت هديتك/.test(document.querySelector('#gov .card').textContent));await b.click('#gov [data-close]');await b.click('#meBody [data-go=hub]');
@@ -58,9 +58,9 @@ const folds=p=>p.evaluate(()=>document.querySelectorAll('.meFold').forEach(d=>d.
   const admin=await page(true);await admin.waitForSelector('#flags article');await shot(admin,'admin');await admin.click('a[href="#safety"]');await admin.click('#flags article button.alt');
   await admin.waitForSelector('#flags:has-text("ما فيه بلاغات")');await admin.close();
   /* من اللعبة للغرفة، ومن الغرفة لربعي (ما مر على قايمة الساحات)، ومن ربعي للرئيسية */await a.click('#sqBack');await a.waitForSelector(screen,{state:'detached'});assert(await a.isVisible('#sqLive'));await a.click('#sqBack');await a.waitForSelector('#world.on');await a.click('#worldBack');await a.waitForSelector('#hub.on');if(process.env.SHOTS)await a.waitForSelector('#gtoast.show',{state:'detached'});await shot(a,'hub');
-  await a.click('#tiles [data-go=closet]');await a.click('[data-lookt=home]');await shot(a,'home');await a.click('[data-isle=expand]');await a.click('[data-isle=furn-0]');await a.click('[data-isle=place-0]');
-  await a.locator('#scene').tap({position:{x:95,y:140}});await a.waitForFunction(()=>__sg.S.isle.layout?.[0]>0);
-  await a.click('#worldBack');await a.click('#lookBack');await a.click('#tiles [data-tr=open-eggs]');await a.locator('.ready [data-isle=season]').dispatchEvent('click');
+  await a.click('#tiles [data-go=closet]');await a.click('[data-lookt=home]');await a.waitForSelector('.hmFix');await a.waitForFunction(()=>document.querySelector('.arcCanvas')?.state().ready);await shot(a,'home');await a.click('.hmFix');await a.click('[data-tab=grow]');await a.click('[data-hm=grow]');await a.waitForFunction(()=>__sg.S.isle.zone===1);
+  await a.click('[data-item="0"]');await a.click('.hmBar .pay');await a.waitForFunction(()=>__sg.S.isle.hm?.r.length>=12);await a.click('[data-hm=done]');
+  await a.click('#arcBack');await a.click('#lookBack');await a.click('#tiles [data-tr=open-eggs]');await a.locator('.ready [data-isle=season]').dispatchEvent('click');
   for(let i=0;i<5;i++)await a.click('[data-isle=find-'+i+']');
   const before=await a.evaluate(()=>__sg.S.gems);await a.click('[data-isle=seasonGift]');assert.equal(await a.evaluate(()=>__sg.S.gems),before+1);
   assert(await a.isDisabled('[data-isle=seasonGift]'));await a.click('#worldBack');assert.equal(await a.locator('.ready [data-isle=season]').count(),0);await a.click('#worldBack');

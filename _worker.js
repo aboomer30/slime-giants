@@ -288,6 +288,8 @@ function cardOf(c){
 }
 // SG-47. What accepted friends see of a shop: short art words, colours and small numbers only.
 const WORD=/^[a-z0-9_]{1,16}$/,HEXA=/^#[a-f0-9]{6}$/i;
+// بيت الطفل المجسم: ترتيب أثاثه بحروف قصيرة، ولون الجدار والأرض، وسلايمات العرض.
+const roomOf=h=>h&&typeof h==='object'&&typeof h.r==='string'&&/^(?:[\w-]{3}[0-3]){0,30}$/.test(h.r)?{r:h.r,f:valid(h.f,9)?h.f:0,w:valid(h.w,9)?h.w:0,s:Array.from({length:Math.min(6,Array.isArray(h.s)?h.s.length:0)},(_,i)=>slimeOf(h.s[i]))}:null;
 function slimeOf(s){
  if(!s||typeof s!=='object'||typeof s.c!=='string'||!HEXA.test(s.c)||typeof s.t!=='string'||!WORD.test(s.t))return null;const o={c:s.c,t:s.t,seed:valid(s.seed,1e9)?s.seed:1};
  for(const k of ['m','e','gk','x','rr'])if(typeof s[k]==='string'&&WORD.test(s[k]))o[k]=s[k];for(const k of ['gl','w','dy'])if(s[k])o[k]=1;
@@ -301,7 +303,7 @@ function shopOf(v){
  return k||b?.big||fm?{...(fm?{fm}:{}),k,st:word(v.st),l:valid(v.l,5)?v.l:0,pl:word(v.pl),t:[0,1,2,3].map(i=>slimeOf(v.t?.[i])),b:b?.big?b:null,w:valid(v.w,9999)?v.w:0,n:valid(v.n,99999)?v.n:0}:null
 }
 const DUELS=['run','track','obby'];
-const ROOMGAMES=['slime','','fruit','tune','hide','spy','swap','tag','city','ludo','cards','run','stack','math','merge','blocks','ice','sort','boss','car','obby','race','town','sea','beat','track','seek','diff','ball','show','park','hunt','fair','cook','abc'];
+const ROOMGAMES=['slime','','fruit','tune','hide','spy','swap','tag','city','ludo','cards','run','stack','math','merge','blocks','ice','sort','boss','car','obby','race','town','sea','beat','track','seek','diff','ball','show','park','hunt','fair','cook','abc','house'];
 // SG-76. The children's own levels. A level is its short code: no words, and any order of pieces can be finished (obby/maker.mjs).
 // The real name reaches accepted friends only. Everyone else sees the room nickname, or nothing.
 const KIDMAP=/^[dsnvc](?:[a-k][1-9]){5,15}$/;
@@ -360,10 +362,10 @@ async function crewAPI(db,account,d){
   return reply({id,enabled:false})
  }
  if(action==='on'||me?.enabled&&(action==='pulse'||action==='list')){
-  const h=d.home||{},int=(x,n)=>valid(x,n)?x:0,shop=shopOf(h.shop);
+  const h=d.home||{},int=(x,n)=>valid(x,n)?x:0,shop=shopOf(h.shop),hm=roomOf(h.hm);
   const home=JSON.stringify({pet:int(h.pet,60),stage:int(h.stage,4),decor:int(h.decor,63),album:int(h.album,255),display:int(h.display,255),
    paints:Array.isArray(h.paints)?h.paints.filter(v=>typeof v==='string'&&/^#[a-f0-9]{6}$/i.test(v)).slice(0,4):[],
-   layout:Array.from({length:6},(_,i)=>int(h.layout?.[i],9)),zone:int(h.zone,3),vip:int(h.vip,3),...(shop?{shop}:{})});
+   layout:Array.from({length:6},(_,i)=>int(h.layout?.[i],9)),zone:int(h.zone,3),vip:int(h.vip,3),...(hm?{hm}:{}),...(shop?{shop}:{})});
   if(action==='on')await db.prepare('INSERT INTO crew(player,enabled,seen,home) VALUES(?,1,unixepoch(),?) ON CONFLICT(player) DO UPDATE SET enabled=1,seen=unixepoch(),home=excluded.home').bind(id,home).run();
   else await db.prepare('UPDATE crew SET seen=unixepoch(),home=? WHERE player=? AND enabled=1 AND (seen<unixepoch()-45 OR home<>?)').bind(home,id,home).run();
  }else if(!me?.enabled)return reply({id,enabled:false});

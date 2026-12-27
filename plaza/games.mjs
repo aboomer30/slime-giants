@@ -1,6 +1,6 @@
 // ألعاب غرفة الربع. نفس القائمة للخدمة وللعبة.
 // ثواني كل لعبة وقت.
-export const TIMED={boss:75,slime:90,run:60,stack:60,math:60,merge:90,blocks:90,ice:100,sort:120,car:75,sea:75,beat:60,track:90,seek:45,diff:90,ball:90,show:60,park:100,hunt:90,fair:150,cook:100,abc:60};
+export const TIMED={boss:75,slime:90,run:60,stack:60,math:60,merge:90,blocks:90,ice:100,sort:120,car:75,sea:75,beat:60,track:90,seek:45,diff:90,ball:90,show:60,park:100,hunt:90,fair:150,cook:100,abc:60,house:100};
 // غميضة: الوقت هذا لكل دور، وكل واحد يدوّر مرة.
 // عرض الأزياء: وقت اللبس، وبعده ١١ ثانية لكل واحد على المسرح.
 export const span=(g,n)=>TIMED[g]*(g==='seek'?n:1)+(g==='show'?11*n:0);
@@ -17,6 +17,6 @@ export const goal=(g,n,len)=>g==='cook'?20*Math.max(1,Math.round(FEED/20*Math.ma
 export const TABLED=['fruit','tune','hide','spy','swap','tag','city','ludo','cards'];
 export const isGame=g=>typeof g==='string'&&(Object.hasOwn(TIMED,g)||TABLED.includes(g)||g==='obby');
 // ألعاب انضافت بعدين: كل لعبة والعلامة اللي ترسلها النسخة اللي تعرفها.
-export const NEWER={slime:'pour',car:'car',sea:'sea',beat:'sea',track:'trk',seek:'trk',diff:'dif',ball:'bal',show:'shw',park:'prk',hunt:'hnt',fair:'far',cook:'cok',abc:'abc'};
+export const NEWER={slime:'pour',car:'car',sea:'sea',beat:'sea',track:'trk',seek:'trk',diff:'dif',ball:'bal',show:'shw',park:'prk',hunt:'hnt',fair:'far',cook:'cok',abc:'abc',house:'hos'};
 // ألعاب يشوفون فيها بعض وهم يتحركون: كل واحد يرسل مكانه أرقام بس، وهذا أكثر عدد للأرقام.
-export const MOVES={track:7,seek:7,ball:16,show:11,park:16,hunt:5,fair:8,cook:6};
+export const MOVES={track:7,seek:7,ball:16,show:11,park:16,hunt:5,fair:8,cook:6,house:16};

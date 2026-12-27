@@ -56,7 +56,7 @@ const BACK={closet:'#lookBack',world:'#worldBack',factory:'.fBack',arcade:'#arcB
   }
   if(part('pages')){
   // شكلي ورفيقي والهدايا وحسابي: كل صفحة ترجع للي قبلها.
-  await to('#tiles [data-go=closet]','closet');for(const k of ['pets','home']){await to(`#closet [data-lookt=${k}]`,'world '+k);await back('closet','[data-lookt=mine][aria-pressed=true]')}
+  await to('#tiles [data-go=closet]','closet');for(const k of ['pets','home']){await to(`#closet [data-lookt=${k}]`,k==='home'?'house':'world '+k);await back('closet','[data-lookt=mine][aria-pressed=true]')}
   await back('hub');
   await to('#tiles [data-tr]','world treasure');await S(()=>document.querySelector('[data-isle=season]')||document.querySelector('#worldBody').insertAdjacentHTML('beforeend','<button data-isle="season"></button>'));await to('[data-isle=season]','world season');await back('world treasure');await back('hub');
   await to('#hub [data-go=me]','me');await to('#medal','world vip');await back('me');await back('hub');
