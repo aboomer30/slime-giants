@@ -140,6 +140,6 @@ export function openParty(root,api){
  door();
  return{join(c){join(c)},start(g){wants=g;level=1;door()},adopt(l,r){link=l;l.listen(news);box.innerHTML='';round=paid=r.round;room=r;clearTimeout(nearT);api.onRoom?.(r);top.hidden=true;lobby()},
   // زر الرجوع: من الغرفة يسأل أول.
-  back(){if(!room)return false;if(card==='out')DO.stay();else if(['pick','big','name'].includes(card))lobby();else ask();return true},
+  back(){if(!room)return false;if(!card&&!document.dispatchEvent(new CustomEvent('gameback',{cancelable:true})))return true;if(card==='out')DO.stay();else if(['pick','big','name'].includes(card))lobby();else ask();return true},
   close(keep){stopped=true;clearTimeout(nearT);end();api.table.close();if(!keep){link?.close();if(room)api.onRoom?.(null)}document.removeEventListener('visibilitychange',eye);removeEventListener('pagehide',hide);root.removeEventListener('click',click);root.removeEventListener('input',type);root.innerHTML=''},get room(){return room}}
 }

@@ -3,7 +3,7 @@ import {T,makeKit,makeView,makeStick} from './kit.mjs';
 import {buildFair,SLIMES} from './fairland.mjs';
 import {makePaws,rig,aim} from './park.mjs';
 import * as Rules from '../play/fair.mjs';
-import {Fair,Bump,RIDES,SHOP,SPOTS,STAND,BUMP,DROP,DUCK,CANS,TOYS,CARD,at,count} from '../play/fair.mjs';
+import {Fair,Crowd,Bump,RIDES,SHOP,SPOTS,STAND,BUMP,DROP,DUCK,CANS,TOYS,CARD,HOP,MATS,ACTS,matAt,at,count} from '../play/fair.mjs';
 const PI=Math.PI,TAU=PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),ar=n=>Number(n).toLocaleString('en'),GLOW=['#ffd23f','#5ef0bf','#ff9ecb','#8fe3ff'],RAIN=['#ff5d73','#ff9f45','#ffe14d','#5fe08a','#58b8ff','#a678ff'],PARTY=['#ffd23f','#ff9ecb','#5ef0bf','#8fe3ff','#ffffff'];
 // قطار جاهز للي ما بنى قطاره بعد، وللربع حسب الغرفة.
 const RINGS=['a.b.j.c.g.h.','j.a.c.b.f.g.','b.a.i.c.h.j.'],LAST=SPOTS.length-1;
@@ -20,20 +20,20 @@ export function openFair(host,ctx){
  const game=new Fair({slot:P?P.slot+1:0,clock,trip:()=>({time:trip.time,stars:trip.stars})});game.world=F;
  const V=(x,y,z)=>new T.Vector3(x,y,z),B=new T.Vector3,Q=new T.Quaternion,Z=new T.Vector3;
  /* ---------- الناس ---------- */
- const cast=(slot,look)=>{const g=new T.Group;scene.add(g);const f=kit.kid(look,g),rg=mesh(geo('who',()=>new T.RingGeometry(.5,.66,30).rotateX(-PI/2)),flat(GLOW[slot],{transparent:true,opacity:.9,depthWrite:false}),g,0,.09,0),shade=kit.shadow(g,1.3);rg.renderOrder=1;const toy=mesh(geo('toyQ',()=>new T.PlaneGeometry(1,1)),flat('#ffffff'),scene,0,-50,0),wire=mesh(geo('wire',()=>new T.CylinderGeometry(.012,.012,1,5)),flat('#ffffff'),scene,0,-50,0);
-  const ham=new T.Group;g.add(ham);ham.position.set(0,.62,.2);lined(tube,toon('#b9753f'),ham,0,.6,0,.05,1.3,.05,.018);const hd=lined(tube,toon('#ff5d73'),ham,0,1.3,0,.24,.62,.24,.03);hd.rotation.x=PI/2;ham.visible=false;return{g,f,rg,shade,toy,wire,ham,slot,x:0,z:0,a:0,v:0,up:0,car:null}};
+ const cast=(slot,look)=>{const g=new T.Group,b=new T.Group;scene.add(g);g.add(b);const f=kit.kid(look,b),rg=mesh(geo('who',()=>new T.RingGeometry(.5,.66,30).rotateX(-PI/2)),flat(GLOW[slot],{transparent:true,opacity:.9,depthWrite:false}),g,0,.09,0),shade=kit.shadow(g,1.3);rg.renderOrder=1;const quad=geo('toyQ',()=>new T.PlaneGeometry(1,1)),toy=mesh(quad,flat('#ffffff'),scene,0,-50,0),em=mesh(quad,flat('#ffffff'),scene,0,-50,0),wire=mesh(geo('wire',()=>new T.CylinderGeometry(.012,.012,1,5)),flat('#ffffff'),scene,0,-50,0);
+  const ham=new T.Group;g.add(ham);ham.position.set(0,.62,.2);lined(tube,toon('#b9753f'),ham,0,.6,0,.05,1.3,.05,.018);const hd=lined(tube,toon('#ff5d73'),ham,0,1.3,0,.24,.62,.24,.03);hd.rotation.x=PI/2;ham.visible=em.visible=false;return{g,b,f,rg,shade,sy:shade.position.y,toy,em,wire,ham,slot,x:0,z:0,a:0,v:0,y:0,vy:0,c:-1,flip:0,mk:0,mw:0,mt:0,up:0,car:null}};
  const me=cast(P?P.slot:0,ctx.look),pals=new Map,paws=makePaws(kit,F.train.cars[0].g,ctx.look),eye=rig();paws.g.visible=false;
  const cars=Array.from({length:BUMP.cars},(_,i)=>F.bump.car(i)),carOf=o=>o.car??=F.bump.car(BUMP.cars+(o===me?0:o.slot+1));let lone=new Bump({idle:true});
  // زوار سلايمات يتمشون بالشارع، وكم واحد معاه بالون.
- const folk=Array.from({length:ctx.reduce?4:8},(_,i)=>{const g=new T.Group;scene.add(g);kit.slime(g,...SLIMES[(i*3+1)%SLIMES.length],true);if(i%3===0){const s=lined(ball,toon(RAIN[i%6]),g,.55,2.3,0,.36,.42,.36,.03);mesh(tube,flat('#ffffff'),g,.5,1.4,0,.014,1.5,.014);void s}kit.bake(g);kit.shadow(g,1.2);return{g,x:(i%2?1:-1)*(1+i%3*.8),z:24-i*5.6,d:i%2?1:-1,w:0,i}});
+ const crowd=new Crowd(ctx.reduce?4:8),folk=crowd.list.map((o,i)=>{const g=new T.Group,b=new T.Group;scene.add(g);g.add(b);kit.slime(b,...SLIMES[(i*3+1)%SLIMES.length],true);if(i%3===0){lined(ball,toon(RAIN[i%6]),b,.55,2.3,0,.36,.42,.36,.03);mesh(tube,flat('#ffffff'),b,.5,1.4,0,.014,1.5,.014)}kit.bake(b);return{g,b,o,sh:kit.shadow(g,1.2)}});
  const pic=e=>geo('toy'+e,()=>new T.MeshBasicMaterial({transparent:true,depthWrite:false,map:kit.paint('toyp'+e,160,160,c=>{c.font='122px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#24103c';c.fillText(e,80,90)})}));
  // بالونات الدولاب، وسهم يدل أول مرة، وصورة ترتفع.
  const bub=new T.Group;lined(ball,toon('#ffffff'),bub,0,0,0,.5,.58,.5,.04);mesh(kit.cone,toon('#ffffff'),bub,0,-.62,0,.12,.16,.12);const air=kit.herd(bub,14,scene);air.show(false);
  const arrow=new T.Group;scene.add(arrow);lined(kit.cone,toon('#ffe14d'),arrow,0,0,0,.6,1,.6,.06).rotation.x=PI;lined(tube,toon('#ffe14d'),arrow,0,.8,0,.24,.8,.24,.05);
  /* ---------- الشاشة ---------- */
- hud.classList.add('fr');hud.innerHTML=`<div class="frTop"><b class="frTix">🎟️ <u>0</u></b><b class="frTime" dir="ltr" hidden></b><span class="frCard"></span></div><div class="frGot" hidden><b></b><span><i></i><i></i><i></i></span></div><div class="v3Say" aria-live="polite"></div><div class="frBar" hidden dir="ltr"><i></i></div><div class="frTip" hidden>👆</div><button class="frOut" hidden aria-label="اطلع من اللعبة">🚶</button><button class="pkEye" hidden aria-label="غيّر المنظر">🎥</button><button class="frFix" hidden aria-label="ابنِ قطارك">🔧🎢</button><button class="pkHands frAct" hidden aria-label="اضغط"></button><div class="frShop" hidden></div>`;
- const $=q=>hud.querySelector(q),say=$('.v3Say'),act=$('.frAct'),tip=$('.frTip'),shop=$('.frShop'),stick=makeStick(view);
- let sayT=0,told={},gone=false,over=false,sent=-9,last='',shown='',sum=0,mode='',mix=1,joy=0,note=0,noteT=0,swing=-9,camP=null,camL=V(0,0,0),camU=V(0,1,0),yell=-1,eyeV=ctx.reduce?2:0,firstTap=false,sky2=3,holdN=0,ball0=V(0,0,0),lifted=null;
+ hud.classList.add('fr');hud.innerHTML=`<div class="frTop"><b class="frTix">🎟️ <u>0</u></b><b class="frTime" dir="ltr" hidden></b><span class="frCard"></span></div><div class="frGot" hidden><b></b><span><i></i><i></i><i></i></span></div><div class="v3Say" aria-live="polite"></div><div class="frBar" hidden dir="ltr"><i></i></div><div class="frTip" hidden>👆</div><button class="frOut" hidden aria-label="اطلع من اللعبة وارجع للمدينة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="#fff" stroke-width="4.6" stroke-linecap="round"/></svg></button><button class="pkEye" hidden aria-label="غيّر المنظر">🎥</button><button class="frFix" hidden aria-label="ابنِ قطارك">🔧🎢</button><button class="pkHands frAct" hidden aria-label="اضغط"></button><div class="frShop" hidden></div><div class="frDo"><button class="frMove" aria-label="حركات">💃</button><div class="frActs" hidden></div><button class="frJump" aria-label="نط"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5L41 24H31V33H17V24H7Z" fill="#fff" stroke="#24103c" stroke-width="3.4" stroke-linejoin="round"/><path d="M11 42q13-8 26 0" fill="none" stroke="#24103c" stroke-width="4.6" stroke-linecap="round"/></svg></button></div>`;
+ const $=q=>hud.querySelector(q),say=$('.v3Say'),act=$('.frAct'),tip=$('.frTip'),shop=$('.frShop'),walk=$('.frDo'),moves=$('.frActs'),jumpB=$('.frJump'),stick=makeStick(view),mine=ctx.fair.moves?.()||[];moves.innerHTML=ACTS.map((a,i)=>!a.key||mine.includes(a.key)?`<button data-do="${i}" aria-label="${a.id}">${a.e}</button>`:'').join('');
+ let sayT=0,told={},gone=false,over=false,sent=-9,last='',shown='',sum=0,mode='',mix=1,joy=0,note=0,noteT=0,swing=-9,camP=null,camL=V(0,0,0),camU=V(0,1,0),yell=-1,eyeV=ctx.reduce?2:0,firstTap=false,sky2=3,holdN=0,ball0=V(0,0,0),lifted=null,hopped=false,quietT=0,togT=0,lift=0;
  const tell=(h,s=1.5)=>{say.innerHTML=h;say.classList.remove('on');void say.offsetWidth;say.classList.add('on');sayT=s},voice=(k,once=false)=>{if(once&&told[k])return;told[k]=1;ctx.say?.(k)},id=()=>game.ride?.id||'',busy=()=>P&&(P.time()<0||over);
  const board=()=>{const d=A.data(),n=RIDES.map((r,i)=>d.dm>>i&1?r.e:'').filter(Boolean);$('.frTix u').textContent=ar(P?sum:d.tk);$('.frCard').innerHTML=P?'':n.slice(-CARD).concat(Array(Math.max(0,CARD-n.length)).fill('')).map(e=>`<i class="${e?'on':''}">${e}</i>`).join('')+`<i class="gift${n.length>=CARD?' on':''}">🎁</i>`;F.pads.forEach((p,i)=>p.ok.visible=!P&&!!(d.dm>>i&1))};board();
  /* ---------- الدخول والطلوع ---------- */
@@ -43,7 +43,7 @@ export function openFair(host,ctx){
  }
  // تبديل المنظر: الأزرار اللي تطلع، والكاميرا تروح بنعومة.
  function set(m){
-  mode=m;mix=0;const ride=!!game.ride;hud.classList.toggle('ride',ride&&m!=='bump');hud.classList.toggle('in',!!m);F.wheel.back.visible=m!=='wheel';F.bump.board.visible=m!=='ship';$('.frOut').hidden=!m;$('.pkEye').hidden=m!=='train';act.hidden=!BTN[m];act.textContent=BTN[m]||'';act.className='pkHands frAct';$('.frGot').hidden=!ride;$('.frBar').hidden=m!=='bell';shop.hidden=m!=='shop';$('.frFix').hidden=true;air.show(m==='wheel');shown='';tip.hidden=true;F.cans.ball.visible=false;eye.mode=-1;paws.g.visible=false;if(!m)board()
+  mode=m;mix=0;const ride=!!game.ride;walk.hidden=!!m;moves.hidden=true;ctx.title?.(ride?RIDES[game.on].n:m?SHOP.n:'');hud.classList.toggle('ride',ride&&m!=='bump');hud.classList.toggle('in',!!m);F.wheel.back.visible=m!=='wheel';F.bump.board.visible=m!=='ship';$('.frOut').hidden=!m;$('.pkEye').hidden=m!=='train';act.hidden=!BTN[m];act.textContent=BTN[m]||'';act.className='pkHands frAct';$('.frGot').hidden=!ride;$('.frBar').hidden=m!=='bell';shop.hidden=m!=='shop';$('.frFix').hidden=true;air.show(m==='wheel');shown='';tip.hidden=true;F.cans.ball.visible=false;eye.mode=-1;paws.g.visible=false;if(!m)board()
  }
  function leave(){
   if(!game.ride&&!game.shop)return;const lost=game.ride&&game.ride.got>0&&game.ride.t>8?{i:game.on,id:game.ride.id,stars:1,got:game.ride.got}:null;game.leave();game.shop=false;ctx.sound('plop');set('');if(lost)prize({...lost,early:true})
@@ -58,7 +58,16 @@ export function openFair(host,ctx){
   const d=A.data();shop.innerHTML=`<b class="frTix">🎟️ <u>${ar(d.tk)}</u></b><div>${TOYS.map((t,i)=>{const own=d.toy>>i&1;return`<button data-toy="${i}" class="${own?'own':d.tk>=t.p?'can':'far'}${d.on===i+1?' on':''}" aria-label="${own?'عندك':ar(t.p)+' تذكرة'}"><i>${t.e}</i><small>${own?d.on===i+1?'✋':'✓':'🎟️ '+ar(t.p)}</small></button>`}).join('')}</div><button class="big frBye" aria-label="كمل اللعب">▶</button>`
  }
  const doAct=()=>{if(busy())return;const g=game.ride;if(!g||TAP.includes(g.id)||g.id==='bump')return;const ok=g.act(heard);if(ok){firstTap=true;tip.hidden=true}};
- const click=e=>{const b=e.target.closest('button');if(!b)return;if(b.matches('.frOut,.frBye'))leave();else if(b.matches('.pkEye')){eyeV=(eyeV+1)%3;ctx.tone(520)}else if(b.matches('.frFix')){ctx.sound('plop');A.build()}else if(b.matches('.frAct')){if(!e.detail)doAct()}else if(b.dataset.toy){const i=+b.dataset.toy,d=A.data();if(d.toy>>i&1){A.wear(d.on===i+1?0:i+1);ctx.sound('plop')}else{const w=A.buy(i);if(!w){b.classList.remove('no');void b.offsetWidth;b.classList.add('no');ctx.tone(200);return voice('fr-few')}ctx.sound('win');joy=1.5;if(w.full){tell(`<span class="frWin">🎁</span><br><small>${w.html||''}</small>`,3);voice('fr-shelf')}}stall();board()}};
+ // النط والحركات: السلايمات اللي حوله يقلدونه.
+ const puff=(p,n=8)=>view.burst(p.x,.15,p.z,n,['#ffffff','#ffe9f4'],{up:2,spread:3.4,life:.5,size:.13});
+ const hop=()=>{if(busy())return;const k=game.hop();if(!k)return;if(!hopped){hopped=true;jumpB.classList.remove('new')}joy=0;leapt(k)};
+ const leapt=k=>{ctx.tone(k==='flip'?760:520);if(k==='flip'){me.flip=1e-3;ctx.sound('boing');view.burst(game.p.x,game.p.y+1,game.p.z,9,PARTY,{up:2,spread:3,life:.6,size:.12})}else puff(game.p,5);crowd.copy(game.p,{vy:5.2,flip:k==='flip'})};
+ const does=i=>{if(busy()||!game.act(i))return;joy=0;const a=ACTS[i];ctx.tone(620+i*24);if(a.id==='hearts')rise(['#ff5d8f','#ff9ecb']);if(a.id==='party')view.burst(game.p.x,2,game.p.z,40,PARTY,{up:8,spread:6,life:1.4,size:.18});crowd.copy(game.p,{mk:i+1,t:a.t})};
+ const rise=c=>view.burst(game.p.x,1.6,game.p.z,16,c,{up:5,spread:2.4,life:1.3,size:.2,g:3});
+ jumpB.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();hop()});walk.addEventListener('pointerdown',e=>e.stopPropagation());
+ // سهم الرجوع فوق: من داخل لعبة يرجعه للمدينة بس، ومن المدينة يطلع.
+ const back=e=>{if(!mode||over)return;e.preventDefault();leave()};document.addEventListener('gameback',back);
+ const click=e=>{const b=e.target.closest('button');if(!b)return;if(b===jumpB){if(!e.detail)hop();return}if(b.matches('.frMove')){moves.hidden=!moves.hidden;ctx.tone(560);if(!moves.hidden)voice('fr-moves',true);return}if(b.dataset.do)return does(+b.dataset.do);if(b.matches('.frOut,.frBye'))leave();else if(b.matches('.pkEye')){eyeV=(eyeV+1)%3;ctx.tone(520)}else if(b.matches('.frFix')){ctx.sound('plop');A.build()}else if(b.matches('.frAct')){if(!e.detail)doAct()}else if(b.dataset.toy){const i=+b.dataset.toy,d=A.data();if(d.toy>>i&1){A.wear(d.on===i+1?0:i+1);ctx.sound('plop')}else{const w=A.buy(i);if(!w){b.classList.remove('no');void b.offsetWidth;b.classList.add('no');ctx.tone(200);return voice('fr-few')}ctx.sound('win');joy=1.5;if(w.full){tell(`<span class="frWin">🎁</span><br><small>${w.html||''}</small>`,3);voice('fr-shelf')}}stall();board()}};
  act.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();doAct()});hud.addEventListener('click',click);shop.addEventListener('pointerdown',e=>e.stopPropagation());
  /* ---------- اللمس على الأشياء ---------- */
  const cab=()=>F.wheel.at(game.ride.cab,clock()),bubble=(b,k,o)=>{const c=cab();return o.set(c.x+b.x*(view.wide<.8?1:2),c.y-1.9+b.y+(k-.5)*4.4,c.z+b.z)},screen=(v,e)=>{B.copy(v).project(cam);const r=view.cv.getBoundingClientRect();return B.z>1?999:Math.hypot((B.x+1)/2*r.width-(e.clientX-r.left),(1-B.y)/2*r.height-(e.clientY-r.top))};
@@ -69,12 +78,16 @@ export function openFair(host,ctx){
   if(g.id==='cans'){const r=view.cv.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);flatZ.constant=-F.cans.z;if(ray.ray.intersectPlane(flatZ,v))j=g.pop(v.x-F.cans.x,v.y-F.cans.y,heard)?1:-1;if(j>0)firstTap=true;return}
   if(j>=0&&g.pop(j,heard)){firstTap=true;tip.hidden=true}
  };box.addEventListener('pointerdown',tap);
- const key=e=>{if(e.key===' '||e.key==='Enter'&&e.target===document.body){const g=game.ride;if(g&&TAP.includes(g.id)&&!busy()){if(g.act(heard))firstTap=true}else doAct();if(e.key===' ')e.preventDefault()}else if(e.key==='Escape')leave()};addEventListener('keydown',key);
+ const key=e=>{if(e.key===' '||e.key==='Enter'&&e.target===document.body){const g=game.ride;if(!g){if(e.key===' '&&!e.repeat)hop()}else if(TAP.includes(g.id)&&!busy()){if(g.act(heard))firstTap=true}else doAct();if(e.key===' ')e.preventDefault()}else if(e.key==='Escape')leave()};addEventListener('keydown',key);
  /* ---------- اللي يصير ---------- */
  function heard(k,q){
   const g=game.ride;
   if(k==='go'){enter(q);return}
   if(k==='end'){const e=q;set('');prize(e);return}
+  if(k==='hop'||k==='flip')return leapt(k);
+  if(k==='down'){puff(game.p,6);ctx.tone(210);return}
+  if(k==='boing'){F.mats[q.i].hit();ctx.sound('boing');ctx.tone(440+q.n*170);puff(MATS[q.i],8);return}
+  if(k==='burst'){const m=MATS[q];view.burst(m.x,m.top,m.z,46,PARTY,{up:5,spread:7,life:1.3,size:.2});ctx.sound('win');ctx.sound('plop');tell('🎈💥',1);return}
   if(k==='pop'){const o=bubble(q,g.live({...q,hit:0}),B);view.burst(o.x,o.y,o.z,16,[q.gold?'#ffe14d':RAIN[q.c],'#ffffff'],{up:3,spread:3,size:.09});ctx.sound('plop');ctx.tone(q.gold?1180:760+g.got*22);if(q.gold)tell('+2',.6)}
   else if(k==='ring'){const o=F.horse.rings[q].getWorldPosition(B);view.burst(o.x,o.y,o.z,14,['#ffd23f','#ffffff'],{up:4,spread:3});ctx.sound('bell');swing=view.time}
   else if(k==='miss'){ctx.tone(230);if(g?.id==='horse')swing=view.time}
@@ -93,11 +106,13 @@ export function openFair(host,ctx){
   else if(k==='ding'){ctx.sound('bell');ctx.sound('win');tell('🔔',1);swing=view.time;view.burst(F.bell.x,7.6,F.bell.z,34,PARTY,{up:5,spread:6,life:1.1,size:.18})}else if(k==='low')ctx.tone(260+q*240)
  }
  /* ---------- كل خطوة ---------- */
- const peers=()=>P?P.peers().map(p=>{const d=Fair.read(p.mv?.d),o=pals.get(p.slot)||pals.set(p.slot,cast(p.slot,p.look)).get(p.slot);if(!o.seen){o.seen=1;o.x=(p.slot-1.5)*1.3;o.z=25.6;o.a=PI}o.s=d||o.s||{on:-1,x:o.x,z:o.z,a:PI,v:0,m:0,n:0,toy:0};o.off=p.off;return o}):[];
+ const peers=()=>P?P.peers().map(p=>{const d=Fair.read(p.mv?.d),o=pals.get(p.slot)||pals.set(p.slot,cast(p.slot,p.look)).get(p.slot);if(!o.seen){o.seen=1;o.x=(p.slot-1.5)*1.3;o.z=25.6;o.a=PI}o.s=d||o.s||{on:-1,x:o.x,z:o.z,a:PI,v:0,m:0,n:0,toy:0};o.off=p.off;const s=o.s;if(s.on<0){if(o.c>=0&&s.c>=0&&s.c!==o.c){o.vy=s.vy;o.y=Math.max(o.y,1e-3);if(s.flip)o.flip=1e-3;const i=matAt(o.x,o.z,.5);if(!s.flip&&s.vy>9.5&&i>=0)F.mats[i].hit()}if(s.c>=0)o.c=s.c}else{o.y=o.vy=0;o.c=-1}return o}):[];
+ // سوّوا نفس الحركة أو نطوا مع بعض وهم قراب: قلوب للكل.
+ const together=real=>{togT-=real;const p=game.p;if(mode||togT>0)return;for(const o of pals.values()){if(!o.s||o.off||o.s.on>=0||Math.hypot(o.x-p.x,o.z-p.z)>3.4)continue;if(p.mk&&o.s.mk===p.mk||p.y>.5&&o.y>.5){togT=2.6;const x=(o.x+p.x)/2,z=(o.z+p.z)/2;view.burst(x,2.2,z,34,['#ff5d8f','#ffd23f','#ff9ecb','#ffffff'],{up:6,spread:4,life:1.3,size:.2});ctx.sound('bell');tell('🤝',1);voice('fr-same',true);return}}};
  view.step=real=>{
   const list=peers();if((sayT-=real)<=0)say.classList.remove('on');joy=Math.max(0,joy-real);if(P&&P.time()<0)return;voice(P?'fr-pals':'fr-hi',true);
-  const input=stick.read();if(P&&P.time()>=P.len){if(!over){over=true;P.score(sum);P.done()}return}
-  game.pals=mode==='bump'?list.filter(o=>!o.off&&o.s.on===at('bump')).map(o=>Object.assign(o.bm??={},{x:o.bx??0,z:o.bz??0})):[];
+  const input=stick.read();if(!moves.hidden&&Math.hypot(input.x,input.z)>.3)moves.hidden=true;together(real);if(!mode&&!hopped&&(quietT+=real)>7&&!told['fr-jump']){jumpB.classList.add('new');voice('fr-jump',true)}if(P&&P.time()>=P.len){if(!over){over=true;P.score(sum);P.done()}return}
+  game.friends=list;game.pals=mode==='bump'?list.filter(o=>!o.off&&o.s.on===at('bump')).map(o=>Object.assign(o.bm??={},{x:o.bx??0,z:o.bz??0})):[];
   if(!game.shop)for(let left=real;left>1e-4;left-=1/60)game.step(Math.min(left,1/60),input,heard);
   lone.step(Math.min(real,.05),null,null);
   const g=game.ride,p=game.p,m=mode;
@@ -117,13 +132,41 @@ export function openFair(host,ctx){
   if(night&&!ctx.reduce&&!m&&(sky2-=real)<=0){sky2=3+Math.random()*4;view.burst((Math.random()-.5)*30,17+Math.random()*7,-36,26,[RAIN[Math.floor(Math.random()*6)],'#ffffff'],{up:4,spread:9,life:1.5,size:.42,g:4})}
  };
  /* ---------- الرسم ---------- */
+ // وقفة كل حركة: إيد، رجل، وجسم. k من صفر لين واحد عشان تدخل وتطلع بنعومة.
+ const gest=(o,id,t,w,k)=>{
+  const S=Math.sin,A=Math.abs,f=o.f,b=o.b,arm=(i,x,z,len=.7)=>{const a=f.arms[i],h=a.children[1],s=i?1:-1;a.userData.hy??=h.scale.y;a.rotation.x+=(x-a.rotation.x)*k;a.rotation.z+=(s*z-a.rotation.z)*k;a.scale.lerp(B.set(1+len*.45,1+len*1.75,1+len*.45),k);h.scale.y+=(a.userData.hy*(1-len*.47)-h.scale.y)*k},both=(x,z,len)=>{arm(0,x,z,len);arm(1,x,z,len)},legs=(x,z=0,swap=0)=>f.legs.forEach((l,i)=>{l.rotation.x+=(x*(swap&&i?-1:1)-l.rotation.x)*k;l.rotation.z+=((i?1:-1)*z-l.rotation.z)*k});
+  let y=0,rx=0,ry=0,rz=0,hx=0,hz=0;
+  if(id==='wave'){arm(1,0,2.35+S(t*11)*.4,1);arm(0,0,.3,0);rz=S(t*5.5)*.05;hz=.12}
+  else if(id==='clap'){both(-1.5,-.18-A(S(t*8))*.5,.75);y=A(S(t*8))*.06}
+  else if(id==='groove'){const q=S(t*6);arm(0,-.2,1.3+q*1.1,.8);arm(1,-.2,1.3-q*1.1,.8);y=A(S(t*6))*.16;ry=S(t*3)*.5;rz=q*.12;legs(.45*q,0,1)}
+  else if(id==='sit'||id==='sleep'){y=-.2;legs(-1.45,.5);both(-.7,.35,.1);rz=S(t*1.3)*.03;if(id==='sleep'){hz=.38;hx=.22+S(t*1.6)*.05}}
+  else if(id==='laugh'){both(-1.05,-.55,.35);rx=-.12+S(t*15)*.07;y=A(S(t*15))*.05;hx=-.18}
+  else if(id==='cheer'){both(0,2.4+S(t*13)*.14,1);y=A(S(t*7))*.24}
+  else if(id==='hearts'){both(0,2.86,1);rz=S(t*4)*.12;hz=S(t*4)*.12}
+  else if(id==='dance'){const q=S(t*3.4),z=q>0?1:0;arm(z,0,2.5,1);arm(1-z,-.3,.9,.4);ry=S(t*3.4)*.8;rz=S(t*6.8)*.15;y=A(S(t*6.8))*.12;legs(.35*S(t*6.8),.12,1)}
+  else if(id==='spin'){const q=Math.min(1,w/1.7);ry=(q*q*(3-2*q))*TAU*3;both(0,1.5,.6);y=S(q*PI)*.35}
+  else if(id==='kafu'){arm(1,-1.55,.1,1);arm(0,0,.3,0);hx=A(S(t*5))*.2}
+  else if(id==='party'){both(0,2.4+S(t*15)*.2,1);y=A(S(t*8))*.42;ry=S(t*4)*.7}
+  else if(id==='float'){const q=S(Math.min(1,w/3.8)*PI);y=q*1.3+S(t*3)*.08;both(0,1.45+S(t*7)*.35,.7);rx=.3*q;legs(.5)}
+  b.position.y+=y*k;b.rotation.set(rx*k,ry*k,rz*k);f.head.rotation.set(hx*k,0,hz*k)
+ };
+ // شقلبة حول نص الجسم.
+ const tumble=(b,q,c)=>{const e=q*q*(3-2*q)*TAU;b.rotation.x=e;b.position.y+=c-c*Math.cos(e);b.position.z=-c*Math.sin(e)};
  const E=new T.Euler,sitAt=(o,m)=>{m.updateWorldMatrix(true,false);m.matrixWorld.decompose(o.g.position,o.g.quaternion,o.g.scale)};
  function pose(o,s,dt,t,mine){
   const r=s.on>=0?RIDES[s.on].id:'',f=o.f,g=mine?game.ride:null,k=mine?0:o.slot+1;o.g.visible=!o.off;o.toy.visible=o.wire.visible=false;if(o.car)o.car.c.visible=r==='bump'&&!o.off;o.ham.visible=r==='bell';if(o.off)return;
+  o.b.position.set(0,0,0);o.b.rotation.set(0,0,0);f.head.rotation.set(0,0,0);if(r!=='horse')f.legs.forEach(l=>l.rotation.z=0);o.em.visible=false;if(r){o.flip=o.mk=o.mg=0;o.rg.position.y=.09;o.shade.position.y=o.sy;o.shade.scale.setScalar(1)}
   o.rg.visible=o.shade.visible=!r||['duck','cans','bell'].includes(r);let up=0,run=0;const legs=a=>f.legs.forEach(l=>l.rotation.x=a);
   if(!r){
-   if(mine){o.x=s.x;o.z=s.z;o.a=s.a;o.v=s.v}else{const e=1-Math.exp(-dt*9),x=o.x,z=o.z;if(Math.hypot(s.x-x,s.z-z)>9){o.x=s.x;o.z=s.z}else{o.x+=(s.x-x)*e;o.z+=(s.z-z)*e}o.v+=(Math.hypot(o.x-x,o.z-z)/Math.max(dt,.004)-o.v)*Math.min(1,dt*10);o.a+=Math.atan2(Math.sin(s.a-o.a),Math.cos(s.a-o.a))*e}
-   run=Math.min(1,o.v/6);const j=mine&&joy>0;up=j?1:0;o.g.position.set(o.x,j?Math.abs(Math.sin(t*8))*.5:run>.1?Math.abs(Math.sin(t*11))*.09:0,o.z);o.g.quaternion.setFromEuler(E.set(0,j?0:o.a,0));o.g.scale.setScalar(1);if(!mine&&game.shop)void 0;
+   if(mine){o.x=s.x;o.z=s.z;o.a=s.a;o.v=s.v;o.y=s.y}else{const e=1-Math.exp(-dt*9),x=o.x,z=o.z;if(Math.hypot(s.x-x,s.z-z)>9){o.x=s.x;o.z=s.z}else{o.x+=(s.x-x)*e;o.z+=(s.z-z)*e}o.v+=(Math.hypot(o.x-x,o.z-z)/Math.max(dt,.004)-o.v)*Math.min(1,dt*10);o.a+=Math.atan2(Math.sin(s.a-o.a),Math.cos(s.a-o.a))*e;const i=matAt(o.x,o.z),fl=i<0?0:MATS[i].h;if(o.vy||o.y>fl){o.vy-=HOP.g*dt;o.y+=o.vy*dt;if(o.vy<0&&o.y<=fl){o.y=fl;o.vy=0}}else o.y=fl}
+   run=Math.min(1,o.v/6);const air=o.y>.4||mine&&o.y>0,j=mine&&joy>0&&!air&&s.v<1.2&&!s.mk,mk=air?0:s.mk;up=j?1:air?.62:0;
+   if(mk!==o.mk){if(mk){o.ml=mk;o.mw=0}o.mk=mk}o.mw+=dt;o.mg=(o.mg||0)+((mk?1:0)-(o.mg||0))*Math.min(1,dt*9);if(o.mg<.01&&!mk)o.mg=0;
+   // بالحركة والفرحة يلف على الكاميرا عشان الكل يشوفه.
+   const ya=mk||j?0:o.a;o.yaw=(o.yaw??o.a)+Math.atan2(Math.sin(ya-(o.yaw??o.a)),Math.cos(ya-(o.yaw??o.a)))*Math.min(1,dt*(mk||j||o.mg?10:30));
+   const hy=Math.max(o.y,j?Math.abs(Math.sin(t*8))*.5*Math.min(1,joy*3):!air&&run>.1?Math.abs(Math.sin(t*11))*.09:0);o.g.position.set(o.x,hy,o.z);o.g.quaternion.setFromEuler(E.set(0,o.yaw,0));o.g.scale.setScalar(1);
+   const gy=matAt(o.x,o.z)<0?0:.36;o.rg.position.y=.09+gy-hy;o.shade.position.y=o.sy+gy-hy;o.shade.scale.setScalar(Math.max(.45,1-hy*.13));
+   if(o.flip&&(o.flip+=dt/.52)>=1)o.flip=0;if(o.flip&&!ctx.reduce)tumble(o.b,o.flip,.62);
+   if(o.mg&&o.ml){const y=ACTS[o.ml-1],q=Math.min(1,o.mw*6)*Math.min(1,Math.max(0,(1.7-o.mw)*5));if(q>0){o.em.visible=true;o.em.material=pic(y.e);o.em.position.set(o.x-.62,hy+2.25+Math.sin(t*3)*.05,o.z+.2);o.em.scale.setScalar(.85*q);o.em.quaternion.copy(cam.quaternion)}}
    // اللعبة اللي بإيده.
    const y=s.toy?TOYS[s.toy-1]:null;if(y){const fly=FLY.includes(y.id),c=Math.cos(o.a),n=Math.sin(o.a),big=y.id==='king'?.62:fly?.95:.66,sd=y.id==='king'?0:.46;o.toy.visible=true;o.toy.material=pic(y.e);const px=o.x+c*sd+(fly?0:n*.25),pz=o.z-n*sd+(fly?0:c*.25),py=o.g.position.y+(y.id==='king'?1.72:fly?2.35+Math.sin(t*2+o.slot)*.1:.72);o.toy.position.set(px,py,pz);o.toy.scale.setScalar(big);o.toy.quaternion.copy(cam.quaternion);if(fly){o.wire.visible=true;o.wire.position.set(px,(py+.5)/2+.1,pz);o.wire.scale.set(1,py-.9,1)}}
   }
@@ -137,7 +180,7 @@ export function openFair(host,ctx){
    if(r==='bell'){const h=mine?g.hitT:s.m>0?.4:-1,w=h<0?0:h<.22?h/.22:h<.9?1:Math.max(0,1-(h-.9)*2);o.ham.rotation.x=-.75+w*2.05;f.arms.forEach(q=>{q.rotation.x=-1.9+w*.9})}}
   o.up+=(up-o.up)*Math.min(1,dt*14);if(o.up<.01&&up===0)o.up=0;f.tick(t,run);
   if(r!=='bell'){kit.cheer(f,o.up,t,r?-1.1:0);if(!r&&!o.up)kit.stride(f,t,run)}else f.arms.forEach(q=>q.scale.setScalar(1))
-  if(!r&&o.up)legs(0)
+  if(!r&&o.y>.02)f.legs.forEach((l,i)=>l.rotation.x=o.flip?-1.5:i?.75:-.5);else if(!r&&o.up)legs(0);if(!r&&o.mg&&o.ml)gest(o,ACTS[o.ml-1].id,t,o.mw,o.mg)
  }
  // لوحة صغيرة واقفة بين الكاميرا واللعبة.
  const seen=b=>{const x=camL.x-camP.x,z=camL.z-camP.z,l=Math.hypot(x,z)||1,a=((b.x-camP.x)*x+(b.z-camP.z)*z)/l;return a>-1&&a<l&&Math.abs((b.x-camP.x)*z-(b.z-camP.z)*x)/l<2.4};
@@ -162,8 +205,13 @@ export function openFair(host,ctx){
   // الناس.
   pose(me,m&&m!=='shop'?{on:game.on,toy:0}:{on:-1,...p,toy:A.data().on},dt,t,true);for(const o of pals.values())pose(o,o.s,dt,t,false);
   const inside=m==='train'&&eyeV===0&&mix>.6;if(inside)me.g.visible=false;paws.g.visible=inside;if(inside)paws.tick(g.up,t,dt);
-  // الزوار: رايحين رادين، ويناقزون إذا قرب منهم.
-  for(const o of folk){const near=!m&&Math.hypot(o.x-p.x,o.z-p.z)<2.2;o.w=near?1.2:o.w-dt;if(o.w<=0){o.z+=o.d*dt*(1.3+o.i%3*.35);if(o.z>25)o.d=-1;if(o.z<-18)o.d=1;if(Math.random()<dt*.12)o.w=1.4}const away=near?Math.sign(o.x-p.x||1):0;o.x+=((away?away*2.4+p.x:(o.i%2?1:-1)*(1.1+o.i%3*.8))-o.x)*Math.min(1,dt*(away?2.4:.8));const fx=Math.abs(o.x)<2.4&&Math.abs(o.z+2.6)<2.6?(o.x<0?-1:1)*(2.5-Math.abs(o.x)):0;const hop=near?Math.abs(Math.sin(t*8+o.i))*.5:o.w>0?0:Math.abs(Math.sin(t*6+o.i))*.14;o.g.position.set(o.x+fx,hop,o.z);const a=near?Math.atan2(p.x-o.x,p.z-o.z):o.w>0?Math.sin(t+o.i)*.6:o.d>0?0:PI;o.g.rotation.y+=Math.atan2(Math.sin(a-o.g.rotation.y),Math.cos(a-o.g.rotation.y))*Math.min(1,dt*6)}
+  // الزوار: حركتهم بـCrowd، وهني بس نرسمهم.
+  // اللي يصير بين الكاميرا والطفل يصغر ويختفي، عشان ما يغطي الشاشة.
+  const front=(o,n)=>o.z>p.z+n;
+  crowd.step(dt,m?null:p);for(const q of folk){const o=q.o,id=ACTS[o.mk-1]?.id||'',b=q.b,S=Math.sin;q.k=(q.k||0)+((id?1:0)-(q.k||0))*Math.min(1,dt*8);if(id)q.id=id;const k=q.k,z=q.id,low=z==='sit'||z==='sleep'?k*.24:0;
+   q.f=(q.f??1)+((!m&&front(o,6.5)?0:1)-(q.f??1))*Math.min(1,dt*6);q.g.scale.setScalar(Math.max(.001,q.f));q.g.visible=q.f>.02;q.g.position.set(o.x,0,o.z);q.g.rotation.y=o.a;q.sh.scale.setScalar(Math.max(.5,1-o.y*.22));b.position.set(0,o.y+(z==='float'?k*(.8+S(t*3+o.i)*.1):0),0);b.scale.set(1+o.sq*.09+low*.4,1-o.sq*.15-low,1+o.sq*.09+low*.4);
+   b.rotation.set(0,z==='spin'?k*t*7:['dance','groove','party'].includes(z)?k*S(t*4+o.i)*.6:0,k*(z==='wave'||z==='hearts'?S(t*6)*.16:z==='laugh'?S(t*13)*.07:['dance','groove'].includes(z)?S(t*6+o.i)*.14:0));if(o.flip&&!ctx.reduce)tumble(b,o.flip,.6)}
+  F.mats.forEach((q,i)=>q.tick(dt,t,game.air[i],m||front(MATS[i],3)));
   // الدواير: تمتلي وهو ينطر، والقريبة تنبض.
   F.pads.forEach((q,i)=>{const k=game.near===i&&!m?Math.min(1,game.hold/STAND):0;q.fill.scale.setScalar(Math.max(.001,k));const s=1+(i%2?1:-1)*0+Math.sin(t*3+i)*.025;q.g.scale.set(s,1,s);q.b.rotation.z=Math.sin(t*1.7+i)*.07;q.b.position.y=3+Math.sin(t*2+i)*.06});
   // بالونات الدولاب.
@@ -174,7 +222,7 @@ export function openFair(host,ctx){
   if(g&&!firstTap&&g.t>1&&m!=='bump'&&!(m==='drop'&&g.phase==='up')){let q=null;if(m==='wheel'){const b=g.air.find(b=>{const k=g.live(b);return k>.25&&k<.85});if(b)q=bubble(b,g.live(b),wv)}else if(m==='duck'){const i=g.ducks.findIndex((_,i)=>g.spot(i).z>1.2),s=g.spot(Math.max(0,i));q=wv.set(F.duck.x+s.x,1.1,F.duck.z+s.z)}else if(m==='cans')q=wv.set(F.cans.x+g.dx,F.cans.y+.7,F.cans.z);if(q){B.copy(q).project(cam);tip.hidden=false;tip.style.left=(B.x+1)*50+'%';tip.style.top=(1-B.y)*50+'%'}else tip.hidden=true}else tip.hidden=true;
   /* الكاميرا */
   const k=tall?1:0;upv.set(0,1,0);let rate=5;
-  if(!m||m==='shop'){const s=m==='shop'?1:0,w=joy>0?.8:0;pos.set(p.x*(tall?.86:.7),(tall?8.4:6.9)-s*1.5-w,p.z+(tall?14:12.2)-s*3-w*2);look.set(p.x*(tall?.9:.8),2-s*.4,p.z-(tall?6:5.4)+s*2)}
+  if(!m||m==='shop'){const s=m==='shop'?1:0,u=moves.hidden?0:1,c=p.mk||u?1:0,w=joy>0&&!c?.8:0;lift+=(p.y-lift)*Math.min(1,dt*7);pos.set(p.x*(tall?.86:.7),(tall?8.4:6.9)-s*1.5-w-c*2.6+lift*.42,p.z+(tall?14:12.2)-s*3-w*2-c*4.4);look.set(p.x*(tall?.9:.8),2-s*.4-c*.5-u*(tall?1.3:.7)+lift*.6,p.z-(tall?6:5.4)+s*2+c*3.4+u*(tall?4.2:2.5))}
   else if(m==='wheel'){const c=cab();pos.set(c.x,c.y+.7,c.z-(tall?6.8:6));look.set(c.x*.9,c.y-3.3,c.z+8);rate=7}
   else if(m==='horse'){const a=g.a,q=RIDES[at('horse')];pos.set(q.x+Math.cos(a+.66)*(tall?10.4:9),5,q.z+Math.sin(a+.66)*(tall?10.4:9.4));look.set(q.x+Math.cos(a-.1)*4.6,2.1,q.z+Math.sin(a-.1)*4.6);rate=9}
   else if(m==='bump'){const b=g.me;pos.set(F.bump.x+b.x*.72,tall?13.4:9.6,F.bump.z+(tall?11:9.4)+b.z*.25);look.set(F.bump.x+b.x*.78,.4,F.bump.z+b.z*.45+.3);rate=6}
@@ -188,6 +236,7 @@ export function openFair(host,ctx){
   // المباني اللي بين الكاميرا والطفل تنبطح شوي.
   for(const b of F.blocks){const c=!m||m==='shop'?Math.abs(b.x-p.x)<b.r+.7&&b.z>p.z+.4&&b.z<camP.z+b.r:b.thin&&seen(b),s=c&&!b.low?.04:1;b.k=(b.k??1)+(s-(b.k??1))*Math.min(1,dt*9);b.g.scale.y=b.k;b.g.visible=(!(b.gate||b.thin)||b.k>.12)&&!(m==='bump'&&b.g===F.shop)}
  };
- view.go();
- return{game,view,enter,leave,act:doAct,sum:()=>sum,stop(){gone=true;removeEventListener('keydown',key);stick.stop();view.stop()}}
+ // وين الطفل بالشاشة (للاختبار): صفر فوق، وواحد تحت.
+ Object.assign(game,{crowd,me,seen:y=>.5-V(game.p.x,y,game.p.z).project(view.cam).y/2});view.go();
+ return{game,view,enter,leave,act:doAct,sum:()=>sum,stop(){gone=true;ctx.title?.('');document.removeEventListener('gameback',back);removeEventListener('keydown',key);stick.stop();view.stop()}}
 }

@@ -177,25 +177,74 @@ const MADE={wheel:Wheel,horse:Horse,bump:Bump,ship:Ship,drop:Drop,train:Train,du
 export const make=(id,o={})=>new MADE[id]({rand:Math.random,clock:0,...o});
 
 /* ---------- المشي بين الألعاب ---------- */
+/* ---------- النط والحركات ---------- */
+// نطة، ونطة ثانية بالهوا شقلبة. وعلى ترامبولين السلايم كل نطة أعلى، والثالثة توصل البالونة.
+export const HOP={g:24,up:8.8,flip:8.2,boing:[10.5,13.4,16],early:.16},MATS=[[-1.9,13.5],[1.9,13.5],[-1.9,-10.7],[1.9,-10.7]].map(([x,z])=>({x,z,r:1.15,h:.36,top:5.9,back:5}));
+export const matAt=(x,z,more=0)=>MATS.findIndex(m=>Math.hypot(x-m.x,z-m.z)<m.r+more);
+// الترتيب ثابت لأنه ينرسل للربع: اللي بدون key للكل، والباقي للي شرى الحركة من المتجر.
+export const ACTS=[
+ {id:'wave',e:'👋',t:2.2},{id:'clap',e:'👏',t:2.4},{id:'groove',e:'🕺',t:5},{id:'sit',e:'🧘',t:9},
+ {id:'laugh',e:'😂',t:2.4,key:'laugh'},{id:'cheer',e:'🙌',t:2.6,key:'cheer'},{id:'sleep',e:'😴',t:8,key:'sleep'},{id:'hearts',e:'❤️',t:2.6,key:'hearts'},{id:'dance',e:'💃',t:6,key:'dance'},{id:'spin',e:'🌀',t:2,key:'spin'},{id:'kafu',e:'👍',t:2.2,key:'kafu'},{id:'party',e:'🎉',t:3.2,key:'party'},{id:'float',e:'☁️',t:4,key:'float'}
+];
+// زوار السلايم: يمشون على راحتهم، وإذا قرب منهم الطفل يوقفون ويسلمون بنطتين ويهدون، ويقلدون نطته وحركته.
+// near وfar غير: لو كانوا نفس الرقم يرتجف السلايم على الحد.
+export const SAY={near:2.3,far:3.8,body:.6,room:1.3,see:8};
+export class Crowd{
+ constructor(n=8,rand=Math.random){this.rand=rand;this.list=Array.from({length:n},(_,i)=>({i,lane:(i%2?1:-1)*(1.15+i%3*.75),x:0,z:24-i*5.6,d:i%2?1:-1,y:0,vy:0,go:1,rest:0,hi:false,hops:0,gap:0,a:0,sq:0,mk:0,mt:0,flip:0,todo:null}));for(const o of this.list){o.x=o.lane;o.a=o.d>0?0:PI}for(let i=0;i<40;i++)this.step(1/60)}
+ // نطة أو حركة سواها الطفل: اللي حوله يسوون مثله، واحد ورا الثاني.
+ copy(p,what){for(const o of this.list){const d=Math.hypot(o.x-p.x,o.z-p.z);if(d<SAY.see)o.todo={...what,w:.12+d*.05}}}
+ step(dt,p){
+  const L=this.list;for(const o of L){
+   const dx=p?o.x-p.x:9,dz=p?o.z-p.z:9,d=Math.hypot(dx,dz)||1e-3,was=o.hi;o.hi=!!p&&d<(was?SAY.far:SAY.near);if(o.hi&&!was)o.hops=2;if(!o.hi&&was){o.rest=.6;o.hops=0}
+   if(o.todo&&(o.todo.w-=dt)<=0){const q=o.todo;if(q.vy){o.vy=Math.max(o.vy,q.vy);o.y=Math.max(o.y,1e-3);o.hops=0;if(q.flip&&!o.flip)o.flip=1e-3;o.todo=null}else{o.mk=q.mk;o.mt=q.t;o.todo=null}}
+   if(o.mk&&(o.mt-=dt)<=0)o.mk=0;
+   const still=o.hi||o.mk||o.rest>0;if(!o.hi)o.rest-=dt;o.go+=((still?0:1)-o.go)*Math.min(1,dt*5);
+   // يمشي بمساره، وإذا الطفل لاصق فيه يبتعد بنعومة لين يصير بينهم مكان.
+   o.z+=o.d*dt*(1.3+o.i%3*.35)*o.go;if(o.z>25)o.d=-1;if(o.z<-18)o.d=1;if(!still&&this.rand()<dt*.1)o.rest=1.6;o.x+=(o.lane-o.x)*Math.min(1,dt*.8)*o.go;
+   if(d<SAY.room){const k=(SAY.room-d)*Math.min(1,dt*7);o.x+=dx/d*k;o.z+=dz/d*k}
+   // يفسح الطريق للثاني على جنب، واللي واقف يسلم ما يتزحزح.
+   for(const q of L)if(q!==o){const ex=o.x-q.x,ez=o.z-q.z,e=Math.hypot(ex,ez)||1e-3;if(e<SAY.room+.5){const k=(SAY.room+.5-e)*Math.min(1,dt*7)*(still?.12:1);o.x+=(Math.abs(ex)>.12?Math.sign(ex):Math.sign(o.i-q.i))*k;o.z+=ez/e*k*.4}}
+   for(const m of MATS){const ex=o.x-m.x,ez=o.z-m.z,e=Math.hypot(ex,ez)||1e-3,r=m.r+SAY.body;if(e<r){o.x=m.x+ex/e*r;o.z=m.z+ez/e*r}}push(o,SAY.body);
+   // نطات هادية: وحدة وتوقف شوي، مو رجفة.
+   if(o.y>0||o.vy>0){o.vy-=13*dt;o.y+=o.vy*dt;if(o.y<=0){o.y=0;o.vy=0;o.sq=1;o.gap=o.hops>0?.22:.16}}
+   else if((o.gap-=dt)<=0){if(o.hops>0){o.hops--;o.vy=3.3}else if(o.go>.5&&!o.mk)o.vy=1.55;else if(['clap','cheer','party','groove','dance','laugh'].includes(ACTS[o.mk-1]?.id))o.vy=2.2;if(o.vy>0)o.y=1e-3}
+   o.sq*=Math.exp(-dt*9);if(o.flip&&(o.flip+=dt/.55)>=1)o.flip=0;
+   const a=o.hi||o.mk?Math.atan2(-dx,-dz):o.d>0?0:PI;o.a+=wrap(a-o.a)*Math.min(1,dt*5)
+  }
+ }
+}
+/* ---------- المدينة: يمشي ويدخل ---------- */
 export class Fair{
- constructor(o={}){this.p={x:SPAWN.x+(o.slot||0)*1.3-(o.slot?1.95:0),z:SPAWN.z,a:PI,v:0};this.rand=o.rand||Math.random;this.clock=o.clock||(()=>0);this.trip=o.trip||(()=>({time:1,stars:[]}));this.ride=null;this.hold=0;this.armed=true;this.near=-1;this.on=-1;this.pals=[]}
- enter(i){const r=SPOTS[i];if(!r||this.ride)return null;this.hold=0;this.armed=false;this.on=i;if(r===SHOP)return null;this.ride=make(r.id,{rand:this.rand,clock:this.clock(),trip:r.id==='train'?this.trip():null});return this.ride}
+ constructor(o={}){this.p={x:SPAWN.x+(o.slot||0)*1.3-(o.slot?1.95:0),z:SPAWN.z,a:PI,v:0,y:0,vy:0,mk:0};this.airs=0;this.want=0;this.sprung=0;this.jumps=0;this.leap=0;this.mt=0;this.air=MATS.map(()=>0);this.rand=o.rand||Math.random;this.clock=o.clock||(()=>0);this.trip=o.trip||(()=>({time:1,stars:[]}));this.ride=null;this.hold=0;this.armed=true;this.near=-1;this.on=-1;this.pals=[]}
+ enter(i){const r=SPOTS[i];if(!r||this.ride)return null;this.hold=0;this.armed=false;this.on=i;Object.assign(this.p,{y:0,vy:0,mk:0});this.sprung=this.want=0;if(r===SHOP)return null;this.ride=make(r.id,{rand:this.rand,clock:this.clock(),trip:r.id==='train'?this.trip():null});return this.ride}
  // يطلع من اللعبة: يوقف قدام دايرتها، ولازم يبتعد شوي قبل لا تفتح مرة ثانية.
  leave(){const r=SPOTS[this.on];if(r){const a=r.pad;this.p.x=a.x-Math.sign(a.x)*.5;this.p.z=a.z+(a.x?0:1.2);this.p.a=a.x?-Math.sign(a.x)*PI/2:0;this.p.v=0;push(this.p)}const g=this.ride;this.ride=null;this.on=-1;this.armed=false;this.hold=0;return g}
+ // زر النط: من الأرض نطة، وبالهوا شقلبة وحدة. وإذا ضغط قبل لا ينزل بشوي ننط له أول ما يوصل.
+ hop(){const p=this.p;if(this.ride||this.shop)return null;if(p.y<=0){p.y=1e-3;this.airs=1;return this.jump(HOP.up,false)}if(this.airs<2){this.airs=2;return this.jump(Math.max(p.vy,HOP.flip),true)}this.want=HOP.early;return null}
+ jump(v,flip){const p=this.p;p.vy=v;p.mk=0;this.want=0;this.jumps=this.jumps+1&15;this.leap=Math.round(v*10)*(flip?-1:1);return flip?'flip':'hop'}
+ // حركة من الصور. نفس الحركة مرة ثانية تبدا من يديد.
+ act(k){if(this.ride||this.shop||!ACTS[k])return false;this.p.mk=k+1;this.mt=ACTS[k].t;this.age=0;return true}
+ fly(dt,emit){
+  const p=this.p,on=matAt(p.x,p.z),floor=on<0?0:MATS[on].h;this.want=Math.max(0,this.want-dt);this.air=this.air.map(t=>Math.max(0,t-dt));
+  if(p.y<=0&&on<0){this.sprung=0;return}
+  if(p.y>0){p.vy-=HOP.g*dt;p.y+=p.vy*dt;MATS.forEach((m,i)=>{if(!this.air[i]&&p.y+1.4>m.top-.5&&Math.hypot(p.x-m.x,p.z-m.z)<m.r+.35){this.air[i]=m.back;emit?.('burst',i)}});if(p.vy>0||p.y>floor)return}
+  if(on>=0){const n=Math.min(this.sprung,2);this.sprung++;p.y=Math.max(p.y,1e-3);this.airs=1;this.jump(HOP.boing[n],false);emit?.('boing',{i:on,n});return}
+  p.y=0;p.vy=0;this.sprung=0;emit?.('down');if(this.want>0){p.y=1e-3;this.airs=1;emit?.(this.jump(HOP.up,false))}
+ }
  step(dt,input,emit){
   if(this.ride){this.ride.step(dt,input,emit,this.pals);if(this.ride.over){const i=this.on,g=this.leave();emit?.('end',{i,id:g.id,stars:g.stars,got:g.got,all:g.all})}return}
   const p=this.p,go=Math.hypot(input.x,input.z);p.v+=(go*SPEED-p.v)*(1-Math.exp(-dt*10));if(go>.05)p.a+=wrap(Math.atan2(input.x,input.z)-p.a)*(1-Math.exp(-dt*12));
-  if(go>.05){p.x+=input.x/go*p.v*dt;p.z+=input.z/go*p.v*dt}else{p.x+=Math.sin(p.a)*p.v*dt*.5;p.z+=Math.cos(p.a)*p.v*dt*.5}push(p);
+  if(go>.05){p.x+=input.x/go*p.v*dt;p.z+=input.z/go*p.v*dt}else{p.x+=Math.sin(p.a)*p.v*dt*.5;p.z+=Math.cos(p.a)*p.v*dt*.5}push(p);this.fly(dt,emit);if(p.mk){this.age=(this.age||0)+dt;if((this.mt-=dt)<=0||go>.3&&this.age>.25)p.mk=0}
   let best=99;this.near=-1;SPOTS.forEach((r,i)=>{const d=Math.hypot(p.x-r.pad.x,p.z-r.pad.z);if(d<best){best=d;this.near=i}});if(best>PADR+.5)this.armed=true;const inside=best<PADR;if(best>4)this.near=-1;
-  if(inside&&this.armed&&go<.35){this.hold+=dt;if(this.hold>=STAND)emit?.('go',this.near)}else this.hold=Math.max(0,this.hold-dt*3)
+  if(inside&&this.armed&&go<.35&&p.y<=0){this.hold+=dt;if(this.hold>=STAND)emit?.('go',this.near)}else this.hold=Math.max(0,this.hold-dt*3)
  }
- // اللي ينرسل للربع: اللعبة، المكان، ورقمين يكفون يرسمونه بمكانه الصح.
+ // اللي ينرسل للربع: اللعبة، المكان، ورقمين يكفون يرسمونه بمكانه الصح. وهو يمشي: آخر نطة (سالب يعني شقلبة)، وعددها مع الحركة.
  pack(toy=0){
-  const g=this.ride,p=this.p,q=(v,k)=>Math.round(v*k),b=g?.me;let m=0,n=0;
+  const g=this.ride,p=this.p,q=(v,k)=>Math.round(v*k),b=g?.me;let m=g?0:this.leap,n=g?0:p.mk|this.jumps<<4;
   if(g)switch(g.id){case'wheel':m=g.cab;break;case'horse':m=g.seat;n=g.t-g.reach<.4?1:0;break;case'bump':n=q(b.spin,100);break;case'ship':m=q(g.phi,100);break;case'drop':m=q(g.y,100);n=g.up?1:0;break;case'train':m=Math.max(0,q(g.t,100));n=g.up?1:0;break;case'bell':m=q(g.puck,100);break}
   return[g?this.on+1:0,q(b?b.x:p.x,50),q(b?b.z:p.z,50),q(wrap(b?b.a:p.a),100),q(b?Math.hypot(b.vx,b.vz):p.v,10),m,n,toy]
  }
- static read(d){if(!Array.isArray(d)||d.length!==8||!d.every(Number.isInteger)||d[0]<0||d[0]>RIDES.length)return null;const w=d[0]&&RIDES[d[0]-1].id==='bump',lim=w?BUMP.x:EDGE;return{on:d[0]-1,x:clamp(d[1]/50,-lim,lim),z:clamp(d[2]/50,-lim,lim),a:clamp(d[3]/100,-PI,PI),v:clamp(d[4]/10,0,12),m:d[5],n:d[6],toy:clamp(d[7],0,TOYS.length)}}
+ static read(d){if(!Array.isArray(d)||d.length!==8||!d.every(Number.isInteger)||d[0]<0||d[0]>RIDES.length)return null;const w=d[0]&&RIDES[d[0]-1].id==='bump',lim=w?BUMP.x:EDGE;return{on:d[0]-1,x:clamp(d[1]/50,-lim,lim),z:clamp(d[2]/50,-lim,lim),a:clamp(d[3]/100,-PI,PI),v:clamp(d[4]/10,0,12),m:d[5],n:d[6],toy:clamp(d[7],0,TOYS.length),...(d[0]?{c:-1,mk:0}:{c:d[6]>>4&15,mk:(d[6]&15)<=ACTS.length?d[6]&15:0,vy:Math.min(HOP.boing[2],Math.abs(d[5])/10),flip:d[5]<0})}}
 }
 
 /* ---------- التذاكر والجوايز ---------- */

@@ -1,6 +1,6 @@
 // قواعد مدينة الملاهي: كل دايرة توصل، وكل لعبة تخلص بروحها، والتذاكر والهدايا صح. node tests/fair.mjs
 import assert from 'node:assert/strict';
-import {RIDES,SHOP,SPOTS,SPAWN,EDGE,SOUTH,PADR,STAND,GATE,TREES,push,make,Fair,TOYS,FIRST,CARD,pay,count,clean,bank,buy,at,cabin,horseAt,WHEEL} from '../play/fair.mjs';
+import {RIDES,SHOP,SPOTS,SPAWN,EDGE,SOUTH,PADR,STAND,GATE,TREES,push,make,Fair,Crowd,SAY,HOP,MATS,ACTS,TOYS,FIRST,CARD,pay,count,clean,bank,buy,at,cabin,horseAt,WHEEL} from '../play/fair.mjs';
 import {MOVES,TIMED,NEWER} from '../plaza/games.mjs';
 const rng=s=>()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},d=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const trip={time:22,stars:[{at:4},{at:8},{at:12},{at:16}]};
@@ -38,4 +38,24 @@ for(const bad of [null,[],[1,2,3],Array(8).fill('x'),[99,0,0,0,0,0,0,0],[-1,0,0,
 /* المحل: ما يشتري بدون تذاكر ولا مرتين، والأرخص أول، والرف كامل هدية وحدة */
 {const D=clean({tk:5},1);assert.equal(buy(D,0),null);D.tk=TOYS[0].p;assert.deepEqual(buy(D,0),{full:false});assert.equal(D.tk,0);assert.equal(D.on,1);D.tk=999;assert.equal(buy(D,0),null);let f=0;for(let k=1;k<12;k++)f+=buy(D,k).full;assert.equal(f,1);assert.equal(D.tk,999-TOYS.slice(1).reduce((s,t)=>s+t.p,0));assert.equal(buy(D,3),null);TOYS.forEach((t,i)=>assert(!i||t.p>TOYS[i-1].p));assert(TOYS[0].p<=pay(at('duck'),1,true)+pay(at('cans'),1,true),'أول لعبة تنشرى بعد لعبتين')}
 assert.deepEqual(clean({tk:-4,toy:'x',on:7,sm:1e9,full:9},5),{tk:0,toy:0,on:0,sm:65535,dm:0,dd:5,dg:0,full:3});
-console.log('Theme park rules: all 10 stops reachable left and right, 9 rides end and score, tickets, gifts, shop, room numbers OK')
+/* النط: نطة، وشقلبة وحدة بالهوا، وينزل ويقدر ينط ثاني. واللعبة ما تنفتح وهو بالهوا */
+{const F=1/60,still={x:0,z:0},g=new Fair,log=[],run=(t,i=still)=>{let top=0;for(let k=0;k<t/F;k++){g.step(F,i,(k,v)=>log.push([k,v]));top=Math.max(top,g.p.y)}return top};Object.assign(g.p,{x:0,z:6});
+ assert.equal(g.hop(),'hop');run(.3);assert(g.p.y>1,'ما ارتفع');assert.equal(g.hop(),'flip');assert.equal(g.hop(),null,'شقلبة ثالثة');const top=run(2);assert(top>2&&top<3.6,'علو '+top);assert.equal(g.p.y,0);assert.equal(log.filter(l=>l[0]==='down').length,1);
+ // ضغط قبل لا يوصل الأرض بشوي: ينط أول ما يوصل.
+ log.length=0;g.hop();run(.2);g.hop();while(g.p.y>.5)g.step(F,still,(k,v)=>log.push([k,v]));g.hop();run(.25);assert(log.some(l=>l[0]==='hop'));assert(g.p.y>.5);run(2);
+ const s=SPOTS[at('duck')].pad;Object.assign(g.p,{x:s.x,z:s.z,v:0});g.armed=true;log.length=0;for(let i=0;i<6;i++){g.hop();run(.55)}assert(!log.some(l=>l[0]==='go'),'دخل اللعبة وهو ينط');run(2);assert(log.some(l=>l[0]==='go'));
+ g.enter(at('duck'));assert.equal(g.hop(),null,'ينط وهو داخل اللعبة');assert.equal(g.act(0),false)}
+/* الترامبولين: كل نطة أعلى، والثالثة تفقع البالونة، وترجع. ومكانه ما يسكر على دايرة لعبة */
+MATS.forEach((m,i)=>{for(const r of SPOTS)assert(d(m,r.pad)>m.r+PADR*.6,'على دايرة '+r.id);assert(d(push({...m}),m)<.01,'بنص مبنى');MATS.forEach((o,j)=>assert(i===j||d(m,o)>m.r*2+.6));assert(d(m,SPAWN)>4);assert(Math.abs(m.x)-m.r>.5,'يسكر الدرب')});
+{const g=new Fair,log=[];let top=0,last=0;const tops=[];Object.assign(g.p,{x:MATS[0].x,z:MATS[0].z});for(let k=0;k<60*5;k++){g.step(1/60,{x:0,z:0},(k,v)=>{if(k==='boing'){tops.push(top);top=0}log.push(k)});top=Math.max(top,g.p.y)}assert(tops[2]>tops[1]+1&&tops[3]>tops[2]+1,'ما تعلى '+tops);assert(log.indexOf('burst')>log.indexOf('boing')+2);assert(g.p.y+1.4<9,'طار وايد');last=g.air[0];assert(last>0);Object.assign(g.p,{x:0,z:6,y:0,vy:0});for(let k=0;k<60*6;k++)g.step(1/60,{x:0,z:0},()=>{});assert.equal(g.air[0],0,'البالونة ما رجعت');assert.equal(g.sprung,0)}
+/* الحركات: تخلص بروحها، والمشي يوقفها، وكل المجاني له صورة وحدة */
+{assert.equal(new Set(ACTS.map(a=>a.e)).size,ACTS.length);assert(ACTS.length<=15&&ACTS.filter(a=>!a.key).length>=4);const g=new Fair;Object.assign(g.p,{x:0,z:6});assert.equal(g.act(99),false);ACTS.forEach((a,i)=>{assert(g.act(i));for(let t=0;t<a.t-.1;t+=1/60)g.step(1/60,{x:0,z:0},()=>{});assert.equal(g.p.mk,i+1,a.id);for(let t=0;t<.2;t+=1/60)g.step(1/60,{x:0,z:0},()=>{});assert.equal(g.p.mk,0,a.id)});g.act(3);for(let t=0;t<.6;t+=1/60)g.step(1/60,{x:0,z:-1},()=>{});assert.equal(g.p.mk,0,'يمشي وهو قاعد')}
+/* نطته وحركته توصل للربع، والنسخة القديمة (أصفار) والخربوطة ما تخربها */
+{const g=new Fair;Object.assign(g.p,{x:0,z:6});let q=Fair.read(g.pack(0));assert.deepEqual([q.c,q.mk,q.flip],[0,0,false]);g.hop();q=Fair.read(g.pack(0));assert.equal(q.c,1);assert.equal(q.vy,HOP.up);assert.equal(q.flip,false);g.step(.1,{x:0,z:0},()=>{});g.hop();q=Fair.read(g.pack(0));assert.equal(q.c,2);assert.equal(q.flip,true);for(let i=0;i<40;i++){g.p.y=0;g.hop()}assert(Fair.read(g.pack(0)).c<16);g.p.y=0;g.act(ACTS.length-1);q=Fair.read(g.pack(3));assert.equal(q.mk,ACTS.length);assert.equal(q.toy,3);
+ q=Fair.read([0,0,0,0,0,99999,99999,0]);assert(q.vy<=16&&q.c<16&&q.mk<=ACTS.length);q=Fair.read([0,0,0,0,0,-5,-7,0]);assert(q.c>=0&&q.mk>=0)}
+/* زوار السلايم: ما يرتجفون وهو واقف جنبهم. كل خطوة صغيرة، ويسلمون مرة ويهدون، وما يتداخلون */
+for(const gap of [.2,.9,1.5,SAY.near-.05,SAY.near+.05,3,SAY.far-.05,SAY.far+.05])for(const hz of [60,20]){const c=new Crowd(8,rng(4)),o=c.list[1],p={x:0,z:0},D=1/hz;Object.assign(p,{x:o.x-gap*.8,z:o.z-gap*.6});let y=0,x=o.x,z=o.z,flips=0,hi=o.hi,hops=0,up=false,walk=0;for(let k=0;k<hz*12;k++){c.step(D,p);assert(Math.abs(o.y-y)<3.6*D+.02,`نطة بلحظة ${gap}`);const v=Math.hypot(o.x-x,o.z-z)/D;if(k>hz*1.5){assert(v<3,`قفز بمكانه ${gap} ${v}`);walk+=o.hi?v*D:0;if(o.hi!==hi)flips++;if(o.y>.3&&!up)hops++}up=o.y>.3;hi=o.hi;y=o.y;x=o.x;z=o.z}assert(flips<=1,`يقرب ويبعد ${gap} ${flips}`);assert(walk<.6,`يتحرك وهو يسلم ${gap} ${walk}`);assert(hops<=2,`ينط وايد ${gap} ${hops}`)}
+{const c=new Crowd(8,rng(9)),far={x:30,z:30};for(let k=0;k<60*90;k++){c.step(1/60,far);if(k>600)for(const a of c.list){assert(d(push({...a},SAY.body-.02),a)<.05,'داخل مبنى');for(const b of c.list)assert(a===b||d(a,b)>.75,'فوق بعض')}}}
+// يقلدونه: اللي قريب ينط ويسوي الحركة، والبعيد لا.
+{const c=new Crowd(8,rng(3)),p={x:0,z:c.list[2].z};c.copy(p,{vy:5.2,flip:true});let jumped=0,fl=0;for(let k=0;k<60;k++){c.step(1/60,p);for(const o of c.list)if(o.y>.4)jumped|=1<<o.i;if(c.list[2].flip)fl=1}assert(jumped>>2&1);assert(fl);assert(!(jumped>>7&1));c.copy(p,{mk:1,t:1});for(let k=0;k<50;k++)c.step(1/60,p);assert.equal(c.list[2].mk,1);assert.equal(c.list[7].mk,0);for(let k=0;k<90;k++)c.step(1/60,p);assert.equal(c.list[2].mk,0)}
+console.log('Theme park rules: calm visitors, jump, flip, trampolines, moves, all 10 stops reachable left and right, 9 rides end and score, tickets, gifts, shop, room numbers OK')

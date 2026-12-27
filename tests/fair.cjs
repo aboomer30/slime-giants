@@ -1,7 +1,7 @@
-// مدينة الملاهي بالشاشة: يمشي، يدخل كل لعبة من دايرتها، يلعبها صج، التذاكر، المحل، والهدايا. node tests/fair.cjs [390x844] [a|b]. ما يلمس الموقع المنشور.
+// مدينة الملاهي بالشاشة: يمشي، يدخل كل لعبة من دايرتها، يلعبها صج، التذاكر، المحل، والهدايا. node tests/fair.cjs [390x844] [a|b|c]. ما يلمس الموقع المنشور.
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),assert=require('node:assert/strict');
 const R=path.join(__dirname,'..','dist'),url='https://slime-giants.pages.dev/',mime={html:'text/html',mjs:'text/javascript',js:'text/javascript',png:'image/png',mp3:'audio/mpeg'};
-const [w,h]=(process.argv[2]||'390x844').split('x').map(Number),part=process.argv[3]||'',tag=`${w}x${h}`,A=part!=='b',B=part!=='a',IDS=['wheel','horse','bump','ship','drop','train','duck','cans','bell','shop'];
+const [w,h]=(process.argv[2]||'390x844').split('x').map(Number),part=process.argv[3]||'',tag=`${w}x${h}`,A=!part||part==='a',B=!part||part==='b',C=!part||part==='c',IDS=['wheel','horse','bump','ship','drop','train','duck','cans','bell','shop'];
 (async()=>{const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),c=await browser.newContext({viewport:{width:w,height:h},hasTouch:true,isMobile:true,deviceScaleFactor:1}),p=await c.newPage(),errors=[],said=new Set;p.setDefaultTimeout(15000);p.on('pageerror',e=>errors.push(e.message));
  try{
  await p.addInitScript(()=>Object.defineProperty(window,'devicePixelRatio',{value:.3}));await p.routeWebSocket(/.*/,s=>s.close());
@@ -50,7 +50,27 @@ const [w,h]=(process.argv[2]||'390x844').split('x').map(Number),part=process.arg
   // عند المحطة: يبني قطاره، ويرجع للمدينة.
   await p.waitForSelector('.frFix:not([hidden])');await press('.frFix');await p.waitForSelector('.pkPlaces');assert.equal(await p.locator('.arcCanvas').count(),0);await p.locator('.pkCard [data-arc=fair]').scrollIntoViewIfNeeded();await press('.pkCard [data-arc=fair]');await p.waitForSelector('.frStamps');assert.equal(await p.locator('.frStamps .on').count(),9);await p.waitForTimeout(500);await press('#arcGo');await when('g=>g.world');assert.match(await G('g=>g.world.train.line.ring'),/^abcab\.+$/,'قطاره بالمدينة')
  }
+ if(C){
+  // زر النط والحركات: مكانهم زين وما يغطون الطفل.
+  await p.addStyleTag({content:'.frJump{animation:none!important}'}); // ينبض لين ينط أول مرة، والقياس يبيه ثابت.
+  {const b=await p.locator('.arcCanvas').boundingBox(),x=b.x+b.width/2,y=b.y+b.height*.6;for(const q of ['.frJump','.frMove']){const r=await p.locator(q).boundingBox();assert(!(r.x<x+30&&r.x+r.width>x-30&&r.y<y+40&&r.y+r.height>y-40),tag+' يغطي اللاعب '+q)}}
+  // واقف جنب سلايم: ما يرتجف. نقيس اللي ينرسم كل لقطة.
+  await G('g=>{const o=g.crowd.list[2];Object.assign(o,{x:.4,z:7.4});Object.assign(g.p,{x:-.9,z:7,v:0,a:0})}');await when('g=>g.crowd.list[2].hi');await p.waitForTimeout(1500);{const r=await G('g=>new Promise(ok=>{const o=g.crowd.list[2],l=[],t0=performance.now(),f=t=>{l.push([t,o.x,o.y,o.z,o.hi]);t-t0<2500?requestAnimationFrame(f):ok(l)};requestAnimationFrame(f)})');assert(r.length>8,'لقطات '+r.length);let far=0;for(const q of r)far=Math.max(far,Math.hypot(q[1]-r[0][1],q[3]-r[0][3]));assert(far<.4,'السلايم يتحرك وهو واقف '+far);assert(r.every(q=>q[4]),'يقرب ويبعد');assert(Math.max(...r.map(q=>q[2]))<.9)}
+  // نطة، ومرة ثانية بالهوا شقلبة، والسلايمات تقلده.
+  await press('.frJump',80);await when('g=>g.p.y>.4');await p.locator('.frJump').dispatchEvent('pointerdown');await when('g=>g.airs===2&&g.me.flip>0');await when('g=>g.crowd.list.some(o=>o.y>.6)');await when('g=>g.p.y===0');await p.keyboard.press(' ');await when('g=>g.p.y>.3');await when('g=>g.p.y===0');
+  // الترامبولين: يوقف عليه وينطط لين يفقع البالونة.
+  await G('async g=>{const {MATS}=await import("/play/fair.mjs");Object.assign(g.p,{x:MATS[1].x,z:MATS[1].z,v:0})}');await when('g=>g.air[1]>0');await p.waitForFunction(()=>/🎈/.test(document.querySelector('.v3Say').textContent),null,{timeout:4000});await G('g=>Object.assign(g.p,{x:0,z:8,y:0,vy:0})');
+  // الحركات: صور، المجاني للكل، واللي شراه يطلع، والسلايمات تقلده، والمشي يسكر اللوحة.
+  await press('.frMove',50);assert.equal(await p.locator('.frActs button').count(),4);await p.waitForTimeout(150);assert(said.has('fr-moves'));{const r=await p.locator('.frActs').boundingBox(),b=await p.locator('.arcCanvas').boundingBox();assert(r.x>=b.x&&r.x+r.width<=b.x+b.width&&r.y+r.height<=b.y+b.height&&r.y>b.y+b.height*(h<500?.5:.6),tag+' اللوحة تغطي الطفل '+JSON.stringify(r))}
+  await G('g=>{Object.assign(g.crowd.list[3],{x:.8,z:7.4});Object.assign(g.p,{x:-.9,z:7})}');await press('.frActs [data-do="0"]');await when('g=>g.p.mk===1');await when('g=>g.crowd.list[3].mk===1');await press('.frActs [data-do="3"]');await when('g=>g.p.mk===4');assert.equal(await p.locator('.frActs').isVisible(),true);await p.keyboard.down('ArrowUp');await p.waitForSelector('.frActs',{state:'hidden'});await when('g=>!g.p.mk');await p.keyboard.up('ArrowUp');
+  // يطلع من اللعبة بس: السهم فوق وهو داخل لعبة أو محل يرجعه للمدينة، ومن المدينة يطلع.
+  const title=()=>p.locator('#arcade h2').textContent();assert.equal(await title(),'مدينة الملاهي');for(const id of ['ship','shop','bump']){await into(id);assert.notEqual(await title(),'مدينة الملاهي');assert.equal(await p.locator('.frJump').isVisible(),false);await press('#arcBack',40);await when('g=>!g.ride&&!g.shop');assert.equal(await p.locator('.arcCanvas').count(),1,'طلع من المدينة');assert.equal(await title(),'مدينة الملاهي');assert.equal(await p.locator('.frJump').isVisible(),true)}
+  await into('horse');await press('.frOut',56);await when('g=>!g.ride');assert.equal(await p.locator('.arcCanvas').count(),1);
+  await press('#arcBack',40);await p.waitForFunction(()=>!document.querySelector('.arcCanvas'));assert(await p.locator('#games.on,#arcade.on').count());
+  // حركة شراها من المتجر تطلع باللوحة.
+  await S(()=>{for(const k of ['laugh','cheer','sleep','hearts','dance','spin','kafu','party','float'])__sg.S.own['e:'+k]=1;__sg.show('games')});await p.locator('.arcList [data-arc=fair]').dispatchEvent('click');await p.waitForSelector('.frPic svg');await press('#arcGo');await when('g=>g.world');await press('.frMove',50);assert.equal(await p.locator('.frActs button').count(),13);await p.waitForTimeout(1500);{const r=await p.locator('.frActs').boundingBox(),b=await p.locator('.arcCanvas').boundingBox(),[y,top]=await G('g=>[g.seen(.1),g.seen(1.9)]');assert(b.y+b.height*y<r.y+6,tag+' اللوحة تغطي الطفل '+[b.y+b.height*y,r.y]);assert(top>.02,tag+' راسه برا الشاشة '+top);assert(r.y+r.height<=b.y+b.height)}await press('.frActs [aria-label=dance]')
+ }
  await S(()=>__sg.show('hub'));await p.waitForTimeout(200);assert.equal(await p.locator('.arcCanvas').count(),0);
- for(const k of A?['g-fair','fr-hi','fr-wheel','fr-horse','fr-bump','fr-cans','fr-shop']:['fr-ship','fr-drop','fr-train','fr-bell'])assert(said.has(k),k);
+ for(const k of C?['fr-moves']:A?['g-fair','fr-hi','fr-wheel','fr-horse','fr-bump','fr-cans','fr-shop']:['fr-ship','fr-drop','fr-train','fr-bell'])assert(said.has(k),k);
  assert.deepEqual(errors,[]);console.log(tag,part,'theme park: walking, rides, tickets, shop, gifts OK')
  }finally{await browser.close()}})().catch(e=>{console.error(tag,part,String(e.stack||e.message).slice(0,900));process.exit(1)});
