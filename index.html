@@ -635,6 +635,7 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
 @media(max-width:359px){#arcade .gems{display:none}}
 #ownerAsks{display:block;max-width:560px;margin:10px auto 0;width:calc(100% - 28px);text-align:center;padding:11px;border-radius:16px;background:#38205e;border:1px solid #ffd97a;color:#ffe9b0;font-weight:800;text-decoration:none}#ownerAsks[hidden]{display:none}#ownerAsks.hot{background:#ffd23f;color:#2b1240}
 /* غرفة الربع */
+.duelIn{background:linear-gradient(120deg,#d9c6ff,#8fe3ff)!important}.duelIn .duFace{position:relative;flex:none;display:block;width:66px}.duelIn .duFace i{position:absolute;inset:auto auto -4px -8px;font-size:26px}.duelIn em{font-style:normal;min-width:30px;height:30px;border-radius:15px;background:#ff4f8a;color:#fff;font-weight:800;display:grid;place-items:center}.dareGo{background:#d9c6ff!important;color:#241038!important;box-shadow:0 5px 0 #8f6bff!important}.duMark{font-style:normal;font-size:44px}.duWhat{font-size:22px;font-weight:800;margin:4px 0}.duPick{grid-template-columns:repeat(auto-fit,minmax(96px,116px))!important;justify-content:center}.duPick button{position:relative}.duPick .sent{opacity:1!important;outline:4px solid #5ef0bf}.duPick .sent::after{content:"✅";position:absolute;inset:4px auto auto 6px;font-size:26px}.duCard :is(h2,.trNews){text-align:center}@media(orientation:landscape) and (max-height:499px){#gov .duCard{padding:10px 18px}.duVs span{padding:4px}.duVs canvas{width:54px!important;height:54px!important}.duCard h2{margin:4px 0;font-size:22px}.duCard .trNews{margin:4px 0;padding:4px}.duCard button{min-height:46px!important;margin:4px 0}}.duVs{display:flex;align-items:center;justify-content:center;gap:10px}.duVs span{display:grid;justify-items:center;gap:4px;padding:8px;border-radius:22px;background:#24103c;min-width:104px}.duVs .win{box-shadow:0 0 0 4px #ffd23f;background:#4b2f7d}.duVs canvas{width:84px;height:84px;border-radius:50%;background:#ffffff26}.duVs b{font-size:19px;white-space:nowrap}.duVs>i{font-style:normal;font-size:34px}
 .ringSlot:empty,#plaza:not(:has(.pgList)) .ringSlot{display:none}.ringSlot{display:flex;gap:8px;align-items:center;width:calc(100% - 24px);max-width:560px;margin:10px auto}:is(#plaza,#hub) .ringIn{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:82px;padding:6px 12px 6px 14px;border-radius:24px;background:linear-gradient(120deg,#7dffcf,#ffe26a);color:#241039;box-shadow:0 5px #22113d,0 0 0 4px #ffffff59;text-align:start}.ringIn canvas{width:66px;height:66px;flex:none;border-radius:50%;background:#ffffff8c}.ringIn span{display:grid;flex:1;min-width:0}.ringIn b{font-size:23px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}:is(#plaza,#hub) .ringIn :is(small,b){color:#241039}.ringIn small{font-size:16px;font-weight:800}.ringIn i{font-style:normal;font-size:38px}:is(#plaza,#hub) .ringNo{flex:none;width:44px;height:44px;border-radius:50%;background:#4b2f7d;color:#fff;font-weight:800;font-size:18px}
 @media(prefers-reduced-motion:no-preference){.ringIn,.ptPal.on,.ptHand.hot{animation:ringGlow 1.1s ease-in-out infinite alternate}@keyframes ringGlow{to{transform:scale(1.025);filter:brightness(1.08)}}}
 .ptNear{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;width:100%}.ptPal{position:relative;display:grid;justify-items:center;align-content:start;width:92px;padding:5px 3px 7px;border-radius:20px;background:#27143f;border:3px solid #5b437f;opacity:.6}.ptPal canvas{width:66px;height:66px}.ptPal b{max-width:100%;font-size:15px;line-height:1.2;overflow-wrap:anywhere}.ptPal.here{opacity:1}.ptPal.here::after{content:'';position:absolute;top:8px;inset-inline-end:8px;width:13px;height:13px;border-radius:50%;background:#5ef08f;border:2px solid #190d34}.ptPal.on{opacity:1;width:132px;background:linear-gradient(140deg,#7dffcf,#ffe26a);border-color:#fff;color:#241039;box-shadow:0 5px #12082a}.ptPal.on canvas{width:88px;height:88px}.ptPal.on b{font-size:19px;font-weight:800}.ptPal em{position:absolute;top:6px;inset-inline-end:8px;font-style:normal;font-size:27px}.ptPal u{text-decoration:none;font-size:27px;line-height:1.2}
@@ -989,6 +990,7 @@ button[data-phone-guide]{display:block;margin:0 auto;color:#aaeedf;font-size:15p
 <section id="hub" class="scr">
   <header class="bar"><div class="brand">سلايم العمالقة</div><button class="mechip" data-go="me"><i id="meDot" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.6"/><path d="M3 22Q3 14 12 14T21 22Z"/></svg></i><span><small>حسابي</small><b id="meName"></b></span></button><claude-people></claude-people><claude-share></claude-share><button id="fresh" aria-label="حدّث اللعبة" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.900M20 3v5h-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="gems" data-gems data-tr="open-pay">0</button><button class="coins" data-coins data-tr="open-pay">0</button></header>
   <div class="ringSlot"></div>
+  <div class="ringSlot duelSlot"></div>
   <button id="syncHub" hidden data-sync-now data-sync-status></button>
   <a id="ownerAsks" href="/admin#asks" hidden></a>
 <section class="launchPad" aria-label="الرئيسية">
@@ -1059,6 +1061,7 @@ button[data-phone-guide]{display:block;margin:0 auto;color:#aaeedf;font-size:15p
    </div>
   </div>
   <div class="ringSlot"></div>
+  <div class="ringSlot duelSlot"></div>
   <div id="sqEntry"></div>
   <section id="sqLive" hidden>
    <div id="sqInvite"></div>
@@ -1389,7 +1392,7 @@ function show(n){
  $('#toCity').hidden=!cityFrom||n==='play'||n==='factory'||n==='party';
  cur=n;gamesPage=direct;arrive(n==='factory'?facKey(facRoom):here()?.k);document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===n));
  coinsUI();
- if(n==='plaza'){if(direct){square.soloMenu();ringBar()}else square.start()}else if(n==='world')worldRender();else if(n==='champ')renderChamp();else if(n==='hub')renderHub();else if(n==='factory')factoryOpen();else if(n==='mp')renderMp();else if(n==='closet'){clTry=null;clEmo='';renderCloset()}else if(n==='me')renderMe();else if(n==='acc')renderAcc();
+ if(n==='plaza'){if(direct){square.soloMenu();ringBar();duelBar()}else square.start()}else if(n==='world')worldRender();else if(n==='champ')renderChamp();else if(n==='hub')renderHub();else if(n==='factory')factoryOpen();else if(n==='mp')renderMp();else if(n==='closet'){clTry=null;clEmo='';renderCloset()}else if(n==='me')renderMe();else if(n==='acc')renderAcc();
  if(n==='me'||n==='hub')refreshCloud();
  if(n!=='play')scrollTo(0,0);
  napGate(n)
@@ -5167,14 +5170,14 @@ function obbyLook(){
  return{...look3(mine?S.look:DEF_LOOK,mine?myCol():ACOLS[0]),...(/^#[0-9a-f]{6}$/i.test(pet)?{pet}:{}),petk:id>4?TR.beasts[id-5][4]:id===1||id===2?'bunny':'',grow:mine?petStage():0}
 }
 // تحدي القفز: لعبة مجسمة بملفاتها، تتحمّل أول ما تنفتح بس.
-async function obbyOpen(city=false,take=null){
+async function obbyOpen(city=false,take=null,versus=null){
  leftAt??=here();arcadeStop();arcadeNow='obby';arcCity=city;arcSub=cityFrom=false;arcTurn++;show('arcade');$('#arcade h2').textContent=city?'مدينة السلايم':'تحدي القفز';
  const host=$('#arcHost');host.innerHTML='<div id="arcBox"><p>نجهّز اللعبة…</p></div>';scrollTo(0,0);let mod;
  try{mod=await import('./obby/obby.mjs')}catch{if(cur==='arcade'&&arcadeNow==='obby'){host.innerHTML='<p>ما تحمّلت اللعبة. تأكد من الاتصال.</p><button class="big" id="arcGo">جرّب مرة ثانية</button>';$('#arcGo').onclick=()=>obbyTry++?location.reload():obbyOpen(city)}return}
  if(cur!=='arcade'||arcadeNow!=='obby'||arcadeRun)return;
- const root=document.createElement('div');document.body.append(root);document.body.classList.add('arcOn');if(!city)playName('g-obby');
- const game=mod.openObby(root,{look:obbyLook(),stars:()=>String(arcOf('obby').st||''),muted:quiet,onMute:v=>{if(v!==quiet)$('#sound').click()},onHome:back,onFinish:obbyEnd,friends:racePals(),maps:obbyMaps(),kids:kidMaps(),voice:k=>k&&playName(k),city:{open:city,camp:campOn(),games:arcadeGames.filter(g=>g[0]!=='park').map(g=>g.slice(0,3)),onDoor:cityDoor}});
- if(game.dead)palsFirst=false,raceInvite=mapInvite='';else if(take)game.adopt(...take);else if(palsFirst){palsFirst=false;game.join('')}else if(raceInvite&&game.join){const code=raceInvite;raceInvite='';game.join(code)}else if(mapInvite&&game.visit){const code=mapInvite;mapInvite='';game.visit(code)}
+ const root=document.createElement('div');document.body.append(root);document.body.classList.add('arcOn');if(!city&&!versus)playName('g-obby');
+ const game=mod.openObby(root,{look:obbyLook(),stars:()=>String(arcOf('obby').st||''),muted:quiet,onMute:v=>{if(v!==quiet)$('#sound').click()},onHome:back,onFinish:r=>{const got=obbyEnd(r);if(versus&&!versus.done&&r.tape&&r.stage===versus.stage)setTimeout(()=>duelEnd(versus,r.tape),700);return got},onDare:S&&AID?dareOpen:null,friends:racePals(),maps:obbyMaps(),kids:kidMaps(),voice:k=>k&&playName(k),city:{open:city,camp:campOn(),games:arcadeGames.filter(g=>g[0]!=='park').map(g=>g.slice(0,3)),onDoor:cityDoor}});
+ if(game.dead)palsFirst=false,raceInvite=mapInvite='';else if(take)game.adopt(...take);else if(versus)game.versus(versus);else if(palsFirst){palsFirst=false;game.join('')}else if(raceInvite&&game.join){const code=raceInvite;raceInvite='';game.join(code)}else if(mapInvite&&game.visit){const code=mapInvite;mapInvite='';game.visit(code)}
  arcadeRun={game,stop(){game.close();root.remove()}}
 }
 // الجهاز مسكّر الرسم المجسم (مثل نمط المنع بالآيفون): صورة وصوت للطفل، زر للعبة تشتغل عنده، والشرح لولي الأمر مطوي.
@@ -5316,10 +5319,10 @@ function champions(id){
  return rows.length>1?`<div class="arcTop"><b>🏠 أبطال البيت</b>${rows.map((r,i)=>`<p>${['🥇','🥈','🥉','4','5'][i]} ${esc(r.n)}<span>${digits(r.b)}</span></p>`).join('')}</div>`:''
 }
 // straight: يدخل اللعبة على طول بدون صفحتها (لما يرجع لمدينة الملاهي).
-function arcadeOpen(id,straight){
+function arcadeOpen(id,straight,level=0,versus=null){
  if(id==='obby')return obbyOpen();
  const g=arcadeGames.find(x=>x[0]===id);if(!g)return;
- leftAt??=here();arcadeStop();arcadeNow=id;arcSub=false;arcTurn++;show('arcade');$('#arcade h2').textContent=g[2];if(straight)return arcadeStart(id,0);
+ leftAt??=here();arcadeStop();arcadeNow=id;arcSub=false;arcTurn++;show('arcade');$('#arcade h2').textContent=g[2];if(straight)return arcadeStart(id,level,versus);
  if(!chestHot(id))setTimeout(()=>cur==='arcade'&&arcadeNow===id&&playName('g-'+id));
  if(hasMap(id))return mapOpen(id,g);if(id==='show')return showOpen(id,g);if(id==='park')return parkOpen(id,g);if(id==='hunt')return huntOpen(id,g);if(id==='fair')return fairOpen(id,g);
  const today=TR.daily(Date.now())===id&&!(S&&AID&&trData().dc===TR.day(Date.now()));
@@ -5447,14 +5450,14 @@ async function carShop(){
  $('#carGo').onclick=()=>arcadeStart('track',1)
 }
 function arcTone(f){if(!ac||quiet||ac.state!=='running')return;const t=ac.currentTime,o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f;o.type='sine';v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(.06,t+.008);v.gain.exponentialRampToValueAtTime(.0001,t+.14);o.connect(v);v.connect(ac.destination);o.start(t);o.stop(t+.16)}
-async function arcadeStart(id,level){
- const turn=++arcTurn;arcSub=true;
+async function arcadeStart(id,level,versus=null){
+ const turn=++arcTurn,seed=versus?versus.seed:crypto.getRandomValues(new Uint32Array(1))[0];arcSub=true;
  if(id==='sea'){loadSea().catch(()=>{});if(S&&AID)import('./factory/rules.mjs').then(m=>facRules??=m).catch(()=>{})}
  const host=$('#arcHost');host.innerHTML='<div id="arcBox"><p>نجهّز اللعبة…</p></div>';scrollTo(0,0);
  try{arcadeMod??=await import('./play/arcade.mjs');if(id==='park')await loadPark();if(id==='hunt')await loadHunt();if(id==='fair')await loadFair()}catch{arcadeMod=null;if(cur==='arcade'){host.innerHTML='<p>ما تحمّلت اللعبة. تأكد من الاتصال.</p><button class="big" id="arcGo">جرّب مرة ثانية</button>';$('#arcGo').onclick=()=>arcadeStart(id,level)}return}
  if(turn!==arcTurn||cur!=='arcade'||arcadeNow!==id)return;
  arcadeStop();mapRun?.stop();level=Math.min(level,TR.maxOf(id));document.body.classList.add('arcOn');
- arcadeRun=arcadeMod.mount($('#arcBox'),id,arcCtx({level,knows:S&&AID&&trData().band!=null||guestKnows,wins:num(arcOf('boss').w,1e6),cup:{w:num(arcOf('ball').w,1e6),l:num(arcOf('ball').l,9)},best:num(arcOf(id).b),theme:level-1,done(r){if(cur==='arcade'&&arcadeNow===id)arcadeEnd(id,{level,...r})}}))
+ arcadeRun=arcadeMod.mount($('#arcBox'),id,arcCtx({level,seed,rand:arcadeMod.seeded(seed),versus,knows:S&&AID&&trData().band!=null||guestKnows,wins:num(arcOf('boss').w,1e6),cup:{w:num(arcOf('ball').w,1e6),l:num(arcOf('ball').l,9)},best:num(arcOf(id).b),theme:level-1,done(r){if(cur!=='arcade'||arcadeNow!==id)return;arcadeEnd(id,{level,versus,...r});if(versus&&r.tape)setTimeout(()=>duelEnd(versus,r.tape),600)}}))
 }
 let guestBand=0;const myBand=()=>S&&AID?num(S.tr?.band,2):guestBand;
 function arcCtx(more){
@@ -5535,7 +5538,7 @@ function arcadeEnd(id,r){
  }else gain='<p class="mut">سوّ حسابك من الرئيسية عشان تنحفظ نتيجتك وتكسب جوائز.</p>';
  if(stars>1||best)sound('win');if(pk?.news.length)setTimeout(()=>playName('pk-new'),1400);
  if(lv&&!(S&&AID))guestStage(id,r.level,stars);const next=lv&&r.level<TR.maxOf(id),box=lv&&chestHot(id);
- $('#arcHost').innerHTML=`<div class="arcCard end${['ball','show','park','hunt'].includes(id)?' ballCard':''}"><div class="arcStars">${[1,2,3].map(n=>`<i class="${n<=stars?'on':''}" style="--d:${n*.14}s">★</i>`).join('')}</div><h3>${lv?'خلّصت المرحلة '+digits(r.level)+'!':id==='boss'?r.won?'غلبت العملاق! 🎉':'قرّبت! مرة ثانية 💪':id==='track'?['','أنت الأول! 🥇','الثاني! 🥈','الثالث! 🥉','وصلت! 🏁'][r.place]:id==='ball'?['','فزت! 🏆','تعادل! 🤝','قرّبت! مرة ثانية 💪'][r.place]:id==='show'?stars===3?'خيال! 🤩':'حلو! 😍':pk?stars===3?'كلهم فرحوا! 🤩':'يلا نزيد! 💪':hn?'لقيت الكنز! 🎉':digits(r.score)}</h3>${pk?parkFaces(r,pk.news):''}${hn?huntPrize(hn):''}${id==='show'?magCover(r):''}${id==='ball'?`<p class="cupScore" dir="ltr"><b>${digits(r.goals[0])}</b> ⚽ <b style="--c:${CUP[r.rival][1]}">${digits(r.goals[1])}</b></p>${cupRow()}`:''}${best&&!['track','ball','show','park','hunt'].includes(id)?'<p class="arcNew">رقم جديد لك!</p>':''}${id==='sea'?`<div class="seaHaul">${r.fish.map((n,i)=>n?`<span>${seaPic(i,n)}<b>×${digits(n)}</b></span>`:'').join('')}${r.pearls?`<span><i>⚪</i><b>×${digits(r.pearls)}</b></span>`:''}</div>`:''}${gain}${box?chestBtn:''}${next&&!box?'<button class="big" id="arcNext">▶ المرحلة الجاية</button>':''}<button class="${next||box?'ghost':'big'}" id="arcAgain">${id==='show'?'📖 ▶':pk?'🎢 ▶':hn?'🔍 ▶':'مرة ثانية'}</button>${hasMap(id)?mapBtn:''}${palsBig(id)}${id==='sea'?seaBtn:id==='track'?carBtn:pk?fairBtn:''}<button class="ghost" data-go="games">لعبة ثانية</button>${champions(id)}</div>`;if(id==='sea'){$('#seaBook').onclick=seaAlbum;loadSea().then(()=>seaPaint($('#arcHost')))}if(id==='track')$('#carShop').onclick=carShop;
+ $('#arcHost').innerHTML=`<div class="arcCard end${['ball','show','park','hunt'].includes(id)?' ballCard':''}"><div class="arcStars">${[1,2,3].map(n=>`<i class="${n<=stars?'on':''}" style="--d:${n*.14}s">★</i>`).join('')}</div><h3>${lv?'خلّصت المرحلة '+digits(r.level)+'!':id==='boss'?r.won?'غلبت العملاق! 🎉':'قرّبت! مرة ثانية 💪':id==='track'?['','أنت الأول! 🥇','الثاني! 🥈','الثالث! 🥉','وصلت! 🏁'][r.place]:id==='ball'?['','فزت! 🏆','تعادل! 🤝','قرّبت! مرة ثانية 💪'][r.place]:id==='show'?stars===3?'خيال! 🤩':'حلو! 😍':pk?stars===3?'كلهم فرحوا! 🤩':'يلا نزيد! 💪':hn?'لقيت الكنز! 🎉':digits(r.score)}</h3>${pk?parkFaces(r,pk.news):''}${hn?huntPrize(hn):''}${id==='show'?magCover(r):''}${id==='ball'?`<p class="cupScore" dir="ltr"><b>${digits(r.goals[0])}</b> ⚽ <b style="--c:${CUP[r.rival][1]}">${digits(r.goals[1])}</b></p>${cupRow()}`:''}${best&&!['track','ball','show','park','hunt'].includes(id)?'<p class="arcNew">رقم جديد لك!</p>':''}${id==='sea'?`<div class="seaHaul">${r.fish.map((n,i)=>n?`<span>${seaPic(i,n)}<b>×${digits(n)}</b></span>`:'').join('')}${r.pearls?`<span><i>⚪</i><b>×${digits(r.pearls)}</b></span>`:''}</div>`:''}${gain}${box?chestBtn:''}${next&&!box?'<button class="big" id="arcNext">▶ المرحلة الجاية</button>':''}<button class="${next||box?'ghost':'big'}" id="arcAgain">${id==='show'?'📖 ▶':pk?'🎢 ▶':hn?'🔍 ▶':'مرة ثانية'}</button>${dareBtn(id,r)}${hasMap(id)?mapBtn:''}${palsBig(id)}${id==='sea'?seaBtn:id==='track'?carBtn:pk?fairBtn:''}<button class="ghost" data-go="games">لعبة ثانية</button>${champions(id)}</div>`;if(id==='sea'){$('#seaBook').onclick=seaAlbum;loadSea().then(()=>seaPaint($('#arcHost')))}if(id==='track')$('#carShop').onclick=carShop;
  if(box)$('#arcChest').onclick=()=>openChest(id);else if(next)$('#arcNext').onclick=()=>arcadeStart(id,r.level+1);if(hasMap(id))$('#arcMap').onclick=()=>arcadeOpen(id);$('#arcAgain').onclick=()=>id==='show'?arcadeOpen(id):arcadeStart(id,r.level);scrollTo(0,0);
  const host=$('#arcHost');host.inert=true;setTimeout(()=>host.inert=false,500) // the last tap of the game must not press a button here
 }
@@ -5552,7 +5555,7 @@ function stageEnd(id,r){
   save();coinsUI();if(list.length)gain=`<p class="trNews">${coined(list.join('<br>'))}</p>`
  }else{guestStage(id,r.level,n);gain='<p class="mut">سوّ حسابك من الرئيسية عشان تنحفظ نجومك.</p>'}
  const box=chestHot(id),next=n&&r.level<TR.maxOf(id),host=$('#arcHost');sound(n?'win':'tick');
- host.innerHTML=`<div class="arcCard end stEnd${n?'':' lost'}"><span class="stNo">${digits(r.level)}</span><div class="arcStars">${[1,2,3].map(k=>`<i class="${k<=n?'on':''}" style="--d:${k*.14}s">★</i>`).join('')}</div><h3>${n?'خلّصت المرحلة '+digits(r.level)+'! 🎉':'قرّبت! 💪'}</h3>${id==='sea'&&r.fish.some(Boolean)?`<div class="seaHaul">${r.fish.map((k,i)=>k?`<span>${seaPic(i,k)}<b>×${digits(k)}</b></span>`:'').join('')}${r.pearls?`<span><i>⚪</i><b>×${digits(r.pearls)}</b></span>`:''}</div>`:''}${gain}${n&&box?chestBtn:next?`<button class="big" id="arcNext">▶ ${digits(r.level+1)}</button>`:''}<div class="stBtns"><button class="${n?'ghost':'big'}" id="arcAgain" aria-label="مرة ثانية">🔄</button><button class="ghost" id="arcMap" aria-label="الخريطة">🗺️</button><button class="ghost" data-go="games" aria-label="لعبة ثانية">🎮</button></div></div>`;
+ host.innerHTML=`<div class="arcCard end stEnd${n?'':' lost'}"><span class="stNo">${digits(r.level)}</span><div class="arcStars">${[1,2,3].map(k=>`<i class="${k<=n?'on':''}" style="--d:${k*.14}s">★</i>`).join('')}</div><h3>${n?'خلّصت المرحلة '+digits(r.level)+'! 🎉':'قرّبت! 💪'}</h3>${id==='sea'&&r.fish.some(Boolean)?`<div class="seaHaul">${r.fish.map((k,i)=>k?`<span>${seaPic(i,k)}<b>×${digits(k)}</b></span>`:'').join('')}${r.pearls?`<span><i>⚪</i><b>×${digits(r.pearls)}</b></span>`:''}</div>`:''}${gain}${n&&box?chestBtn:next?`<button class="big" id="arcNext">▶ ${digits(r.level+1)}</button>`:''}${n?dareBtn(id,r):''}<div class="stBtns"><button class="${n?'ghost':'big'}" id="arcAgain" aria-label="مرة ثانية">🔄</button><button class="ghost" id="arcMap" aria-label="الخريطة">🗺️</button><button class="ghost" data-go="games" aria-label="لعبة ثانية">🎮</button></div></div>`;
  if(id==='sea')loadSea().then(()=>seaPaint(host));if(n&&box)$('#arcChest').onclick=()=>openChest(id);else if(next)$('#arcNext').onclick=()=>arcadeStart(id,r.level+1);
  $('#arcAgain').onclick=()=>arcadeStart(id,r.level);$('#arcMap').onclick=()=>arcadeOpen(id);scrollTo(0,0);if(!n)playName('mp-lost');else if(r.level===TR.maxOf(id))playName('mp-all');else if(box)playName('mp-gift');
  host.inert=true;setTimeout(()=>host.inert=false,500)
@@ -5622,7 +5625,7 @@ async function ringNow(){
 const onMenu=()=>cur==='hub'||cur==='plaza'&&!!$('#plaza .pgList');
 function ringBar(){
  const f=openRooms.find(f=>f.room+f.player!==ringOff),show=!!f&&onMenu();
- for(const at of document.querySelectorAll('.ringSlot')){
+ for(const at of document.querySelectorAll('.ringSlot:not(.duelSlot)')){
   const on=show&&at.closest('.scr').id===cur;if(!on){at.replaceChildren();at.dataset.k='';continue}
   const k=f.player+f.room+f.game;if(at.dataset.k===k)continue;at.dataset.k=k;
   const g=partyGames().find(g=>g.id===f.game),art=g?.art||{race:'🏃',town:'🏙️'}[f.game]||'👫';
@@ -5635,6 +5638,69 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-hop]');if(b){openRooms=[];ringBar();return partyOpen('',b.dataset.hop)}
  if(e.target.closest('[data-nohop]')){const f=openRooms.find(f=>f.room+f.player!==ringOff);if(f)ringOff=f.room+f.player;ringBar()}
 });
+/* ---------- 👻 تحدّى صاحبك وهو مو موجود: يندز له شبح جولتك، ومتى ما فتح اللعبة يلعب ضده. ---------- */
+let duels={mine:[],back:[]},duelsN=0,duelSaid='';const duelOff=new Set;
+const duelArt=g=>partyGames().find(x=>x.id===g)?.art||'👻',duelNum=(g,n)=>g==='run'?'⭐ '+digits(n):'⏱️ '+digits(((1e5-n)/100).toFixed(1));
+const dareBtn=(id,r)=>S&&AID&&r.tape?.path&&r.tape.score&&!r.versus?(lastTape={game:id,...r.tape},'<button class="ghost dareGo" data-daring data-voice="du-send">👻 تحدّى صاحبك</button>'):'';let lastTape=null;
+document.addEventListener('click',e=>{if(e.target.closest('[data-daring]'))dareOpen(lastTape)});
+async function dareOpen(d){
+ if(!d?.path||!await askFriends())return;let pals;
+ try{pals=(await socialCall('near',{card:myCard()})).friends||[]}catch{return flash('📶 تأكد من الاتصال')}
+ if(!pals.length)return palAdd('',()=>dareOpen(d));
+ govShow(`<div class="ivTop"><i class="duMark">👻</i><h2>تتحدى منو؟</h2><button class="hear" data-voice="du-who" aria-label="اسمع">🔊</button></div><p class="duWhat">${duelArt(d.game)} ${duelNum(d.game,d.score)}</p><div class="ptGames giftPick duPick">${pals.map((f,i)=>`<button data-to="${i}"><canvas width="120" height="120"></canvas><b>${esc(palName(f))}</b></button>`).join('')}</div><button class="ghost" data-close>رجوع</button>`);
+ const card=$('#gov .card');playName('du-who');card.querySelectorAll('[data-to]').forEach((b,i)=>{palFace(b.firstChild,pals[i]);b.onclick=async()=>{b.disabled=true;if(await dareSend(pals[i],d))b.classList.add('sent');else b.disabled=false}})
+}
+async function dareSend(f,{game,stage,seed,score,path}){
+ try{await socialCall('dare',{to:f.player,game,stage,seed,score,path});sound('win');playName('du-sent');flash('👻 وصل التحدي!');return true}catch(e){flash(e.message==='429'?'تحديته واجد اليوم، نطر يلعب':'📶 ما وصل، جرّب مرة ثانية');return false}
+}
+async function loadDuels(n){
+ duelsN=n;if(!n)duels={mine:[],back:[]};else try{const x=await socialCall('dares');duels={mine:x.mine||[],back:x.back||[]}}catch{duelsN=-1;return}
+ duelBar()
+}
+// شريط واحد بالرئيسية وبقايمة الألعاب: أول شي نتيجة تحدياتي، وبعدها اللي يتحدوني.
+function duelBar(){
+ const back=duels.back[0],f=back||duels.mine.find(f=>!duelOff.has(f.player)),n=duels.back.length+duels.mine.filter(f=>!duelOff.has(f.player)).length;
+ for(const at of document.querySelectorAll('.duelSlot')){
+  if(!f||!onMenu()||at.closest('.scr').id!==cur){at.replaceChildren();at.dataset.k='';continue}
+  const k=[f.player,f.game,f.score,f.result,n].join();if(at.dataset.k===k)continue;at.dataset.k=k;
+  at.innerHTML=`<button class="ringIn duelIn" data-duel><span class="duFace"><canvas width="120" height="120"></canvas><i>👻</i></span><span><b>${esc(palName(f))}</b><small>${back?'لعب تحديك!':'يتحداك!'} ${duelArt(f.game)}</small></span>${n>1?`<em>${digits(n)}</em>`:''}<i>${back?'🏆':'▶️'}</i></button><button class="ringNo" data-noduel aria-label="مو الحين">✕</button>`;
+  palFace(at.querySelector('canvas'),f);at.querySelector('[data-duel]').onclick=()=>back?duelBack(f):duelGo(f);at.querySelector('[data-noduel]').onclick=()=>{if(back)duelSeen(f);else{duelOff.add(f.player);duelBar()}};
+  if(duelSaid!==k){duelSaid=k;playName(back?'du-back':'du-in')}
+ }
+}
+const duelDrop=(l,f)=>{duels[l]=duels[l].filter(x=>x.player!==f.player);duelsN=Math.max(0,duelsN-1);duelBar()};
+const duelSeen=f=>{duelDrop('back',f);socialCall('seen',{to:f.player}).catch(()=>{})};
+async function duelGo(f){
+ let d;try{d=await socialCall('take',{to:f.player})}catch(e){if(e.message!=='404')return flash('📶 تأكد من الاتصال');duelDrop('mine',f);return flash('راح هالتحدي')}
+ $('#gov').classList.remove('on');playName('du-go');const v=duelAs(f,d);d.game==='obby'?obbyOpen(false,null,v):arcadeOpen(d.game,true,d.game==='run'?d.stage:1,v)
+}
+// الشبح بشكل صاحبي ولونه: مرسوم بالنطة، ومجسم بالحلبة وتحدي القفز.
+function duelAs(f,d){
+ const face=sanLook(f.face),tint=partyTint({slot:0,face:f.face||{}}),nick=palName(f);let cv=null;
+ return{...d,f,look:look3(face,tint),nick,draw(c,x,y,z,t,run,over){
+  cv??=Object.assign(document.createElement('canvas'),{width:240,height:240});const q=cv.getContext('2d');q.clearRect(0,0,240,240);drawKid(q,120,200,z*2,PI/2,run?t*3:t,run,tint,face);
+  c.save();c.globalAlpha=over?.4:.6;c.drawImage(cv,x-60,y-100,120,120);c.globalAlpha=1;c.textAlign='center';c.font="800 13px 'Baloo Bhaijaan 2',sans-serif";c.lineWidth=4;c.strokeStyle='#2a1245';c.fillStyle='#e6d9ff';const s='👻 '+nick;c.strokeText(s,x,y-z-16);c.fillText(s,x,y-z-16);c.restore()
+ }}
+}
+// ٢٠ ذهب على كل فوز، لين ٣ باليوم.
+function duelPrize(){const T=trData(),d=TR.day(Date.now());if(T.du?.d!==d)T.du={d,n:0};if(T.du.n>=3)return'';T.du.n++;const got=give({c:20});save();coinsUI();return`<p class="trNews">${coined(got.join(' · '))}</p>`}
+function duelCard(f,game,mine,his,won,title,btns){
+ govShow(`<div class="duVs"><span class="${won?'win':''}"><canvas width="120" height="120"></canvas><b>${duelNum(game,mine)}</b></span><i>${duelArt(game)}</i><span class="${won?'':'win'}"><canvas width="120" height="120"></canvas><b>${duelNum(game,his)}</b></span></div><h2>${title}</h2>${won?duelPrize():''}${btns}`);
+ const card=$('#gov .card');card.classList.add('duCard');const [a,b]=card.querySelectorAll('canvas');drawKid(a.getContext('2d'),60,113,104,PI/2,0,false,myCol(),S.look);palFace(b,f);card.inert=true;setTimeout(()=>card.inert=false,500);sound(won?'win':'tick');return card
+}
+// خلص الجولة: الفوز ينحسب على طول. وإذا ما فاز يعيد لين يفوز، أو يقول «خلاص» وتوصل نتيجته لصاحبه.
+function duelEnd(v,tape){
+ if(v.done||!S||!AID)return;const f=v.f,won=tape.score>=v.score,over=()=>{v.done=true;duelDrop('mine',f);return socialCall('beat',{to:f.player,score:tape.score}).catch(()=>{})},sent=won?over():null;
+ const card=duelCard(f,v.game,tape.score,v.score,won,won?'فزت على '+esc(palName(f))+'! 🏆':'قرّبت! 💪',won?'<button class="big" id="duReply">👻 رد عليه</button><button class="ghost" data-close>رجوع</button>':'<button class="big" id="duAgain">🔄 مرة ثانية</button><button class="ghost" id="duStop">خلاص</button>');
+ playName(won?'du-win':'du-lose');const at=id=>card.querySelector(id);
+ if(won)at('#duReply').onclick=async e=>{const b=e.currentTarget;b.disabled=true;await sent;if(await dareSend(f,{game:v.game,...tape}))$('#gov').classList.remove('on');else b.disabled=false};
+ else{at('#duAgain').onclick=()=>{$('#gov').classList.remove('on');playName('du-go');v.game==='obby'?arcadeRun?.game?.versus(v):arcadeStart(v.game,v.game==='run'?v.stage:1,v)};at('#duStop').onclick=()=>{over();$('#gov').classList.remove('on')}}
+}
+// صاحبي لعب تحديي: منو فاز، ومرة وحدة بس.
+function duelBack(f){
+ const won=f.score>f.result,card=duelCard(f,f.game,f.score,f.result,won,won?'فزت على '+esc(palName(f))+'! 🏆':esc(palName(f))+' فاز! 👏',`<button class="big" id="duPlay">${duelArt(f.game)} ▶ مرة ثانية</button><button class="ghost" data-close>رجوع</button>`);
+ duelSeen(f);playName(won?'du-win':'du-lose2');card.querySelector('#duPlay').onclick=()=>{$('#gov').classList.remove('on');arcadeOpen(f.game)}
+}
 // 🤝 يحتاج «ربعي» مفعّل. أول مرة نسأل بموافقة ولي الأمر، نفس صفحة ربعي.
 const clubAsk='بموافقة ولي أمرك: ربعك اللي تضيفهم بس يشوفون اسمك وشكلك وبيتك ومحلك وسلايماتك، ومتى أنت موجود، ويدخلون غرفتك لما تفتحها.';
 function askFriends(){
@@ -5649,7 +5715,7 @@ async function presence(force=false){
  if(!friendly()||document.hidden||!force&&Date.now()-pulseAt<(hasPals&&onMenu()?24000:55000))return;
  pulseAt=Date.now();
  try{
-  const x=await socialCall('pulse',{home:crewHome(),card:myCard()});heardLoves(x.loves,x.waters);hasPals=!!x.pals;openRooms=x.rooms||[];ringBar();
+  const x=await socialCall('pulse',{home:crewHome(),card:myCard()});heardLoves(x.loves,x.waters);hasPals=!!x.pals;openRooms=x.rooms||[];ringBar();if((x.duels||0)!==duelsN||force)loadDuels(x.duels||0);else duelBar();
   $('#friendAlert').textContent=x.n||'';$('#friendAlert').hidden=!x.n;
   if(x.n&&cur==='world'&&islandPage==='friends'&&!$('#gov').classList.contains('on'))friendsPage();
   if(x.n&&cur==='hub'&&!$('#gov').classList.contains('on'))flash('عندك دعوة في «ربعي»')
@@ -7169,7 +7235,7 @@ function boot(d){
 }
 if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data||{});
 setupPhoneGuide();
-window.__sg={get fac(){return factory},get S(){return S},set S(v){S=v},show,startLevel,get LV(){return LV},get game(){return arcadeRun?.game},get at(){return here()?.k||cur},get trail(){return TRAIL.map(x=>x.k)}};
+window.__sg={arc:arcadeOpen,get fac(){return factory},get S(){return S},set S(v){S=v},show,startLevel,get LV(){return LV},get game(){return arcadeRun?.game},get at(){return here()?.k||cur},get trail(){return TRAIL.map(x=>x.k)}};
 }
 </script>
 </body>

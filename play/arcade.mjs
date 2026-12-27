@@ -3,6 +3,7 @@
 import {TIMED,GIANT} from '../plaza/games.mjs';import {STAGED,stageOf,stars as starsAt} from './stages.mjs';export {STAGES,EVERY,STAGED,stageOf,gift} from './stages.mjs';
 import {Sea,FISH,PEARLS,fish,pearl,oyster,jellyfish,litter,dhow,net,sea,waves} from './sea.mjs';
 import {makeDiff,drawScene,hit,reach,howMany} from './diff.mjs';
+import {Hops,Hopper} from './ghost.mjs';
 import {Beat,band,stageArt,drum,balls,drumAt,LANES,LEAD} from './beat.mjs';
 import {HUES,dark,rr,dot,star,face,word,hand,tapAt,WORLDS,WORLD,worldAt,backdrop,gate,obstacle,spring,magnet,rainbow,wall,heights,snowy,penguin} from './art.mjs';
 export const seeded=seed=>{let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
@@ -140,6 +141,7 @@ export class Runner{
  constructor(rand=Math.random,stage=null){this.stage=stage;this.won=false;this.x0=stage?.start||0;this.end=stage?this.x0+stage.need*20:1/0;this.rand=rand;this.x=this.x0;this.y=0;this.v=0;this.jumps=0;this.hearts=3;this.safe=0;this.stars=0;this.shield=false;this.items=[];this.far=this.x0+(stage?560:480);this.over=false;this.ground=true;this.mag=0;this.lift=0}
  get world(){return worldAt(this.x)}
  get speed(){return this.stage?this.stage.v0+(this.x-this.x0)*.004:Math.min(430,185+this.x*.012)}
+
  get score(){return Math.floor(this.x/20)+this.stars*5}
  jump(){if(this.over||this.jumps>1)return false;this.v=this.jumps?-560:-640;this.jumps++;this.ground=false;return true}
  plan(){
@@ -497,10 +499,11 @@ function hud(host,ctx,parts=''){
 }
 // جولة مع الربع: نفس الترتيب عند الكل، والنتيجة تتجمع. اللي يخسر يبدأ من جديد على طول وما يقعد يتفرج.
 function relay(ctx,make){
- const p=ctx.party;let n=0,bank=0,g=make(p?p.rand(0):ctx.goal?seeded(ctx.goal.seed):Math.random),wait=false;
+ const p=ctx.party;let n=0,bank=0,g=make(p?p.rand(0):ctx.goal?seeded(ctx.goal.seed):ctx.rand||Math.random),wait=false;
  return{get g(){return g},score(){const v=bank+g.score;p?.score(v);return v},
   end(solo){if(!p)return solo();if(wait)return;wait=true;setTimeout(()=>{bank+=g.score;g=make(p.rand(++n));wait=false},900)}}
 }
+const BACK=48;
 function finish(ctx,result,delay=700){let done=false;return()=>{if(done)return;done=true;setTimeout(()=>ctx.done(result()),delay)}}
 
 // السيارة من فوق: صندوق المحل ورا، والسايق قدام.
@@ -862,9 +865,9 @@ const MAKERS={
   host.querySelector('.arcCanvas').car=g;return s
  },
  run(host,ctx){
-  const Q=ctx.goal,wide=lying(),R=relay(ctx,q=>new Runner(q,Q)),top=hud(host,ctx),W=wide?640:360,H=wide?372:tall(host,450,720),G=Math.round(wide?H*.8:H*(.8-.16*clamp((H-450)/200,0,1))),PX=wide?130:90;let started=!!ctx.party,s,shake=0,was=Math.floor(R.g.x/WORLD);const heard={};
-  const end=finish(ctx,()=>({score:R.g.score,...Q?{won:R.g.won,stars:R.g.won?starsAt(Q,R.g):0}:{}}),1000),tell=k=>{if(!heard[k]&&!ctx.party){heard[k]=1;ctx.say?.(k)}};
-  const hop=()=>{if(!started){started=true;ctx.tone(400);return R.g.jump()}if(R.g.jump())ctx.tone(R.g.jumps>1?520:400)};
+  const Q=ctx.goal,wide=lying(),R=relay(ctx,q=>new Runner(q,Q)),top=hud(host,ctx),W=wide?640:360,H=wide?372:tall(host,450,720),G=Math.round(wide?H*.8:H*(.8-.16*clamp((H-450)/200,0,1))),PX=wide?130:90;let started=!!ctx.party,s,shake=0,was=Math.floor(R.g.x/WORLD);const heard={},tape=ctx.party?null:new Hops(R.g.x0),V=ctx.versus,pal=V&&new Hopper(V.path,R.g.x0-BACK);
+  const end=finish(ctx,()=>({score:R.g.score,...Q?{won:R.g.won,stars:R.g.won?starsAt(Q,R.g):0}:{},tape:tape&&{stage:Q?ctx.level:0,seed:Q?0:ctx.seed||0,score:R.g.score,path:tape.end(R.g.x)}}),1000),tell=k=>{if(!heard[k]&&!ctx.party){heard[k]=1;ctx.say?.(k)}};
+  const hop=()=>{if(!started){started=true;ctx.tone(400);if(R.g.jump())tape?.add('j',R.g.x);return}if(R.g.jump()){tape?.add('j',R.g.x);ctx.tone(R.g.jumps>1?520:400)}};
   // قبل ما يبدأ: الطفل يشوف نفسه ينط وحدة، وبعدها وحدة بالهوا، والإصبع يضغط معاه.
   const demo=t=>{const k=t%3.4,j=(a,h,d)=>k>a&&k<a+d?h*4*((k-a)/d)*(1-(k-a)/d):0,first=j(.5,88,.7),two=k>1.75&&k<2.95?(k<2.1?88*(1-((k-2.12)/.37)**2):88+44-(k-2.42)**2*430):0;return{y:Math.max(first,two,0),p:Math.max(0,1-Math.abs(k-.5)*7,1-Math.abs(k-1.75)*7,1-Math.abs(k-2.1)*7)}};
   s=stage(host,W,H,{label:'نطّة السلايم',id:'run',state:()=>R.g,down:hop,key(k,e){if((k===' '||k==='ArrowUp')&&!e.repeat){hop();return true}return k===' '||k==='ArrowUp'},
@@ -874,9 +877,10 @@ const MAKERS={
      const x=PX+q.x-R.g.x,y=G-q.up-q.h/2;
      if(k==='star'){ctx.tone(700);s.burst(x,y,'#ffe26a',5,90)}else if(k==='gem'){ctx.sound('bell');s.note('+30',x,y,'#8ff3ff',24);s.burst(x,y,'#8ff3ff',14)}
      else if(k==='shield')ctx.sound('mix');else if(k==='mag'){ctx.sound('bell');s.note('🧲',x+30,G-150,'#fff',38);tell('a-magnet')}
-     else if(k==='pad'){ctx.tone(300);setTimeout(()=>ctx.tone(620),90);s.burst(PX,G-8,WORLDS[R.g.world].pad,12,190)}
+     else if(k==='pad'){tape?.add('p',R.g.x);ctx.tone(300);setTimeout(()=>ctx.tone(620),90);s.burst(PX,G-8,WORLDS[R.g.world].pad,12,190)}
      else{ctx.sound('catch');shake=.25;s.burst(PX,G-24,k==='block'?'#9ff4ff':'#ff6b8e',14)}
     });
+    if(pal&&!pal.over&&(pal.step(dt,R.g.x-BACK),pal.over)&&!R.g.over){ctx.sound('bell');s.burst(PX,G-60,'#d9c6ff',18,220);tell('du-pass')}
     const w=Math.floor(R.g.x/WORLD);if(w!==was){if(w>was){ctx.sound('bell');s.note(WORLDS[w%4].art,W/2,H*.3,'#fff',64);for(let i=0;i<4;i++)s.burst(PX+i*16,G-60-i*20,HUES[i*2],9,220);tell('w-'+WORLDS[w%4].k)}was=w}
     top.score(R.score());top.mid('❤️'.repeat(R.g.hearts)+(R.g.shield?' 🫧':'')+(R.g.mag?' 🧲':''));if(Q)top.goal(Math.floor((R.g.x-R.g.x0)/20),Q.need,starsAt(Q,R.g),true);if(R.g.over){if(R.g.won){ctx.sound('win');for(let i=0;i<5;i++)s.burst(W*(i+.5)/5,G*.5,HUES[i*2],16,240)}R.end(end)}
    },
@@ -896,6 +900,8 @@ const MAKERS={
      else obstacle(c,q.t,n,a,y,q.w,q.h,t)
     }
     if(Q){const a=PX+R.g.end-x;if(a<W+60&&a>-60){c.fillStyle='#ffffff55';c.fillRect(a-3,G-2,60,8);flag(c,a,G+4,128,t)}}
+    // شبح صاحبي يركض وراي بشوي، عشان ما يغطي العوائق. وين ما وقف يقعد، وأنا أكمل.
+    if(pal){const a=PX+pal.x-x;if(a>-60&&a<W+60)V.draw(c,a,G+4+pal.y,56,t*2.2,started&&!pal.over&&pal.y>=0,pal.over)}
     const y=D?-D.y:R.g.y;c.fillStyle='#00000026';dot(c,PX,G+5,Math.max(8,20+y*.06),5);
     if(R.g.mag){for(let i=0;i<3;i++){const k=(t*1.4+i/3)%1;c.globalAlpha=k*.7;c.strokeStyle='#ff6b8e';c.lineWidth=3;c.beginPath();c.arc(PX,G-24+y,96*(1-k)+20,0,TAU);c.stroke()}c.globalAlpha=1}
     if(!(R.g.safe>0&&!R.g.over&&Math.floor(t*14)%2))ctx.kid(c,PX,G+4+y,58,t*2.2,started&&R.g.ground&&!R.g.over);

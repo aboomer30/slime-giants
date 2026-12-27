@@ -1,5 +1,7 @@
 // حلبة السباق المجسمة: الطريق والمناظر والسيارات، والسياقة بإصبع واحد. القواعد بـplay/track.mjs.
 import {T,makeKit,makeView} from './kit.mjs';
+import {haunt} from './kid.mjs';
+import {Laps,openLaps,between,fast,secs} from '../play/ghost.mjs';
 import {CIRCUITS,ROAD,SIDE,Race,PAINTS,WHEELS,TOPS,openCar,packCar,FIN} from '../play/track.mjs';
 const PI=Math.PI,TAU=PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),ar=n=>Number(n).toLocaleString('en'),two=f=>[-1,1].map(f);
 export const WHEEL='<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="25" fill="none" stroke="#24103c" stroke-width="13"/><circle cx="32" cy="32" r="25" fill="none" stroke="#fff" stroke-width="7"/><path d="M32 32V56M32 32 9 24M32 32l23-8" stroke="#24103c" stroke-width="11"/><path d="M32 32V56M32 32 9 24M32 32l23-8" stroke="#fff" stroke-width="5"/><circle cx="32" cy="32" r="8" fill="#ff5d73" stroke="#24103c" stroke-width="3"/></svg>';
@@ -107,12 +109,15 @@ export function openGarage(host,ctx){
  bits();return{view,stop(){view?.stop();box.remove()}}
 }
 export function openRace(host,ctx){
- const P=ctx.party,rand=P?P.rand(0):Math.random,n=P?Math.floor(P.rand(1)()*CIRCUITS.length):ctx.track.next%CIRCUITS.length,kit=makeKit();
- const race=new Race(n,rand,{bots:P?0:3,wait:P?0:3.4,skill:.91+Math.min(12,ctx.track.wins)*.0085}),me=race.me;if(P)me.x=me.tx=[-1.7,1.7,-1.7,1.7][P.slot];if(P)me.s=P.slot>1?0:1.7;
+ const P=ctx.party,V=P?null:ctx.versus,rand=P?P.rand(0):ctx.rand||Math.random,n=P?Math.floor(P.rand(1)()*CIRCUITS.length):(V?V.stage:ctx.track.next)%CIRCUITS.length,kit=makeKit();
+ const race=new Race(n,rand,{bots:P||V?0:3,wait:P?0:3.4,skill:.91+Math.min(12,ctx.track.wins)*.0085}),me=race.me;if(P)me.x=me.tx=[-1.7,1.7,-1.7,1.7][P.slot];if(P)me.s=P.slot>1?0:1.7;
  const view=makeView(host,kit,{label:'حلبة السباق',sky:CIRCUITS[n].sky,state:()=>race});if(!view)return{stop(){}};
  const {scene,cam,hud}=view,track=buildTrack(kit,scene,n,race.items),c=race.c,cars=[];
  const rig=(k,look,g,kid)=>{const m=makeCar(kit,scene,g),q={k,m,shade:kit.shadow(scene,3.1)};if(kid){const b=new T.Group;m.seat.add(b);b.scale.setScalar(1.02);const f=kit.kid(look,b);f.legs.forEach(l=>l.visible=false);f.arms.forEach((a,i)=>a.rotation.x=-1.15);q.tick=(t,dt)=>{f.tick(t,k.v/PACED);f.head.rotation.z=k.roll*.35;f.head.rotation.y=-k.roll*.5};q.happy=()=>f.arms.forEach(a=>a.rotation.x=-2.8)}else{const f=slimeDriver(kit,m.seat,look);q.tick=t=>f(t)}cars.push(q);return q},PACED=24;
  const mine=rig(me,ctx.look,ctx.track.car,true);race.bots.forEach((b,i)=>rig(b,BOTS[i][0],openCar(BOTS[i][1]),false));
+ // شبح صاحبي: سيارته تشف وتمشي مثل ما مشت بالضبط. وأنا يتسجل دربي عشان أقدر أتحداه.
+ const laps=P?null:new Laps(),path=V&&openLaps(V.path),spook=path&&{i:9,s:0,x:1.7,v:0,y:0,roll:0,boost:0,fin:0};if(spook){const q=rig(spook,V.look,openCar(V.car||0),true);haunt(q.m.car);q.shade.visible=false;const t=V.tag&&V.tag(kit,T);if(t){t.position.y=3.3;q.m.car.add(t)}race.others=[spook]}
+ const chase=dt=>{const g=between(path,race.t),was=spook.s,old=spook.x;if(race.t<0||!g)return;if(race.t>=secs(V.score)){spook.fin||=secs(V.score);spook.s+=spook.v*dt;spook.v*=Math.exp(-dt*.5);return}[spook.s,spook.x,spook.y]=g;spook.x+=3.4*Math.exp(-race.t*.8);spook.v=(spook.s-was)/Math.max(.004,dt);spook.roll+=((spook.x-old)/Math.max(.004,dt)*.05-spook.roll)*Math.min(1,dt*7)};
  // سهم على راسي عشان أعرف سيارتي، ودايرة بلون كل ربعي.
  const arrow=kit.mesh(kit.cone,kit.flat('#ffe26a'),mine.m.car,0,3.1,0,.28,.5,.28);arrow.rotation.x=PI;
  hud.innerHTML=`<div class="v3Top"><b class="v3Lap" dir="ltr"></b><span class="v3Turbo">${'<i>★</i>'.repeat(8)}</span><b class="v3Place"></b></div><div class="v3Say" aria-live="polite"></div><div class="v3Wheel"><u>◀</u><i>${WHEEL}</i><u>▶</u></div>`;
@@ -147,10 +152,11 @@ export function openRace(host,ctx){
  view.step=real=>{
   if(P){peers();if(P.time()<0)return paint()}
   if(keys.ArrowLeft!==keys.ArrowRight){race.steer(clamp(me.tx+(keys.ArrowRight?1:-1)*real*13,-ROAD-1,ROAD+1));touched=true}
-  for(let left=real;left>1e-4;left-=1/60)race.step(Math.min(left,1/60),heard);
+  for(let left=real;left>1e-4;left-=1/60){race.step(Math.min(left,1/60),heard);if(laps&&race.t>=0&&!me.fin)laps.put(race.t,me.s,me.x,me.y)}
+  if(spook)chase(real);
   if(P){for(const o of pals.values())if(o.to){const k=1-Math.exp(-real*7),was=o.k.x;o.k.s+=o.k.v*real;if(Math.abs(o.to.s-o.k.s)>14)o.k.s=o.to.s;o.k.s+=(o.to.s-o.k.s)*k;o.k.x+=(o.to.x-o.k.x)*k;o.k.y+=(o.to.y-o.k.y)*k;o.k.v+=(o.to.v-o.k.v)*k;o.k.roll+=((o.k.x-was)/Math.max(.01,real)*.05-o.k.roll)*k}
    if(race.me.fin&&!me.finAt)me.finAt=P.time();P.score(race.score(P.len-me.finAt));if(me.fin&&!me.told){me.told=1;P.done()}if((sent+=real)>.16){sent=0;P.move([Math.round(me.s*10),Math.round(me.x*100),Math.round(me.v*10),Math.round(me.y*100),packCar(ctx.track.car),me.boost>0?1:0])}}
-  else if(race.over&&!ended){ended=true;ctx.done({score:ctx.points(race.place,me.all),place:race.place,picked:me.all})}
+  else if(race.over&&!ended){ended=true;ctx.done({score:ctx.points(race.place,me.all),place:race.place,picked:me.all,tape:{stage:n,seed:ctx.seed||0,score:fast(me.fin),path:laps.s}})}
   if(!touched&&!P&&race.t>1.5&&(idle+=real)>5&&!told){told=1;ctx.say?.('g-track')}
   paint()
  };

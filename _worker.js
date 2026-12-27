@@ -300,6 +300,7 @@ function shopOf(v){
  if(!v||typeof v!=='object')return null;const fm=farmOf(v.fm),k=valid(v.k,4)?v.k:0,b=slimeOf(v.b),word=x=>typeof x==='string'&&WORD.test(x)?x:'';
  return k||b?.big||fm?{...(fm?{fm}:{}),k,st:word(v.st),l:valid(v.l,5)?v.l:0,pl:word(v.pl),t:[0,1,2,3].map(i=>slimeOf(v.t?.[i])),b:b?.big?b:null,w:valid(v.w,9999)?v.w:0,n:valid(v.n,99999)?v.n:0}:null
 }
+const DUELS=['run','track','obby'];
 const ROOMGAMES=['slime','','fruit','tune','hide','spy','swap','tag','city','ludo','cards','run','stack','math','merge','blocks','ice','sort','boss','car','obby','race','town','sea','beat','track','seek','diff','ball','show','park','hunt','fair'];
 // SG-76. The children's own levels. A level is its short code: no words, and any order of pieces can be finished (obby/maker.mjs).
 // The real name reaches accepted friends only. Everyone else sees the room nickname, or nothing.
@@ -354,7 +355,7 @@ async function crewAPI(db,account,d){
  }
  if(action==='off'){
   await db.batch([db.prepare("UPDATE crew SET enabled=0,seen=0,home='{}' WHERE player=?").bind(id),
-   db.prepare('DELETE FROM bonds WHERE a=? OR b=?').bind(id,id),db.prepare('DELETE FROM invites WHERE sender=? OR target=?').bind(id,id),db.prepare('DELETE FROM cards WHERE player=?').bind(id),db.prepare('DELETE FROM hearts WHERE target=? OR sender=?').bind(id,id),db.prepare('DELETE FROM waters WHERE target=? OR sender=?').bind(id,id),db.prepare('DELETE FROM kid_maps WHERE player=?').bind(id)]);
+   db.prepare('DELETE FROM bonds WHERE a=? OR b=?').bind(id,id),db.prepare('DELETE FROM invites WHERE sender=? OR target=?').bind(id,id),db.prepare('DELETE FROM cards WHERE player=?').bind(id),db.prepare('DELETE FROM hearts WHERE target=? OR sender=?').bind(id,id),db.prepare('DELETE FROM waters WHERE target=? OR sender=?').bind(id,id),db.prepare('DELETE FROM kid_maps WHERE player=?').bind(id),db.prepare('DELETE FROM duels WHERE target=? OR sender=?').bind(id,id)]);
   return reply({id,enabled:false})
  }
  if(action==='on'||me?.enabled&&(action==='pulse'||action==='list')){
@@ -400,8 +401,14 @@ async function crewAPI(db,account,d){
  if(action==='near')return reply({id,enabled:true,friends:await mates()});
  const loves=async who=>(await one('SELECT COALESCE(sum(n),0) AS n FROM hearts WHERE target=?',who)).n,waters=async who=>(await one('SELECT COALESCE(sum(n),0) AS n FROM waters WHERE target=?',who)).n;
  if(action==='pulse'){
-  const counts=await one('SELECT (SELECT count(*) FROM invites WHERE target=? AND deadline>unixepoch())+(SELECT count(*) FROM bonds WHERE (a=? OR b=?) AND sender<>? AND accepted=0) AS n,(SELECT count(*) FROM bonds WHERE (a=? OR b=?) AND accepted=1) AS pals',id,id,id,id,id,id);
+  const counts=await one('SELECT (SELECT count(*) FROM invites WHERE target=? AND deadline>unixepoch())+(SELECT count(*) FROM bonds WHERE (a=? OR b=?) AND sender<>? AND accepted=0) AS n,(SELECT count(*) FROM bonds WHERE (a=? OR b=?) AND accepted=1) AS pals,(SELECT count(*) FROM duels WHERE target=? AND result IS NULL AND at>unixepoch()-1209600)+(SELECT count(*) FROM duels WHERE sender=? AND result IS NOT NULL) AS duels',id,id,id,id,id,id,id,id);
   return reply({...counts,loves:await loves(id),waters:await waters(id),rooms:counts.pals?await mates('AND k.until>unixepoch()'):[]})
+ }
+ // Challenges waiting for me, and what my friends did with mine. Each answer is shown once. The movement text comes only with 'take'.
+ if(action==='dares'){
+  const show=(where,who)=>all(`SELECT c.player,d.game,d.stage,d.score,d.result,${CALLED},k.nick,k.face FROM duels d JOIN crew c ON c.player=d.${who} LEFT JOIN cards k ON k.player=c.player WHERE ${where} AND c.enabled=1 ORDER BY d.at DESC LIMIT 24`,id).then(r=>r.map(x=>({...x,name:called(x.name),face:x.face?JSON.parse(x.face):null})));
+  await db.prepare('DELETE FROM duels WHERE (target=?1 OR sender=?1) AND at<=unixepoch()-1209600').bind(id).run();
+  return reply({mine:await show('d.target=? AND d.result IS NULL','sender'),back:await show('d.sender=? AND d.result IS NOT NULL','target')})
  }
  if(action==='list'||action==='on'){
   const rows=await all(`SELECT c.player,c.seen>unixepoch()-105 AS online,c.home,b.accepted,b.sender,i.room,i.game,${CALLED},k.nick,k.face,CASE WHEN k.until>unixepoch() THEN k.room END AS open,
@@ -421,7 +428,7 @@ async function crewAPI(db,account,d){
  if(action==='unblock'){await db.prepare('DELETE FROM plaza_blocks WHERE actor=? AND peer=?').bind(id,to).run();return reply({ok:true})}
  if(action==='dismiss'){await db.prepare('DELETE FROM invites WHERE target=? AND sender=?').bind(id,to).run();return reply({ok:true})}
  if(action==='drop'||action==='block'){
-  const jobs=[db.prepare('DELETE FROM bonds WHERE a=? AND b=?').bind(a,b),db.prepare('DELETE FROM invites WHERE (sender=? AND target=?) OR (sender=? AND target=?)').bind(a,b,b,a)];
+  const jobs=[db.prepare('DELETE FROM bonds WHERE a=? AND b=?').bind(a,b),db.prepare('DELETE FROM invites WHERE (sender=? AND target=?) OR (sender=? AND target=?)').bind(a,b,b,a),db.prepare('DELETE FROM duels WHERE (sender=? AND target=?) OR (sender=? AND target=?)').bind(a,b,b,a)];
   if(action==='block')jobs.push(db.prepare('INSERT OR IGNORE INTO plaza_blocks(actor,peer) VALUES(?,?)').bind(id,to));
   await db.batch(jobs);return reply({ok:true})
  }
@@ -437,6 +444,16 @@ async function crewAPI(db,account,d){
   await db.prepare(`INSERT INTO invites(sender,target,room,game,deadline) VALUES(?,?,?,?,unixepoch()+600)
    ON CONFLICT(target,sender) DO UPDATE SET room=excluded.room,game=excluded.game,deadline=excluded.deadline`).bind(id,to,d.room,d.game).run();return reply({ok:true})
  }
+ // A round played now and answered later. A new one takes the place of the old one; ten a day for each friend while it waits for an answer.
+ if(action==='dare'){
+  if(!DUELS.includes(d.game)||!valid(d.stage,99)||!valid(d.seed,4294967295)||!valid(d.score,1e6)||!d.score||typeof d.path!=='string'||!/^[\w.~-]{3,6000}$/.test(d.path))return error(400);
+  return await one(`INSERT INTO duels(target,sender,game,stage,seed,score,path,day) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(target,sender) DO UPDATE SET game=excluded.game,stage=excluded.stage,seed=excluded.seed,score=excluded.score,path=excluded.path,result=NULL,at=unixepoch(),n=CASE WHEN day=excluded.day THEN n+1 ELSE 1 END,day=excluded.day WHERE day<>excluded.day OR n<10 RETURNING n`,to,id,d.game,d.stage,d.seed,d.score,d.path,todaySG())?reply({ok:true}):error(429)
+ }
+ if(action==='take'){const row=await one('SELECT game,stage,seed,score,path FROM duels WHERE target=? AND sender=? AND result IS NULL AND at>unixepoch()-1209600',id,to);return row?reply(row):error(404)}
+ if(action==='beat')return valid(d.score,1e6)?await one('UPDATE duels SET result=? WHERE target=? AND sender=? AND result IS NULL RETURNING score',d.score,id,to)?reply({ok:true}):error(404):error(400);
+ // The answer was shown to the one who sent it, or the friend does not want this round: the row goes.
+ if(action==='seen'){await db.prepare('DELETE FROM duels WHERE sender=? AND target=? AND result IS NOT NULL').bind(id,to).run();return reply({ok:true})}
+ if(action==='skip'){await db.prepare('DELETE FROM duels WHERE target=? AND sender=? AND result IS NULL').bind(id,to).run();return reply({ok:true})}
  // One heart a day for each friend's shop.
  if(action==='heart')return await one('INSERT INTO hearts(target,sender,day) VALUES(?,?,?) ON CONFLICT(target,sender) DO UPDATE SET n=n+1,day=excluded.day WHERE day<excluded.day RETURNING n',to,id,todaySG())?reply({ok:true,loves:await loves(to)}):error(429);
  // One watering a day for each friend's farm.

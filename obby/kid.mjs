@@ -89,3 +89,8 @@ export function makePet(T,{mesh,lined,toon,flat,ball,small,cone,tube},{pet,petk=
  if(grow>3)for(let i=0;i<6;i++){const a=i/6*Math.PI*2;mesh(cone,gold,g,Math.cos(a)*.11,.46,Math.sin(a)*.11,.035,.12,.035)}
  return body
 }
+// شبح: نفس الجسم بس يشف. كل مادة تنسخ مرة وحدة، عشان ما تشف الباقي.
+export function haunt(o,alpha=.42){
+ const seen=new Map;o.traverse(m=>{if(!m.isMesh&&!m.isSprite)return;const own=k=>{if(!seen.has(k)){const c=k.clone();c.transparent=true;c.opacity=Math.min(k.opacity,1)*alpha;c.userData={...k.userData};seen.set(k,c)}return seen.get(k)};m.material=Array.isArray(m.material)?m.material.map(own):own(m.material);m.castShadow=false;m.renderOrder=3});
+ return()=>{for(const c of seen.values())c.dispose()}
+}

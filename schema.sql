@@ -142,3 +142,10 @@ CREATE TABLE IF NOT EXISTS map_plays(
  target TEXT NOT NULL REFERENCES kid_maps(player) ON DELETE CASCADE, sender TEXT NOT NULL REFERENCES player_profiles(player) ON DELETE CASCADE,
  heart INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(target,sender)
 ) WITHOUT ROWID;
+-- SG-78. A challenge to a friend who is away: one open round for each pair, with the short movement text (no names, no free text). It goes away with the friendship, or after two weeks.
+CREATE TABLE IF NOT EXISTS duels(
+ target TEXT NOT NULL REFERENCES crew(player) ON DELETE CASCADE, sender TEXT NOT NULL REFERENCES crew(player) ON DELETE CASCADE,
+ game TEXT NOT NULL, stage INTEGER NOT NULL, seed INTEGER NOT NULL, score INTEGER NOT NULL, path TEXT NOT NULL,
+ result INTEGER, at INTEGER NOT NULL DEFAULT (unixepoch()), day INTEGER NOT NULL, n INTEGER NOT NULL DEFAULT 1, PRIMARY KEY(target,sender)
+);
+CREATE INDEX IF NOT EXISTS duels_sender ON duels(sender);
