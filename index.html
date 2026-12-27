@@ -3805,7 +3805,7 @@ let scanLive=null,scanTask=null;
 const pairTask={find:pairLink,take:t=>takePair(t),wrong:'هذا مو باركود ربط الحساب. اعرضه من «📱 جهاز ثاني».'};
 const scanBits=`<div id="scanBox" hidden><video id="scanCam" playsinline muted autoplay></video></div><button class="big" id="scanGo">📷 امسح الباركود</button><p id="scanNote" role="status"></p><label id="scanPhoto" class="big" hidden>📸 صوّر الباركود<input type="file" id="scanFile" accept="image/*" capture="environment"></label>`;
 // دعوة غرفة: رابط اللعبة ومعاه ٤ أرقام.
-const roomURL=(kind,code)=>location.origin+'/#'+kind+'='+code,roomLink=(kind,t)=>{const m=/^https:\/\/(?:[a-z0-9-]+\.)?slime-giants\.pages\.dev\/#(?:(race|square|play|pal)=(\d{4})|(map)=([dsn](?:[a-h][1-9]){3,15}))$/.exec(String(t).trim());return m&&(m[1]||m[3])===kind?m[2]||m[4]:''};
+const roomURL=(kind,code)=>location.origin+'/#'+kind+'='+code,roomLink=(kind,t)=>{const m=/^https:\/\/(?:[a-z0-9-]+\.)?slime-giants\.pages\.dev\/#(?:(race|square|play|pal)=(\d{4})|(map)=([dsnvc](?:[a-k][1-9]){3,15}))$/.exec(String(t).trim());return m&&(m[1]||m[3])===kind?m[2]||m[4]:''};
 async function roomArt(canvas,kind,code){
  const {toCanvas}=await import('/qr.js');await toCanvas(canvas,roomURL(kind,code),{errorCorrectionLevel:'M',margin:2,scale:8,color:{dark:'#190e35',light:'#ffffff'}});canvas.removeAttribute('style');canvas.setAttribute('aria-label','كود الغرفة')
 }
@@ -5215,7 +5215,7 @@ function kidMaps(){
  const id=AID,call=async(action,data={})=>{const secret=secretOf(id);if(!secret||AID!==id)throw Error('local');const x=await vaultCall('maps',(await vaultKeys(secret)).auth,{action,...data});if(AID!==id)throw Error('changed');return x},km=()=>S.km&&typeof S.km==='object'?S.km:S.km={},pub=x=>{const c=x.mine?.code||'';if(km().p!==c){km().p=c;save()}return x};
  return{ok:()=>!!(S&&AID===id&&secretOf(id)),join(){if(S&&AID)return flash('احفظ حسابك من «حسابي» أول');flash('سوّ حسابك أول، وبعدها حط مرحلتك للكل');entry()},
   me:()=>({...myCard(),nick:ACC.list.find(a=>a.id===id)?.name||'مرحلتي'}),face:(c,f)=>drawKid(c.getContext('2d'),60,176,176,PI/2,0,false,partyTint({slot:0,face:f?.face||{}}),sanLook(f?.face)),mine:()=>S&&AID===id?km().p||'':'',
-  list:async()=>{const x=pub(await call('list',{card:myCard()}));return{mine:x.mine,maps:x.maps.map(m=>({...m,nick:palName(m)}))}},put:async code=>pub(await call('put',{code,card:myCard()})),drop:async()=>pub(await call('drop')),
+  list:async()=>{const x=pub(await call('list',{card:myCard(),v:2}));return{mine:x.mine,maps:x.maps.map(m=>({...m,nick:palName(m)}))}},put:async code=>pub(await call('put',{code,card:myCard()})),drop:async()=>pub(await call('drop')),
   play:to=>call('play',{to}),heart:to=>call('heart',{to}).catch(async e=>{if(e.message!=='409')throw e;await call('play',{to});return call('heart',{to})}),
   // هدية البناء: يبني مرحلة (٥ قطع أو أكثر) ويخلصها. مرة باليوم، ومو نفس المرحلة مرتين.
   gift(code){if(!S||AID!==id||code.length<11)return[];const k=km(),day=TR.day(Date.now());if(k.d===day||k.c===code)return[];k.d=day;k.c=code;const out=give({c:GIFTMAP});save();coinsUI();return out}}

@@ -21,5 +21,10 @@ const room=w=>w.last.room,me=w=>room(w).players.find(p=>p.id===room(w).me),spot=
  console.log('Older game kept safe, short stage finish and reconnect OK');
  // بالمدينة أي واحد يحط مرحلته.
  const [c,d]=await Promise.all([1,2].map(connect));c.put('open',{city:true,maps:1});await check(()=>room(c));d.put('enter',{code:room(c).code,maps:1});await check(()=>room(d));d.put('stage',{map:'na5h5c5'});await check(()=>room(c).map==='na5h5c5');d.put('go');await check(()=>room(c).phase==='race'&&me(c).on&&me(d).on);console.log('City room picks a stage OK');
+ // SG-80: قطع وعوالم يديدة. اللي لعبته تعرف المراحل القديمة بس ما تنحط له.
+ const [e,f]=await Promise.all([1,2].map(connect));e.put('open',{maps:2});await check(()=>room(e));const m=room(e).code;f.put('enter',{code:m,maps:1});await check(()=>room(e).players.length===2);
+ for(const x of [{map:'da5i5h5'},{map:'va5b5h5'},{n:3}]){e.last.error=null;e.put('stage',x);await check(()=>e.last.error?.reason==='old')}e.put('stage',{map:'na5h5c5'});await check(()=>room(e).map==='na5h5c5');
+ f.put('bye');await check(()=>room(e).players.length===1);const g=await connect();e.put('stage',{map:'ca5i5j5k5'});await check(()=>room(e).map==='ca5i5j5k5');g.put('enter',{code:m,maps:2});await check(()=>room(g)?.map==='ca5i5j5k5');e.put('stage',{n:4});await check(()=>room(g).stage===4&&!room(g).map);
+ const o=await connect();o.put('enter',{code:m,maps:1});await check(()=>room(o)?.stage===0&&room(e).stage===0);console.log('New pieces and worlds wait for games that know them OK');
  all.forEach(w=>w.terminate());process.exit(0)
 })().catch(e=>{console.error(e.message);process.exit(1)});

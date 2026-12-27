@@ -37,7 +37,7 @@ export class Steps{
 }
 export function openSteps(q){const out=[];let p=[0,0,0];for(let i=0;i<q.length;){if(q[i]==='.'){if(i+6>=q.length)break;p=[1,3,5].map(k=>un(q,i+k)-FAR);i+=7;out.push([...p.map(k=>k*U),1])}else{if(i+2>=q.length)break;p=p.map((k,j)=>k+of(q[i+j])-32);i+=3;out.push([...p.map(k=>k*U),0])}}return out}
 // بين كل صورتين حركة ناعمة. القفزة لنقطة الحفظ ما تنمشي بالهوا.
-export function between(list,t){const n=list.length;if(!n)return null;const f=Math.max(0,Math.min(n-1,t*HZ)),i=Math.floor(f),a=list[i],b=list[Math.min(n-1,i+1)],k=f-i;return b[3]===1&&i+1<n&&i>0?a.slice(0,3):[0,1,2].map(j=>a[j]+(b[j]-a[j])*k)}
+export function between(list,t){const n=list.length;if(!n)return null;const f=Math.max(0,Math.min(n-1,t*HZ)),i=Math.floor(f),a=list[i],b=list[Math.min(n-1,i+1)],k=f-i;return b[3]===1&&i+1<n&&i>0&&Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])>5?a.slice(0,3):[0,1,2].map(j=>a[j]+(b[j]-a[j])*k)}
 // الأسرع رقمه أكبر، عشان كل الألعاب «الأكثر يفوز».
 export const TOP=1e5,fast=t=>Math.max(1,TOP-Math.round(t*100)),secs=n=>(TOP-n)/100;
 export const won=(mine,his)=>mine>=his;

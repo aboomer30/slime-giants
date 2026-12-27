@@ -2,7 +2,9 @@
 // ما ينحفظ شي عن اللعب: الغرفة بذاكرة الاتصال، والتخزين فيه عداد رسايل اليوم بس.
 import {aliases,nickname,Numbers,Guard} from './names.mjs';
 import {STAGES,World} from '../obby/world.mjs';
-import {isMade,split,quickest} from '../obby/maker.mjs';
+// لعبة قديمة ما تعرف مراحل الأطفال (٠)، أو تعرفها بدون القطع والعوالم اليديدة (١).
+const level=v=>v===true?1:Math.min(9,Math.max(0,Math.floor(+v)||0)),wants=(map,stage)=>map?isNew(map)?2:1:stage>2?2:0;
+import {isMade,isNew,split,quickest} from '../obby/maker.mjs';
 import * as party from './party.mjs';
 import {NEWER} from './games.mjs';
 // العلامات اللي ترسلها النسخة: كل وحدة تقول إنها تعرف لعبة يديدة.
@@ -80,11 +82,11 @@ export class Race{
    const g=making?[]:this.group(code);
    if(c.out.includes(device)||g.some(x=>avoid.has(x.v.ref)))return fail('denied');if(g.length>=MAX)return fail('full');
    // لعبة قديمة ما تعرف مراحل الأطفال: ترجع الغرفة لمرحلة جاهزة، وبنص السباق ينتظر.
-   if(c.map&&!d.maps){if(c.phase==='race')return fail('busy');c.map=''}
+   if(level(d.maps)<wants(c.map,c.stage)){if(c.phase==='race')return fail('busy');c.map='';c.stage=0}
    // ولا تعرف الألعاب الجديدة: ترجع الغرفة لاختيار اللعبة.
    if(NEWER[c.game]&&!d[NEWER[c.game]]){if(!making&&c.phase==='race')return fail('busy');c.game='';c.phase='lobby'}
    if(making){room=this.numbers.take(n=>this.rooms.has(n));this.rooms.set(room,c)}
-   Object.assign(v,{room,ref,device,sid:crypto.randomUUID(),look:cleanLook(d.look),...(kin?{face:party.cleanFace(d.face),kin:true}:{}),maps:!!d.maps,...knows(d),slot:[0,1,2,3].find(i=>!g.some(x=>x.v.slot===i)),on:false});this.name(s,g,nickname(d.nick));
+   Object.assign(v,{room,ref,device,sid:crypto.randomUUID(),look:cleanLook(d.look),...(kin?{face:party.cleanFace(d.face),kin:true}:{}),maps:level(d.maps),...knows(d),slot:[0,1,2,3].find(i=>!g.some(x=>x.v.slot===i)),on:false});this.name(s,g,nickname(d.nick));
    if(making)v.cfg=c;this.keep(s);if(c.kin&&g.length)await this.known(s,g);this.state(room);if(c.party)party.emitTables(this,room,emit)
   }catch{fail('check')}finally{s.busy=false}
  }
@@ -176,7 +178,7 @@ export class Race{
   if(!v.cfg&&!(c.city&&(d.t==='stage'||d.t==='go')))return;
   if(d.t==='stage'&&c.phase!=='race'){
    // مرحلة بناها طفل: نص قصير نفحصه بنفس قواعد اللعبة، وما ينحفظ بعد الغرفة.
-   if(d.map!==undefined&&!isMade(d.map))return;if(d.map&&this.group(v.room).some(x=>!x.v.maps))return emit(s,{t:'error',reason:'old'});
+   if(d.map!==undefined&&!isMade(d.map))return;if(this.group(v.room).some(x=>level(x.v.maps)<wants(d.map,int(d.n,STAGES.length-1))))return emit(s,{t:'error',reason:'old'});
    c.map=d.map||'';c.stage=int(d.n,STAGES.length-1);c.phase='lobby';return this.state(v.room)}
   if(d.t==='go'&&c.phase!=='race'){
    const g=this.group(v.room).filter(x=>!x.off&&(!c.city||!x.v.away&&(!x.v.in||x.v.in===RACING)));if(!g.includes(s))return;c.phase='race';c.round++;c.at=now+3500;c.end=0;for(const x of this.group(v.room)){x.v.on=g.includes(x);if(c.city&&x.v.on)x.v.in=RACING;x.v.place=x.v.ms=0;x.node=0;this.keep(x)}

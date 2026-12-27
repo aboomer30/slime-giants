@@ -13,7 +13,7 @@ const {DatabaseSync}=require('node:sqlite'),assert=require('node:assert/strict')
  await maps(z,'list',{},409);
  const card=(nick,more={})=>({nick,face:{b:'round',ey:'big',col:2,...more}}),code='da5b5c5d5h5';
  // النص بس: أقل من ٥ قطع أو أي شي ثاني ينرفض، واللي ينقبل ينبني باللعبة.
- for(const bad of ['da5b5c5d5','da5b5c5d5i5','xa5b5c5d5h5','da5b5c5d5h0','d'+'a5'.repeat(16),7,'<b>a</b>'])await maps(a,'put',{code:bad,card:card('نجمة')},400);
+ for(const bad of ['da5b5c5d5','da5b5c5d5l5','xa5b5c5d5h5','da5b5c5d5h0','d'+'a5'.repeat(16),7,'<b>a</b>'])await maps(a,'put',{code:bad,card:card('نجمة')},400);
  assert(isMade(code)&&LEAST<=5&&MOST===15);let r=await maps(a,'put',{code,card:card('نجمة',{hat:'<x>'})});assert.deepEqual(r.mine,{code,plays:0,hearts:0});
  r=await maps(a,'list');assert.equal(r.mine.code,code);assert.deepEqual(r.maps,[],'مرحلته ما تطلع له مع الباقي');
  // الغريب: اللقب والوجه بس. ما فيه اسم ولا رقم حساب.

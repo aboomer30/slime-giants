@@ -304,7 +304,7 @@ const DUELS=['run','track','obby'];
 const ROOMGAMES=['slime','','fruit','tune','hide','spy','swap','tag','city','ludo','cards','run','stack','math','merge','blocks','ice','sort','boss','car','obby','race','town','sea','beat','track','seek','diff','ball','show','park','hunt','fair','cook'];
 // SG-76. The children's own levels. A level is its short code: no words, and any order of pieces can be finished (obby/maker.mjs).
 // The real name reaches accepted friends only. Everyone else sees the room nickname, or nothing.
-const KIDMAP=/^[dsn](?:[a-h][1-9]){5,15}$/;
+const KIDMAP=/^[dsnvc](?:[a-k][1-9]){5,15}$/;
 async function mapsAPI(db,account,d){
  const one=(q,...a)=>db.prepare(q).bind(...a).first(),all=async(q,...a)=>(await db.prepare(q).bind(...a).all()).results;
  const id=(await one('SELECT player FROM player_profiles WHERE account=?',account))?.player,to=d.to;
@@ -325,7 +325,8 @@ async function mapsAPI(db,account,d){
    FROM kid_maps c LEFT JOIN bonds b ON b.accepted=1 AND ((b.a=?1 AND b.b=c.player) OR (b.b=?1 AND b.a=c.player)) LEFT JOIN map_plays p ON p.target=c.player AND p.sender=?1
    WHERE c.player<>?1 AND c.hidden=0 AND NOT EXISTS(SELECT 1 FROM plaza_bans x WHERE x.peer=c.player) AND NOT EXISTS(SELECT 1 FROM plaza_blocks x WHERE (x.actor=?1 AND x.peer=c.player) OR (x.actor=c.player AND x.peer=?1))
    ORDER BY pal DESC,played,hearts DESC,c.updated DESC LIMIT 60`,id);
-  return reply({mine:await mine(),maps:rows.map(x=>({...x,name:called(x.name),face:JSON.parse(x.face)}))})
+  // A page from before SG-80 cannot draw the new worlds and pieces, so it does not get them.
+  return reply({mine:await mine(),maps:rows.filter(x=>d.v===2||!/^[vc]|[i-k]/.test(x.code)).map(x=>({...x,name:called(x.name),face:JSON.parse(x.face)}))})
  }
  // Starting a level counts once for each child. The heart is one for each child too, and only after playing.
  if((d.action==='play'||d.action==='heart')&&playerOK(to)&&to!==id){

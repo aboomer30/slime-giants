@@ -1,16 +1,17 @@
 // لاعب آلي: يمشي الطريق بنفس أزرار اللاعب. slip يخلي توقيته غير دقيق.
-import {at,fistAt,RUN,GRAV,FIST,R} from '../obby/world.mjs';
+import {at,fistAt,jetAt,hill,RUN,GRAV,FIST,JET,R} from '../obby/world.mjs';
 export function pilot(w,{boost=true,slip=0,rand=Math.random}={}){
  let hold=0,late=0,node=-1;
  return dt=>{
   const p=w.p,i=w.node,o=w.path[i],n=w.path[Math.min(i+1,w.path.length-1)],here=at(o,w.t);
-  if(p.dead)return[0,0,false];
+  if(p.dead||p.load>0||p.fly)return[0,0,false];
+  if(o.lift&&p.ground===i&&o.k<1)return[0,0,false];
   if(node!==i){node=i;late=rand()*slip;hold=rand()*slip*3}
   if(hold>0&&p.ground>=0&&!o.fade&&!o.spin){hold-=dt;return[0,0,false]}
   if(o.goal){const d=Math.hypot(o.x-p.x,o.z-p.z)||1;return[(o.x-p.x)/d,(o.z-p.z)/d,false]}
   const gap=Math.hypot(n.x-p.x,n.z-p.z),q={...at(n,w.t+Math.min(.7,gap/RUN))};
   // تحت القبضة خطر، فالنزول على أول الجسر.
-  if(n.fists&&p.ground!==i+1){if(n.d>n.w)q.z+=n.d/2-1.4;else q.x-=n.w/2-1.4}
+  if((n.fists||n.jets)&&p.ground!==i+1){if(n.d>n.w)q.z+=n.d/2-1.4;else q.x-=n.w/2-1.4}
   // على شي طويل: امش لآخره أول، وبعدها لف للمنصة الجاية.
   if(p.ground===i&&o.kind==='box'&&o.d>o.w*1.8&&n.z<here.z-o.d/2&&p.z>here.z-o.d/2+.8){q.x=here.x;q.z=here.z-o.d/2+.3}
   const dx=q.x-p.x,dz=q.z-p.z,d=Math.hypot(dx,dz)||1,ux=dx/d,uz=dz/d;
@@ -28,6 +29,11 @@ export function pilot(w,{boost=true,slip=0,rand=Math.random}={}){
     for(let j=0;j<=k;j++)if(['slam','rest'].includes(fistAt(shift,w.t+j*.05).mode)||fistAt(shift,w.t+j*.05).y<2&&fistAt(shift,w.t+j*.05).mode==='lift')bad=true;
     if(bad&&!inside)return[0,0,false]
    }
+  }
+  // نافورة لافا: وقف قبلها لين تنزل.
+  for(const [x,z,shift] of [...(o.jets||[]),...(n.jets||[])]){
+   const ahead=(x-p.x)*ux+(z-p.z)*uz,side=Math.abs((x-p.x)*uz-(z-p.z)*ux),near=JET.r+R*.6+.1;
+   if(side<near&&ahead>-near&&ahead<near+.9){let bad=false;const need=(ahead+near)/RUN+.08;for(let j=0;j<=need;j+=.05)if(jetAt(shift,w.t+j).h>.05)bad=true;if(bad&&ahead>near)return[0,0,false]}
   }
   // العصا: لف حول العمود، ونط لما تقرب.
   if(o.spin){
