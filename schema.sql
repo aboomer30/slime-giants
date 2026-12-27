@@ -131,3 +131,14 @@ CREATE TABLE IF NOT EXISTS pal_codes(
  code TEXT, until INTEGER NOT NULL DEFAULT 0, miss INTEGER NOT NULL DEFAULT 0, hour INTEGER NOT NULL DEFAULT 0
 ) WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS pal_codes_code ON pal_codes(code);
+-- SG-76. One built level per child, open to every account. Only the short level code, the filtered room nickname and the drawn face; hidden is the owner's switch.
+CREATE TABLE IF NOT EXISTS kid_maps(
+ player TEXT PRIMARY KEY REFERENCES player_profiles(player) ON DELETE CASCADE,
+ code TEXT NOT NULL, nick TEXT NOT NULL, face TEXT NOT NULL, updated INTEGER NOT NULL DEFAULT (unixepoch()),
+ day INTEGER NOT NULL, n INTEGER NOT NULL DEFAULT 1, hidden INTEGER NOT NULL DEFAULT 0
+);
+-- One row for each child who played a level: counted once, with at most one heart.
+CREATE TABLE IF NOT EXISTS map_plays(
+ target TEXT NOT NULL REFERENCES kid_maps(player) ON DELETE CASCADE, sender TEXT NOT NULL REFERENCES player_profiles(player) ON DELETE CASCADE,
+ heart INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(target,sender)
+) WITHOUT ROWID;

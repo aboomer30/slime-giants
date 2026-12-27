@@ -4,6 +4,7 @@ import {World,STAGES,at,fistAt,FIST,DT,SEA} from './world.mjs';
 import {makeKid,makePet} from './kid.mjs';
 import {madeStage,isMade,split,DRAFT,MOST,LEAST} from './maker.mjs';
 import {PANEL,CSS as MAKE,mapArt,skyFace,hammer} from './build.mjs';
+import {CSS as KIDS,NEED,page as kidsPage,made as madePic,swap as swapPic} from './kids.mjs';
 import {CITY,DOORS,doorAt,buildCity,season} from './city.mjs';
 import {makeLink,Track,pack,digits,COLORS,PHRASES,WHY} from './friends.mjs';
 const PI=Math.PI,TAU=PI*2,mix=(a,b,k)=>a+(b-a)*k,ease=(r,dt)=>1-Math.exp(-r*dt),turn=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
@@ -53,8 +54,8 @@ const CSS=`
 
 // maps مكان حفظ مراحل الطفل {get,set}، وvoice يشغّل صوت الرفيق.
 // look من الخزانة، stars نص فيه نجوم كل مرحلة، وonFinish ترجع أسطر الجوائز.
-export function openObby(root,{look:wear={},stars=()=>'',muted=null,onMute=null,onHome=null,onFinish=null,friends=null,city=null,maps=null,voice=null}={}){
- if(!document.getElementById('obCss')){const s=document.createElement('style');s.id='obCss';s.textContent=CSS+MAKE;document.head.append(s)}
+export function openObby(root,{look:wear={},stars=()=>'',muted=null,onMute=null,onHome=null,onFinish=null,friends=null,city=null,maps=null,voice=null,kids=null}={}){
+ if(!document.getElementById('obCss')){const s=document.createElement('style');s.id='obCss';s.textContent=CSS+MAKE+KIDS;document.head.append(s)}
  root.className='ob';root.innerHTML=`<canvas aria-label="تحدي القفز"></canvas>
  <div class="obTop"><button class="obIcon" data-ob="home" aria-label="القائمة">${icon('home')}</button><span class="obPill" data-name></span><span class="obGap"></span><span class="obPill" data-gold><i></i><span data-coins dir="ltr"></span></span><button class="obPill" data-ob="crowd" aria-label="ربعك">${icon('pals')}<span data-crowd>ربعك</span></button><button class="obIcon" data-ob="talk" aria-label="عبارات">${icon('talk')}</button><button class="obIcon" data-ob="again" aria-label="من البداية">${icon('again')}</button><button class="obIcon" data-ob="sound" aria-label="الصوت"></button></div>
  <div class="obWay"><b></b></div><div class="obTip" role="status"></div><div class="obHint">اسحب هني عشان تمشي</div><div class="obStick"><b></b></div><button class="obJump">اقفز</button><div class="obSay">${PHRASES.map((p,i)=>`<button data-ob="say${i}">${p}</button>`).join('')}</div><div class="obCount" aria-live="assertive"></div><div class="obMake">${PANEL}</div><div class="obCard"><div></div></div>`;
@@ -170,7 +171,7 @@ export function openObby(root,{look:wear={},stars=()=>'',muted=null,onMute=null,
   scene.fog=new T.Fog(look.low,45,150);sun.intensity=look.light;fill.intensity=look.fill;
   w.path.forEach((o,i)=>platform(o,i,r));scenery(w.stage.sky,r);if(town)place=buildCity(T,{mesh,lined,toon,flat,slab,puck,ball,small,tube,cone,geo,paint,steps,stripes,swirl,giant},stage);
   for(const c of w.coins){const g=new T.Group();lined(coinGeo,toon('#ffd23f',{emissive:'#7a4b00'}),g,0,0,0,1,1,1,.05);for(const s of [-1,1]){const k=mesh(starGeo,flat('#fff6cf'),g,0,0,s*.052);if(s<0)k.rotation.y=PI}stage.add(g);coins.push({c,g,pop:0})}
-  yaw=w.heading()??PI;drag=0;camY=0;seat=null;petAt.set(-.8,0,1.8);$('[data-name]').textContent=town?CITY.name:made?'🔨 '+w.stage.name:`${n+1}. ${w.stage.name}`;shown='';tipFor=-1;hud()
+  yaw=w.heading()??PI;drag=0;camY=0;seat=null;petAt.set(-.8,0,1.8);$('[data-name]').textContent=town?CITY.name:made?tried?.kid?'🌍 '+tried.kid.nick:'🔨 '+w.stage.name:`${n+1}. ${w.stage.name}`;shown='';tipFor=-1;hud()
  }
 
  // ---------- أصوات قصيرة ----------
@@ -196,8 +197,8 @@ export function openObby(root,{look:wear={},stars=()=>'',muted=null,onMute=null,
  const say=t=>{const e=$('.obTip');if(t)e.textContent=t;e.classList.toggle('on',!!t)};
  function hud(){if(town)return;const s=w.got+' / '+w.coins.length;if(s!==shown){shown=s;$('[data-coins]').textContent=s}$('.obWay b').style.width=w.node/(w.path.length-1)*100+'%';if(tipFor!==w.node){tipFor=w.node;clearTimeout(hud.t);say(w.path[w.node].tip||'');if(w.path[w.node].tip)hud.t=setTimeout(()=>say(''),6500)}}
  const sound=()=>{$('[data-ob=sound]').innerHTML=icon(quiet?'off':'on');$('[data-ob=sound]').setAttribute('aria-pressed',String(!quiet))};
- function card(html,home){root.classList.toggle('play',!html);$('.obCard').classList.toggle('menu',!!home||w?.won);lobby=!!home;playing=!html;$('.obCard').classList.toggle('on',!!html);if(html)$('.obCard>div').innerHTML=html}
- function menu(){race=null;tried=null;closeMaker();root.classList.remove('race');load(0);const back=held||city?.open;card(`<h1>تحدي القفز</h1><p>نط فوق الجزر، ولا تطيح بالسلايم!</p><button class="obBig" data-ob="go0">العب</button><div class="${friends&&!held?'obDuo':''}">${friends&&!held?'<button class="obBig obPal" data-ob="pals">👫 العب مع ربعك</button>':''}<button class="obBig obMine" data-ob="mine" data-say="b-build">${hammer} ابنِ مرحلتك</button></div><div class="obPick">${STAGES.map((s,i)=>`<button data-ob="go${i}">${i+1}. ${s.name}${+stars()[i]?`<i aria-label="${stars()[i]} نجوم">${'★'.repeat(+stars()[i])}</i>`:''}</button>`).join('')}</div>${back?'<button class="obLess" data-ob="city" style="margin-top:10px">ارجع للمدينة</button>':onHome?'<button class="obLess" data-ob="leave" style="margin-top:10px">رجوع للألعاب</button>':''}`,true)}
+ function card(html,home){root.classList.toggle('play',!html);$('.obCard').classList.remove('kids');$('.obCard').classList.toggle('menu',!!home||w?.won);lobby=!!home;playing=!html;$('.obCard').classList.toggle('on',!!html);if(html)$('.obCard>div').innerHTML=html}
+ function menu(){race=null;tried=null;closeMaker();root.classList.remove('race');load(0);const back=held||city?.open;card(`<h1>تحدي القفز</h1><p class="obSub">نط فوق الجزر، ولا تطيح بالسلايم!</p><button class="obBig" data-ob="go0">العب</button><div class="${friends&&!held?'obDuo':''}">${friends&&!held?'<button class="obBig obPal" data-ob="pals">👫 العب مع ربعك</button>':''}<button class="obBig obMine" data-ob="mine" data-say="b-build">${hammer} ابنِ مرحلتك</button></div>${kids&&!held?'<button class="obBig obSky" data-ob="kids">🌍 مراحل العيال</button>':''}<div class="obPick">${STAGES.map((s,i)=>`<button data-ob="go${i}">${i+1}. ${s.name}${+stars()[i]?`<i aria-label="${stars()[i]} نجوم">${'★'.repeat(+stars()[i])}</i>`:''}</button>`).join('')}</div>${back?'<button class="obLess" data-ob="city" style="margin-top:10px">ارجع للمدينة</button>':onHome?'<button class="obLess" data-ob="leave" style="margin-top:10px">رجوع للألعاب</button>':''}`,true)}
  const starRow=(all,clean)=>`<div class="obStars">${[[1,'وصلت'],[all,'كل الذهب'],[clean,'بدون طيحة']].map(([y,t])=>`<div class="${y?'on':''}">${icon('star')}<span>${t}</span></div>`).join('')}</div>`;
  function result(){
   const all=w.got===w.coins.length,clean=!w.falls,s=Math.round(w.clock);if(w.stage.made)return madeResult(starRow(all,clean),s);
@@ -207,7 +208,7 @@ export function openObby(root,{look:wear={},stars=()=>'',muted=null,onMute=null,
  }
  // ضغطة «اقفز» الأخيرة ما تضغط زر البطاقة.
  const settle=()=>{const c=$('.obCard');c.inert=true;setTimeout(()=>c.inert=false,500)};
- on(root,'click',e=>{const b=e.target.closest('[data-ob]');if(!b)return;wake();if(b.dataset.say)speak(b.dataset.say);const a=b.dataset.ob;if(PAL[a.replace(/\d$/,'')])PAL[a.replace(/\d$/,'')](b,+a.at(-1));else if(a.startsWith('go')){load(+a[2]);card('')}else if(a==='home'){if(town)askLeave();else if(race?.on)askOut();else if(tried)tried.slot<0?mine():build(tried.slot);else menu()}else if(a==='again'){load(no);card('')}else if(a==='leave')onHome?.();else if(a==='sound'){quiet=!quiet;if(onMute)onMute(quiet);else try{localStorage.setItem('sg-obby-quiet',quiet?'1':'0')}catch{}sound()}});
+ on(root,'click',e=>{const b=e.target.closest('[data-ob]');if(!b)return;wake();if(b.dataset.say)speak(b.dataset.say);const a=b.dataset.ob;if(PAL[a.replace(/\d$/,'')])PAL[a.replace(/\d$/,'')](b,+a.at(-1));else if(a.startsWith('go')){load(+a[2]);card('')}else if(a==='home'){if(town)askLeave();else if(race?.on)askOut();else if(tried)tried.kid?gallery():tried.slot<0?mine():build(tried.slot);else menu()}else if(a==='again'){load(no);card('')}else if(a==='leave')onHome?.();else if(a==='sound'){quiet=!quiet;if(onMute)onMute(quiet);else try{localStorage.setItem('sg-obby-quiet',quiet?'1':'0')}catch{}sound()}});
 
  // ---------- اللعب مع الربع ----------
  let race=null,link=null,pals=new Map(),myNick=friends?.nick||'',note='',sentAt=0,sentAs='',doneAt=0,sharing=false;
@@ -332,7 +333,7 @@ export function openObby(root,{look:wear={},stars=()=>'',muted=null,onMute=null,
  function closeMaker(){if(!mk)return;mk=null;root.classList.remove('make');size()}
  function mine(){
   closeMaker();tried=null;const m=saved();load(m.find(isMade)||0);
-  card(`<h1>مراحلي</h1><div class="obMaps">${m.map((c,i)=>`<div><button class="obMap" data-ob="slot${i}" aria-label="${c?'مرحلتي '+(i+1):'مرحلة جديدة'}">${c?mapArt(c):'➕'}</button>${c?`<button class="obDel" data-ob="del${i}" aria-label="امسحها">✕</button>`:''}</div>`).join('')}</div>${friends?.scanMap?'<button class="obBig obPal" data-ob="peek">📷 العب مرحلة صاحبك</button>':''}<button class="obLess" data-ob="menu">رجوع</button>`,true)
+  card(`<h1>مراحلي</h1><div class="obMaps">${m.map((c,i)=>`<div><button class="obMap" data-ob="slot${i}" aria-label="${c?'مرحلتي '+(i+1):'مرحلة جديدة'}">${c?mapArt(c):'➕'}</button>${c?`<button class="obDel" data-ob="del${i}" aria-label="امسحها">✕</button>`:''}</div>`).join('')}</div>${kids?'<button class="obBig obSky" data-ob="kids">🌍 مراحل العيال</button>':''}${friends?.scanMap?'<button class="obBig obPal" data-ob="peek">📷 العب مرحلة صاحبك</button>':''}<button class="obLess" data-ob="menu">رجوع</button>`,true)
  }
  function build(slot){
   const c=saved()[slot];mk={slot,sky:c[0]||'d',bits:split(c),hop:1,from:null,at:null};tried=null;race=null;
@@ -369,7 +370,9 @@ export function openObby(root,{look:wear={},stars=()=>'',muted=null,onMute=null,
   keep(mk.slot,text())
  });
  function madeResult(stars,s){
-  const own=tried?.slot>=0;card(`<h2>كفو! وصلت</h2>${stars}<p>الوقت ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}</p>${own?'<button class="obBig obPal" data-ob="give">👫 خل ربعك يلعبونها</button>':''}<div class="obDuo"><button class="obBig" data-ob="again">🔁 عيدها</button>${own?`<button class="obBig obMine" data-ob="edit">${hammer} كمّل البناء</button>`:'<button class="obBig obMine" data-ob="mine">🔨 مراحلي</button>'}</div>`);settle()
+  const time=`<p>الوقت ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}</p>`,k=tried?.kid;if(k)return kidResult(k,stars);
+  const own=tried?.slot>=0,gain=own&&kids?.gift(tried.code)||[],big=own&&split(tried.code).length>=NEED,out=own&&kids?.mine()===tried.code;
+  card(`<h2>كفو! وصلت</h2>${stars}${gain.length?`<p class="obGain">${coined(gain)}</p>`:time}${own&&kids?out?'<button class="obBig obSky" data-ob="kids">🌍 ✅ مراحل العيال</button>':big?'<button class="obBig obSky hint" data-ob="pub">🌍 حطها للكل</button>':`<p class="obNote">🌍 ${NEED} قطع وتصير للكل</p>`:''}${own?'<button class="obBig obPal" data-ob="give">👫 خل ربعك يلعبونها</button>':''}<div class="obDuo"><button class="obBig" data-ob="again">🔁 عيدها</button>${own?`<button class="obBig obMine" data-ob="edit">${hammer} كمّل البناء</button>`:'<button class="obBig obMine" data-ob="mine">🔨 مراحلي</button>'}</div>`);if(big&&kids&&!out)speak('k-pub');settle()
  }
  // بغرفة مع بعض، أو كود يمسحه صاحبه ويلعبها بروحه. الكود فيه الطريق بس، بدون اسم ولا حساب.
  function share(){
@@ -378,6 +381,35 @@ export function openObby(root,{look:wear={},stars=()=>'',muted=null,onMute=null,
  }
  function visit(code){closeMaker();tried={slot:-1,code};load(code);card('')}
  Object.assign(PAL,{mine,menu,slot(b,n){build(n)},del(b,n){if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='🗑';return}keep(n,'');mine()},edit(){tried.slot<0?mine():build(tried.slot)},give:share,host(){want=tried.code;connect('open',{})},peek(){friends.scanMap(visit)}});
+ // ---------- مراحل العيال ----------
+ // كل طفل له مرحلة وحدة عند الكل، باسمه ووجهه. يلعبها غيره ويحط لها قلب.
+ let shown1=null,kidTurn=0;
+ const faces=me=>root.querySelectorAll('.obCard [data-face]').forEach(c=>kids.face(c,c.dataset.face==='me'?me:shown1.maps[+c.dataset.face]));
+ async function gallery(){
+  closeMaker();race=null;tried=null;root.classList.remove('race');if(!kids.ok())return kids.join();
+  const turn=++kidTurn;card('<h1>🌍 مراحل العيال</h1><p class="obWait" style="font-size:44px">⏳</p><button class="obLess" data-ob="menu">رجوع</button>',true);let x;
+  try{x=await kids.list()}catch{x=null}if(turn!==kidTurn||!$('.obWait'))return;
+  if(!x)return card('<h1>🌍 مراحل العيال</h1><p>📶 ما فيه إنترنت الحين</p><button class="obBig" data-ob="kids">🔁 جرّب مرة ثانية</button><button class="obLess" data-ob="menu">رجوع</button>',true);
+  shown1=x;const me=kids.me();card(kidsPage(x,me.nick),true);$('.obCard').classList.add('kids');faces(me);speak('k-open')
+ }
+ function playKid(k){
+  closeMaker();tried={slot:-1,code:k.code,kid:k};load(k.code);card('');clearTimeout(hud.t);say('مرحلة '+k.nick);hud.t=setTimeout(()=>say(''),3000);
+  kids.play(k.player).then(x=>Object.assign(k,x,{played:1}),()=>{})
+ }
+ // اللي بعدها: أول وحدة ما لعبها، وإذا لعبهم كلهم اللي بعدها بالترتيب.
+ const nextKid=k=>{const l=shown1?.maps||[],i=l.indexOf(k),turn=l.slice(i+1).concat(l.slice(0,Math.max(0,i)));return turn.find(m=>!m.played)||turn[0]};
+ function kidResult(k,stars){
+  const more=nextKid(k);card(`<h2>كفو! وصلت</h2>${stars}<p>🌍 مرحلة ${esc(k.nick)}</p><button class="obBig obHeart${k.loved?' on':''}" data-ob="heart" aria-label="حط قلب">${k.loved?'💖':'❤️'}</button>${more?'<button class="obBig" data-ob="nextkid">المرحلة اللي بعدها</button>':''}<div class="obDuo">${friends&&!held?'<button class="obBig obPal" data-ob="host">👫 العبوها مع بعض</button>':'<button class="obBig obPal" data-ob="again">🔁 عيدها</button>'}<button class="obBig obSky" data-ob="kids">🌍 المراحل</button></div><p class="obNote"></p>`);settle()
+ }
+ async function publish(b){
+  const code=tried?.code;if(!code||!kids.ok())return kids.join();if(b)b.disabled=true;
+  try{await kids.put(code)}catch(e){if(b)b.disabled=false;if(!$('.obNote'))$('.obCard>div').insertAdjacentHTML('beforeend','<p class="obNote"></p>');return face(e?.message==='429'?'بدلتها وايد اليوم. باجر تقدر':'📶 ما فيه إنترنت الحين')}
+  if(tried?.code!==code||!$('.obCard.on'))return;const me=kids.me();SFX.win();card(`<h2>🎉 صارت للكل!</h2>${madePic(code,me.nick)}<button class="obBig obSky" data-ob="kids">🌍 مراحل العيال</button><button class="obLess" data-ob="edit">${hammer} كمّل البناء</button>`,true);faces(me);speak('k-done')
+ }
+ Object.assign(PAL,{kids:gallery,kid(b){const k=shown1?.maps[+b.dataset.i];if(k)playKid(k)},myown(){const c=shown1.mine.code,i=saved().indexOf(c);closeMaker();tried={slot:i,code:c};load(c);card('')},nextkid(){const k=nextKid(tried?.kid);k?playKid(k):gallery()},
+  heart(b){const k=tried?.kid;if(!k||k.loved)return;k.loved=1;b.textContent='💖';b.classList.add('on');SFX.check();burst(w.p.x,w.p.y+1.6,w.p.z,26,['#ff5b9b','#ffd23f','#ffffff'],{up:4,size:.2,life:1});kids.heart(k.player).then(x=>Object.assign(k,x),()=>{k.loved=0;if(b.isConnected){b.textContent='❤️';b.classList.remove('on');face('📶 ما فيه إنترنت الحين')}})},
+  pub(b){const old=kids.mine();if(!old||old===tried.code||!kids.ok())return publish(b);card(`<h2>🌍 لك مرحلة وحدة</h2>${swapPic(old,tried.code)}<button class="obBig obSky" data-ob="pubnew">✅ بدّلها</button><button class="obLess" data-ob="edit">لا، خل القديمة</button><p class="obNote"></p>`,true)},pubnew:publish,
+  async unpub(b){if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='🗑';return}b.disabled=true;try{await kids.drop();gallery()}catch{b.disabled=false;b.classList.remove('sure');b.textContent='✕'}}});
  // اللاعب واقف على آخر قطعة، وينط لكل قطعة جديدة.
  function standBy(dt){
   const n=mk.bits.length,o=w.path[n],p=w.p,f=mk.from;w.t+=dt;press=false;const a=at(o,w.t),z=a.z+(n?o.spin||o.fists?o.d/2-.8:0:1.2);

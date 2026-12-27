@@ -1,7 +1,7 @@
 // «محلي»: اللاعب واقف داخل كشكه، والزباين يجونه. يحط سلايماته بالعلب، يصورها، يبيع، ويوظف ويكبر.
 // القواعد والأسعار بـrules.mjs، والرسم بـstall.mjs، والأدوات المشتركة تجي من المصنع.
 import {KIOSK,MAXK,JOBS,STALLS,PLACES,shopTick,serve,snap,snapReady,shopRest,shopOpen,firstTubs,lure,hired,giantUp,giantPay,slim,thing,shopRoom,hearts,shelve,servLeft,onShelf,twin,SERV,LURE,EXTRA,HEARTS,BACK,napLeft,midnight,giantFed,STAR,LUX,STEPS,CUTS,partPrice,partsDone,partTime,buildLeft,buildCost,buildStart,buildCut,buildHit,buildDone,hitWait,goalUp,goalAt,goalTake,backs,work,worn,lvl,perks,lureOf,king,growPrice,growTime,growStart,growDone,GROW,MAXL,STALL,PERK} from './rules.mjs';
-import {growFit,growInside,growPlace,growSign,kioskInside,crown,HALF,HIGH} from './grow.mjs';
+import {growFit,growInside,growPlace,growSign,kioskInside,crown,HALF,HIGH,WIDE} from './grow.mjs';
 import {dressed,CLOTH} from './skin.mjs';
 import {isLux,luxInside,luxFx,siteArt,SHOWN,HAMMER} from './lux.mjs';
 import {placeArt,awning,sign,cloth,drapes,stallArt,tubArt,cameraArt,photoArt,shotZ} from './stall.mjs';
@@ -18,6 +18,7 @@ export const mineCss=`
 .fac .mTill{position:absolute;z-index:5;min-width:64px;height:58px;border-radius:20px;background:#5ef0bf;color:#123;font-size:22px;font-weight:900;display:flex;align-items:center;gap:6px;padding:0 13px;box-shadow:0 5px 0 #1f9f76;direction:ltr;animation:fHop .6s infinite alternate}.fac .mTill svg{height:34px;width:34px}
 .fac .mRest{position:absolute;z-index:4;transform:translate(-50%,-100%);left:50%;width:max-content;max-width:calc(100% - 28px);border-radius:22px;background:#1f0a36e6;color:#fff;padding:7px 10px 9px;display:grid;gap:6px;justify-items:center}.fac .mRest p{margin:0;display:flex;align-items:center;gap:8px;font-size:26px;line-height:1.1}.fac .mRest b,.fac .mNap b{direction:ltr;font-variant-numeric:tabular-nums;font-weight:900}.fac .mRest b{color:#ffd23f}.fac .mRest.till p{justify-self:start}.fac .mRest div{display:flex;gap:7px;justify-content:center}.fac .mRest button{min-width:58px;min-height:62px;border-radius:17px;background:#5ef0bf;color:#123;font-weight:900;font-size:14px;line-height:1.15;display:grid;justify-items:center;align-content:center;gap:1px;padding:4px 6px}.fac .mRest i{font-style:normal;font-size:27px;line-height:1}.fac .mRest i svg{width:31px;height:29px;display:block}.fac .mRest u{text-decoration:none;direction:ltr}.fac .mRest .gold{font-size:12px}
 .fac .mNap{position:absolute;z-index:3;min-height:44px;border-radius:99px;background:#1f0a36d9;color:#fff;font-size:15px;padding:0 11px;display:flex;align-items:center;gap:5px}
+.fac .mNap.slim{flex-direction:column;gap:0;padding:3px 5px 5px;border-radius:18px;font-size:22px;line-height:1.1}.fac .mNap.slim b{font-size:12px}
 .fac .mLeft{position:absolute;inset-inline-end:6px;z-index:2;transform:translateY(-100%);border-radius:99px;background:#1f0a36c9;color:#fff;font-weight:900;font-size:14px;line-height:1.2;padding:3px 9px;direction:ltr;pointer-events:none}
 .fac .mBar{flex:none;display:flex;gap:7px;padding:9px 10px calc(10px + env(safe-area-inset-bottom));background:#1f0a36;border-radius:22px 22px 0 0;justify-content:center}
 .fac .mBar button{position:relative;flex:1 1 0;min-width:0;max-width:130px;height:74px;border-radius:19px;background:#47266f;color:#fff;font-weight:800;font-size:13px;display:grid;justify-items:center;align-content:center;gap:3px;font-size:clamp(11px,3.3vw,15px)}.fac .mBar i{font-style:normal;font-size:33px;line-height:1.05}.fac .mBar .shoot{background:#ffd23f;color:#33174e}.fac .mBar .on{background:#5ef0bf;color:#123}.fac .mBar u{display:none;position:absolute;top:-9px;left:50%;transform:translateX(-50%);direction:ltr;text-decoration:none;white-space:nowrap;background:#ff4a8c;color:#fff;border:2.5px solid #fff;border-radius:99px;padding:0 8px;font-size:14px}.fac .mBar .ready u{display:block}.fac .mBack{width:74px;height:56px;border-radius:18px;background:#ffd23f;display:grid;place-items:center;margin:0 auto 10px;font-size:34px}
@@ -52,7 +53,7 @@ const CREW={sell:{look:{b:'round',sk:2,ey:'happy',hd:'',hc:0,mo:'smile',hn:'skin
 
 export function openMine(K){
  const {el,body,api,f,own}=K,$=q=>el.querySelector(q),font=()=>getComputedStyle(el).fontFamily,F=()=>f(),v=()=>f().v,style=()=>v().st||'mint',place=()=>v().pl||'park';
- let raf=0,cv=null,c,w,h,last=0,tm=0,dead=false,G=null,back=null,front=null,sprites=new Map,folk=new Map,fx=[],hold=null,view='',flash=0,sellIn=0,busy=0,told=0,pic=null,drag=-1;
+ let raf=0,cv=null,c,w,h,last=0,tm=0,dead=false,G=null,back=null,mid=null,front=null,sprites=new Map,folk=new Map,fx=[],hold=null,view='',flash=0,sellIn=0,busy=0,told=0,pic=null,drag=-1,inn=false;
  const layer=(W,H,paint)=>{const d=Math.min(2,devicePixelRatio||1),x=document.createElement('canvas');x.width=Math.round(W*d);x.height=Math.round(H*d);const k=x.getContext('2d');k.setTransform(d,0,0,d,0,0);paint(k);return x};
  const crew=(c,id,x,y,z,t=0)=>{const q=CREW[id];api.person(c,x,y,z,q.look,q.col,t)};
  const now=()=>Date.now(),clock=t=>{const s=Math.max(0,Math.ceil(t/1e3)),p=x=>String(x).padStart(2,'0');return`${Math.floor(s/3600)}:${p(Math.floor(s/60)%60)}:${p(s%60)}`};
@@ -61,17 +62,33 @@ const short=t=>clock(t).replace(/^0:/,'');
  const rests=()=>v().k>0&&!v().q.length&&!shopRest(F()),napSay=()=>napLeft(F(),now())<midnight(now())?'v-nap':'v-tom';
  const clocks=()=>{const a=$('.mRest b'),b=$('.mNap b');if(a)a.textContent=clock(napLeft(F(),now()));if(b)b.textContent=clock(midnight(now()));const k=$('.mB');if(k)k.textContent=short(buildLeft(F(),now()))};
 
- /* مقاسات المنظر من داخل الكشك */
- function geo(){
-  const wide=w>h*1.15,CT=h*(wide?.68:.72),sg=Math.min(h*.115,w*(wide?.09:.155)),aw=h*(wide?.17:.13),cw=h-CT,tw=Math.min(w*(wide?.135:.212),cw*.98),Z=Math.min(h*.31,w*.5);
-  return{big:{x:w*(wide?.78:.72),y:CT-h*(wide?.1:.25),z:h*(wide?.44:.35)},wide,CT,sg,aw,tw,Z,HZ:h*.44,top:sg*.62,tubs:[0,1,2,3].map(i=>({x:w/2+(i-1.5)*tw*1.12,y:CT+cw*.5+tw*.36})),
+ /* مقاسات المنظر. من برّا: المحل كامل من السطح لين الأرض، والأكشاك الزيادة جنبه كاملة، والطاولة قدامه. ومن داخل: بزر الباب. */
+ function geo(){return inn?inside():outside()}
+ function outside(){
+  const wide=w>h*1.15,l=lvl(F(),worn(F())),n=v().k-1,CT=h*(wide?.68:.72),cw=h-CT,tw=Math.min(w*(wide?.135:.212),cw*.98),Z=Math.min(h*(wide?.24:.22),w*.34),gy=CT-h*(wide?.045:.06),fit=(W,H)=>growFit(W,H,l);
+  // عرض المبنى بروحه بدون اللمبات والشجر: منه نعرف وين يوقف الكشك اللي جنبه.
+  const half=WIDE[l],W=Math.min(fit(w*(wide?.56:.98),gy-6),l<2?w*.52:l<3?w*.46:w,n&&!wide?w*.326/half:w),side=w/2-HALF[l]*W,room=wide?Math.min(h*.2,side*.44,W*half*.62):w*.08,row=wide&&side>room*4.5,e=room/half,X=wide?[.5+(HALF[l]*W+side/2)/w,.5-(HALF[l]*W+(row?side*.27:side/2))/w,.5-(HALF[l]*W+(row?side*.76:side/2))/w]:[.913,.087,.087];
+  return{wide,CT,tw,Z,HZ:h*(wide?.4:.44),top:0,aw:0,shop:{x:w/2,y:gy,W},big:{x:w*(wide?.86:.83),y:gy-h*(wide?.02:.05),z:h*(wide?.5:.36)},tubs:tubsAt(CT,cw,tw),
+   seats:[[.5,.035,1],[.2,.012,.88],[.8,.012,.88],[.35,-.012,.72],[.65,-.012,.72],[.07,-.02,.68],[.93,-.02,.68],[.42,-.035,.6],[.58,-.035,.6]].map(([x,y,s])=>({x:w/2+(x-.5)*Math.min(w,h*1.5),y:CT+h*y,z:Z*s})),
+   stalls:[[0,0],[1,0],[2,row?0:-.17]].map(([i,y])=>({x:w*X[i],y:gy+h*(.012+y),W:e}))}
+ }
+ const tubsAt=(CT,cw,tw)=>[0,1,2,3].map(i=>({x:w/2+(i-1.5)*tw*1.12,y:CT+cw*.5+tw*.36}));
+ function inside(){
+  const l=lvl(F(),worn(F())),wide=w>h*1.15,CT=h*(wide?.68:.72),sg=Math.min(h*.115,w*(wide?.09:.155)),aw=h*(wide?.17:.13),cw=h-CT,tw=Math.min(w*(wide?.135:.212),cw*.98),Z=Math.min(h*.31,w*.5);
+  return{big:{x:w*(wide?.78:.72),y:CT-h*(wide?.1:.25),z:h*(wide?.44:.35)},wide,CT,sg,aw,tw,Z,HZ:h*.44,top:sg*.62,tubs:tubsAt(CT,cw,tw),
    seats:[[.5,.035,1],[.27,-.005,.8],[.73,-.005,.8],[.41,-.055,.63],[.61,-.06,.62],[.2,-.085,.54],[.8,-.085,.54],[.51,-.1,.5],[.33,-.11,.47]].map(([x,y,s])=>({x:w/2+(x-.5)*Math.min(w,h*1.5),y:CT+h*y,z:Z*s})),
-   stalls:[[.15,1.2,1],[.85,1.2,1],[.36,1.07,.62]].map(([x,y,s])=>({x:w*x,y:h*.44*y,W:Math.min(w*.27,h*.26)*s}))}
+   stalls:(l<3?[[.2,1.2,1],[.8,1.2,1],[.36,1.07,.62]]:[[.7,1.24,.9],[.3,1.24,.9],[.5,1.06,.5]]).map(([x,y,s])=>({x:w*x,y:h*.44*y,W:Math.min(w*.25,h*.24)*s/(WIDE[l]*1.7)}))}
  }
  function layers(){
-  G=geo();const {CT,sg,aw,HZ,top}=G,s=Math.max(2,Math.min(w,h)*.006),id=style(),l=lvl(F(),worn(F())),lux=isLux(id),[ca,cb]=cloth(id),cl=lux?CLOTH[id][l-1]:ca;
+  G=geo();if(!inn)return facade();const {CT,sg,aw,HZ,top}=G,s=Math.max(2,Math.min(w,h)*.006),id=style(),l=lvl(F(),worn(F())),lux=isLux(id),[ca,cb]=cloth(id),cl=lux?CLOTH[id][l-1]:ca;
   back=layer(w,h,k=>{placeArt(k,w,h,place(),HZ);growPlace(k,{w,h,HZ,CT},l,cl);G.stalls.slice(0,v().k-1).forEach((q,i)=>stallArt(k,q.x,q.y,l<2?q.W:Math.min(q.W*.92,q.W*1.7/HIGH[l]),id,font(),(c,x,y,z)=>K.kidOf(c,x,y+z*.3,z,i+7),l,true))});
+  table(false)
+ }
+ function table(only){
+  const {CT,sg,aw,top}=G,s=Math.max(2,Math.min(w,h)*.006),id=style(),l=lvl(F(),worn(F())),lux=isLux(id),[ca,cb]=cloth(id),cl=lux?CLOTH[id][l-1]:ca;
   front=layer(w,h,k=>dressed(id,l,()=>{
+   // من برّا: الطاولة بس، بدون عمدان ولا سقف.
+   if(only){k.beginPath();k.rect(0,CT-s,w,h);k.clip()}
    const wood={galaxy:['#5a3a9a','#472c80'],gold:['#f0b92e','#c98f10'],ice:['#b9e4fa','#8fc4e8'],tent:['#c08048','#96602f']}[id]||['#e2965f','#c97b4a'],pw=Math.max(10,w*.035);
    if(lux)luxInside(k,{w,h,CT,top,aw,s},id,(k,x,y,W,H)=>awning(k,x,y,W,H,id,Math.max(9,Math.round(w/46)),s));
    else{if(l>1)kioskInside(k,{w,h,CT,top,s},l,ca,cb);else{for(const x of [pw*.5,w-pw*1.5]){k.fillStyle=wood[1];k.strokeStyle=INK;k.lineWidth=s;k.beginPath();k.rect(x,top,pw,CT-top+4);k.fill();k.stroke()}
@@ -80,13 +97,22 @@ const short=t=>clock(t).replace(/^0:/,'');
    awning(k,-w*.03,top,w*1.06,aw,id,Math.max(9,Math.round(w/46)),s);if(id==='tent')drapes(k,pw*1.4,top+aw*.74,w-pw*2.8,(CT-top)*.42,s)}
    growInside(k,{w,h,CT,top,aw,s,tubs:G.tubs,tw:G.tw},l,cl);
    // آخر صورة صورها معلقة على العمود.
-   const p=v().pics[0];if(p){const z=Math.min(w*.17,h*.15);photoArt(k,G.wide?w*.1:z*.68,top+aw+z*.74,z,p,(c,s,x,y,Z)=>api.paint(c,s,x,y,Z,0),-.07)}
+   const p=v().pics[0];if(p&&!only){const z=Math.min(w*.17,h*.15);photoArt(k,G.wide?w*.1:z*.68,top+aw+z*.74,z,p,(c,s,x,y,Z)=>api.paint(c,s,x,y,Z,0),-.07)}
   }))
+ }
+ // المحل من برّا: هو قدامه كامل، والطفل واقف بشباكه، والأكشاك الزيادة بنفس مستواه.
+ function facade(){
+  const {CT,HZ,shop,stalls}=G,id=style(),l=lvl(F(),worn(F()));cv.dataset.shop=JSON.stringify([l,shop.x,shop.y,shop.W,...stalls.slice(0,v().k-1).map(q=>[q.x,q.y,q.W])]);const cl=isLux(id)?CLOTH[id][l-1]:cloth(id)[0];
+  back=layer(w,h,k=>{placeArt(k,w,h,place(),HZ);growPlace(k,{w,h,HZ,CT},l,cl,true)});
+  mid=layer(w,h,k=>{stallArt(k,shop.x,shop.y,shop.W,id,font(),(c,x,y,z)=>api.me(c,x,y+z*.12,z,0),l);
+   stalls.slice(0,v().k-1).reverse().forEach((q,i)=>stallArt(k,q.x,q.y,q.W,id,font(),(c,x,y,z)=>K.kidOf(c,x,y+z*.3,z,i+7),l,true))});
+  table(true)
  }
  // الشخصيات تنرسم مرة وتنحفظ صورة: المكان يزدحم والجهاز يبقى خفيف.
  function sprite(key,z,paint){let s=sprites.get(key);if(!s||s.z<z*.75){s={z,cv:layer(z*1.7,z*1.8,k=>paint(k,z*.85,z*1.62,z))};sprites.set(key,s);if(sprites.size>40)sprites.delete(sprites.keys().next().value)}return s}
  const stamp=(s,x,y,z,sx=1,sy=1)=>{const W=z*1.7,H=z*1.8;c.drawImage(s.cv,x-W/2*sx,y-H*.9*sy,W*sx,H*sy)};
  function bubble(x,y,r,paint){c.fillStyle='#fff';c.strokeStyle=INK;c.lineWidth=2.5;c.beginPath();c.ellipse(x,y,r*1.12,r,0,0,TAU);c.fill();c.stroke();c.beginPath();c.moveTo(x-r*.35,y+r*.86);c.lineTo(x-r*.75,y+r*1.42);c.lineTo(x+r*.1,y+r*.96);c.fill();c.beginPath();c.moveTo(x-r*.37,y+r*.93);c.lineTo(x-r*.75,y+r*1.42);c.lineTo(x+r*.08,y+r*1);c.stroke();paint()}
+ const bub=z=>inn?Math.min(z*.24,w*.095):Math.min(Math.max(z*.27,h*.05),w*.085);
  const draw=(s,x,y,Z,t=0)=>api.paint(c,s,x,y,Z,t);
 
  function frame(ms){
@@ -99,6 +125,7 @@ const short=t=>clock(t).replace(/^0:/,'');
   const {CT,seats}=G,q=v().q;c.clearRect(0,0,w,h);c.drawImage(back,0,0,w,h);
   if(giantUp(F())){const {x,y,z}=G.big,s=sprite('giant',z,(k,X,Y,Z)=>api.giant(k,X,Y,Z));stamp(s,x,y,z,1,1+.012*Math.sin(tm*2))}
   else if(giantFed(F())){const {x,y,z}=G.big;stamp(sprite('gnap',z,(k,X,Y,Z)=>api.giant(k,X,Y,Z,'sleep')),x,y,z,1,1+.02*Math.sin(tm*1.1))}
+  if(!inn&&mid)c.drawImage(mid,0,0,w,h);
   if(hired(F(),'shot')){const z=G.Z*.66,x=w*(G.wide?.2:.11),y=CT-h*(G.wide?.03:.115);stamp(sprite('shot',z,(k,X,Y,Z)=>crew(k,'shot',X,Y,Z)),x,y,z);cameraArt(c,x+z*.4,y-z*(G.wide?.48:.58),z*.3,G.wide?z*.3:0);if(tm%7<.12){c.fillStyle='#ffffffb0';c.beginPath();c.arc(x+z*.5,y-z*.55,z*.6,0,TAU);c.fill()}}
   // كل زبون يمشي لمكانه، والقريب ينرسم فوق البعيد.
   const live=new Set(q.map(x=>x.i));for(const [i,p] of folk)if(!live.has(i)&&!p.out)folk.delete(i);
@@ -108,7 +135,7 @@ const short=t=>clock(t).replace(/^0:/,'');
   for(const p of all){stamp(sprite(p.q.i,p.z,(k,X,Y,Z)=>K.kidOf(k,X,Y,Z,p.q.i)),p.x,p.y-p.hop,p.z);if(p.out&&p.s)draw(p.s,p.x,p.y-p.hop-p.z*.36,p.z*.2)}
   // الزبون الملكي: تاج على راسه، وإذا هو قدام التاج فوق طلبه. ويدفع ٣ أضعاف.
   const tiara=(x,y,z)=>{c.save();c.translate(x,y);c.scale(z,z);crown(c,0,0,.15);c.restore()};for(const p of all)if(!p.out&&p.j>2&&king(F(),p.q))tiara(p.x,p.y-p.hop-p.z*.9,p.z);
-  c.drawImage(front,0,0,w,h);const lv=lvl(F(),worn(F()));dressed(style(),lv,()=>sign(c,w/2,G.sg*.56+2,Math.min(w*.62,G.sg*4.6),G.sg,font(),style(),2.5,tm));growSign(c,w/2,G.sg*.56+2,Math.min(w*.62,G.sg*4.6),G.sg,lv,tm);if(isLux(style()))luxFx(c,{w,h,CT,top:G.top,aw:G.aw},style(),tm);
+  c.drawImage(front,0,0,w,h);const lv=lvl(F(),worn(F()));if(inn){dressed(style(),lv,()=>sign(c,w/2,G.sg*.56+2,Math.min(w*.62,G.sg*4.6),G.sg,font(),style(),2.5,tm));growSign(c,w/2,G.sg*.56+2,Math.min(w*.62,G.sg*4.6),G.sg,lv,tm);if(isLux(style()))luxFx(c,{w,h,CT,top:G.top,aw:G.aw},style(),tm)}
   if(hired(F(),'sell')){const z=G.Z*.72,x=w*(G.wide?.09:.1),y=CT+h*.05;stamp(sprite('sell',z,(k,X,Y,Z)=>crew(k,'sell',X,Y,Z)),x,y,z,1,1+.02*Math.sin(tm*4))}
   if(hired(F(),'mix')){const z=G.Z*.72,x=w*(G.wide?.91:.89),y=CT+h*.05,b=z*.17;stamp(sprite('mix',z,(k,X,Y,Z)=>crew(k,'mix',X,Y,Z)),x,y,z);const X=x-z*.06,Y=y-z*.12;bowlBack(c,X,Y,b,'pink');c.fillStyle='#7ee07f';c.beginPath();c.ellipse(X,Y+b*.06,b*.95,b*.26,0,0,TAU);c.fill();const a=Math.sin(tm*5)*b*.5;c.strokeStyle=INK;c.lineCap='round';c.lineWidth=b*.26;c.beginPath();c.moveTo(X+a,Y);c.lineTo(X+a*.4+b*.3,Y-b*1.3);c.stroke();c.strokeStyle='#ffb35c';c.lineWidth=b*.15;c.stroke();bowlFront(c,X,Y,b,'pink')}
   // العلب على الطاولة: سلايماته.
@@ -118,8 +145,8 @@ const short=t=>clock(t).replace(/^0:/,'');
   // سلايم بيده يدور له علبة.
   if(hold){const r=Math.min(h*.13,w*.2),y=CT-r*1.5+Math.sin(tm*4)*5;c.fillStyle='#ffffffe0';c.strokeStyle='#ffd23f';c.lineWidth=5;c.beginPath();c.arc(w/2,y,r,0,TAU);c.fill();c.stroke();draw(hold,w/2,y+r*.2,r*.62,tm)}
   // اللي يبيه الزبون: نفس السلايم فوق راسه.
-  for(const p of all)if(!p.out&&p.j<3){const s=v().t[p.q.s];const r=Math.min(p.z*.24,w*.095),x=clamp(p.x+r*.75,r*1.2,w-r*1.2),y=p.y-p.z*.93-r*1.25;bubble(x,y,r,()=>{if(s)return draw(s,x,y+r*.24,r*.66);c.font=`${r}px sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText('🥣',x,y+r*.06)});if(king(F(),p.q))tiara(x,y-r*.86,r*3.6+r*.2*Math.sin(tm*5))}
-  if(giantUp(F())){const r=h*.042,x=Math.min(G.big.x+G.big.z*.36,w-r*2.6),y=Math.max(G.top+G.aw+r*1.2,G.big.y-G.big.z*.9);bubble(x,y,r,()=>{c.font=`900 ${r}px sans-serif`;c.textAlign='center';c.textBaseline='middle';c.save();c.translate(x-r*.62,y-r*.5);c.scale(r/32,r/32);c.drawImage(TUBPIC(),0,0,44*.95,34*.95);c.restore()})}
+  for(const p of all)if(!p.out&&p.j<3){const s=v().t[p.q.s];const r=bub(p.z),x=clamp(p.x+r*.75,r*1.2,w-r*1.2),y=p.y-p.z*.93-r*1.25;bubble(x,y,r,()=>{if(s)return draw(s,x,y+r*.24,r*.66);c.font=`${r}px sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText('🥣',x,y+r*.06)});if(king(F(),p.q))tiara(x,y-r*.86,r*3.6+r*.2*Math.sin(tm*5))}
+  if(giantUp(F())){const r=h*.042,x=inn?Math.min(G.big.x+G.big.z*.36,w-r*2.6):w-r*1.35,y=Math.max(inn?G.top+G.aw+r*1.2:low()+r*1.15,G.big.y-G.big.z*.9);bubble(x,y,r,()=>{c.font=`900 ${r}px sans-serif`;c.textAlign='center';c.textBaseline='middle';c.save();c.translate(x-r*.62,y-r*.5);c.scale(r/32,r/32);c.drawImage(TUBPIC(),0,0,44*.95,34*.95);c.restore()})}
   for(const p of fx){p.t+=dt;if(p.k==='fly'){const k=Math.min(1,p.t/.34),x=p.x+(p.tx-p.x)*k,y=p.y+(p.ty-p.y)*k-Math.sin(k*Math.PI)*h*.09;tubArt(c,x,y,G.tw*(1-.45*k),(c,X,Y,W)=>api.paint(c,p.s,X,Y-W*.26,W*.44,0));continue}p.vy+=h*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;c.globalAlpha=clamp(1.2-p.t,0,1);api.shape(c,p.k,p.x,p.y,p.r,p.c);c.globalAlpha=1}
   fx=fx.filter(p=>p.t<(p.k==='fly'?.34:1.2));
   // البايع يبيع بروحه وهو واقف.
@@ -140,13 +167,16 @@ const short=t=>clock(t).replace(/^0:/,'');
   // محلاته: الكشك أول، وبعده الفخمة اللي كملها. وأي واحد يكفيه ذهبه يكبر.
   shops=()=>[STALL,...LUX.map(x=>x.id)].filter(id=>lvl(F(),id)),canGrow=id=>{const l=lvl(F(),id);return l>0&&l<MAXL&&rich(id,growPrice(id,l))},able=x=>{const n=partsDone(F(),x.id);return n<STEPS&&(x.gp?api.gems():api.coins())>=partPrice(x.id,n)};
  function kbtn(){const b=$('.mBar [data-mroom=kiosk]');if(!b)return;const [i,n]=KBTN();b.innerHTML=`<i>${i}</i>${n}<u>${HAMMER}</u>`;b.classList.toggle('ready',!work(F())&&(shops().some(canGrow)||LUX.some(able)));clocks()}
+ const DOOR=()=>`<button class="mStreet mDoor" data-door aria-label="${inn?'اطلع وشوف محلك':'ادخل محلك'}">${inn?KIO:'🚪'}</button>`;
+ // آخر الأزرار الدايرية من فوق، عشان ما يركب شي على شي.
+ const low=()=>innerHeight<=480?54:innerWidth>=700?150:118;
  const STREET=()=>`<button class="mStreet" data-street aria-label="محلات ربعي">👫${api.loves()?`<u>❤️${api.loves()}</u>`:''}</button><button class="mStreet mCar" data-car aria-label="سيارة التوصيل">🚗</button>`;
  function open(quiet){
   stop();const V=v();let love=0;for(const t of V.t)if(t){const s=api.slimes().find(s=>!s.big&&twin(s,t));if(s&&s.lf===undefined)s.lf=0}if(shopOpen(F())){const L=api.loves();if(L<V.hs)V.hs=L;else if(L>V.hs)love=hearts(F(),L)[0]}view=V.k?'shop':'lot';hold=null;busyTub=-1;folk.clear();fx=[];
   if(view==='lot'){
    body.innerHTML=`<div class="mWrap"><div class="mStage"><canvas aria-label="مكان محلك"></canvas><button class="fRound fSay" data-say aria-label="اسمع الشرح">🔊</button>${STREET()}${api.coins()<KIOSK?`<div class="mSave" style="--p:${Math.min(1,api.coins()/KIOSK)}"></div>`:''}<button class="mBuy" data-kiosk aria-label="افتح كشك">${KIO}${K.gold(KIOSK)}</button></div><div class="mBar"><button data-mroom="mach"><i>⚙️</i>المكاين</button></div></div>`;api.say('v-open')
   }else{
-   tick(true);body.innerHTML=`<div class="mWrap"><div class="mStage"><canvas aria-label="محلي"></canvas><button class="fRound fSay" data-say aria-label="اسمع الشرح">🔊</button>${STREET()}<div class="mSpots"></div></div><div class="mBar">${BAR().map(([k,i,n])=>`<button data-mroom="${k}" class="${k==='shoot'?'shoot':''}"><i>${i}</i>${n}${k==='shoot'?`<u>+${lureOf(F())} 🏃</u>`:''}</button>`).join('')}</div></div>`;
+   tick(true);body.innerHTML=`<div class="mWrap"><div class="mStage"><canvas aria-label="محلي"></canvas><button class="fRound fSay" data-say aria-label="اسمع الشرح">🔊</button>${DOOR()}${STREET()}<div class="mSpots"></div></div><div class="mBar">${BAR().map(([k,i,n])=>`<button data-mroom="${k}" class="${k==='shoot'?'shoot':''}"><i>${i}</i>${n}${k==='shoot'?`<u>+${lureOf(F())} 🏃</u>`:''}</button>`).join('')}</div></div>`;
    if(love){quiet=true;api.saveHere();K.later(500,()=>{if(!cv)return;K.float('❤️ +'+love,w/2,h*.36,cv);api.sound('win');api.say('v-hearts');for(let i=0;i<18;i++)fx.push({k:'heart',x:w*(.2+Math.random()*.6),y:h*.55,vx:(Math.random()-.5)*w*.4,vy:-h*(.3+Math.random()*.4),r:8+Math.random()*10,c:'#ff5f9e',t:0})})}
    if(!quiet)api.say(!shopOpen(F())?'v-shelf':giantUp(F())&&V.gs!==F().d.d?(V.gs=F().d.d,'v-giant'):V.q.length?'v-sell':snapReady(F())?'v-photo':rests()?napSay():'v-sell')
   }
@@ -158,13 +188,13 @@ const short=t=>clock(t).replace(/^0:/,'');
  function spots(){
   const host=$('.mSpots');if(!host)return;const {tubs,tw,stalls}=G,px=(x,y,W,H)=>`left:${x}px;top:${y}px;width:${W}px;height:${H}px`,V=v();
   host.innerHTML=tubs.map((t,i)=>`<button class="mTub${hold?' edit':''}" data-tub="${i}" style="${px(t.x-tw/2,t.y-tw*.86,tw,tw*.92)}" aria-label="${V.t[i]?'سلايم '+(i+1):'علبة فاضية'}"></button>`).join('')+
-   (giantUp(F())?`<button class="mHit" data-giant style="${px(G.big.x-G.big.z*.36,G.big.y-G.big.z*.95,G.big.z*.72,G.big.z*.6)}" aria-label="الزبون العملاق"></button>`:'')+
+   (giantUp(F())?`<button class="mHit" data-giant style="${px(G.big.x-G.big.z*.36,G.big.y-G.big.z*.95,Math.min(G.big.z*.72,w-2-G.big.x+G.big.z*.36),G.big.z*.6)}" aria-label="الزبون العملاق"></button>`:'')+
    stalls.slice(0,V.k-1).map((q,i)=>`<button class="mHit" data-till="${i}" style="${px(q.x-q.W/2,q.y-q.W*.9,q.W,q.W*.9)}" aria-label="كشك ${i+2}"></button>`).join('')+
    // الزبون نفسه ينضغط: ياخذ اللي يبيه.
-   [1,2,0].filter(j=>V.q[j]).map(j=>{const s=G.seats[j],r=Math.min(s.z*.24,w*.095),y=Math.max(G.top+G.aw,s.y-s.z*.93-r*2.3),W=Math.max(48,s.z*.68),x=clamp(s.x-W/2,2,w-W-2);return`<button class="mHit" data-seat="${j}" style="${px(x,y,W,G.CT-y)}" aria-label="بيع للزبون"></button>`}).join('')+
-   (V.till?`<button class="mTill" style="left:${G.wide?w*.05:66}px;top:${G.top+G.aw+10}px" data-till aria-label="خذ الذهب">💰 ${K.gold('+'+V.till)}</button>`:'')+`<div class="mLeft" style="top:${G.CT}px" aria-label="زباين باقين اليوم">👥 ${shopRest(F())}</div>`+
-   (goalAt(F())?`<button class="mGift${goalUp(F())?' up':''}" data-daybox style="top:${G.CT-(hired(F(),'mix')&&!G.wide?58:30)}px;--p:${Math.min(1,F().d.v/goalAt(F())[0])}" aria-label="صندوق المحل"><i>🎁</i></button>`:'')+
-   (giantFed(F())&&!giantUp(F())?`<button class="mNap" data-asleep style="right:${G.wide?w*.05:8}px;top:${G.top+G.aw+8}px" aria-label="العملاق نايم لين باجر">😴 <b></b></button>`:'')+
+   [1,2,0].filter(j=>V.q[j]).map(j=>{const s=G.seats[j],r=bub(s.z),y=Math.max(G.top+G.aw,s.y-s.z*.93-r*2.3),W=Math.max(48,s.z*.68),x=clamp(s.x-W/2,2,w-W-2);return`<button class="mHit" data-seat="${j}" style="${px(x,y,W,G.CT-y)}" aria-label="بيع للزبون"></button>`}).join('')+
+   (V.till?`<button class="mTill" style="${inn?`left:${G.wide?w*.05:66}px;top:${G.top+G.aw+10}px`:G.wide?'left:136px;top:8px':'left:64px;top:6px'}" data-till aria-label="خذ الذهب">💰 ${K.gold('+'+V.till)}</button>`:'')+`<div class="mLeft" style="top:${G.CT}px" aria-label="زباين باقين اليوم">👥 ${shopRest(F())}</div>`+
+   (goalAt(F())?`<button class="mGift${goalUp(F())?' up':''}" data-daybox style="${inn?`top:${G.CT-(hired(F(),'mix')&&!G.wide?58:30)}px`:`right:auto;left:6px;top:${low()+(innerHeight<=480?52:innerWidth>=700?74:62)}px`};--p:${Math.min(1,F().d.v/goalAt(F())[0])}" aria-label="صندوق المحل"><i>🎁</i></button>`:'')+
+   (giantFed(F())&&!giantUp(F())?`<button class="mNap${inn||G.wide?'':' slim'}" data-asleep style="right:${inn&&G.wide?w*.05:8}px;top:${inn?G.top+G.aw+8:low()+4}px" aria-label="العملاق نايم لين باجر">😴 <b></b></button>`:'')+
    // نايمين: متى يرجعون، وكل زر يجيب زباين الحين أو ذهب.
    (rests()?`<div class="mRest${V.till?' till':''}" style="top:${G.CT-8}px${G.wide?';left:46%':''}"><p>😴 ⏳ <b></b></p><div>${snapReady(F())?`<button data-mroom="shoot" aria-label="صوّر ويجونك زباين"><i>${CAM}</i><u>+${lureOf(F())} 🏃</u></button>`:''}${F().d.h<HEARTS?'<button data-street aria-label="قلوب ربعك تجيب زباين"><i>❤️</i><u>+1 🏃</u></button>':''}${V.k<MAXK?`<button data-kiosk aria-label="كشك ثاني يجيب زباين"><i>${KIO}</i><u>+${EXTRA} 🏃</u>${K.gold(KIOSK)}</button>`:''}<button data-room="mix" aria-label="اخلط وبيع للزباين الثانين"><i>🥣</i><sg-coin></sg-coin></button></div></div>`:'');clocks()
  }
@@ -280,7 +310,7 @@ const short=t=>clock(t).replace(/^0:/,'');
    ${lux.length?`<h3>🏰 محلات فخمة</h3><div class="mLux mNew">${lux.map(x=>{const n=partsDone(F(),x.id),b=B?.i===x.id;return`<button data-site="${x.id}" class="${able(x)&&!B?'can':''}" aria-label="${x.n}"><canvas data-g="L:${x.id}"></canvas><em>${stars(x.id)}</em><u>${perk(x)}</u><b>${b?'🏗️ <span class="mB"></span>':`${n?`<s>${'🧱'.repeat(n)}</s>`:''}${price(partPrice(x.id,n),x.gp)}`}</b></button>`}).join('')}</div>`:''}
    <h3>🎨 لون المظلة</h3><div class="mGrid">${STALLS.filter(x=>!STAR[x.id]&&K.sale('c',x)).map(x=>item('c',x,x.id===style())).join('')}</div>
    <h3>🌳 المكان</h3><div class="mGrid">${PLACES.filter(x=>K.sale('p',x)).map(x=>item('p',x,x.id===place())).join('')}</div>`);api.say('v-grow');
-  d.querySelectorAll('canvas').forEach(x=>{const [k,W,H]=K.fit(x),[a,b]=x.dataset.g.split(':');if(a==='M')stallArt(k,W/2,H*.95,growFit(W*.96,H*.94,lvl(F(),b)),look(b),font(),null,lvl(F(),b));else if(a==='k')stallArt(k,W/2,H*.97,Math.min(W*.84,H*.86),STAR[style()]?'mint':style(),font());else if(a==='L')stallArt(k,W/2,H*.96,Math.min(W*.8,H*.78),b,font());else K.picture(k,W,H,a,b)});clocks()
+  d.querySelectorAll('canvas').forEach(x=>{const [k,W,H]=K.fit(x),[a,b]=x.dataset.g.split(':');if(a==='M')stallArt(k,W/2,H*.95,growFit(W*.96,H*.94,lvl(F(),b)),look(b),font(),null,lvl(F(),b));else if(a==='k'){const l=lvl(F(),worn(F()));stallArt(k,W/2,H*.97,Math.min(W*.46/WIDE[l],H*.94/HIGH[l]),style(),font(),null,l,true)}else if(a==='L')stallArt(k,W/2,H*.96,Math.min(W*.8,H*.78),b,font());else K.picture(k,W,H,a,b)});clocks()
  }
  function giant(){
   const all=K.huge().filter(s=>!s.pal);if(!all.length){api.say('v-giant');return K.show('big')}
@@ -321,6 +351,7 @@ const short=t=>clock(t).replace(/^0:/,'');
  function stop(){cancelAnimationFrame(raf);raf=0;K.hand(null);shut();cv=null}
  function click(d){
   if('kiosk'in d){buyKiosk();return true}
+  if('door'in d){inn=!inn;api.sound('boing');open(true);return true}
   if(d.mroom){api.sound('plop');const k=d.mroom;if(k==='mach')K.show('mach');else if(k==='shoot')studio();else if(k==='jobs')jobs();else if(k==='kiosk')work(F())?site():kiosk();else if(k==='shops')kiosk();else if(hold){hold=null;spots();hint()}else picker(-1);return true}
   if(d.tub){const i=+d.tub;if(hold)place1(hold,i);else give(i);return true}
   if(d.seat){const q=v().q[+d.seat];if(q&&!hold)give(q.s,false,+d.seat);return true}

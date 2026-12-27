@@ -301,6 +301,46 @@ function shopOf(v){
  return k||b?.big||fm?{...(fm?{fm}:{}),k,st:word(v.st),l:valid(v.l,5)?v.l:0,pl:word(v.pl),t:[0,1,2,3].map(i=>slimeOf(v.t?.[i])),b:b?.big?b:null,w:valid(v.w,9999)?v.w:0,n:valid(v.n,99999)?v.n:0}:null
 }
 const ROOMGAMES=['slime','','fruit','tune','hide','spy','swap','tag','city','ludo','cards','run','stack','math','merge','blocks','ice','sort','boss','car','obby','race','town','sea','beat','track','seek','diff','ball','show','park','hunt','fair'];
+// SG-76. The children's own levels. A level is its short code: no words, and any order of pieces can be finished (obby/maker.mjs).
+// The real name reaches accepted friends only. Everyone else sees the room nickname, or nothing.
+const KIDMAP=/^[dsn](?:[a-h][1-9]){5,15}$/;
+async function mapsAPI(db,account,d){
+ const one=(q,...a)=>db.prepare(q).bind(...a).first(),all=async(q,...a)=>(await db.prepare(q).bind(...a).all()).results;
+ const id=(await one('SELECT player FROM player_profiles WHERE account=?',account))?.player,to=d.to;
+ if(!id)return error(409);
+ const COUNTS='(SELECT count(*) FROM map_plays v WHERE v.target=c.player) AS plays,(SELECT count(*) FROM map_plays v WHERE v.target=c.player AND v.heart=1) AS hearts';
+ const mine=()=>one(`SELECT c.code,${COUNTS} FROM kid_maps c WHERE c.player=?`,id);
+ if(d.action==='put'){
+  const card=cardOf(d.card);if(!card||typeof d.code!=='string'||!KIDMAP.test(d.code))return error(400);
+  const row=await one(`INSERT INTO kid_maps(player,code,nick,face,day) VALUES(?,?,?,?,?) ON CONFLICT(player) DO UPDATE SET code=excluded.code,nick=excluded.nick,face=excluded.face,
+   updated=unixepoch(),n=CASE WHEN day=excluded.day THEN n+1 ELSE 1 END,day=excluded.day WHERE day<>excluded.day OR n<20 RETURNING player`,id,d.code,card.nick,card.face,todaySG());
+  return row?reply({mine:await mine()}):error(429)
+ }
+ if(d.action==='drop'){await db.prepare('DELETE FROM kid_maps WHERE player=?').bind(id).run();return reply({mine:null})}
+ if(d.action==='list'){
+  const card=cardOf(d.card);
+  if(card)await db.prepare('UPDATE kid_maps SET nick=?,face=? WHERE player=? AND (nick<>? OR face<>?)').bind(card.nick,card.face,id,card.nick,card.face).run();
+  const rows=await all(`SELECT c.player,c.code,c.nick,c.face,b.a IS NOT NULL AS pal,CASE WHEN b.a IS NOT NULL THEN ${CALLED.replace(/ AS name$/,'')} END AS name,${COUNTS},p.sender IS NOT NULL AS played,coalesce(p.heart,0) AS loved
+   FROM kid_maps c LEFT JOIN bonds b ON b.accepted=1 AND ((b.a=?1 AND b.b=c.player) OR (b.b=?1 AND b.a=c.player)) LEFT JOIN map_plays p ON p.target=c.player AND p.sender=?1
+   WHERE c.player<>?1 AND c.hidden=0 AND NOT EXISTS(SELECT 1 FROM plaza_bans x WHERE x.peer=c.player) AND NOT EXISTS(SELECT 1 FROM plaza_blocks x WHERE (x.actor=?1 AND x.peer=c.player) OR (x.actor=c.player AND x.peer=?1))
+   ORDER BY pal DESC,played,hearts DESC,c.updated DESC LIMIT 60`,id);
+  return reply({mine:await mine(),maps:rows.map(x=>({...x,name:called(x.name),face:JSON.parse(x.face)}))})
+ }
+ // Starting a level counts once for each child. The heart is one for each child too, and only after playing.
+ if((d.action==='play'||d.action==='heart')&&playerOK(to)&&to!==id){
+  if(!await one('SELECT 1 FROM kid_maps WHERE player=? AND hidden=0 AND NOT EXISTS(SELECT 1 FROM plaza_blocks WHERE (actor=? AND peer=?) OR (actor=? AND peer=?))',to,id,to,to,id))return error(404);
+  if(d.action==='play')await db.prepare('INSERT OR IGNORE INTO map_plays(target,sender) VALUES(?,?)').bind(to,id).run();
+  else if(!await one('UPDATE map_plays SET heart=1 WHERE target=? AND sender=? RETURNING heart',to,id))return error(409);
+  return reply(await one(`SELECT ${COUNTS} FROM kid_maps c WHERE c.player=?`,to))
+ }
+ return error(400)
+}
+// The owner sees every level with the child's name, and can hide it from everyone.
+async function mapsAdmin(db,d){
+ if(d.op!==undefined){if(!playerOK(d.player)||typeof d.hidden!=='boolean'||d.op!=='hide')return error(400);await db.prepare('UPDATE kid_maps SET hidden=? WHERE player=?').bind(+d.hidden,d.player).run()}
+ const rows=await db.prepare(`SELECT c.player,c.code,c.nick,c.hidden,c.updated,${CALLED},(SELECT count(*) FROM map_plays v WHERE v.target=c.player) AS plays,(SELECT count(*) FROM map_plays v WHERE v.target=c.player AND v.heart=1) AS hearts FROM kid_maps c ORDER BY c.updated DESC LIMIT 200`).all();
+ return reply({maps:rows.results})
+}
 async function crewAPI(db,account,d){
  const one=(q,...a)=>db.prepare(q).bind(...a).first(),all=async(q,...a)=>(await db.prepare(q).bind(...a).all()).results;
  const id=(await one('SELECT player FROM player_profiles WHERE account=?',account))?.player;
@@ -314,7 +354,7 @@ async function crewAPI(db,account,d){
  }
  if(action==='off'){
   await db.batch([db.prepare("UPDATE crew SET enabled=0,seen=0,home='{}' WHERE player=?").bind(id),
-   db.prepare('DELETE FROM bonds WHERE a=? OR b=?').bind(id,id),db.prepare('DELETE FROM invites WHERE sender=? OR target=?').bind(id,id),db.prepare('DELETE FROM cards WHERE player=?').bind(id),db.prepare('DELETE FROM hearts WHERE target=? OR sender=?').bind(id,id),db.prepare('DELETE FROM waters WHERE target=? OR sender=?').bind(id,id)]);
+   db.prepare('DELETE FROM bonds WHERE a=? OR b=?').bind(id,id),db.prepare('DELETE FROM invites WHERE sender=? OR target=?').bind(id,id),db.prepare('DELETE FROM cards WHERE player=?').bind(id),db.prepare('DELETE FROM hearts WHERE target=? OR sender=?').bind(id,id),db.prepare('DELETE FROM waters WHERE target=? OR sender=?').bind(id,id),db.prepare('DELETE FROM kid_maps WHERE player=?').bind(id)]);
   return reply({id,enabled:false})
  }
  if(action==='on'||me?.enabled&&(action==='pulse'||action==='list')){
@@ -430,6 +470,7 @@ async function cloudAPI(db,path,data){
   // Only an opaque, short-lived envelope crosses devices. Redemption is atomic.
   if(path==='crew')return crewAPI(db,account,data);
   if(path==='island')return islandAPI(db,account,data);
+  if(path==='maps')return mapsAPI(db,account,data);
   if(path==='ask')return askAPI(db,account,data);
   if(path==='panel'||path==='rate')return playerAPI(db,path,account,data);
   if(path==='pair-take'){
@@ -525,6 +566,7 @@ async function api(req,db,url,env){
   if(route==='/api/asks')return askAdmin(db,data);
   if(route==='/api/founder')return founderAdmin(db,data);
   if(route==='/api/friends')return friendsAdmin(db,data);
+  if(route==='/api/maps')return mapsAdmin(db,data);
   if(route==='/api/events')return eventAdmin(db,data);
   if(route==='/api/dashboard')return dashboard(db,data);
   if(route==='/api/deliver')return deliver(db,data);

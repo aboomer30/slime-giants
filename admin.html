@@ -49,12 +49,13 @@ body button:disabled{opacity:.55}
 <code dir="ltr" id="device"></code><p><button id="copy">انسخ معرّف الجهاز</button><button onclick="location.reload()" class="alt">تحديث</button></p>
 <small>استخدم جهازك الخاص وتجنّب التصفّح الخاص. المعرّف وحده ما يعطي صلاحية.</small></section>
 <main hidden>
-<nav aria-label="أقسام الإدارة"><a href="#asks">الطلبات <span id="askCount">—</span><span id="oddCount"></span></a><a href="#figures">الملخص</a><a href="#rank">اللاعبون</a><a href="#mates">الربع</a><a href="#giftForm">الهدايا</a><a href="#safety">البلاغات <span id="flagCount">—</span></a><a href="#festivals">المناسبات</a><a href="#insights">النشاط</a><a href="#feedback">التقييمات</a><a href="#links">السجل</a></nav>
+<nav aria-label="أقسام الإدارة"><a href="#asks">الطلبات <span id="askCount">—</span><span id="oddCount"></span></a><a href="#figures">الملخص</a><a href="#rank">اللاعبون</a><a href="#mates">الربع</a><a href="#kidmaps">المراحل</a><a href="#giftForm">الهدايا</a><a href="#safety">البلاغات <span id="flagCount">—</span></a><a href="#festivals">المناسبات</a><a href="#insights">النشاط</a><a href="#feedback">التقييمات</a><a href="#links">السجل</a></nav>
 <section id="asks"><div class="line"><h2>👑 طلبات الشحن</h2><button class="alt" id="checkAsks">تحديث</button></div><p id="askNote" role="status"></p><div id="oddRows"></div><div id="askRows"></div><small>ما ينزل ذهب أو جواهر إلا بموافقتك. الأسعار بالدولار لعب، ما تنسحب فلوس من أحد. اللاعب يطلب أي وقت، وله طلب واحد ينتظر لين ترد عليه. إذا غيّرت المبلغ ما يطلع له السعر. اسمك ما يطلع للاعب. وتقدر تزيد أي لاعب بأي وقت من «اللاعبون».</small></section>
 <div id="figures"></div><button class="alt" id="reload">تحديث الكل</button><span id="updated"></span>
 <section id="rank"><h2>ترتيب الحسابات السحابية</h2><small>المراحل أولًا ثم عدد السلايمات. النشاط حسب المزامنة خلال آخر ٢٤ ساعة. الأرصدة من حفظ اللاعب، وقد تختلف عن الترتيب العام الاختياري.</small>
 <div class="line"><input type="search" id="search" placeholder="اسم أو رقم اللاعب" aria-label="اسم أو رقم اللاعب" maxlength="20"><button id="find">بحث</button></div>
 <div id="players"></div><button class="alt" hidden id="prev">السابق</button><button hidden id="next">التالي</button></section>
+<section id="kidmaps"><div class="line"><h2>🌍 مراحل العيال</h2><button class="alt" id="checkMaps">تحديث</button></div><p>كل طفل له مرحلة وحدة. ربعه يشوفون اسمه، والباقي يشوفون لقبه بس. إذا ما تبي مرحلة تطلع، اضغط «اخفيها».</p><div id="mapRows"></div><p id="mapNote" role="status"></p></section>
 <section id="mates"><div class="line"><h2>👫 الربع</h2><button class="alt" id="checkMates">تحديث</button></div><p>اختار مجموعة (لين ٢٤) واضغط الزر، وبعدها اختار مجموعة ثانية. ما ينمسح شي من قبل. اللي بمجموعتين يصير ربع الثنتين، والباقي ما يشوفون بعض. علامة 👫 = ربع اللي اخترتهم من قبل.</p><div id="mateRows"></div><button id="mateGo" disabled>اختار اثنين أو أكثر</button> <button id="mateNone" class="alt" hidden>امسح الاختيار</button><p id="mateNote" role="status"></p>
 <details><summary>الربع الحاليين · <span id="pairCount">0</span></summary><div id="pairRows"></div></details><small>خلها لعيال تعرفهم. الربع يشوفون من بعض: اللقب، الشكل، البيت، المحل والسلايمات، ومتى موجودين، ويدخلون غرف بعض. ما يطلع لهم إنك إنت اللي ضفتهم، وأي واحد يقدر يحذف أو يوقف من «ربعي».</small></section>
 <form id="giftForm"><h2>جهّز هدية</h2><p id="recipient">رابط خاص لأول حساب يستلمه</p><button type="button" id="clearRecipient" class="alt" hidden>ارجع لوضع الرابط</button><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
@@ -181,6 +182,16 @@ async function mates(data={}){
   return x
  }catch{el('mateNote').textContent='ما اشتغلت. اضغط تحديث وتأكد قبل ما تعيد.'}
 }
+// مراحل العيال: اسم اللي بناها، ورابط يفتحها ويلعبها، وزر يخفيها عن الكل أو يرجعها.
+async function kidMaps(data={}){
+ try{
+  const x=await api('maps',data);
+  el('mapRows').replaceChildren(...x.maps.map(m=>{const row=node('article',''),line=node('div','','line'),pic=node('a','▶ العبها'),who=node('span',justName(m.player,m.name)+(m.nick?' · لقبه '+m.nick:'')+' · ❤️ '+m.hearts+' · 🏃 '+m.plays+(m.hidden?' · مخفية':'')),b=node('button',m.hidden?'رجّعها':'اخفيها','alt');
+   pic.href='/#map='+m.code;pic.target='_blank';pic.rel='noopener';pic.style.color='#a5f9e8';who.style.flex='1 1 180px';row.style.opacity=m.hidden?.55:1;b.onclick=()=>{b.disabled=true;kidMaps({op:'hide',player:m.player,hidden:!m.hidden})};line.append(who,pic,b);row.append(line);return row}));
+  el('mapNote').textContent=x.maps.length?'':'ما فيه مراحل للحين.'
+ }catch{el('mapNote').textContent='ما اشتغلت. اضغط تحديث.'}
+}
+el('checkMaps').onclick=()=>kidMaps();
 el('checkMates').onclick=()=>{el('mateNote').textContent='';mates()};
 el('mateGo').onclick=async()=>{
  const players=[...picked],names=players.map(p=>justName(p)).join(' و');el('mateGo').disabled=true;el('mateNote').textContent='';
@@ -193,7 +204,7 @@ el('mateGo').onclick=async()=>{
 async function dashboard(){
  const seq=++generation,typed=el('search').value.trim(),q=(typed&&Object.entries(tags()).find(([,n])=>n.includes(typed))?.[0])||typed;
  const x=await api('dashboard',{offset,search:q});if(seq!==generation)return;
- el("updated").textContent="آخر تحديث "+new Date().toLocaleTimeString("ar-KW");safety();asks();mates();
+ el("updated").textContent="آخر تحديث "+new Date().toLocaleTimeString("ar-KW");safety();asks();mates();kidMaps();
  if(x.island)renderReport(x.island);
  const c=x.counts;
  el('figures').replaceChildren();

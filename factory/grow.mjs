@@ -5,6 +5,8 @@ import {B,P,E,line,gem,dome,shard,bricks,slimey,cane,RAIN,L,INK} from './lux.mjs
 const TAU=Math.PI*2;
 // نص العرض والطول بكل مستوى، عشان المحل الكبير يدخل بمكانه كامل.
 export const HALF=[0,.6,.88,1.07,1.07,1.08],HIGH=[0,1.2,1.26,1.34,1.68,1.9];
+// نص عرض المبنى بروحه، بدون الشجر واللمبات اللي حوله.
+export const WIDE=[0,.57,.74,.88,.88,.88];
 export const growFit=(W,H,l=1)=>Math.min(W/HALF[l]/2,H/(HIGH[l]+.1));
 const pole=(c,x,y,h,w=.02,k='#b9b3d6')=>{line(c,INK,w*2,[x,y],[x,y-h]);line(c,k,w,[x,y],[x,y-h])};
 const flag=(c,x,y,h,k,q=1)=>{pole(c,x,y,h,.011,'#fff');P(c,k,[[x,y-h],[x+q*.13,y-h+.042],[x,y-h+.085]],L*.8)};
@@ -164,11 +166,11 @@ export function growInside(k,g,l,cl){
  k.restore()
 }
 // الساحة قدام المحل، ورا الزباين: ٢ ممر حجر وزهور، ٣ بلاط وأنوار، ٤ سجادة وحبال ذهب، ٥ أرض ذهب وتماثيل سلايم.
-export function growPlace(k,{w,h,HZ,CT},l,cl){
+export function growPlace(k,{w,h,HZ,CT},l,cl,bare=false){
  if(l<2)return;const s=Math.max(2,Math.min(w,h)*.006),{R,O}=pen(k,s),y=HZ*1.05,Y=CT+4,D=Y-y,u=Math.min(w,h*1.3)/100,X=(t,q)=>w/2+q*w*(.3+t*.42),T=trim(l);k.save();k.lineJoin=k.lineCap='round';
  if(l===2){for(let r=0;r<5;r++)for(let i=0;i<4;i++){const t=(r+.5)/5;O(w/2+(i-1.5+(r%2)*.4)*w*(.075+t*.06),y+D*t,w*(.032+t*.024),i%2?'#e8d9c4':'#f6ebda',s*.35,D*.06)}
   for(const q of [-1,1])for(let i=0;i<4;i++){const x=w/2+q*w*(.3+i*.06),z=u*7;R(x-z*.2,y+D*.14-z,z*.4,z*1.15,z*.18,'#fff',s*.6);if(i<3){R(q>0?x:x-w*.06,y+D*.14-z*.66,w*.06,z*.18,1,'#fff',s*.5)}}}
- else{const A=l>4?'#ffe58a':l>3?'#f4ebff':'#f7f9ff',B2=l>4?'#ffc93d':l>3?'#dcc8fb':'#c9d6f2',R0=5,C0=8;for(let r=0;r<R0;r++){const a=Math.pow(r/R0,1.35),b=Math.pow((r+1)/R0,1.35);for(let i=0;i<C0;i++){const f=(t,j)=>w/2+(j/C0-.5)*w*(.86+t*.6);P(k,(i+r)%2?A:B2,[[f(a,i),y+D*a],[f(a,i+1),y+D*a],[f(b,i+1),y+D*b],[f(b,i),y+D*b]],0)}}line(k,INK,s*.7,[w*.07,y],[w*.93,y]);
+ else{const A=l>4?'#ffe58a':l>3?'#f4ebff':'#f7f9ff',B2=l>4?'#ffc93d':l>3?'#dcc8fb':'#c9d6f2',R0=5,C0=8;for(let r=0;r<R0;r++){const a=Math.pow(r/R0,1.35),b=Math.pow((r+1)/R0,1.35);for(let i=0;i<C0;i++){const f=(t,j)=>w/2+(j/C0-.5)*w*(.86+t*.6);P(k,(i+r)%2?A:B2,[[f(a,i),y+D*a],[f(a,i+1),y+D*a],[f(b,i+1),y+D*b],[f(b,i),y+D*b]],0)}}line(k,INK,s*.7,[w*.07,y],[w*.93,y]);if(bare)return k.restore();
   if(l>3){P(k,cl,[[w*.43,y],[w*.57,y],[w*.72,Y],[w*.28,Y]],s*.7);for(const q of [-1,1])line(k,'#ffd23f',s*1.7,[w/2+q*w*.055,y],[w/2+q*w*.19,Y]);for(const q of [-1,1]){const pts=[[.1,.115],[.42,.19],[.9,.3]].map(([t,d])=>[w/2+q*w*d,y+D*t,u*(5+t*4)]);for(let i=0;i<2;i++){const [a,b,c]=pts[i],[d,e,f]=pts[i+1];for(const [K2,W2] of [[INK,s*2.2],['#e0355f',s*1.3]]){k.strokeStyle=K2;k.lineWidth=W2;k.beginPath();k.moveTo(a,b-c);k.quadraticCurveTo((a+d)/2,Math.max(b-c,e-f)+u*4,d,e-f);k.stroke()}}for(const [a,b,c] of pts){line(k,INK,s*2.4,[a,b],[a,b-c]);line(k,'#ffd23f',s*1.3,[a,b],[a,b-c]);O(a,b-c-s,s*1.8,'#ffd23f',s*.6);O(a,b,s*2.6,'#ffd23f',s*.6,s*1.2)}}}
   if(l===3||l===4)for(const q of [-1,1]){const x=w/2+q*w*.36,z=u*26;line(k,INK,s*2.8,[x,y+D*.2],[x,y+D*.2-z]);line(k,T,s*1.5,[x,y+D*.2],[x,y+D*.2-z]);O(x,y+D*.2-z-u*2,u*6,'#ffe27a48');O(x,y+D*.2-z-u*2,u*2.8,'#fff0a8',s*.7);R(x-u*2.4,y+D*.2-u,u*4.8,u*2,2,T,s*.6)}
   if(l>4)for(const q of [-1,1]){const x=w/2+q*w*(w>h*1.15?.3:.355),z=u*(w>h*1.15?9:8.5),b=y+D*.24;O(x,b-z*2,z*1.9,'#fff6a838');R(x-z*.75,b-z*1.05,z*1.5,z*1.05,3,'#fff6d0',s*.8);R(x-z*.9,b-z*1.2,z*1.8,z*.24,2,'#ffc93d',s*.7);gem(k,x,b-z*.5,z*.28,q<0?'#ff5f9e':'#5ef0bf',s*.5);k.save();k.translate(x,b-z*1.2);k.scale(z,z);slimey(k,0,0,.72,'#ffd23f');crown(k,0,-.78,.36);k.restore()}}

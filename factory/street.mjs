@@ -2,11 +2,11 @@
 // كل اللي ينعرض أرقام وأسماء رسم معروفة (rules.mjs seeCard)، وما فيه كتابة بين اللاعبين.
 import {seeCard,STAR,weekOf} from './rules.mjs';
 import {placeArt,stallArt,tubArt} from './stall.mjs';
-import {growFit} from './grow.mjs';
+import {growFit,WIDE,HALF} from './grow.mjs';
 import {SPROUT} from './farmart.mjs';
 const TAU=Math.PI*2,INK='#33174e',clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 export const streetCss=`
-.fac .mStreet{position:absolute;z-index:3;top:6px;left:6px;width:52px;height:52px;border-radius:50%;background:#5ef0bf;font-size:28px;display:grid;place-items:center;box-shadow:0 4px 0 #1f9f76}.fac .mStreet u{position:absolute;top:-4px;right:-6px;text-decoration:none;background:#ff4a8c;color:#fff;border:2px solid #fff;border-radius:99px;font-size:13px;font-weight:900;padding:0 6px;direction:ltr}.fac .mCar{top:66px;background:#ffd23f;box-shadow:0 4px 0 #c08a12}
+.fac .mStreet{position:absolute;z-index:3;top:6px;left:6px;width:52px;height:52px;border-radius:50%;background:#5ef0bf;font-size:28px;display:grid;place-items:center;box-shadow:0 4px 0 #1f9f76}.fac .mStreet u{position:absolute;top:-4px;right:-6px;text-decoration:none;background:#ff4a8c;color:#fff;border:2px solid #fff;border-radius:99px;font-size:13px;font-weight:900;padding:0 6px;direction:ltr}.fac .mCar{top:66px;background:#ffd23f;box-shadow:0 4px 0 #c08a12}.fac .mDoor{left:auto;right:8px;top:62px;background:#fff;box-shadow:0 4px 0 #b9a7d8}.fac .mDoor .ic{width:34px;height:30px}
 .fac .sTown{flex:1;min-height:0;overflow-y:auto;display:grid;gap:11px;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;padding:10px 12px calc(16px + env(safe-area-inset-bottom));width:100%;max-width:980px;margin:auto}
 .fac .sCard{position:relative;border-radius:24px;overflow:hidden;border:4px solid #ffffff30;background:#33174e;color:#fff;padding:0;display:block}.fac .sCard canvas{display:block;width:100%;height:clamp(150px,25dvh,250px)}.fac .sCard.me{border-color:#ffd23f}
 .fac .sCard div{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 10px;font-weight:900;font-size:17px}.fac .sCard span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fac .sCard em{font-style:normal;direction:ltr;flex:none}.fac .sCard i{position:absolute;top:8px;left:8px;width:16px;height:16px;border-radius:50%;background:#4cd964;border:3px solid #fff}
@@ -16,8 +16,8 @@ export const streetCss=`
 .fac .sName{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:2;background:#33174ee0;color:#fff;border-radius:99px;font-weight:900;font-size:19px;padding:5px 18px;display:flex;gap:10px;max-width:62%;white-space:nowrap}.fac .sName span{overflow:hidden;text-overflow:ellipsis}.fac .sName em{font-style:normal;direction:ltr;color:#ff9ecb}
 @media(max-height:480px){.fac .sNone{grid-auto-flow:column;justify-content:center;padding:8px}.fac .sNone b{font-size:76px}}
 .fac .mBar .sLove{flex:1.7 1 0;max-width:210px;background:#ff4a8c}.fac .mBar .sLove i{font-size:44px}.fac .mBar .sFarm{background:#2f9a6a}.fac .mBar .sFarm svg{width:52px;height:46px}.fac .mBar .sLove.done{background:#5f3a96}
-@media(min-width:700px){.fac .sTown{grid-template-columns:repeat(3,minmax(0,1fr))}.fac .sCard div{font-size:21px}.fac .mStreet{width:66px;height:66px;font-size:36px}.fac .mCar{top:82px}.fac .sName{font-size:25px}}
-@media(max-height:480px){.fac .sTown{grid-template-columns:repeat(4,minmax(0,1fr))}.fac .mBar .sLove{flex:1.5 1 0}.fac .mBar .sLove i{font-size:32px}.fac .mStreet{width:46px;height:46px;font-size:24px}.fac .mCar{top:6px;left:60px}}`;
+@media(min-width:700px){.fac .sTown{grid-template-columns:repeat(3,minmax(0,1fr))}.fac .sCard div{font-size:21px}.fac .mStreet{width:66px;height:66px;font-size:36px}.fac .mCar{top:82px}.fac .mDoor{top:64px}.fac .mDoor .ic{width:44px;height:38px}.fac .sName{font-size:25px}}
+@media(max-height:480px){.fac .sTown{grid-template-columns:repeat(4,minmax(0,1fr))}.fac .mBar .sLove{flex:1.5 1 0}.fac .mBar .sLove i{font-size:32px}.fac .mStreet{width:46px;height:46px;font-size:24px}.fac .mCar{top:6px;left:60px}.fac .mDoor{top:6px;right:66px}.fac .mDoor .ic{width:30px;height:26px}}`;
 export function openStreet(K){
  const {el,body,api}=K,$=q=>el.querySelector(q),font=()=>getComputedStyle(el).fontFamily;
  let list=[],at=-1,raf=0,cv=null,c,w,h,last=0,tm=0,dead=false,turn=0,back=null,fx=[],wob=0,poke=-1,G=null;
@@ -25,7 +25,7 @@ export function openStreet(K){
  const paint=(k,s,x,y,Z,o)=>api.paint(k,s,x,y,Z,tm,o);
  // من بعيد: المحل وصاحبه، وأكبر سلايم جنبه.
  function front(k,W,H,o,who){
-  const s=o.shop;placeArt(k,W,H,s.pl,H*.44);const Z=Math.min(W*(s.b?.56:.7),H*.78,growFit(W*(s.b?1.1:1.02),H*.94,s.l)),X=s.k?s.b?W*.36:W*.5:W*.3,y=H*.95;
+  const s=o.shop;placeArt(k,W,H,s.pl,H*.44);const Z=Math.min(W*(s.b?.56:.7),H*.78,growFit(W*(s.b?1.1:1.02),H*.94,s.l),s.k&&s.b?W*.355/HALF[s.l]:1e9),X=s.k?s.b?W*.36:W*.5:W*.3,y=H*.95;
   if(s.k)stallArt(k,X,y,Z,s.st,font(),(c,x,yy,z)=>who(c,x,yy,z*.78),s.l);else who(k,X,y,H*.5);
   if(s.b){const q=Math.min(W*.2,H*.27);api.paint(k,s.b,W*.79,y-q*.62,q,0)}
  }
@@ -44,14 +44,24 @@ export function openStreet(K){
   stop();at=i;const o=list[i],s=o.shop;body.innerHTML=`<div class="mWrap"><div class="mStage"><canvas aria-label="محل ${esc(o.nick)}"></canvas><div class="sName"><span>${esc(o.nick)}</span><em>❤️ ${o.loves}</em></div></div><div class="mBar"><button class="sLove${o.loved?' done':' hint'}" data-love aria-label="حط قلب"><i>${o.loved?'💖':'❤️'}</i></button>${s.fm?`<button class="sFarm${o.watered?'':' hint'}" data-palfarm aria-label="مزرعتهم">${SPROUT}</button>`:''}<button data-party="" aria-label="العبوا مع بعض"><i>👫</i></button>${list.length>1?'<button data-next aria-label="المحل اللي بعده"><i>➡️</i></button>':''}<button data-street aria-label="كل المحلات"><i>🏘️</i></button></div></div>`;
   cv=$('.mStage canvas');[c,w,h]=K.fit(cv);back=null;fx=[];last=0;wob=1;cv.onpointerdown=touch;raf=requestAnimationFrame(frame);api.say(o.loved?'v-visit2':'v-visit')
  }
- function geo(){const wide=w>h*1.15,CT=h*(wide?.72:.76),tw=Math.min(w*(wide?.12:.205),(h-CT)*.95),s=list[at].shop,Z=Math.min(w*(wide?.34:s.b?.52:.62),CT*(wide?.86:.56),growFit(w*(wide?.62:s.b?1.02:.98),CT*(wide?.96:.8),s.l));return{wide,CT,tw,X:w*(s.b?wide?.3:.31:.5),y:CT-h*.02,Z,big:s.b&&{x:w*(wide?.7:.775),Z:Math.min(w*(wide?.17:.17),CT*(wide?.36:.24))},tubs:[0,1,2,3].map(i=>({x:w/2+(i-1.5)*tw*1.14,y:CT+(h-CT)*.52+tw*.36}))}}
+ // المحل كامل من السطح لين الأرض، والأكشاك الزيادة بنفس مستواه جنبه: كلها داخل الشاشة، وما تغطي السلايم الكبير.
+ function geo(){
+  const wide=w>h*1.15,CT=h*(wide?.72:.76),tw=Math.min(w*(wide?.12:.205),(h-CT)*.95),s=list[at].shop,l=s.l||1,n=s.k?Math.min(3,s.k-1):0,y=CT-h*.02,q=WIDE[l],HZ=h*.42;
+  let X=w*(s.b?wide?.3:.31:.5),Z=Math.min(w*(wide?.34:s.b?.52:.62),CT*(wide?.86:.56),growFit(w*(wide?.62:s.b?1.02:.98),CT*(wide?.96:.8),l)),big=s.b&&{x:w*(wide?.7:.775),Z:Math.min(w*.17,CT*(wide?.36:.24))},ks=[];
+  if(s.k&&s.b)Z=Math.min(Z,X*.98/HALF[l]);
+  if(n&&s.b&&wide){X=w*.27;Z=Math.min(Z,w*.265/HALF[l]);big={x:w*.645,Z:Math.min(w*.12,CT*.36)};const e=w*.047;ks=[[.85,y],[.95,y],[.9,HZ+h*.05]].map(([x,Y])=>({x:w*x,y:Y,W:e/q}))}
+  else if(n&&s.b){const e=n>2?.06:.088,Y=Math.max(HZ+h*.03,CT-big.Z*2.45);ks=(n>2?[.935,.812,.689]:[.9,.715]).map(x=>({x:w*x,y:Y,W:w*e/q}))}
+  else if(n&&wide){Z=Math.min(Z,w*.27/HALF[l]);const side=w/2-HALF[l]*Z,e=Math.min(h*.2,side*(n>1?.23:.44));ks=[[w/2+HALF[l]*Z+side/2],[side*.73],[side*.25]].map(([x])=>({x,y,W:e/q}))}
+  else if(n){Z=Math.min(Z,w*.326/q);ks=[[.913,0],[.087,0],[.087,-.17]].map(([x,o])=>({x:w*x,y:y+h*o,W:w*.08/q}))}
+  return{wide,CT,tw,X,y,Z,ks:ks.slice(0,n),big,tubs:[0,1,2,3].map(i=>({x:w/2+(i-1.5)*tw*1.14,y:CT+(h-CT)*.52+tw*.36}))}
+ }
  const at2=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
  // لمسة على السلايم: يهتز.
  function touch(e){const [x,y]=at2(e),s=list[at].shop,i=G?.tubs.findIndex((t,i)=>s.t[i]&&Math.abs(x-t.x)<G.tw/2&&y>t.y-G.tw&&y<t.y+8);if(i>=0){poke=i;wob=1;return api.sound('squish')}if(G?.big&&Math.abs(x-G.big.x)<G.big.Z&&y<G.CT&&y>G.CT-G.big.Z*2.4){poke=9;wob=1;api.sound('boing')}}
  function frame(ms){
   if(dead||!cv||!body.contains(cv)){raf=0;return}raf=requestAnimationFrame(frame);if(document.hidden){last=ms;return}const dt=Math.min(.05,(ms-(last||ms))/1000);last=ms;tm+=dt;wob=Math.max(0,wob-dt*1.4);
   if(cv.clientWidth!==w||cv.clientHeight!==h){[c,w,h]=K.fit(cv);back=null}const o=list[at],s=o.shop;
-  if(!back){G=geo();const L=Math.max(2,Math.min(w,h)*.006);back=layer(w,h,k=>{placeArt(k,w,h,s.pl,h*.42);if(s.k){if(s.k>1&&!G.wide)stallArt(k,w*.86,h*.42*1.12,w*.2,s.st,font());if(s.k>2)stallArt(k,w*.6,h*.42*1.05,w*.13,s.st,font());stallArt(k,G.X,G.y,G.Z,s.st,font(),(c,x,y,z)=>api.mate(c,x,y,z*.8,o),s.l)}else api.mate(k,G.X,G.y,G.Z*.7,o);
+  if(!back){G=geo();const L=Math.max(2,Math.min(w,h)*.006);back=layer(w,h,k=>{placeArt(k,w,h,s.pl,h*.42);if(s.k){cv.dataset.shop=JSON.stringify([s.l||1,G.X,G.y,G.Z,...G.ks.map(q=>[q.x,q.y,q.W])]);stallArt(k,G.X,G.y,G.Z,s.st,font(),(c,x,y,z)=>api.mate(c,x,y,z*.8,o),s.l);for(const q of [...G.ks].reverse())stallArt(k,q.x,q.y,q.W,s.st,font(),undefined,s.l,true)}else api.mate(k,G.X,G.y,G.Z*.7,o);
     if(G.big){const {x,Z}=G.big;k.fillStyle='#ffd23f';k.strokeStyle=INK;k.lineWidth=L;k.beginPath();k.ellipse(x,G.CT-h*.02,Z*1.15,Z*.24,0,0,TAU);k.fill();k.stroke()}
     k.fillStyle='#e2965f';k.fillRect(0,G.CT,w,h-G.CT);k.fillStyle='#ffffff38';k.fillRect(0,G.CT,w,(h-G.CT)*.07);k.strokeStyle=INK;k.lineWidth=L;k.beginPath();k.moveTo(0,G.CT);k.lineTo(w,G.CT);k.stroke()})}
   c.clearRect(0,0,w,h);c.drawImage(back,0,0,w,h);const jig=i=>poke===i?Math.sin(wob*22)*.07*wob:0;

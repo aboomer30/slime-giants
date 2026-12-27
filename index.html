@@ -5144,7 +5144,7 @@ async function obbyOpen(city=false,take=null){
  try{mod=await import('./obby/obby.mjs')}catch{if(cur==='arcade'&&arcadeNow==='obby'){host.innerHTML='<p>ما تحمّلت اللعبة. تأكد من الاتصال.</p><button class="big" id="arcGo">جرّب مرة ثانية</button>';$('#arcGo').onclick=()=>obbyTry++?location.reload():obbyOpen(city)}return}
  if(cur!=='arcade'||arcadeNow!=='obby'||arcadeRun)return;
  const root=document.createElement('div');document.body.append(root);document.body.classList.add('arcOn');if(!city)playName('g-obby');
- const game=mod.openObby(root,{look:obbyLook(),stars:()=>String(arcOf('obby').st||''),muted:quiet,onMute:v=>{if(v!==quiet)$('#sound').click()},onHome:()=>show(city&&S&&AID?'hub':'games'),onFinish:obbyEnd,friends:racePals(),maps:obbyMaps(),voice:k=>k&&playName(k),city:{open:city,camp:campOn(),games:arcadeGames.filter(g=>g[0]!=='park').map(g=>g.slice(0,3)),onDoor:cityDoor}});
+ const game=mod.openObby(root,{look:obbyLook(),stars:()=>String(arcOf('obby').st||''),muted:quiet,onMute:v=>{if(v!==quiet)$('#sound').click()},onHome:()=>show(city&&S&&AID?'hub':'games'),onFinish:obbyEnd,friends:racePals(),maps:obbyMaps(),kids:kidMaps(),voice:k=>k&&playName(k),city:{open:city,camp:campOn(),games:arcadeGames.filter(g=>g[0]!=='park').map(g=>g.slice(0,3)),onDoor:cityDoor}});
  if(game.dead)palsFirst=false,raceInvite=mapInvite='';else if(take)game.adopt(...take);else if(palsFirst){palsFirst=false;game.join('')}else if(raceInvite&&game.join){const code=raceInvite;raceInvite='';game.join(code)}else if(mapInvite&&game.visit){const code=mapInvite;mapInvite='';game.visit(code)}
  arcadeRun={game,stop(){game.close();root.remove()}}
 }
@@ -5173,6 +5173,17 @@ window.addEventListener('hashchange',()=>{if(cityHash()){if(S&&AID&&cur!=='play'
 // مراحل الطفل اللي بناها: مع حفظ حسابه. الضيف تنحفظ له على جهازه بس.
 function obbyMaps(){const id=AID;return S&&id?{get:()=>S.maps,set(v){if(S&&AID===id){S.maps=v;save()}}}:null}
 // اللعب مع الربع: نفس لقب ساحات السلايم، والدخول برقم الغرفة بس.
+// مراحل العيال: كل حساب له مرحلة وحدة عند الكل. الاسم الحقيقي يوصل للربع المضافين بس، والباقي يشوفون اللقب.
+const GIFTMAP=20;
+function kidMaps(){
+ const id=AID,call=async(action,data={})=>{const secret=secretOf(id);if(!secret||AID!==id)throw Error('local');const x=await vaultCall('maps',(await vaultKeys(secret)).auth,{action,...data});if(AID!==id)throw Error('changed');return x},km=()=>S.km&&typeof S.km==='object'?S.km:S.km={},pub=x=>{const c=x.mine?.code||'';if(km().p!==c){km().p=c;save()}return x};
+ return{ok:()=>!!(S&&AID===id&&secretOf(id)),join(){if(S&&AID)return flash('احفظ حسابك من «حسابي» أول');flash('سوّ حسابك أول، وبعدها حط مرحلتك للكل');entry()},
+  me:()=>({...myCard(),nick:ACC.list.find(a=>a.id===id)?.name||'مرحلتي'}),face:(c,f)=>drawKid(c.getContext('2d'),60,176,176,PI/2,0,false,partyTint({slot:0,face:f?.face||{}}),sanLook(f?.face)),mine:()=>S&&AID===id?km().p||'':'',
+  list:async()=>{const x=pub(await call('list',{card:myCard()}));return{mine:x.mine,maps:x.maps.map(m=>({...m,nick:palName(m)}))}},put:async code=>pub(await call('put',{code,card:myCard()})),drop:async()=>pub(await call('drop')),
+  play:to=>call('play',{to}),heart:to=>call('heart',{to}).catch(async e=>{if(e.message!=='409')throw e;await call('play',{to});return call('heart',{to})}),
+  // هدية البناء: يبني مرحلة (٥ قطع أو أكثر) ويخلصها. مرة باليوم، ومو نفس المرحلة مرتين.
+  gift(code){if(!S||AID!==id||code.length<11)return[];const k=km(),day=TR.day(Date.now());if(k.d===day||k.c===code)return[];k.d=day;k.c=code;const out=give({c:GIFTMAP});save();coinsUI();return out}}
+}
 function racePals(){
  const id=AID,mine=S&&id;
  return{url:location.origin.replace(/^http/,'ws')+'/api/race',link:code=>roomURL('race',code),draw:(canvas,code,kind='race')=>roomArt(canvas,kind,code),scan:done=>scanRoom('race',done),scanMap:done=>scanRoom('map',done),nick:mine?S.plazaNick||'':'',onNick:v=>{if(S&&AID===id){S.plazaNick=v;save()}},
