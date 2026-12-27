@@ -18,7 +18,7 @@ const sizes=(process.argv[2]?[process.argv[2]]:['320x568','390x844','820x1180','
  assert.equal(await p.locator('.mRest').count(),0);await S(()=>{const F=__sg.S.fac;F.d.v=13;F.v.q.length=1});await tap(`[data-tub="${await S(()=>__sg.S.fac.v.q[0].s)}"]`);await wait('.mRest');await p.waitForTimeout(500);await shot('day');
  const t1=await p.textContent('.mRest b');assert.match(t1,/^(0:30:00|0:29:\d\d)$/);await p.clock.runFor(3000);assert.notEqual(await p.textContent('.mRest b'),t1,tag+' العداد واقف');
  assert.deepEqual(await S(()=>[...document.querySelectorAll('.mRest button')].map(b=>Object.keys(b.dataset)[0])),['mroom','street','kiosk','room']);await fits('.mRest button');
- {const a=await box('.mRest');for(const q of ['[data-tub="0"]','[data-tub="1"]','[data-tub="3"]','.mNap'])assert(apart(a,await box(q)),`${tag} اللوحة فوق ${q}`)}
+ {const a=await box('.mRest');for(const q of ['[data-tub="0"]','[data-tub="1"]','[data-tub="3"]','.mNap','.mGift'])if(q!=='.mGift'||await p.locator(q).count())assert(apart(a,await box(q)),`${tag} اللوحة فوق ${q}`)}
  // يطلع من اللعبة ويرجع قبل الوقت: نفس العداد. وبعد نص ساعة يرجعون ٥ قدامه، والعداد يروح.
  await tap('[data-room=mix]');await tap('.fNav [data-room=mine]');await wait('.mRest');await p.clock.fastForward(15*6e4);await p.clock.runFor(1100);assert.match(await p.textContent('.mRest b'),/^0:1\d:\d\d$/);assert.equal(await S(()=>__sg.S.fac.v.q.length),0);
  await p.clock.fastForward(15*6e4);await p.clock.runFor(1100);assert.equal(await p.locator('.mRest').count(),0);assert.deepEqual(await S(()=>[__sg.S.fac.v.q.length,__sg.S.fac.d.r]),[5,1]);await p.waitForTimeout(300);await shot('back');

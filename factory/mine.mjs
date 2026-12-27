@@ -94,7 +94,7 @@ const short=t=>clock(t).replace(/^0:/,'');
    else{if(l>1)kioskInside(k,{w,h,CT,top,s},l,ca,cb);else{for(const x of [pw*.5,w-pw*1.5]){k.fillStyle=wood[1];k.strokeStyle=INK;k.lineWidth=s;k.beginPath();k.rect(x,top,pw,CT-top+4);k.fill();k.stroke()}
    k.fillStyle=wood[0];k.fillRect(0,CT,w,h-CT);k.fillStyle='#ffffff38';k.fillRect(0,CT,w,(h-CT)*.07);k.fillStyle=wood[1];k.fillRect(0,CT+(h-CT)*.86,w,h);k.strokeStyle=INK;k.lineWidth=s;k.beginPath();k.moveTo(0,CT);k.lineTo(w,CT);k.moveTo(0,CT+(h-CT)*.86);k.lineTo(w,CT+(h-CT)*.86);k.stroke();
    k.strokeStyle='#00000014';k.lineWidth=2;for(let i=0;i<6;i++){k.beginPath();k.moveTo(w*(.03+i*.17),CT+(h-CT)*(.2+i%3*.2));k.lineTo(w*(.16+i*.17),CT+(h-CT)*(.2+i%3*.2));k.stroke()}}
-   awning(k,-w*.03,top,w*1.06,aw,id,Math.max(9,Math.round(w/46)),s);if(id==='tent')drapes(k,pw*1.4,top+aw*.74,w-pw*2.8,(CT-top)*.42,s)}
+   if(!only){awning(k,-w*.03,top,w*1.06,aw,id,Math.max(9,Math.round(w/46)),s);if(id==='tent')drapes(k,pw*1.4,top+aw*.74,w-pw*2.8,(CT-top)*.42,s)}}
    growInside(k,{w,h,CT,top,aw,s,tubs:G.tubs,tw:G.tw},l,cl);
    // آخر صورة صورها معلقة على العمود.
    const p=v().pics[0];if(p&&!only){const z=Math.min(w*.17,h*.15);photoArt(k,G.wide?w*.1:z*.68,top+aw+z*.74,z,p,(c,s,x,y,Z)=>api.paint(c,s,x,y,Z,0),-.07)}
@@ -186,15 +186,15 @@ const short=t=>clock(t).replace(/^0:/,'');
  function ring(){const b=$('.mBar .shoot');if(!b)return;const on=snapReady(F());b.querySelector('u').textContent=`+${lureOf(F())} 🏃`;b.classList.toggle('ready',on);b.classList.toggle('hint',on&&v().q.length<3)}
  // أزرار شفافة فوق العلب والأكشاك والعملاق: اللمس يوصل للي يشوفه الطفل.
  function spots(){
-  const host=$('.mSpots');if(!host)return;const {tubs,tw,stalls}=G,px=(x,y,W,H)=>`left:${x}px;top:${y}px;width:${W}px;height:${H}px`,V=v();
+  const host=$('.mSpots');if(!host)return;const {tubs,tw,stalls}=G,/* شاشة قصيرة: الأزرار بصف واحد فوق عشان ما تغطيهم لوحة الراحة */tight=!inn&&!G.wide&&G.CT<320&&rests(),px=(x,y,W,H)=>`left:${x}px;top:${y}px;width:${W}px;height:${H}px`,V=v();
   host.innerHTML=tubs.map((t,i)=>`<button class="mTub${hold?' edit':''}" data-tub="${i}" style="${px(t.x-tw/2,t.y-tw*.86,tw,tw*.92)}" aria-label="${V.t[i]?'سلايم '+(i+1):'علبة فاضية'}"></button>`).join('')+
    (giantUp(F())?`<button class="mHit" data-giant style="${px(G.big.x-G.big.z*.36,G.big.y-G.big.z*.95,Math.min(G.big.z*.72,w-2-G.big.x+G.big.z*.36),G.big.z*.6)}" aria-label="الزبون العملاق"></button>`:'')+
    stalls.slice(0,V.k-1).map((q,i)=>`<button class="mHit" data-till="${i}" style="${px(q.x-q.W/2,q.y-q.W*.9,q.W,q.W*.9)}" aria-label="كشك ${i+2}"></button>`).join('')+
    // الزبون نفسه ينضغط: ياخذ اللي يبيه.
    [1,2,0].filter(j=>V.q[j]).map(j=>{const s=G.seats[j],r=bub(s.z),y=Math.max(G.top+G.aw,s.y-s.z*.93-r*2.3),W=Math.max(48,s.z*.68),x=clamp(s.x-W/2,2,w-W-2);return`<button class="mHit" data-seat="${j}" style="${px(x,y,W,G.CT-y)}" aria-label="بيع للزبون"></button>`}).join('')+
    (V.till?`<button class="mTill" style="${inn?`left:${G.wide?w*.05:66}px;top:${G.top+G.aw+10}px`:G.wide?'left:136px;top:8px':'left:64px;top:6px'}" data-till aria-label="خذ الذهب">💰 ${K.gold('+'+V.till)}</button>`:'')+`<div class="mLeft" style="top:${G.CT}px" aria-label="زباين باقين اليوم">👥 ${shopRest(F())}</div>`+
-   (goalAt(F())?`<button class="mGift${goalUp(F())?' up':''}" data-daybox style="${inn?`top:${G.CT-(hired(F(),'mix')&&!G.wide?58:30)}px`:`right:auto;left:6px;top:${low()+(innerHeight<=480?52:innerWidth>=700?74:62)}px`};--p:${Math.min(1,F().d.v/goalAt(F())[0])}" aria-label="صندوق المحل"><i>🎁</i></button>`:'')+
-   (giantFed(F())&&!giantUp(F())?`<button class="mNap${inn||G.wide?'':' slim'}" data-asleep style="right:${inn&&G.wide?w*.05:8}px;top:${inn?G.top+G.aw+8:low()+4}px" aria-label="العملاق نايم لين باجر">😴 <b></b></button>`:'')+
+   (goalAt(F())?`<button class="mGift${goalUp(F())?' up':''}" data-daybox style="${inn?`top:${G.CT-(hired(F(),'mix')&&!G.wide?58:30)}px`:`right:auto;left:${tight&&!V.till?64:6}px;top:${tight&&!V.till?58:low()+(innerHeight<=480?52:innerWidth>=700?74:62)}px`};--p:${Math.min(1,F().d.v/goalAt(F())[0])}" aria-label="صندوق المحل"><i>🎁</i></button>`:'')+
+   (giantFed(F())&&!giantUp(F())?`<button class="mNap${inn||G.wide?'':' slim'}" data-asleep style="right:${inn&&G.wide?w*.05:tight?64:8}px;top:${inn?G.top+G.aw+8:tight?6:low()+4}px" aria-label="العملاق نايم لين باجر">😴 <b></b></button>`:'')+
    // نايمين: متى يرجعون، وكل زر يجيب زباين الحين أو ذهب.
    (rests()?`<div class="mRest${V.till?' till':''}" style="top:${G.CT-8}px${G.wide?';left:46%':''}"><p>😴 ⏳ <b></b></p><div>${snapReady(F())?`<button data-mroom="shoot" aria-label="صوّر ويجونك زباين"><i>${CAM}</i><u>+${lureOf(F())} 🏃</u></button>`:''}${F().d.h<HEARTS?'<button data-street aria-label="قلوب ربعك تجيب زباين"><i>❤️</i><u>+1 🏃</u></button>':''}${V.k<MAXK?`<button data-kiosk aria-label="كشك ثاني يجيب زباين"><i>${KIO}</i><u>+${EXTRA} 🏃</u>${K.gold(KIOSK)}</button>`:''}<button data-room="mix" aria-label="اخلط وبيع للزباين الثانين"><i>🥣</i><sg-coin></sg-coin></button></div></div>`:'');clocks()
  }

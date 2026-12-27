@@ -15,8 +15,9 @@ const palm=(c,x,y,s,q=1)=>{c.strokeStyle='#a8703f';c.lineWidth=s*.09;c.lineCap='
 // سدو: خطوط حمر وسود وبيض، ومثلثات بالنص.
 const SADU=['#b3262e','#2a1a20','#fff3dc'];
 export function sadu(c,x,y,w,h){
+ if(!(h>.5))return;
  c.fillStyle=SADU[0];c.fillRect(x,y,w,h);c.fillStyle=SADU[1];c.fillRect(x,y,w,h*.16);c.fillRect(x,y+h*.84,w,h*.16);c.fillStyle='#ffd27a';c.fillRect(x,y+h*.16,w,h*.05);c.fillRect(x,y+h*.79,w,h*.05);
- const n=Math.max(1,Math.round(w/(h*.6))),k=w/n;for(let i=0;i<n;i++){poly(c,SADU[2],x+k*(i+.5),y+h*.26,x+k*(i+.94),y+h*.5,x+k*(i+.5),y+h*.74,x+k*(i+.06),y+h*.5);poly(c,SADU[1],x+k*(i+.5),y+h*.38,x+k*(i+.72),y+h*.5,x+k*(i+.5),y+h*.62,x+k*(i+.28),y+h*.5)}
+ const n=Math.min(80,Math.max(1,Math.round(w/(h*.6)))),k=w/n;for(let i=0;i<n;i++){poly(c,SADU[2],x+k*(i+.5),y+h*.26,x+k*(i+.94),y+h*.5,x+k*(i+.5),y+h*.74,x+k*(i+.06),y+h*.5);poly(c,SADU[1],x+k*(i+.5),y+h*.38,x+k*(i+.72),y+h*.5,x+k*(i+.5),y+h*.62,x+k*(i+.28),y+h*.5)}
 }
 // خيمة بيضا بحزام سدو.
 export function tentArt(c,X,Y,z){
