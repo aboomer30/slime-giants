@@ -1,6 +1,6 @@
 // مصنع السلايم: كل شي بالصورة. غراء، إضافة، لون، زينة، منشط، حرّك بإصبعك، شكّله، العب فيه، وبيعه. والمتجر يبيع الأدوات.
 // القواعد والأسعار بـrules.mjs، وصور الأدوات بـart.mjs، والحفظ عند الصفحة.
-import {KINDS,DROPS,BITS,SHELF,CROWD,LOTS,UPS,HOLD,JARS,lerp,newWish,fits,pay,stock,nextIn,left,collect,jarPay,midnight,kindOf,thing,brew,recipe,owns,gain,seeCard,BIGNAME,BIGGEM,rankBig,giantPay,giantUp,servLeft,feast,feastFor,feastPut,CAMP,seasonal,bigCost,napOver,STAR,LUX,CUTS,partPrice,partsDone,buildCut,buildLeft,goalUp,work} from './rules.mjs';
+import {KINDS,DROPS,BITS,SHELF,CROWD,LOTS,UPS,HOLD,JARS,lerp,newWish,fits,pay,stock,nextIn,left,collect,jarPay,midnight,kindOf,thing,brew,recipe,owns,gain,seeCard,BIGNAME,BIGGEM,rankBig,giantPay,giantUp,servLeft,feast,feastFor,feastPut,CAMP,FEB,seasonal,bigCost,napOver,STAR,LUX,CUTS,partPrice,partsDone,buildCut,buildLeft,goalUp,work} from './rules.mjs';
 import {openBig,bigCss,boxPic,spoonArt,TUB} from './big.mjs';
 import {openMine,mineCss,KIO} from './mine.mjs';
 import {openStreet,streetCss} from './street.mjs';
@@ -129,7 +129,7 @@ export function openFactory(root,api,start='mix'){
  const paint=host=>host.querySelectorAll('canvas[data-art],canvas[data-bitc]').forEach(cv=>{if(cv.dataset.bitc)return bitArt(cv.getContext('2d'),cv.dataset.bitc,32,32,26);const [c,w,h]=fit(cv),[k,id]=cv.dataset.art.split(':');picture(c,w,h,k,id)});
  const cost=x=>x.gp?`<span class="gemp">💎 ${x.gp}</span>`:gold(x.p),named=(k,x)=>k==='b'?api.item(x.id).s:x.n;
  // أغراض الموسم تبين بوقتها، أو إذا هي عنده.
- let campSaid=false;const sale=(k,x)=>api.camp||!seasonal(k,x.id)||own(k,x.id);
+ const campSaid={};const sale=(k,x)=>[true,api.camp,api.feb][seasonal(k,x.id)]||own(k,x.id);
  // الصينية: كل اللي عنده، وكم غرض مقفل، وآخر خانة باب المتجر.
  function shelf(k,on,hint,first=''){
   const all=SHELF[k].filter(x=>sale(k,x)),mine=all.filter(x=>own(k,x.id)),lock=all.filter(x=>!own(k,x.id)),n=mine.length+(first?1:0),cap=n<6?8:n<9?10:12,more=lock.slice(0,Math.max(0,cap-n-1)),cells=n+more.length+(lock.length?1:0);
@@ -374,7 +374,7 @@ export function openFactory(root,api,start='mix'){
  const keyOf=k=>k==='camp'?'shop':k==='mix:s'?k:k.split(':')[0];
  const at=()=>room==='mix'?R&&old?'mix:s':room:room==='shop'?'shop:'+aisle:room==='street'?street?.at?`street:${street.at}`:room:room==='farm'&&farmRoom?.test.mode==='pal'?palFrom:room;
  function enter(p,up=true){
-  const [k,x='']=p.split(':');if(k==='camp'||k==='shop'&&x){const a=k==='camp'?'camp':x;aisle=a==='camp'&&!api.camp?'c':a;return show('shop',up)}
+  const [k,x='']=p.split(':');if(k==='camp'||k==='shop'&&x){const a=k==='camp'?'camp':x;aisle=a==='camp'&&!api.camp||a==='feb'&&!api.feb?'c':a;return show('shop',up)}
   if(k==='street')friend=x||friend;if(k==='mix'&&!!x!==!!old)R=null;show(k,up)
  }
  function stepBack(){
@@ -418,9 +418,9 @@ export function openFactory(root,api,start='mix'){
  function badge(){const now=Date.now(),n=f().m.some(m=>stock(f(),m,now)>=Math.min(HOLD[m.l],Math.max(1,left(f())))&&stock(f(),m,now)>0),b=$('.fNav [data-room=mine]');b.querySelector('i')?.remove();if((n||f().v.till||napOver(f(),now)||goalUp(f())||work(f())&&!buildLeft(f(),now))&&!['mach','mine','street'].includes(room))b.append(document.createElement('i'));const g=$('.fNav [data-room=farm]');g.querySelector('i')?.remove();if(room!=='farm'&&farmHot(f().fm,now))g.append(document.createElement('i'))}
  /* المتجر: كل قسم صورة، وكل غرض بسعره. اللي عنده عليه صح. */
  function shop(){
-  const F=f(),worn=k=>k==='w'?F.bw:k==='r'?F.rm:k==='s'?F.sp:k==='c'?F.v.st||'mint':k==='p'?F.v.pl||'park':'',camp=aisle==='camp',luxe=aisle==='lux',next=x=>partPrice(x.id,partsDone(F,x.id)),all=camp?CAMP.map(([k,id])=>({...thing(k,id),sec:k})):luxe?LUX.map(x=>({...x,sec:'c'})):SHELF[aisle].filter(x=>sale(aisle,x)&&!(aisle==='c'&&STAR[x.id])).map(x=>({...x,sec:aisle})),rank=x=>own(x.sec,x.id)?1e6:x.gp?5e5+x.gp:x.p;if(camp&&!campSaid){campSaid=true;api.say('cm-hi')}
-  body.innerHTML=`<div class="fChips" role="tablist">${(api.camp?[['camp','المخيم','tent'],...AISLES]:AISLES).map(([k,n,id])=>`<button role="tab" data-aisle="${k}" aria-selected="${k===aisle}">${cell(k==='camp'||k==='lux'?'c':k,id)}${n}</button>`).join('')}<button data-look="new" data-go="closet">👕<br>ملابس</button></div><div class="fRoom"><div class="fShop">${camp?api.campWear().map((x,i)=>`<button data-cloth="${x.k}" class="${x.own?'mine':api.coins()>=x.p?'':'cant'}"><canvas data-kid="${i}"></canvas><span>${x.n}</span><b>${x.own?'✓':gold(x.p)}</b></button>`).join(''):''}${(camp?all:[...all].sort((a,b)=>rank(a)-rank(b))).map(x=>{const ok=own(x.sec,x.id),on=worn(x.sec)===x.id,can=x.gp?api.gems()>=(luxe?next(x):x.gp):api.coins()>=(x.sec==='x'?bigCost(F,x.id):luxe?next(x):x.p);return`<button data-item="${x.sec}:${x.id}" class="${ok?'mine':can?'':'cant'}${on?' on':''}">${cell(x.sec,x.id)}<span>${named(x.sec,x)}</span><b>${ok?'✓':x.sec==='x'?gold(bigCost(F,x.id)):luxe?(partsDone(F,x.id)?'🧱'.repeat(partsDone(F,x.id))+' ':'')+cost(x.gp?{gp:next(x)}:{p:next(x)}):cost(x)}</b></button>`}).join('')}</div></div>`;
-  paint(body);if(camp){const all=api.campWear();body.querySelectorAll('[data-kid]').forEach(cv=>{const [c,w,h]=fit(cv);api.dressed(c,w/2,h-3,h*.82,all[+cv.dataset.kid].k)})}body.querySelector('.fChips [aria-selected=true]')?.scrollIntoView({block:'nearest',inline:'center'})
+  const F=f(),worn=k=>k==='w'?F.bw:k==='r'?F.rm:k==='s'?F.sp:k==='c'?F.v.st||'mint':k==='p'?F.v.pl||'park':'',camp=aisle==='camp'||aisle==='feb',luxe=aisle==='lux',next=x=>partPrice(x.id,partsDone(F,x.id)),all=camp?(aisle==='feb'?FEB:CAMP).map(([k,id])=>({...thing(k,id),sec:k})):luxe?LUX.map(x=>({...x,sec:'c'})):SHELF[aisle].filter(x=>sale(aisle,x)&&!(aisle==='c'&&STAR[x.id])).map(x=>({...x,sec:aisle})),rank=x=>own(x.sec,x.id)?1e6:x.gp?5e5+x.gp:x.p;if(camp&&!campSaid[aisle]){campSaid[aisle]=1;api.say(aisle==='feb'?'fb-shop':'cm-hi')}
+  body.innerHTML=`<div class="fChips" role="tablist">${[...api.feb?[['feb','فبراير','lolly']]:[],...api.camp?[['camp','المخيم','tent']]:[],...AISLES].map(([k,n,id])=>`<button role="tab" data-aisle="${k}" aria-selected="${k===aisle}">${cell(k==='feb'?'h':k==='camp'||k==='lux'?'c':k,id)}${n}</button>`).join('')}<button data-look="new" data-go="closet">👕<br>ملابس</button></div><div class="fRoom"><div class="fShop">${camp?api.campWear(aisle).map((x,i)=>`<button data-cloth="${x.k}" class="${x.own?'mine':api.coins()>=x.p?'':'cant'}"><canvas data-kid="${i}"></canvas><span>${x.n}</span><b>${x.own?'✓':gold(x.p)}</b></button>`).join(''):''}${(camp?all:[...all].sort((a,b)=>rank(a)-rank(b))).map(x=>{const ok=own(x.sec,x.id),on=worn(x.sec)===x.id,can=x.gp?api.gems()>=(luxe?next(x):x.gp):api.coins()>=(x.sec==='x'?bigCost(F,x.id):luxe?next(x):x.p);return`<button data-item="${x.sec}:${x.id}" class="${ok?'mine':can?'':'cant'}${on?' on':''}">${cell(x.sec,x.id)}<span>${named(x.sec,x)}</span><b>${ok?'✓':x.sec==='x'?gold(bigCost(F,x.id)):luxe?(partsDone(F,x.id)?'🧱'.repeat(partsDone(F,x.id))+' ':'')+cost(x.gp?{gp:next(x)}:{p:next(x)}):cost(x)}</b></button>`}).join('')}</div></div>`;
+  paint(body);if(camp){const all=api.campWear(aisle);body.querySelectorAll('[data-kid]').forEach(cv=>{const [c,w,h]=fit(cv);api.dressed(c,w/2,h-3,h*.82,all[+cv.dataset.kid].k)})}body.querySelector('.fChips [aria-selected=true]')?.scrollIntoView({block:'nearest',inline:'center'})
  }
  function item(k,id){
   // المظلة والخلفية للكشك: اللي ما عنده كشك يروح يفتحه أول.

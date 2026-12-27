@@ -17,7 +17,9 @@ export const CITY={name:'مدينة السلايم',sky:'day',free:true,spawn:[0
  solids:[...DOORS.map(d=>({x:d.x,z:d.z,a:d.a,...(d.car?{w:1.7,d:2.9,h:1.7}:d.chest?{w:1.9,d:1.5,h:1.3}:{w:5.2,d:3.8,h:4})})),...TREES.map(t=>({x:t.x,z:t.z,a:0,w:.7,d:.7,h:3}))]};
 // موسم المخيم: خيمة سدو ونار، وبابها يفتح أغراض المخيم.
 const CAMP={id:'camp',name:'المخيم',camp:true,c:'#c2323a',wall:'#fff3dc',a:.5,x:-6.38,z:-11.67,top:3.9,pad:{x:-4.55,z:-8.34}};
-export function season(camp){if(camp&&!DOORS.includes(CAMP)){DOORS.splice(8,0,CAMP);CITY.solids.push({x:CAMP.x,z:CAMP.z,a:CAMP.a,w:3.9,d:2.6,h:2.8})}}
+// موسم فبراير: بيت من الفريج بفوانيس وعلمين، وبابه يفتح لعبة الموسم.
+const FEB={id:'arc:freej',name:'فريج فبراير',feb:true,c:'#8e2f8a',wall:'#f3dfb6',a:-.5,x:6.38,z:-11.67,top:3.9,pad:{x:4.55,z:-8.34}};
+export function season(camp,feb){for(const [on,D] of [[camp,CAMP],[feb,FEB]])if(on&&!DOORS.includes(D)){DOORS.splice(D===CAMP?8:DOORS.length,0,D);CITY.solids.push({x:D.x,z:D.z,a:D.a,w:3.9,d:2.6,h:2.8})}}
 export const doorAt=p=>p.y>.6?-1:DOORS.findIndex(d=>Math.hypot(p.x-d.pad.x,p.z-d.pad.z)<1.35);
 
 // صندوق خشب بحزام ذهب، ويرجع غطاه عشان ينفتح.
@@ -84,6 +86,14 @@ export function buildCity(T,{mesh,lined,toon,flat,slab,puck,ball,small,tube,cone
    [['#ff6a2b',.34,.95],['#ffb02e',.24,.7],['#fff0a0',.13,.42]].forEach(([c,r,h],i)=>{const f=mesh(cone,flat(c),fire,0,.2+h/2,i*.05,r,h,r);moving.push(t=>{f.scale.y=h*(1+Math.sin(t*11+i*2)*.13);f.rotation.z=Math.sin(t*7+i)*.07})});
    [['#5ef0bf',-.95,.55],['#ff9ecb',.95,.5]].forEach(([c,x,z],i)=>{const s=group(fire,x,0,z);s.rotation.y=-Math.sign(x)*.5;lined(ball,toon(c),s,0,.26,0,.34,.28,.33,.03);two(q=>mesh(small,flat('#241038'),s,q*.11,.32,.3,.04,.055,.025));const st=mesh(tube,toon('#9a6238'),s,-Math.sign(x)*.32,.42,.1,.02,.6,.02);st.rotation.z=Math.sign(x)*1.1;mesh(ball,toon('#fffaf0'),s,-Math.sign(x)*.6,.55,.1,.1,.08,.08);moving.push(t=>{const h=Math.abs(Math.sin(t*2.4+i));s.scale.set(1.05-h*.08,.92+h*.12,1.05-h*.08)})});
    const board=mesh(geo('carSign',()=>new T.PlaneGeometry(2.3,.54)),sign('⛺ '+d.name,d.c),g,0,3.95,.6);moving.push(t=>{board.position.y=3.95+Math.sin(t*2)*.08});return
+  }
+  if(d.feb){
+   const w=toon(d.wall),wood=toon('#2f8fb0'),dark=toon('#7a4a2b'),lampM=flat('#ffe58a');lined(slab(3.9,2.4,2.7,.14,.08),w,b,0,2.7,0,1,1,1,.02);for(let k=0;k<5;k++)mesh(slab(.5,.5,.34,.06,.05),w,b,-1.7+k*.85,3,.92);for(let k=0;k<6;k++){const m=mesh(tube,dark,b,-1.6+k*.64,2.32,1.28,.07,.4,.07);m.rotation.x=PI/2}
+   mesh(slab(1.6,.2,2.05,.1,.05),toon('#fff6e0'),b,0,2.05,1.16);const leaf=group(b,-.6,0,1.24);mesh(slab(1.2,.12,1.8,.05,.03),wood,leaf,.6,1.8,0);for(const y of [.5,1.1])for(const x of [.35,.85])mesh(slab(.36,.05,.42,.04,.02),toon('#fff6e0'),leaf,x,y+.3,.07);moving.push(t=>{leaf.rotation.y=-Math.max(0,Math.sin(t*1.3))*.55});mesh(slab(1.2,.06,1.8,.05,.02),lampM,b,0,1.8,1.17);
+   two(s=>{const l=group(b,s*1.42,1.75,1.4);mesh(cone,dark,l,0,.28,0,.2,.18,.2);mesh(tube,lampM,l,0,.02,0,.14,.36,.14);mesh(tube,dark,l,0,-.2,0,.17,.06,.17);moving.push(t=>{l.rotation.z=Math.sin(t*2+s)*.12});
+    mesh(tube,toon('#c99a5a'),b,s*1.7,3.7,-.4,.045,2,.045);const f=mesh(geo('febFlagG',()=>new T.PlaneGeometry(1.3,.66,6,1).translate(.65,0,0)),geo('febFlagM',()=>new T.MeshBasicMaterial({side:T.DoubleSide,map:paint('febFlag',240,120,(c,w=240,h=120)=>{['#0a8f4d','#ffffff','#d8202f'].forEach((q,i)=>{c.fillStyle=q;c.fillRect(0,h*i/3,w,h/3+1)});c.fillStyle='#17131c';c.beginPath();c.moveTo(0,0);c.lineTo(w/4,h/3);c.lineTo(w/4,h*2/3);c.lineTo(0,h);c.fill()})})),b,s*1.7,4.35,-.4);moving.push(t=>{f.rotation.y=Math.sin(t*2.6+s)*.4})});
+   const pop=group(b,0,3.1,0);mesh(tube,toon('#fff'),pop,0,.35,0,.05,.9,.05);const disc=lined(ball,geo('whirl',()=>new T.MeshBasicMaterial({map:swirl})),pop,0,1.15,0,.52,.52,.16,.05);moving.push(t=>{disc.rotation.y=Math.sin(t*1.4)*.5;pop.scale.setScalar(1+Math.sin(t*3)*.04)});
+   const board=mesh(geo('febSign',()=>new T.PlaneGeometry(2.6,.61)),sign('🍬 '+d.name,d.c),g,0,5.15,.6);moving.push(t=>{board.position.y=5.15+Math.sin(t*2)*.08});return
   }
   lined(slab(5.2,3.8,3.2,.7,.22),toon(d.wall),b,0,3.2,0,1,1,1,.018);lined(slab(5.9,4.5,.62,.95,.26),toon(d.c),b,0,3.75,0,1,1,1,.014);
   const n=11,drip=new T.InstancedMesh(small,toon(d.c),n);for(let k=0;k<n;k++){const l=.2+(k*37%10)*.035;M.compose(V.set(-2.6+k*.52,3.2-l,2.08),Q.identity(),W.set(.19,l+.12,.17));drip.setMatrixAt(k,M)}b.add(drip);

@@ -7,7 +7,7 @@ export const THEMES=[
  ['space','🚀',['🪐','🌟','🛸','🌙','☄️'],['#4a2a9a','#120a3a'],['#fff5aa','#c0a8ff'],['astro','galaxy','robot','pajama'],['phones','antenna','propeller'],['backpack','orbit','comet','board','aurora','bolt']],
  ['zoo','🐾',['🐻','🐰','🦊','🐸','🐼'],['#8be06a','#2f8a4c'],['#d9ffb8','#fff3a0'],['bee','dino','panda','mush','frog','fox','tiger','bunny','penguin','shark','unicorn','dragon'],['duck','flower','horns','beanie'],['balloon','wings','backpack']],
  ['hero','🦸',['⚡','💥','🛡️','⭐','🌆'],['#ff5b6e','#3a2a9a'],['#ffe84d','#ffffff'],['hero','ninja','knight','hunter','dawn','robot'],['flame','crown','antenna','cap'],['cape','sword','bolt','medal','board','sunwing']],
- ['kuwait','🌴',['⛺','🐪','☕','🌴','⭐'],['#ffcf7a','#b8642a'],['#fff0c0','#ffd76a'],['dishdasha','daraa','farwa'],['ghutra','shemagh','flower'],['lamp','medal','scarf']],
+ ['kuwait','🌴',['⛺','🐪','☕','🌴','⭐'],['#ffcf7a','#b8642a'],['#fff0c0','#ffd76a'],['dishdasha','daraa','farwa','sdairi','qdaraa','kwsuit'],['ghutra','shemagh','flower','gahfiya','bukhnuq','flagcap'],['lamp','medal','scarf','qbag','kwflag']],
  ['sport','⚽',['🏆','⚽','🏀','🥇','🎽'],['#69dc7e','#1c7f4a'],['#ffffff','#ffd23f'],['jersey','ninja','hoodie','tiger'],['cap','phones','beanie'],['medal','backpack','board','sun']],
  ['party','🎂',['🎈','🎁','🎂','🍭','🎉'],['#ffb347','#e0418e'],['#ff6fae','#7ef3ff','#ffd23f'],['rainbow','butter','buddy','princess','unicorn','gold'],['party','propeller','crown','flower','wizard'],['balloon','bow','kite','wings']],
  ['cook','🍳',['🍕','🍓','🧁','🍩','🥕'],['#ffe29a','#f08a3c'],['#fff4dd','#ff8a70'],['chef','mush','bee'],['straw','party','cowboy','flower'],['glasses','scarf','bow']],
