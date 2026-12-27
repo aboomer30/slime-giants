@@ -95,7 +95,7 @@ export function openPark(host,ctx){
  const lay=first=>{const ring=shownRing();if(line?.ring===ring)return;line=track(place,ring);g.line=line;for(let j=0;j<=SLOTS;j++){const kd=j?ring[j-1]:'.';if(pieces[j]?.k===kd)continue;if(pieces[j])kit.drop(pieces[j].g);const l=[];line.at.forEach((q,i)=>{if(q.j===j)l.push(q)});const e=line.at[(line.at.indexOf(l.at(-1))+1)%line.N];l.push({...e,t:1});pieces[j]=buildPiece(kit,scene,place,j,kd,l);if(!first){pieces[j].drop=1;fresh=j}}};let fresh=0;
  g.mates=[];const mates=()=>P?P.peers().map(p=>({slot:p.slot,off:p.off,look:p.look,d:read(p.mv?.d)})):[];lay(true);
  // القطار: مقعدي، والزباين أو الربع وراي.
- const cars=[0,1,2,3].map(i=>makeCar(kit,scene,i,P?(place+1)%3:g.train)),seat=Math.max(0,mine),folk=[],sit=(o,look)=>{const b=new T.Group;o.seat.add(b);b.scale.setScalar(1.05);const f=kit.kid(look,b);f.legs.forEach(l=>l.visible=false);return{f,b}},my=sit(cars[seat],ctx.look);
+ const cars=[0,1,2,3].map(i=>makeCar(kit,scene,i,P?(place+1)%3:g.train)),seat=Math.max(0,mine),folk=[],sit=(o,look)=>{const b=new T.Group;o.seat.add(b);b.position.y=.52;b.scale.setScalar(1.05);const f=kit.kid(look,b);f.legs.forEach(l=>l.visible=false);return{f,b}},my=sit(cars[seat],ctx.look);
  if(P)for(const p of P.peers()){const i=crew.indexOf(p.slot);if(i>=0&&i<4)folk.push({slot:p.slot,...sit(cars[i],p.look),at:-9,n:0})}
  // إيدي قدام عيني وأنا راكب.
  const paws=new T.Group;cars[seat].g.add(paws);const hand=two(s=>{const a=new T.Group;paws.add(a);kit.lined(kit.pill,kit.toon(ctx.look.cloth),a,0,-.36,0,.085,.24,.085,.02);kit.lined(kit.ball,kit.toon(ctx.look.skin),a,0,.06,0,.125,.12,.125,.02);return a});
@@ -164,7 +164,7 @@ export function openPark(host,ctx){
   for(let i=0;i<4;i++){const q=line.place(head-(i-1.2)*GAUGE);cars[i].g.position.set(...q.p.map((v,j)=>v+q.u[j]*.1));turnTo(cars[i].g,q);cars[i].tick(t)}
   pieces.forEach(p=>{if(p.drop>0){p.drop=Math.max(0,p.drop-dt*2.4);const z=p.drop;p.g.position.y=z*z*16+Math.abs(Math.sin(z*7))*z*1.5;if(!p.drop)view.burst(...line.place(line.where(pieces.indexOf(p),.5)).p,14,['#ffffff',TINT[p.k]],{up:4,spread:7,size:.24})}p.tick(t,dt,riding?cars[0].g.position.toArray():null)});
   // الركاب.
-  const lift=(f,on)=>f.arms.forEach((a,i)=>{a.rotation.x=on?0:-1.1;a.rotation.z=(i?1:-1)*(on?2.65+Math.sin(t*14+i)*.18:.12)}),on=g.now-g.handsAt<g.hold&&g.phase==='ride'||g.phase==='end';my.f.tick(t,0);lift(my.f,on);
+  const lift=(f,on)=>{f.up=(f.up||0)+((on?1:0)-(f.up||0))*Math.min(1,dt*14);kit.cheer(f,f.up,t)},on=g.now-g.handsAt<g.hold&&g.phase==='ride'||g.phase==='end';my.f.tick(t,0);lift(my.f,on);
   for(const q of folk){const d=g.mates.find(m=>m.slot===q.slot)?.d;if(d&&d.hands!==q.n){if(d.hands>q.n)q.at=t;q.n=d.hands}q.f.tick(t+q.slot,0);lift(q.f,t-q.at<HANDS||g.phase==='end')}
   guests.forEach((q,i)=>{const joy=q.ok&&(g.phase==='end'||g.phase==='ride'&&Math.abs(g.at?.d[1]||0)>.35);q.f.tick(t+i,0,{happy:joy});if(!q.in){q.o.position.set(...stop.spot(i));q.o.rotation.y=PI/2}});
   const inside=g.view===0&&g.phase==='ride';my.b.visible=!inside;paws.visible=inside;if(inside){hand.forEach((a,i)=>{const s=i?1:-1,z=on?1:0;a.userData.z=(a.userData.z??0)+(z-(a.userData.z??0))*Math.min(1,dt*14);const h=a.userData.z;a.position.set(s*(.4+h*.26),1.66+h*1.12+(on?Math.sin(t*16+i)*.04:0),.86+h*.34);a.rotation.set(.9-h*.9,0,-s*h*.2)})}
@@ -179,7 +179,7 @@ export function openPark(host,ctx){
   }else{
    if(cam.view?.enabled)cam.clearViewOffset();const c=cars[seat].g,q=line.place(head-(seat-1.2)*GAUGE),e=(x,y,z)=>pos.set(x,y,z).applyQuaternion(c.quaternion).add(c.position);
    if(g.phase!=='ride'||g.view===2&&false){const b=stop.o,a=g.phase==='end'?g.te*.25:g.t0*.25;pos.set(1.6-a,5.7,(tall?17:12.5)-a*2).applyQuaternion(b.quaternion).add(b.position);look.copy(c.position);look.y+=2;cam.up.copy(flatUp);cam.position.copy(pos);cam.lookAt(look);camP=null}
-   else if(g.view===2){const b=c.position,l=Math.hypot(b.x,b.z);pos.set(b.x+b.x/l*15-q.d[0]*7,b.y+6,b.z+b.z/l*15-q.d[2]*7);if(!camP)camP=pos.clone();camP.lerp(pos,1-Math.exp(-dt*5));cam.up.copy(flatUp);cam.position.copy(camP);cam.lookAt(b.x,b.y+1,b.z);view.zoom=6}
+   else if(g.view===2){const b=c.position,l=Math.hypot(b.x,b.z),f=tall?5.8:6.6;pos.set(b.x+b.x/l*f+q.d[0]*4.8,b.y+3.3,b.z+b.z/l*f+q.d[2]*4.8);if(!camP)camP=pos.clone();camP.lerp(pos,1-Math.exp(-dt*9));cam.up.copy(flatUp);cam.position.copy(camP);cam.lookAt(b.x-q.d[0]*.6,b.y+1.7,b.z-q.d[2]*.6);view.zoom=6}
    else{
     const f=line.place(head-(seat-1.2)*GAUGE+5.5),n=V().set(...q.u).lerp(V().set(...f.u),.4).normalize();if(!g.upv)g.upv=n.clone();g.upv.lerp(n,1-Math.exp(-dt*12)).normalize();cam.up.copy(g.upv);
     const j=shake>0?Math.sin(t*50)*.08*shake:Math.sin(t*37)*.012*g.v/14;if(g.view===0){e(j,2.72,-.8);cam.position.copy(pos);look.set(...f.p).addScaledVector(g.upv,1.7);cam.lookAt(look);view.zoom=clamp((g.v-10)*.9,0,18)}

@@ -47,6 +47,8 @@ export function makeKit(){
  kit.kid=(look,to)=>makeKid(T,kit,look,to);kit.slime=(to,col,kind)=>makeSlime(kit,to,col,kind);
  // مشية: رجل قدام ويد ورا.
  kit.stride=(f,t,run)=>{f.legs.forEach((l,i)=>l.rotation.x=Math.sin(t*13+i*PI)*run*.95);f.arms.forEach((a,i)=>{a.rotation.x=Math.sin(t*13+i*PI+PI)*run*.9;a.rotation.z=(i?1:-1)*.25})};
+ // إيده فوق: الراس كبير، فالإيد تطول وتنفتح على الجنبين عشان تبين من قدام ومن الجنب. on من صفر لين واحد.
+ kit.cheer=(f,on,t=0,rest=-1.1)=>f.arms.forEach((a,i)=>{const s=i?1:-1,h=a.children[1];a.userData.hy??=h.scale.y;a.rotation.x=rest*(1-on);a.rotation.z=s*(.12+on*(2.28+Math.sin(t*14+i)*.13));a.scale.set(1+on*.45,1+on*1.75,1+on*.45);h.scale.y=a.userData.hy*(1-on*.47)});
  // نشيل شكل تبدّل، ونخلي الأشكال المشتركة.
  kit.drop=g=>{const keep=new Set(geos.values());g.removeFromParent();g.traverse(o=>{if(o.isMesh&&!keep.has(o.geometry))o.geometry.dispose()})};
  kit.free=()=>{for(const g of geos.values())g.dispose?.();for(const m of mats.values())m.dispose();steps.dispose()};
