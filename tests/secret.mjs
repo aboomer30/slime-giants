@@ -39,6 +39,8 @@ const team=[];for(const n of [2,3,4])for(let k=0;k<8;k++){
  const sum=gs.reduce((s,g)=>s+g.score,0);assert(sum>=ROOMS*PTS,`team ${n} try ${k}: ${sum} at ${gs.map(g=>g.at+'/'+g.mask)}`);assert(Math.min(...gs.map(g=>g.at))>=ROOMS-1);assert(gs.every(g=>g.score>0||n>2),'everyone helps');team.push(Math.round(t))
 }
 // انقطعوا ربعه: الرفيق يساعده بغرفة الزر.
+// صاحبه خلّص الغرفة وهو واقف يحط شي: ما يبقى معلق على مكان من الغرفة القديمة.
+{let hit=0;for(let k=0;k<60&&hit<5;k++){const g=new Secret({rng:i=>seeded(k*31+i),party:{slot:0,order:[0,1]}});while(g.now.k!=='sort'&&g.now.k!=='shade'&&g.at<7)g.merge(g.at+1,0,()=>{});const o=g.now;if(!o.goals)continue;hit++;const i=o.items.findIndex(t=>t.to>=0),q=o.goals[o.items[i].to];g.peers=[{slot:1,off:false,x:0,z:0,at:g.at,mask:0,carry:-1}];g.carry=i;g.p.x=q.x;g.p.z=g.z(q.v);g.step(dt,{x:0,z:0});assert.equal(g.dw.id[0],'g');g.merge(g.at+1,0,()=>{});assert.equal(g.dw.id,'','stuck on the old room');g.step(dt,{x:0,z:0});assert.equal(g.dw.id,'')}assert(hit>=5,'sort rooms '+hit)}
 {const g=new Secret({rng:i=>seeded(5+i),party:{slot:0,order:[0,1]}}),m=brain();m.on=()=>{};g.peers=[{slot:1,off:true,x:0,z:0,at:0,mask:0,carry:-1}];while(g.at<4&&g.t<150)g.step(dt,think(g,m),m.on);assert(g.at>=4,'alone in a team '+g.at)}
 assert.equal(Secret.read([0,0,0,99,0,0,0,0,0]),null);assert.equal(Secret.read([1,2]),null);
 console.log('Secret house OK:',runs,'stage runs; bot seconds',times.join(' '),'slowest',slow.map(v=>Math.round(v)).join(' at stage '),'| mistakes in random play',bad,'| team seconds',team.join(' '));

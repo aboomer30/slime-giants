@@ -77,7 +77,7 @@ export class Secret{
  get solo(){return !this.party||!this.peers.some(p=>!p.off)}
  z(v,i=this.at){return -i*D-v}
  has(i,r=this.at){return r<this.at||r===this.at&&!!(this.mask>>i&1)}
- enter(){const o=this.now;this.mask=0;this.miss=0;this.idle=0;this.carry=-1;this.pet.on=-1;this.pet.way=null;this.crate=o?.crate?{x:o.crate.x,z:this.z(o.crate.v),on:-1}:null;this.where=''}
+ enter(){const o=this.now;this.dw={id:'',t:0,done:false};this.mask=0;this.miss=0;this.idle=0;this.carry=-1;this.pet.on=-1;this.pet.way=null;this.crate=o?.crate?{x:o.crate.x,z:this.z(o.crate.v),on:-1}:null;this.where=''}
  /* ---------- اللي يوقف الطريق ---------- */
  blocks(z){
   const out=[],i=clamp(Math.floor(-z/D),0,Math.min(this.at+1,this.end));
