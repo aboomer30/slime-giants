@@ -27,11 +27,11 @@ export function makeKit(){
  const mats=new Map(),toon=(c,o)=>{const k=c+JSON.stringify(o||0);if(!mats.has(k))mats.set(k,new T.MeshToonMaterial({color:c,gradientMap:steps,...o}));return mats.get(k)},flat=(c,o)=>{const k='f'+c+JSON.stringify(o||0);if(!mats.has(k))mats.set(k,new T.MeshBasicMaterial({color:c,...o}));return mats.get(k)};
  const ink=flat('#241038',{side:T.BackSide}),geos=new Map(),geo=(k,f)=>{if(!geos.has(k))geos.set(k,f());return geos.get(k)};
  const ball=geo('ball',()=>new T.SphereGeometry(1,24,18)),small=geo('small',()=>new T.SphereGeometry(1,12,9)),pill=geo('pill',()=>new T.CapsuleGeometry(1,1,6,14)),cone=geo('cone',()=>new T.ConeGeometry(1,1,18)),tube=geo('tube',()=>new T.CylinderGeometry(1,1,1,18));
- const slab=(w,d,h,r,b=.12)=>geo(['slab',w,d,h,r,b].join(),()=>{
+ const slab=(w,d,h,r,b=.12,c=8,e=3)=>geo(['slab',w,d,h,r,b,c].join(),()=>{
   const s=new T.Shape(),x=w/2-b,y=d/2-b,q=Math.min(r,x,y);b=Math.min(b,h/2-.01);
   s.moveTo(-x+q,-y);s.lineTo(x-q,-y);s.quadraticCurveTo(x,-y,x,-y+q);s.lineTo(x,y-q);s.quadraticCurveTo(x,y,x-q,y);s.lineTo(-x+q,y);s.quadraticCurveTo(-x,y,-x,y-q);s.lineTo(-x,-y+q);s.quadraticCurveTo(-x,-y,-x+q,-y);
-  const g=new T.ExtrudeGeometry(s,{depth:h-2*b,bevelThickness:b,bevelSize:b,bevelSegments:3,curveSegments:8});g.rotateX(-PI/2);g.translate(0,-(h-b),0);return g});
- const puck=(r,h,b=.12)=>geo(['puck',r,h,b].join(),()=>{const p=[];p.push(new T.Vector2(0,-h));for(let i=0;i<=5;i++){const a=-PI/2+i/5*PI/2;p.push(new T.Vector2(r-b+Math.cos(a)*b,-h+b+Math.sin(a)*b))}for(let i=0;i<=5;i++){const a=i/5*PI/2;p.push(new T.Vector2(r-b+Math.cos(a)*b,-b+Math.sin(a)*b))}p.push(new T.Vector2(0,0));return new T.LatheGeometry(p,40)});
+  const g=new T.ExtrudeGeometry(s,{depth:h-2*b,bevelThickness:b,bevelSize:b,bevelSegments:e,curveSegments:c});g.rotateX(-PI/2);g.translate(0,-(h-b),0);return g});
+ const puck=(r,h,b=.12,n=5,c=40)=>geo(['puck',r,h,b,c].join(),()=>{const p=[];p.push(new T.Vector2(0,-h));for(let i=0;i<=n;i++){const a=-PI/2+i/n*PI/2;p.push(new T.Vector2(r-b+Math.cos(a)*b,-h+b+Math.sin(a)*b))}for(let i=0;i<=n;i++){const a=i/n*PI/2;p.push(new T.Vector2(r-b+Math.cos(a)*b,-b+Math.sin(a)*b))}p.push(new T.Vector2(0,0));return new T.LatheGeometry(p,c)});
  const mesh=(g,m,to,x=0,y=0,z=0,sx=1,sy=sx,sz=sx)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);to.add(o);return o};
  const lined=(g,m,to,x,y,z,sx,sy=sx,sz=sx,line=.035)=>{const o=mesh(g,m,to,x,y,z,sx,sy,sz);const k=mesh(g,ink,o);k.scale.set(1+line/sx,1+line/sy,1+line/sz);return o};
  const paint=(k,w,h,f)=>geo('t'+k,()=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;return t});
@@ -44,7 +44,26 @@ export function makeKit(){
  // نسخ كثيرة من شكل واحد بضربة وحدة: [x,y,z,sx,sy,sz,دوران].
  const many=(g,m,list,to)=>{const o=new T.InstancedMesh(g,m,list.length);list.forEach(([x,y,z,sx=1,sy=sx,sz=sx,ry=0],i)=>{o.setMatrixAt(i,M.compose(V.set(x,y,z),Q.setFromEuler(E.set(0,ry,0)),W.set(sx,sy,sz)))});to.add(o);return o};
  const kit={T,steps,toon,flat,ink,geo,ball,small,pill,cone,tube,slab,puck,mesh,lined,paint,stripes,swirl,blob,star,shadow,many,giant:()=>new T.Group};
- kit.kid=(look,to)=>makeKid(T,kit,look,to);kit.slime=(to,col,kind)=>makeSlime(kit,to,col,kind);
+ kit.kid=(look,to)=>makeKid(T,kit,look,to);kit.slime=(to,col,kind,low)=>makeSlime(low?{...kit,...kit.low()}:kit,to,col,kind);
+ // نفس الأشكال بمثلثات أقل: للزحمة والبعيد.
+ kit.low=()=>({slab:(w,d,h,r,b)=>slab(w,d,h,r,b,2,1),puck:(r,h,b)=>puck(r,h,b,1,r>3?32:20),small:geo('ball6',()=>new T.SphereGeometry(1,9,7)),ball:geo('ball8',()=>new T.SphereGeometry(1,14,10)),tube:geo('tube8',()=>new T.CylinderGeometry(1,1,1,12)),cone:geo('cone8',()=>new T.ConeGeometry(1,1,12)),pill:geo('pill8',()=>new T.CapsuleGeometry(1,1,3,10))});
+ // يدمج القطع الثابتة بقطعة وحدة: كل الألوان بضربة رسم وحدة، والحدود بضربة. اللي عليه رسمة أو يلمع يبقى بمادته.
+ kit.bake=g=>{
+  g.updateMatrixWorld(true);const inv=new T.Matrix4().copy(g.matrixWorld).invert(),m=new T.Matrix4,at=new T.Matrix4,n3=new T.Matrix3,v=new T.Vector3,sets=new Map;
+  g.traverse(o=>{if(!o.isMesh)return;const a=o.material,k=a===ink?ink:a.map||a.transparent||a.side!==T.FrontSide||a.isShaderMaterial||a.emissive?.getHex()?a:'all';(sets.get(k)||sets.set(k,[]).get(k)).push(o)});
+  const out=[...sets].map(([k,list])=>{
+   const pos=[],nor=[],uv=[],col=[],idx=[],all=k==='all',map=!all&&k.map;
+   for(const o of list){const G=o.geometry,p=G.attributes.position,q=G.attributes.normal,u=G.attributes.uv,c=o.material.color;for(let z=0;z<(o.isInstancedMesh?o.count:1);z++){
+    m.multiplyMatrices(inv,o.matrixWorld);if(o.isInstancedMesh){o.getMatrixAt(z,at);m.multiply(at)}n3.getNormalMatrix(m);const b=pos.length/3;
+    for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(m);pos.push(v.x,v.y,v.z);v.fromBufferAttribute(q,i).applyMatrix3(n3).normalize();nor.push(v.x,v.y,v.z);if(map)uv.push(u.getX(i),u.getY(i));if(all)col.push(c.r,c.g,c.b)}
+    if(G.index)for(let i=0;i<G.index.count;i++)idx.push(b+G.index.getX(i));else for(let i=0;i<p.count;i++)idx.push(b+i)}}
+   const G=new T.BufferGeometry,put=(name,a,n)=>a.length&&G.setAttribute(name,new T.Float32BufferAttribute(a,n));put('position',pos,3);put('normal',nor,3);put('uv',uv,2);put('color',col,3);G.setIndex(idx);
+   if(all&&!mats.has('all'))mats.set('all',new T.MeshToonMaterial({vertexColors:true,gradientMap:steps}));return new T.Mesh(G,all?mats.get('all'):k)});
+  g.clear();for(const o of out)g.add(o);return g
+ };
+ // قطيع: شكل واحد مدموج ومنه نسخ كثيرة تتحرك.
+ kit.herd=(g,n,to)=>{kit.bake(g);const O=new T.Object3D,C=new T.Color,sets=g.children.map(o=>{const q=new T.InstancedMesh(o.geometry,o.material,n);q.frustumCulled=false;to.add(q);return q});
+  const herd={sets,put(i,x,y,z,s=1,ry=0,rx=0,rz=0){O.position.set(x,y,z);O.rotation.set(rx,ry,rz);O.scale.setScalar(s||.0001);O.updateMatrix();for(const q of sets){q.setMatrixAt(i,O.matrix);q.instanceMatrix.needsUpdate=true}},dye(i,c){for(const q of sets)if(q.material!==ink){q.setColorAt(i,C.set(c));q.instanceColor.needsUpdate=true}},show(on){for(const q of sets)q.visible=on}};for(let i=0;i<n;i++)herd.put(i,0,-60,0,0);return herd};
  // مشية: رجل قدام ويد ورا.
  kit.stride=(f,t,run)=>{f.legs.forEach((l,i)=>l.rotation.x=Math.sin(t*13+i*PI)*run*.95);f.arms.forEach((a,i)=>{a.rotation.x=Math.sin(t*13+i*PI+PI)*run*.9;a.rotation.z=(i?1:-1)*.25})};
  // إيده فوق: الراس كبير، فالإيد تطول وتنفتح على الجنبين عشان تبين من قدام ومن الجنب. on من صفر لين واحد.

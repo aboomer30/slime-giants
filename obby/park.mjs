@@ -4,6 +4,7 @@ import {KINDS,SLOTS,SIZE,BASE,PARKS,GAP,NEED,HANDS,BUILD,READY,TRAINS,ground,tra
 import {ART,NAME,TINT,TRAIN,GUEST,guest} from '../play/coasterart.mjs';
 import {span} from '../plaza/games.mjs';
 const PI=Math.PI,TAU=PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),two=f=>[-1,1].map(f),soft=t=>{t=clamp(t,0,1);return t*t*(3-2*t)},RAIN=['#ff5d73','#ff9f45','#ffe14d','#5fe08a','#58b8ff','#a678ff'],GAUGE=2.9;
+export{GAUGE};
 const LAND={candy:{top:'#8fe08a',side:'#ff9ecb',path:'#ffe3f1',dots:['#ff7fbe','#ffffff','#ffe14d']},desert:{top:'#f3c57c',side:'#b56c3d',path:'#ffe6b0',dots:['#d99a4e','#8fbf5a','#ffffff']},space:{top:'#5a3bb0',side:'#2b1a5c',path:'#8f6bff',dots:['#8fe3ff','#ff7fc4','#ffe14d']}};
 const side=q=>[q.d[1]*q.u[2]-q.d[2]*q.u[1],q.d[2]*q.u[0]-q.d[0]*q.u[2],q.d[0]*q.u[1]-q.d[1]*q.u[0]];
 // سكة: أنابيب تمشي مع النقاط. tubes: [جنب، فوق، سماكة].
@@ -20,12 +21,12 @@ function arch(list,R){
  const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g
 }
 const V=()=>new T.Vector3,X=V(),Y=V(),Z=V(),M4=new T.Matrix4;
-const turnTo=(o,q)=>{const r=side(q);o.quaternion.setFromRotationMatrix(M4.makeBasis(X.set(-r[0],-r[1],-r[2]),Y.set(...q.u),Z.set(...q.d)));return o};
+export const turnTo=(o,q)=>{const r=side(q);o.quaternion.setFromRotationMatrix(M4.makeBasis(X.set(-r[0],-r[1],-r[2]),Y.set(...q.u),Z.set(...q.d)));return o};
 // قطعة وحدة: سكتها وعواميدها وزينتها.
-function buildPiece(kit,to,n,slot,k,list){
+export function buildPiece(kit,to,n,slot,k,list,M=7){
  const {mesh,lined,toon,flat,ball,small,cone,tube,pill,geo,slab,puck}=kit,g=new T.Group,col=TINT[k],ticks=[],cut=k==='g'?GAP:null,near=t=>list.reduce((a,q)=>Math.abs(q.t-t)<Math.abs(a.t-t)?q:a),put=(t,h=0,s=0)=>{const q=near(t),r=side(q),o=new T.Group;o.position.set(...q.p.map((v,i)=>v+q.u[i]*h+r[i]*s));turnTo(o,q);g.add(o);return o},stand=(t,out=0,y=0)=>{const q=near(t),b=ground(n)((slot+t)*SIZE),l=Math.hypot(b.x,b.z),o=new T.Group;o.position.set(q.p[0]+b.x/l*out,y,q.p[2]+b.z/l*out);o.rotation.y=Math.atan2(b.x,b.z);g.add(o);return o};
  to.add(g);const rails=[[-.62,0,.12],[.62,0,.12],[0,-.46,.2]];
- mesh(sweep(list,rails,cut),toon(col),g);mesh(sweep(list,rails.map(([x,y,r])=>[x,y,r+.055]),cut),kit.ink,g);
+ mesh(sweep(list,rails,cut,M),toon(col),g);mesh(sweep(list,rails.map(([x,y,r])=>[x,y,r+.055]),cut,M),kit.ink,g);
  // خشبات وعواميد.
  const inst=(shape,mat,l)=>{const o=new T.InstancedMesh(shape,mat,Math.max(1,l.length));l.forEach((m,i)=>o.setMatrixAt(i,m));o.count=l.length;g.add(o);return o},tie=geo('tie',()=>new T.BoxGeometry(1.7,.13,.36)),ties=[],posts=[];
  list.forEach((q,i)=>{if(i%3===1&&!(cut&&q.t>cut[0]-.01&&q.t<cut[1]+.01)){const o=new T.Object3D;o.position.set(...q.p.map((v,j)=>v-q.u[j]*.16));turnTo(o,q);o.updateMatrix();ties.push(o.matrix.clone())}if(i%15===7&&q.u[1]>.55&&q.p[1]>1.4&&!(cut&&q.t>cut[0]-.03&&q.t<cut[1]+.03)){const h=q.p[1]-.5;posts.push(new T.Matrix4().compose(V().set(q.p[0],h/2,q.p[2]),new T.Quaternion,V().set(.17,h,.17)))}});
@@ -42,7 +43,7 @@ function buildPiece(kit,to,n,slot,k,list){
  if(k==='h'){inst(geo('arrow',()=>{const s=new T.Shape([[-.5,-.35],[0,.15],[.5,-.35],[.5,.05],[0,.55],[-.5,.05]].map(p=>new T.Vector2(...p)));return new T.ShapeGeometry(s).rotateX(-PI/2).rotateY(PI)}),flat('#ffe14d',{side:T.DoubleSide}),list.filter((q,i)=>i%5===2&&q.t>.06&&q.t<.94).map(q=>{const o=new T.Object3D;o.position.set(...q.p.map((v,j)=>v+q.u[j]*.1));turnTo(o,q);o.updateMatrix();return o.matrix.clone()}));
   two(s=>{const o=put(.5,1.1,s*3.4),b=new T.Group;o.add(b);b.rotation.x=PI/2;lined(tube,toon('#ff4fa3'),b,0,0,0,.75,3.4,.75,.05);lined(cone,toon('#fff6fb'),b,0,2.4,0,.75,1.4,.75,.05);two(z=>lined(slab(.16,.9,1.1,.05,.03),toon('#a678ff'),b,z*.9,-1,0,1,1,1,.05));const f=mesh(cone,flat('#ffb52e'),b,0,-2.4,0,.55,1.6,.55);f.rotation.z=PI;ticks.push(t=>{f.scale.y=1.5+Math.sin(t*22+s)*.5;b.position.y=Math.sin(t*2+s)*.15})})}
  if(k==='i'){const o=stand(.5,9.5);o.rotation.y+=PI;o.scale.setScalar(8);const f=kit.slime(o,'#8fd14a','leaf'),arm=new T.Group;o.add(arm);arm.position.set(0,.62,.3);const a=lined(pill,toon('#8fd14a'),arm,0,.45,.05,.13,.34,.13,.012),h=lined(ball,toon('#8fd14a'),arm,0,.95,.05,.22,.2,.2,.014);let slap=0;ticks.push((t,dt,at)=>{const near=at&&Math.hypot(at[0]-o.position.x,at[2]-o.position.z)<24;slap+=((near?1:0)-slap)*Math.min(1,dt*(near?5:2));f.tick(t,0,{happy:false});f.g.rotation.x=slap*.22;arm.rotation.x=-.5+slap*(1.35+Math.sin(t*10)*.12);arm.rotation.z=(1-slap)*.9})}
- if(k==='j'){RAIN.forEach((c,i)=>mesh(sweep(list,[[(i-2.5)*.56,-.95,.32]]),toon(c),g));for(const t of [.07,.93])for(let i=0;i<6;i++){const o=stand(t,(i-2.5)*1.3,1.2+(i%3)*.6);mesh(ball,toon('#ffffff'),o,0,0,(i%2-.5)*1.6,1.5,1.2,1.4)}}
+ if(k==='j'){RAIN.forEach((c,i)=>mesh(sweep(list,[[(i-2.5)*.56,-.95,.32]],null,M),toon(c),g));for(const t of [.07,.93])for(let i=0;i<6;i++){const o=stand(t,(i-2.5)*1.3,1.2+(i%3)*.6);mesh(ball,toon('#ffffff'),o,0,0,(i%2-.5)*1.6,1.5,1.2,1.4)}}
  return{g,k,drop:0,tick(t,dt,at){for(const f of ticks)f(t,dt,at)}}
 }
 // الأرض: جزيرة، ودولاب هوا بالنص، ودوارة، وبالونات، وزينة كل مكان.
@@ -68,14 +69,14 @@ function buildLand(kit,to,n){
  return{tick(t){for(const f of moving)f(t)}}
 }
 // المحطة: رصيف وسقف ولوحة.
-function buildStop(kit,to,n){
+export function buildStop(kit,to,n){
  const {lined,mesh,toon,flat,tube,slab,paint}=kit,b=ground(n)(SIZE/2),o=new T.Group;to.add(o);o.position.set(b.x,0,b.z);o.rotation.y=Math.atan2(b.dx,b.dz);
  for(const s of [-1,1]){lined(slab(3.6,17,2.9,.6,.15),toon('#fff4fb'),o,s*3.5,2.9,0,1,1,1,.05);mesh(slab(.5,16.6,.2,.1,.05),toon('#ffd23f'),o,s*2,3.02,0);for(const z of [-6.5,6.5])lined(tube,toon('#ff7fbe'),o,s*4.6,6,z,.22,6.4,.22,.05)}
  lined(slab(11,16,.9,1.2,.3),toon('#a678ff'),o,0,9.9,0,1,1,1,.05);const pic=paint('stop',512,256,(c,w,h)=>{c.fillStyle='#ff4fa3';c.fillRect(0,0,w,h);c.strokeStyle='#ffe14d';c.lineWidth=20;c.strokeRect(10,10,w-20,h-20);c.font='150px "Apple Color Emoji","Noto Color Emoji",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#24103c';c.fillText('⭐🎢⭐',w/2,h/2+8)});
  for(const f of [-1,1]){const m=mesh(new T.PlaneGeometry(6.4,3.2),new T.MeshBasicMaterial({map:pic}),o,0,11.6,f*7.9);if(f<0)m.rotation.y=PI}
  return{o,spot:i=>[-3.6,2.95,-3+i*3]}
 }
-function makeCar(kit,to,i,kind){
+export function makeCar(kit,to,i,kind){
  const {lined,mesh,toon,flat,ball,small,cone,tube,slab}=kit,g=new T.Group,c=[['#ff7fbe','#ffb52e','#5fe08a','#58b8ff'],['#4fc870','#7fd84a','#4fc870','#7fd84a'],['#ff5d73','#fff6fb','#ff5d73','#fff6fb']][kind][i],seat=new T.Group,ticks=[];to.add(g);g.add(seat);seat.position.set(0,.5,-.15);
  lined(slab(1.9,2.5,.95,.4,.12),toon(c),g,0,1.05,0,1,1,1,.05);mesh(slab(1.4,1.5,.2,.3,.05),toon('#5a2c86'),g,0,1.1,-.1);lined(slab(1.7,.4,1.3,.15,.08),toon('#5a2c86'),g,0,2,-1.05,1,1,1,.04);two(s=>two(z=>{const w=mesh(tube,toon('#ffe14d'),g,s*.85,.12,z*.8,.3,.22,.3);w.rotation.z=PI/2}));
  const bar=lined(tube,toon('#ffe14d'),g,0,1.55,.72,.07,1.5,.07,.02);bar.rotation.z=PI/2;
@@ -84,6 +85,22 @@ function makeCar(kit,to,i,kind){
  if(kind===1)for(const z of [-.7,.2])two(s=>{const q=lined(cone,toon('#ffe14d'),g,s*1,1.05,z,.12,.5,.3,.03);q.rotation.z=-s*1.2});
  if(kind===2&&i===3){const f=mesh(cone,flat('#ffb52e'),g,0,.7,-2.1,.5,1.6,.5);f.rotation.x=-PI/2;ticks.push(t=>f.scale.y=1.4+Math.sin(t*25)*.4)}
  return{g,seat,tick(t){for(const f of ticks)f(t)}}
+}
+// إيدي قدام عيني وأنا راكب.
+export function makePaws(kit,to,look){
+ const g=new T.Group;to.add(g);const hand=two(()=>{const a=new T.Group;g.add(a);kit.lined(kit.pill,kit.toon(look.cloth),a,0,-.36,0,.085,.24,.085,.02);kit.lined(kit.ball,kit.toon(look.skin),a,0,.06,0,.125,.12,.125,.02);return a});
+ return{g,tick(on,t,dt){hand.forEach((a,i)=>{const s=i?1:-1,z=on?1:0;a.userData.z=(a.userData.z??0)+(z-(a.userData.z??0))*Math.min(1,dt*14);const h=a.userData.z;a.position.set(s*(.4+h*.26),1.66+h*1.12+(on?Math.sin(t*16+i)*.04:0),.86+h*.34);a.rotation.set(.9-h*.9,0,-s*h*.2)})}}
+}
+// كاميرا الراكب: صفر من عيني، وواحد قدام وجهي، واثنين من الجنب. تكتب المكان والنظرة بـs.
+export const rig=()=>({pos:V(),look:V(),up:V(),zoom:0,side:null,n:null,mode:-1});
+export function aim(s,{mode,line,head,seat,car,wide,v,shake=0,t,dt}){
+ const q=line.place(head-(seat-1.2)*GAUGE),e=(o,x,y,z)=>o.set(x,y,z).applyQuaternion(car.quaternion).add(car.position);if(s.mode!==mode){s.mode=mode;s.side=null}
+ if(mode===2){const b=car.position,l=Math.hypot(b.x,b.z),f=wide<.8?5.8:6.6;s.pos.set(b.x+b.x/l*f+q.d[0]*4.8,b.y+3.3,b.z+b.z/l*f+q.d[2]*4.8);s.side??=s.pos.clone();s.pos.copy(s.side.lerp(s.pos,1-Math.exp(-dt*9)));s.up.set(0,1,0);s.look.set(b.x-q.d[0]*.6,b.y+1.7,b.z-q.d[2]*.6);s.zoom=6;return s}
+ const f=line.place(head-(seat-1.2)*GAUGE+5.5),n=V().set(...q.u).lerp(V().set(...f.u),.4).normalize();s.n??=n.clone();s.up.copy(s.n.lerp(n,1-Math.exp(-dt*12)).normalize());
+ const j=shake>0?Math.sin(t*50)*.08*shake:Math.sin(t*37)*.012*v/14;
+ if(mode===0){e(s.pos,j,2.72,-.8);s.look.set(...f.p).addScaledVector(s.up,1.7);s.zoom=clamp((v-10)*.9,0,18)}
+ else{const far=wide>1?1.3:1;e(s.pos,j,3*far+(seat?.8:0),3.9*far);e(s.look,0,1.7,-.8);s.zoom=4}
+ return s
 }
 export function openPark(host,ctx){
  const P=ctx.party,me=P?P.slot:0,rnd=P?.rand,place=P?Math.floor(P.rand(5)()*3):clamp(ctx.theme|0,0,2),A=ctx.park,crew=P?[P.slot,...P.peers().map(p=>p.slot)].sort((a,b)=>a-b):[0],mine=crew.indexOf(me),N=crew.length,k=P?P.len/span('park',N):1,open=P?[...KINDS]:openKinds(A.w),list=P?[]:A.wish(),own=A.code(place,!!P),boss=crew[0];
@@ -98,7 +115,7 @@ export function openPark(host,ctx){
  const cars=[0,1,2,3].map(i=>makeCar(kit,scene,i,P?(place+1)%3:g.train)),seat=Math.max(0,mine),folk=[],sit=(o,look)=>{const b=new T.Group;o.seat.add(b);b.position.y=.52;b.scale.setScalar(1.05);const f=kit.kid(look,b);f.legs.forEach(l=>l.visible=false);return{f,b}},my=sit(cars[seat],ctx.look);
  if(P)for(const p of P.peers()){const i=crew.indexOf(p.slot);if(i>=0&&i<4)folk.push({slot:p.slot,...sit(cars[i],p.look),at:-9,n:0})}
  // إيدي قدام عيني وأنا راكب.
- const paws=new T.Group;cars[seat].g.add(paws);const hand=two(s=>{const a=new T.Group;paws.add(a);kit.lined(kit.pill,kit.toon(ctx.look.cloth),a,0,-.36,0,.085,.24,.085,.02);kit.lined(kit.ball,kit.toon(ctx.look.skin),a,0,.06,0,.125,.12,.125,.02);return a});
+ const paws=makePaws(kit,cars[seat].g,ctx.look),eye=rig();
  const guests=P?[]:list.map((w,i)=>{const o=new T.Group;stop.o.add(o);o.scale.setScalar(1.25);const f=kit.slime(o,...GUEST[(A.w*3+i)%GUEST.length]);return{o,f,w,i}});
  // نجوم الطريق، وسهم المكان.
  const stars=kit.many(kit.star,kit.toon('#ffe14d',{emissive:'#b07a00'}),Array(SLOTS*3).fill([0,-50,0,.4]),scene);stars.frustumCulled=false;const arrow=new T.Group;scene.add(arrow);const tip=kit.lined(kit.cone,kit.toon('#ffe14d'),arrow,0,0,0,1.5,2.6,1.5,.08);tip.rotation.x=PI;
@@ -130,7 +147,7 @@ export function openPark(host,ctx){
  const click=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.bit)place1(d.bit);else if(d.slot){if(canEdit(+d.slot)){go(+d.slot);ctx.tone(500)}}else if(d.step){go(g.slot+ +d.step,+d.step);ctx.tone(480)}else if(d.do==='none')place1('.');else if(d.do==='ride')ride1();else if(d.do==='train'){g.train=(g.train+1)%Math.max(1,A.trains);b.innerHTML=TRAIN[g.train];save();swap();ctx.sound('plop')}else if(b.matches('.pkEye')){g.view=(g.view+1)%3;camP=null;ctx.tone(520)}
   else if(d.wish){const w=list[+d.wish],x=w.find(x=>!happy(shownRing(),[x]))||w.at(-1),q=$(`[data-bit="${x}"]`);voice('pk-want',false);q.classList.remove('hm');void q.offsetWidth;q.classList.add('hm')}};
  // قطار ثاني: نشيل العربات ونحط اليديدة، والراكب ينتقل معاه.
- function swap(){cars.forEach((c,i)=>{const n=makeCar(kit,scene,i,g.train);for(const o of [...c.seat.children])n.seat.add(o);if(i===seat)n.g.add(paws);kit.drop(c.g);cars[i]=n})}
+ function swap(){cars.forEach((c,i)=>{const n=makeCar(kit,scene,i,g.train);for(const o of [...c.seat.children])n.seat.add(o);if(i===seat)n.g.add(paws.g);kit.drop(c.g);cars[i]=n})}
  hud.addEventListener('pointerdown',e=>{if(e.target.closest('.pkHands')){e.preventDefault();e.stopPropagation();raise()}else if(e.target.closest('button,.pkPanel'))e.stopPropagation()});hud.addEventListener('click',click);
  // لمسة على الأرض: أقرب مكان. ووقت الركوب أي لمسة ترفع إيده.
  const spots=Array.from({length:SLOTS},(_,i)=>{const b=ground(place)((i+1.5)*SIZE);return V().set(b.x,5,b.z)}),tap=e=>{if(e.target.closest('button,.pkPanel'))return;if(g.phase==='ride')return raise();if(g.phase!=='build')return;const r=view.cv.getBoundingClientRect(),q=V();let b=-1,f=110;spots.forEach((s,i)=>{q.copy(s).project(cam);if(q.z>1||!canEdit(i))return;const d=Math.hypot((q.x+1)/2*r.width-(e.clientX-r.left),(1-q.y)/2*r.height-(e.clientY-r.top));if(d<f){f=d;b=i}});if(b>=0&&b!==g.slot){go(b);ctx.tone(500)}};box.addEventListener('pointerdown',tap);
@@ -167,7 +184,7 @@ export function openPark(host,ctx){
   const lift=(f,on)=>{f.up=(f.up||0)+((on?1:0)-(f.up||0))*Math.min(1,dt*14);kit.cheer(f,f.up,t)},on=g.now-g.handsAt<g.hold&&g.phase==='ride'||g.phase==='end';my.f.tick(t,0);lift(my.f,on);
   for(const q of folk){const d=g.mates.find(m=>m.slot===q.slot)?.d;if(d&&d.hands!==q.n){if(d.hands>q.n)q.at=t;q.n=d.hands}q.f.tick(t+q.slot,0);lift(q.f,t-q.at<HANDS||g.phase==='end')}
   guests.forEach((q,i)=>{const joy=q.ok&&(g.phase==='end'||g.phase==='ride'&&Math.abs(g.at?.d[1]||0)>.35);q.f.tick(t+i,0,{happy:joy});if(!q.in){q.o.position.set(...stop.spot(i));q.o.rotation.y=PI/2}});
-  const inside=g.view===0&&g.phase==='ride';my.b.visible=!inside;paws.visible=inside;if(inside){hand.forEach((a,i)=>{const s=i?1:-1,z=on?1:0;a.userData.z=(a.userData.z??0)+(z-(a.userData.z??0))*Math.min(1,dt*14);const h=a.userData.z;a.position.set(s*(.4+h*.26),1.66+h*1.12+(on?Math.sin(t*16+i)*.04:0),.86+h*.34);a.rotation.set(.9-h*.9,0,-s*h*.2)})}
+  const inside=g.view===0&&g.phase==='ride';my.b.visible=!inside;paws.g.visible=inside;if(inside)paws.tick(on,t,dt);
   if(riding&&trip&&g.phase!=='end')drawStars(t);else stars.count=0;
   arrow.visible=glow.visible=g.phase==='build'||g.phase==='wait';view.zoom=0;
   if(!riding){
@@ -177,13 +194,9 @@ export function openPark(host,ctx){
    if(!camP){camP=pos.clone();camL.copy(look)}camP.lerp(pos,1-Math.exp(-dt*4));camL.lerp(look,1-Math.exp(-dt*5));cam.up.copy(flatUp);cam.position.copy(camP);cam.lookAt(camL);
    const A1=1000*view.wide,sx=tall?0:.22,sy=tall?.2:0;cam.setViewOffset(A1,1000,sx*A1,sy*1000,A1,1000)
   }else{
-   if(cam.view?.enabled)cam.clearViewOffset();const c=cars[seat].g,q=line.place(head-(seat-1.2)*GAUGE),e=(x,y,z)=>pos.set(x,y,z).applyQuaternion(c.quaternion).add(c.position);
-   if(g.phase!=='ride'||g.view===2&&false){const b=stop.o,a=g.phase==='end'?g.te*.25:g.t0*.25;pos.set(1.6-a,5.7,(tall?17:12.5)-a*2).applyQuaternion(b.quaternion).add(b.position);look.copy(c.position);look.y+=2;cam.up.copy(flatUp);cam.position.copy(pos);cam.lookAt(look);camP=null}
-   else if(g.view===2){const b=c.position,l=Math.hypot(b.x,b.z),f=tall?5.8:6.6;pos.set(b.x+b.x/l*f+q.d[0]*4.8,b.y+3.3,b.z+b.z/l*f+q.d[2]*4.8);if(!camP)camP=pos.clone();camP.lerp(pos,1-Math.exp(-dt*9));cam.up.copy(flatUp);cam.position.copy(camP);cam.lookAt(b.x-q.d[0]*.6,b.y+1.7,b.z-q.d[2]*.6);view.zoom=6}
-   else{
-    const f=line.place(head-(seat-1.2)*GAUGE+5.5),n=V().set(...q.u).lerp(V().set(...f.u),.4).normalize();if(!g.upv)g.upv=n.clone();g.upv.lerp(n,1-Math.exp(-dt*12)).normalize();cam.up.copy(g.upv);
-    const j=shake>0?Math.sin(t*50)*.08*shake:Math.sin(t*37)*.012*g.v/14;if(g.view===0){e(j,2.72,-.8);cam.position.copy(pos);look.set(...f.p).addScaledVector(g.upv,1.7);cam.lookAt(look);view.zoom=clamp((g.v-10)*.9,0,18)}
-    else{const far=view.wide>1?1.3:1;e(j,3*far+(seat?.8:0),3.9*far);cam.position.copy(pos);e(0,1.7,-.8);look.copy(pos);cam.lookAt(look);view.zoom=4}}
+   if(cam.view?.enabled)cam.clearViewOffset();const c=cars[seat].g;
+   if(g.phase!=='ride'){const b=stop.o,a=g.phase==='end'?g.te*.25:g.t0*.25;pos.set(1.6-a,5.7,(tall?17:12.5)-a*2).applyQuaternion(b.quaternion).add(b.position);look.copy(c.position);look.y+=2;cam.up.copy(flatUp);cam.position.copy(pos);cam.lookAt(look);camP=null}
+   else{aim(eye,{mode:g.view,line,head,seat,car:c,wide:view.wide,v:g.v,shake,t,dt});cam.up.copy(eye.up);cam.position.copy(eye.pos);cam.lookAt(eye.look);view.zoom=eye.zoom}
   }
  };
  view.go();
