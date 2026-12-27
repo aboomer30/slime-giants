@@ -21,7 +21,7 @@ try{
   const p=await open(w,h),n=w+'x'+h;await p.waitForSelector('[data-ob=kids]');const over=await p.evaluate(()=>{const d=document.querySelector('.obCard');return d.scrollHeight-d.clientHeight});assert(over<=1,n+' menu taller by '+over);await shot(p,n+'-menu');
   await tap(p,'[data-ob=kids]');await p.waitForSelector('[data-ob=kid]');await fits(p,n+' list');assert.equal(await p.locator('[data-ob=kid]').count(),6);await shot(p,n+'-list');
   await tap(p,'[data-ob=kid][data-i="0"]');await p.waitForSelector('.ob.play');assert(await win(p));await p.waitForSelector('[data-ob=heart]');await rest(p);await fits(p,n+' win');await shot(p,n+'-win');
-  await tap(p,'[data-ob=kids]');await p.waitForSelector('[data-ob=kid]');await tap(p,'[data-ob=menu]');await build(p,0,'abcdh');await fits(p,n+' pub');await shot(p,n+'-pub');await tap(p,'[data-ob=pub]');await p.waitForSelector('.obMade');await fits(p,n+' done');await shot(p,n+'-done');await p.close();console.log(n,'OK')
+  await tap(p,'[data-ob=kids]');await p.waitForSelector('[data-ob=kid]');await tap(p,'[data-ob=up]');await build(p,0,'abcdh');await fits(p,n+' pub');await shot(p,n+'-pub');await tap(p,'[data-ob=pub]');await p.waitForSelector('.obMade');await fits(p,n+' done');await shot(p,n+'-done');await p.close();console.log(n,'OK')
  }
  if(part==='flow'){
   const p=await open(390,844);
@@ -37,14 +37,15 @@ try{
   // يطلع من مرحلة الطفل: يرجع لمراحل العيال مو للقائمة.
   await tap(p,'.obTop [data-ob=home]');await p.waitForSelector('[data-ob=kid]');assert.equal(await p.locator('.obKid em').count(),3);
   // مرحلة ثانية تبدل الأولى بعد ما يشوف الصورتين.
-  await tap(p,'[data-ob=menu]');await build(p,1,'hgfed');assert(!/🪙/.test(await text(p)));await tap(p,'[data-ob=pub]');await p.waitForSelector('.obSwap');assert.equal(await p.locator('.obSwap svg').count(),2);await shot(p,'swap');await tap(p,'[data-ob=pubnew]');await p.waitForSelector('.obMade');assert.equal(await p.evaluate(()=>db.mine.code),'dh5g5f5e5d5');
+  // دخلها من مرحلته: الرجوع لـ«مراحلي»، وبعدها للقايمة.
+  await tap(p,'[data-ob=up]');await p.waitForSelector('[data-ob=slot1]');await tap(p,'[data-ob=menu]');await build(p,1,'hgfed');assert(!/🪙/.test(await text(p)));await tap(p,'[data-ob=pub]');await p.waitForSelector('.obSwap');assert.equal(await p.locator('.obSwap svg').count(),2);await shot(p,'swap');await tap(p,'[data-ob=pubnew]');await p.waitForSelector('.obMade');assert.equal(await p.evaluate(()=>db.mine.code),'dh5g5f5e5d5');
   await tap(p,'[data-ob=kids]');await p.waitForSelector('[data-ob=myown]');await tap(p,'[data-ob=myown]');await p.waitForSelector('.ob.play');assert(await win(p));await p.waitForSelector('[data-ob=kids]');await rest(p);assert.match(await text(p),/✅/);
   // الشيل بضغطتين.
   await tap(p,'[data-ob=kids]');await p.waitForSelector('[data-ob=unpub]');await tap(p,'[data-ob=unpub]');assert(await p.evaluate(()=>!!db.mine));await tap(p,'[data-ob=unpub]');await p.waitForSelector('.obKid.obNew');console.log('build, put, play, one heart, next, replace, remove OK')
  }
  if(part==='rules'){
   // بدون إنترنت، وبدون حساب، وحد اليوم: رسالة واضحة وما يضيع شي.
-  const p=await open(320,692);await p.evaluate(()=>db.fail='net');await tap(p,'[data-ob=kids]');await p.waitForSelector('.obCard:has-text("إنترنت")');await p.evaluate(()=>db.fail=false);await tap(p,'[data-ob=kids]');await p.waitForSelector('[data-ob=kid]');await tap(p,'[data-ob=menu]');
+  const p=await open(320,692);await p.evaluate(()=>db.fail='net');await tap(p,'[data-ob=kids]');await p.waitForSelector('.obCard:has-text("إنترنت")');await p.evaluate(()=>db.fail=false);await tap(p,'[data-ob=kids]');await p.waitForSelector('[data-ob=kid]');await tap(p,'[data-ob=up]');
   await build(p,0,'abcdh');await p.evaluate(()=>db.fail='429');await tap(p,'[data-ob=pub]');await p.waitForSelector('.obNote:has-text("باجر")');assert(await p.isEnabled('[data-ob=pub]'));await p.evaluate(()=>{db.fail=false;db.ok=false});await tap(p,'[data-ob=pub]');assert.equal((await sent(p)).at(-1),'join');
   const none=await open(390,844,'blank',0);await tap(none,'[data-ob=kids]');await none.waitForSelector('.obKid.obNew');await none.close();
   // اللعبة الحقيقية: حساب على الجهاز بس، الهدية مرة باليوم ومو لنفس المرحلة، وما ينطلب شي من الخادم.
