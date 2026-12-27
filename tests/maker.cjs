@@ -32,7 +32,7 @@ try{
   await one([844,390]);const p=await one([320,568]);
   // الامتلاء، والحفظ بعد إعادة الفتح، والمسح يحتاج ضغطتين.
   await tap(p,'[data-ob=slot1]');for(let i=0;i<17;i++)await bit(p,'abcdefgh'[i%8]);assert.equal((await bits(p)).length,30);assert((await p.evaluate(()=>said)).includes('b-full'));for(const k of ['b-open','b-move','b-try','b-more'])assert((await p.evaluate(()=>said)).includes(k),k);
-  await go(p,'share');await p.waitForSelector('[data-ob=host]');await tap(p,'[data-ob=edit]');await go(p,'exit');const kept=await p.evaluate(()=>JSON.parse(localStorage.getItem('sg-obby-maps')));assert.equal(kept[0],'sa5d6g2b5c5e5f5');assert.equal(kept[1].length,31);assert.equal(kept[2],'');
+  await go(p,'share');await p.waitForSelector('[data-ob=host]');await tap(p,'[data-ob=unshare]');await p.waitForSelector('.ob.make');await go(p,'exit');const kept=await p.evaluate(()=>JSON.parse(localStorage.getItem('sg-obby-maps')));assert.equal(kept[0],'sa5d6g2b5c5e5f5');assert.equal(kept[1].length,31);assert.equal(kept[2],'');
   await tap(p,'[data-ob=del1]');assert.equal(await p.locator('.obDel').count(),2);await tap(p,'[data-ob=del1]');assert.equal(await p.locator('.obDel').count(),1);
   // حفظ مخرب أو قديم ما يوقف اللعبة.
   await p.evaluate(()=>localStorage.setItem('sg-obby-maps','["da5a5a5x",{"a":1},"da9a9a9"]'));await tap(p,'[data-ob=menu]');await tap(p,'[data-ob=mine]');assert.equal(await p.locator('.obDel').count(),1);console.log('small and sideways: tap, arrows, undo, sky, play to the end, save, delete, limits OK')
