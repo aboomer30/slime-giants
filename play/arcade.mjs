@@ -9,7 +9,7 @@ import {HUES,dark,rr,dot,star,face,word,hand,tapAt,WORLDS,WORLD,worldAt,backdrop
 export const seeded=seed=>{let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),TAU=Math.PI*2;
 // Score needed for one, two and three stars. Tuned with tests/arcade.mjs.
-export const STARS={blocks:[120,400,1000],merge:[500,1500,3000],run:[250,700,1500],stack:[8,18,32],math:[70,140,220],car:[150,450,850],sea:[250,600,1100],beat:[300,700,1300],track:[400,700,1000],ball:[0,150,600],show:[0,100,300],park:[0,100,150],hunt:[0,100,300],fair:[1,20,40]};
+export const STARS={blocks:[120,400,1000],merge:[500,1500,3000],run:[250,700,1500],stack:[8,18,32],math:[70,140,220],car:[150,450,850],sea:[250,600,1100],beat:[300,700,1300],track:[400,700,1000],ball:[0,150,600],show:[0,100,300],park:[0,100,150],hunt:[0,100,300],fair:[1,20,40],cook:[1,220,340]};
 export const starsFor=(id,score)=>STARS[id].filter(n=>score>=n).length;
 
 /* ---------- مكعبات السلايم ---------- */
@@ -426,10 +426,10 @@ export function sum(band,rand=Math.random,hard=null){
 /* ====================== الرسم واللمس ====================== */
 const ar=String,indic=n=>Number(n).toLocaleString('ar-EG-u-nu-arab',{useGrouping:false});
 // طول اللعبة على قد الشاشة، فما يبقى فراغ تحتها. W ثابت ٣٦٠.
-function tall(host,min,max,foot=20){const b=host.getBoundingClientRect(),w=host.closest('#arcHost')?Math.min(innerWidth,1120)-20:Math.min(b.width||360,innerWidth);return clamp(Math.round(360*(innerHeight-b.top-foot-46)/w),min,max)}
-const lying=()=>innerWidth>innerHeight*1.2;
+export function tall(host,min,max,foot=20){const b=host.getBoundingClientRect(),w=host.closest('#arcHost')?Math.min(innerWidth,1120)-20:Math.min(b.width||360,innerWidth);return clamp(Math.round(360*(innerHeight-b.top-foot-46)/w),min,max)}
+export const lying=()=>innerWidth>innerHeight*1.2;
 // Shared stage: scaling, clock, touch, particles. A game supplies draw, step and handlers.
-function stage(host,W,H,game,ctx){
+export function stage(host,W,H,game,ctx){
  const cv=document.createElement('canvas');cv.className='arcCanvas';cv.setAttribute('aria-label',game.label||'');cv.state=game.state;
  host.append(cv);
  let c,raf=0,last=0,time=0,scale=1,alive=true,idle=0,told=false;const bits=[],notes=[];
@@ -485,7 +485,7 @@ export function aimArt(cv,Q){
 const gem=(c,x,y,r)=>{c.fillStyle='#fff';const p=(k,col)=>{c.fillStyle=col;c.beginPath();c.moveTo(x-r*.95*k,y-r*.25*k);c.lineTo(x-r*.5*k,y-r*.8*k);c.lineTo(x+r*.5*k,y-r*.8*k);c.lineTo(x+r*.95*k,y-r*.25*k);c.lineTo(x,y+r*.9*k);c.closePath();c.fill()};p(1.16,'#1b0c33');p(1,'#4fd8ff');c.fillStyle='#c9f6ff';c.beginPath();c.moveTo(x-r*.42,y-r*.25);c.lineTo(x-r*.15,y-r*.7);c.lineTo(x+r*.2,y-r*.7);c.lineTo(x+r*.36,y-r*.25);c.lineTo(x,y+r*.72);c.closePath();c.fill();c.fillStyle='#fff';dot(c,x-r*.35,y-r*.5,r*.13)};
 // علم النهاية بمربعات، يرفرف.
 const flag=(c,x,y,h,t)=>{c.fillStyle='#fff';rr(c,x-h*.05,y-h,h*.1,h,h*.05);c.fill();c.fillStyle='#ffd23f';dot(c,x,y-h,h*.08);const w=h*.13;for(let i=0;i<5;i++)for(let j=0;j<3;j++){c.fillStyle=(i+j)%2?'#24103c':'#fff';c.fillRect(x+h*.05+i*w,y-h*.93+j*w+Math.sin(t*5+i*.8)*h*.02*i,w+.5,w+.5)}};
-function hud(host,ctx,parts=''){
+export function hud(host,ctx,parts=''){
  const el=document.createElement('div'),Q=ctx.goal;el.className='arcHud'+(Q?' aim':'');
  // المرحلة: صورة الهدف، وكم باقي، والنجوم اللي بيده للحين.
  if(Q){
@@ -532,17 +532,17 @@ function block(c,x,y,kind,n,t){
 const GIANTS=[{c:'#7ddf5b',h:'#ffd98a'},{c:'#ff7b4d',h:'#5a1c2c'},{c:'#79cdfd',h:'#f2fbff'},{c:'#ff8ccb',h:'#fff2a0'},{c:'#b58bff',h:'#ffd23f'}];
 const LANDS=[['#3b2a78','#4b2a86','#7a50c4'],['#5a1c2c','#7a2a1c','#ff8a4d'],['#5a8fd6','#9fd0f5','#ffffff'],['#8a3f86','#b0559f','#ffb3dd'],['#33205f','#4a2f86','#b58bff']];
 // الألعاب المجسمة ثقيلة شوي، فتتحمل بروحها أول ما نحتاجها.
-const heavy={},HEAVY={track:()=>import('../obby/raceway.mjs'),seek:()=>import('../obby/hide.mjs'),ball:()=>import('../obby/pitch.mjs'),show:()=>import('../obby/runway.mjs'),park:()=>import('../obby/park.mjs'),hunt:()=>import('../obby/pirate.mjs'),fair:()=>import('../obby/fair.mjs')};
+const heavy={},HEAVY={track:()=>import('../obby/raceway.mjs'),seek:()=>import('../obby/hide.mjs'),ball:()=>import('../obby/pitch.mjs'),show:()=>import('../obby/runway.mjs'),park:()=>import('../obby/park.mjs'),hunt:()=>import('../obby/pirate.mjs'),fair:()=>import('../obby/fair.mjs'),cook:()=>import('./cook.mjs')};
 const fetchHeavy=id=>heavy[id]??=HEAVY[id]().catch(e=>{delete heavy[id];throw e});
 export const warm=id=>{if(HEAVY[id])fetchHeavy(id).catch(()=>{})};
 function solid(id,open){return(host,ctx)=>{
  let run,dead=false;const box=document.createElement('div');box.className='v3Wait';box.textContent='⏳';host.append(box);
  const go=()=>fetchHeavy(id).then(m=>{if(dead)return;box.remove();run=m[open](host,ctx)}).catch(()=>{if(dead)return;box.innerHTML='<p>ما تحمّلت اللعبة. تأكد من الاتصال.</p><button class="big">🔁</button>';box.querySelector('button').onclick=()=>{box.textContent='⏳';go()}});go();
- return{stop(){dead=true;run?.stop();box.remove()}}
+ return{stop(){dead=true;run?.stop();box.remove()},boost(){run?.boost?.()}}
 }}
 export const garage=()=>fetchHeavy('track');
 const MAKERS={
- track:solid('track','openRace'),seek:solid('seek','openHide'),ball:solid('ball','openBall'),show:solid('show','openShow'),park:solid('park','openPark'),hunt:solid('hunt','openHunt'),fair:solid('fair','openFair'),
+ track:solid('track','openRace'),seek:solid('seek','openHide'),ball:solid('ball','openBall'),show:solid('show','openShow'),park:solid('park','openPark'),hunt:solid('hunt','openHunt'),fair:solid('fair','openFair'),cook:solid('cook','openCook'),
  // إيقاع السلايم: سلايمات الطفل ترمي الكور على الطبول، واللحن من ضغطته.
  beat(host,ctx){
   const Q=ctx.goal,wide=lying(),W=wide?640:360,top=hud(host,ctx),H=wide?372:tall(host,460,720),secs=Q?Q.secs:TIMED.beat,R=relay(ctx,q=>new Beat(q,ctx.party?1e9:secs,Q)),all=Q&&(b=>{b.fill(secs+20);return b.count})(new Beat(seeded(Q.seed),secs,Q)),snd=band(()=>ctx.audio?.()),hit=[9,9,9],toss=[9,9,9];let s,pulse=0,shake=0,cheer=0;const thrown=new WeakSet;
