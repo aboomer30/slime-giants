@@ -69,7 +69,7 @@ const HOUR=36e5,at=s=>Date.parse(s+'+03:00');
   await set(p,{done:14});assert.equal(await p.isVisible('#facDot'),true);await p.click('#goBtn');await p.waitForSelector('#play.on');console.log('slime order and open stages OK')
  },
  async arcade(){
-  const p=await open(0,'#games');await p.waitForSelector('.arcList');await p.tap('.allGames');assert.equal(await p.locator('.arcList [data-arc]:not([data-arc=park])').count(),23);
+  const p=await open(0,'#games');await p.waitForSelector('.arcList');await p.tap('.allGames');assert.equal(await p.locator('.arcList [data-arc]:not([data-arc=park]):not([data-arc=winter])').count(),23);
   // without an account the games work and nothing is saved
   await p.click('[data-arc=stack]');await p.click('#arcFree');await p.waitForSelector('.arcCanvas');assert.equal(await p.evaluate(()=>localStorage.getItem('slime-giants-accounts')),null);
   await p.click('#arcBack');await p.click('#arcBack');await p.waitForSelector('.arcList');await p.goto('about:blank');await p.goto(url);await p.click('[data-isle=quick]:visible');await close(p);
