@@ -29,7 +29,7 @@ const parts={
  },
  // الحلبة والغميضة: أماكن اللاعبين توصل للباقين بس وقت اللعب، ونسخة قديمة ما تدخلهم.
  async moves(){
-  const make=async(n,game)=>{const ws=await Promise.all(Array.from({length:n},connect));ws[0].put('open',{party:true,game,trk:1,tr6:1,face:FACE});await check(()=>room(ws[0]));for(const w of ws.slice(1)){w.put('enter',{code:room(ws[0]).code,party:true,trk:1,face:FACE});await check(()=>room(w))}return ws},[a,b,c]=await make(3,'track'),mvs=w=>w.log.filter(d=>d.t==='mv').length;
+  const make=async(n,game)=>{const ws=await Promise.all(Array.from({length:n},connect));ws[0].put('open',{party:true,game,trk:1,tr6:1,face:FACE});await check(()=>room(ws[0]));for(const w of ws.slice(1)){w.put('enter',{code:room(ws[0]).code,party:true,trk:1,tr6:1,face:FACE});await check(()=>room(w))}return ws},[a,b,c]=await make(3,'track'),mvs=w=>w.log.filter(d=>d.t==='mv').length;
   a.put('mv',{d:[1,2,3]});await sleep(120);assert.equal(mvs(b),0,'قبل اللعب');a.put('go');await check(()=>[a,b,c].every(w=>room(w).phase==='race'));assert.equal(room(a).len,4.5);await sleep(3600);
   a.put('mv',{d:[120,-40,175,0,1053,1]});await check(()=>mvs(b)===1&&mvs(c)===1);assert.deepEqual(b.last.mv,{t:'mv',i:me(a).slot,d:[120,-40,175,0,1053,1]});assert.equal(mvs(a),0);
   a.put('mv',{d:[1]});await sleep(150);assert.equal(mvs(b),1,'أسرع من المسموح');for(const d of [[1.5],['x'],[1e6],Array(8).fill(1),{x:1},null,[null]]){a.put('mv',{d});await sleep(135)}assert.equal(mvs(b),1,'أرقام غلط');

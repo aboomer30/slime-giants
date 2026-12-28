@@ -16,7 +16,7 @@ const [size='390x844',part='care']=process.argv.slice(2),[W,H]=size.split('x').m
   if(part==='care'){
    await p.evaluate(()=>__sg.show('games'));await p.locator('[data-mypet]').first().scrollIntoViewIfNeeded();await wait(250);await shot('list');await open();await fits('garden');await apart('.rqUp','.rqBar','.rqWish');await apart(...['eat','wash','play','trick','sleep'].map(k=>`[data-rq=${k}]`));await shot('idle');assert(said.includes('rq-hi'));const c0=(await pt()).coins;
    // الفقاعة تبدي اللي يبيه على طول. أول يوم: الأكل.
-   assert.equal(await G('g=>g.wish()'),'eat');await p.locator('.rqWish').tap({force:true});await until('g=>g.mode==="eat"');await apart('.rqUp','.rqTray','.rqBar');const fav=await G('g=>g.fav()');
+   assert.equal(await G('g=>g.wish()'),'eat');await p.waitForFunction(()=>{const b=document.querySelector('.rqWish');if(!b||b.hidden)return false;b.click();return true});await until('g=>g.mode==="eat"');await apart('.rqUp','.rqTray','.rqBar');const fav=await G('g=>g.fav()');
    // سحب لين الحلج، وضغطة وحدة، وسحب غلط ما ينوكل.
    let r=await seen(`[data-food="${fav}"]`);const m=await G('g=>g.mouth()');await p.mouse.move(r.x+r.width/2,r.y+r.height/2);await p.mouse.down();await p.mouse.move(...m,{steps:8});await wait(60);await shot('food');await p.mouse.up();await wait(60);assert.equal(await G('g=>g.act'),'gulp');assert.equal((await pt()).h,2,'اللي يحبه بقلبين');await until('g=>!g.busy');
    r=await seen('[data-food="1"]');await slide([[r.x+20,r.y+20],[Math.min(W-60,r.x+90),r.y+60]]);assert.equal((await pt()).h,2);for(let i=0;i<2;i++){await p.locator(`[data-food="${(fav+1+i)%6}"]`).tap({force:true});await wait(60);await until('g=>!g.busy')}

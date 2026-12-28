@@ -64,7 +64,7 @@ const folds=p=>p.evaluate(()=>document.querySelectorAll('.meFold').forEach(d=>d.
   for(let i=0;i<5;i++)await a.click('[data-isle=find-'+i+']');
   const before=await a.evaluate(()=>__sg.S.gems);await a.click('[data-isle=seasonGift]');assert.equal(await a.evaluate(()=>__sg.S.gems),before+1);
   assert(await a.isDisabled('[data-isle=seasonGift]'));await a.click('#worldBack');assert.equal(await a.locator('.ready [data-isle=season]').count(),0);await a.click('#worldBack');
-  await a.click('#hub .mechip');await a.click('#medal');await a.waitForSelector('#vipList');await a.click('#worldBack');await a.waitForSelector('#me.on');await a.click('#me [data-go=hub]');await a.click('#tiles [data-go=closet]');await a.click('[data-lookt=pets]');await a.click('[data-isle=care]');assert(await a.isDisabled('[data-isle=care]'));
+  await a.click('#hub .mechip');await a.click('#medal');await a.waitForSelector('#vipList');await a.click('#worldBack');await a.waitForSelector('#me.on');await a.click('#me [data-go=hub]');await a.click('#tiles [data-go=closet]');await a.click('[data-lookt=pets]');await a.locator('[data-mypet]:visible').first().click();await a.waitForSelector('.rqBar [data-rq=eat]');
   assert.deepEqual(errors,[]);console.log('Report inbox, admin review, island upgrades, movement, furniture, pets, VIP and seasonal reward OK')
  }catch(e){console.log(e.message);for(const p of [a,b])if(p&&!p.isClosed())console.log((await p.locator('body').innerText()).slice(0,300));throw e}
  finally{await browser.close()}
