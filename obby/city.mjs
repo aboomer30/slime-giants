@@ -16,13 +16,15 @@ const TREES=[.42,-.42,1.26,-1.26,2.1,-2.1,2.86,-2.86].map((k,i)=>({...spot(PI-k,
 const STEPS=[0,1,2,3,4].map(i=>{const p=spot(PI*.75-i*1.05,4.5);return disc(p.x,3.3+i*.95,p.z,1.45)});
 export const CITY={name:'مدينة السلايم',sky:'day',free:true,spawn:[0,0,9.6],path:[disc(0,0,0,EDGE,{island:1,bare:1,color:'#6fd39a'}),disc(0,.35,0,2.1,{spring:1}),...STEPS,disc(0,8.6,0,1.9,{color:'#ffd23f'})],
  solids:[...DOORS.map(d=>({x:d.x,z:d.z,a:d.a,...(d.car?{w:1.7,d:2.9,h:1.7,prop:1}:d.chest?{w:1.9,d:1.5,h:1.3,prop:1}:{w:5.2,d:3.8,h:4})})),...TREES.map(t=>({x:t.x,z:t.z,a:0,w:.7,d:.7,h:3}))]};
-// موسم المخيم: خيمة سدو ونار، وبابها يفتح أغراض المخيم.
-const CAMP={id:'camp',name:'المخيم',camp:true,c:'#c2323a',wall:'#fff3dc',a:.5,x:-6.38,z:-11.67,top:3.9,pad:{x:-4.55,z:-8.34}};
+// موسم الشتاء: خيمة سدو ونار وشاص ورجل ثلج، والثلج ينزل، وبابها يفتح صفحة الموسم.
+const CAMP={id:'camp',name:'موسم الشتاء',camp:true,c:'#c2323a',wall:'#fff3dc',a:.5,x:-6.38,z:-11.67,top:3.9,pad:{x:-4.55,z:-8.34}};
 // موسم فبراير: بيت من الفريج بفوانيس وعلمين، وبابه يفتح لعبة الموسم.
 const FEB={id:'arc:freej',name:'فريج فبراير',feb:true,c:'#8e2f8a',wall:'#f3dfb6',a:-.5,x:6.38,z:-11.67,top:3.9,pad:{x:4.55,z:-8.34}};
 // موسم رمضان: فانوس كبير بباب، وحبال فوانيس فوق المدينة، والسما غروب.
 const RAM={id:'arc:ramadan',name:'رمضان والعيد',ram:true,c:'#5a4fd0',wall:'#ffb52e',a:-1.26,x:12.66,z:-4.07,top:5,pad:{x:9.05,z:-2.9}};
-export function season(camp,feb,ram){for(const [on,D] of [[camp,CAMP],[feb,FEB],[ram,RAM]])if(on&&!DOORS.includes(D)){DOORS.splice(D===CAMP?8:DOORS.length,0,D);CITY.solids.push({x:D.x,z:D.z,a:D.a,w:3.9,d:2.6,h:2.8,season:1})}if(ram)CITY.sky='sunset'}
+// مكان الشاص ورجل الثلج جنب الخيمة.
+const SHAS={x:3.55,z:-.35,a:-.2},SNOW={x:-2.3,z:1.2,a:.15},beside=q=>({x:CAMP.x+Math.cos(CAMP.a)*q.x+Math.sin(CAMP.a)*q.z,z:CAMP.z-Math.sin(CAMP.a)*q.x+Math.cos(CAMP.a)*q.z});
+export function season(camp,feb,ram){for(const [on,D] of [[camp,CAMP],[feb,FEB],[ram,RAM]])if(on&&!DOORS.includes(D)){DOORS.splice(D===CAMP?8:DOORS.length,0,D);CITY.solids.push({x:D.x,z:D.z,a:D.a,w:3.9,d:2.6,h:2.8,season:1});if(D===CAMP)for(const [q,w,l,h] of [[SHAS,1.7,3.3,1.7],[SNOW,1.2,1.2,1.9]]){const p=beside(q);CITY.solids.push({x:p.x,z:p.z,a:CAMP.a+q.a,w,d:l,h,season:1,prop:1})}}if(ram)CITY.sky='sunset'}
 export const doorAt=p=>p.y>.6?-1:DOORS.findIndex(d=>Math.hypot(p.x-d.pad.x,p.z-d.pad.z)<1.35);
 
 // صندوق خشب بحزام ذهب، ويرجع غطاه عشان ينفتح.
@@ -89,10 +91,14 @@ export function buildCity(T,{mesh,lined,toon,flat,slab,puck,ball,small,tube,cone
    mesh(flap,flat('#3a1420'),b,0,0,1.33);mesh(flap,flat('#ffc96a'),b,0,0,1.34,.55,.62,1);
    const pole=mesh(tube,toon('#8a5a34'),b,0,3.45,0,.05,.9,.05),flag=mesh(geo('campFlag',()=>new T.ShapeGeometry(new T.Shape([[0,0],[.75,.22],[0,.45]].map(([x,y])=>new T.Vector2(x,y))))),flat('#b3262e',{side:T.DoubleSide}),b,.04,3.45,0);moving.push(t=>flag.rotation.y=Math.sin(t*3)*.35);
    two(s=>two(z=>{const r=mesh(tube,toon('#c9a06a'),b,s*2.3,.85,z*1.1,.025,1.9,.025);r.rotation.z=s*.38}));
-   const fire=group(g,2.9,0,1.3);mesh(geo('glow',()=>new T.CircleGeometry(1,30).rotateX(-PI/2)),flat('#ffb14a',{transparent:true,opacity:.28,depthWrite:false}),fire,0,.03,0,1.25);[0,1.05,2.1].forEach(a=>{const l=mesh(tube,toon('#7a4a2b'),fire,0,.12,0,.1,.95,.1);l.rotation.set(PI/2,0,a)});
+   const car=group(g,SHAS.x,0,SHAS.z),cream=toon('#f3e2bd'),dk=toon('#33254d');car.rotation.y=SHAS.a;two(s=>two(k=>{const w=lined(tube,dk,car,s*.78,.4,k*1.02,.4,.3,.4,.03);w.rotation.z=PI/2;mesh(small,toon('#c9d3e6'),car,s*.94,.4,k*1.02,.17)}));
+   lined(slab(1.5,3.2,.5,.16,.08),cream,car,0,1,0,1,1,1,.025);lined(slab(1.42,1.05,.4,.14,.08),cream,car,0,1.36,1,1,1,1,.02);mesh(slab(1.52,3.21,.08,.05,.02),toon('#b3262e'),car,0,.82,0);mesh(slab(1.24,1.35,.06,.05,.02),toon('#5a4030'),car,0,1.03,-.85);const gl=mesh(slab(1.24,.06,.5,.08,.02),toon('#bfe9ff',{transparent:true,opacity:.6}),car,0,1.85,.44);gl.rotation.x=-.25;
+   two(s=>{mesh(tube,dk,car,s*.64,1.55,-.36,.05,1.15,.05);mesh(small,flat('#fff6c4'),car,s*.5,1.12,1.6,.15,.15,.07)});mesh(tube,dk,car,0,2.1,-.36,.05,1.33,.05).rotation.z=PI/2;for(let i=-1;i<2;i++)mesh(small,flat('#ffe58a'),car,i*.38,2.2,-.34,.13,.13,.09);const lg=toon('#8a5a34');[[-.3,1.12],[.3,1.12],[0,1.33]].forEach(([x,y])=>{const l=mesh(tube,lg,car,x,y,-.95,.17,.95,.17);l.rotation.x=PI/2});
+   const sm=group(g,SNOW.x,0,SNOW.z),wh=toon('#ffffff'),ink=flat('#241038');sm.rotation.y=SNOW.a;lined(ball,wh,sm,0,.62,0,.72,.64,.7,.035);lined(ball,wh,sm,0,1.5,0,.5,.47,.48,.03);mesh(tube,toon('#ff4f6d'),sm,0,1.12,0,.46,.17,.46);two(s=>{mesh(small,ink,sm,s*.17,1.6,.44,.06,.08,.04);const a=mesh(tube,toon('#7a4a2b'),sm,s*.86,1,0,.035,.75,.035);a.rotation.z=-s*1.05});const nose=mesh(cone,toon('#ff8a2b'),sm,0,1.48,.62,.07,.34,.07);nose.rotation.x=PI/2;for(const y of [.84,.56])mesh(small,ink,sm,0,y,.69,.06);lined(tube,toon('#2f86d6'),sm,0,1.93,0,.44,.16,.44,.02);lined(ball,toon('#2f86d6'),sm,0,2,0,.38,.33,.38,.02);mesh(small,toon('#ffd23f'),sm,0,2.38,0,.12);moving.push(t=>{sm.rotation.z=Math.sin(t*2)*.05});
+   const fire=group(g,2.55,0,2.6);mesh(geo('glow',()=>new T.CircleGeometry(1,30).rotateX(-PI/2)),flat('#ffb14a',{transparent:true,opacity:.28,depthWrite:false}),fire,0,.03,0,1.25);[0,1.05,2.1].forEach(a=>{const l=mesh(tube,toon('#7a4a2b'),fire,0,.12,0,.1,.95,.1);l.rotation.set(PI/2,0,a)});
    [['#ff6a2b',.34,.95],['#ffb02e',.24,.7],['#fff0a0',.13,.42]].forEach(([c,r,h],i)=>{const f=mesh(cone,flat(c),fire,0,.2+h/2,i*.05,r,h,r);moving.push(t=>{f.scale.y=h*(1+Math.sin(t*11+i*2)*.13);f.rotation.z=Math.sin(t*7+i)*.07})});
    [['#5ef0bf',-.95,.55],['#ff9ecb',.95,.5]].forEach(([c,x,z],i)=>{const s=group(fire,x,0,z);s.rotation.y=-Math.sign(x)*.5;lined(ball,toon(c),s,0,.26,0,.34,.28,.33,.03);two(q=>mesh(small,flat('#241038'),s,q*.11,.32,.3,.04,.055,.025));const st=mesh(tube,toon('#9a6238'),s,-Math.sign(x)*.32,.42,.1,.02,.6,.02);st.rotation.z=Math.sign(x)*1.1;mesh(ball,toon('#fffaf0'),s,-Math.sign(x)*.6,.55,.1,.1,.08,.08);moving.push(t=>{const h=Math.abs(Math.sin(t*2.4+i));s.scale.set(1.05-h*.08,.92+h*.12,1.05-h*.08)})});
-   const board=mesh(geo('carSign',()=>new T.PlaneGeometry(2.3,.54)),sign('⛺ '+d.name,d.c),g,0,3.95,.6);moving.push(t=>{board.position.y=3.95+Math.sin(t*2)*.08});return
+   const board=mesh(geo('carSign',()=>new T.PlaneGeometry(2.3,.54)),sign('❄️ '+d.name,'#1f7fd0'),g,0,3.95,.6);moving.push(t=>{board.position.y=3.95+Math.sin(t*2)*.08});return
   }
   if(d.ram){
    const hex=geo('ramHex',()=>new T.CylinderGeometry(1,1,1,6).rotateY(PI/6)),gold=toon('#e0a02e'),glow=flat('#ffb347'),moonG=geo('ramMoon',()=>hilalGeo(T).rotateZ(PI/2));
@@ -126,6 +132,8 @@ export function buildCity(T,{mesh,lined,toon,flat,slab,puck,ball,small,tube,cone
   DOORS.forEach((d,i)=>{if(d.car||d.chest||d.ram)return;const X=d.pad.x-d.x,Z=d.pad.z-d.z,q=Math.hypot(X,Z),fx=X/q,fz=Z/q;two(s=>{const x=d.x+fx*1.9+fz*s*1.75,z=d.z+fz*1.9-fx*s*1.75;body[(i*2+(s>0))%5].push([x,.42,z]);cap.push([x,.08,z],[x,.77,z],[x,.86,z])})});
   dots.forEach((l,i)=>put(small,flat(['#ffe27a','#ff9ecb','#8ff0ff'][i]),l,[.1,.1,.1]));body.forEach((l,i)=>put(hex,flat(C[i]),l,[.26,.6,.26]));put(hex,toon('#e0a02e'),cap,[.3,.12,.3]);
   const m=mesh(geo('ramMoon',()=>hilalGeo(T).rotateZ(PI/2)),flat('#fff0b0'),to,26,34,-92,8);m.rotation.set(0,0,-1.2)}
+ // الثلج ينزل على المدينة بالشتاء. وإذا رمضان مفتوح، السما للفوانيس.
+ if(!quiet&&DOORS.includes(CAMP)&&!DOORS.includes(RAM)){const N=90,fl=new T.InstancedMesh(small,flat('#ffffff'),N),r=(i,s)=>{const v=Math.sin(i*127.1+s*311.7)*43758.5;return v-Math.floor(v)};fl.frustumCulled=false;to.add(fl);moving.push(t=>{for(let i=0;i<N;i++){const s=.05+r(i,4)*.06;M.compose(V.set((r(i,1)*2-1)*17+Math.sin(t*.8+i)*.5,13-(t*(1.1+r(i,2)*.9)+r(i,3)*13)%13,(r(i,5)*2-1)*17),Q.identity(),W.set(s,s,s));fl.setMatrixAt(i,M)}fl.instanceMatrix.needsUpdate=true})}
  // سلايمات المدينة تتمشى حوالين الساحة.
  ['#ff9ecb','#ffd23f','#8fe3ff','#b79bff','#ff9f45'].forEach((c,i)=>{const g=group(to);lined(ball,toon(c),g,0,.28,0,.36,.29,.35,.03);two(s=>mesh(small,flat('#241038'),g,s*.12,.33,.31,.04,.055,.025));const r=8.1+(i%3)*.8,v=(i%2?-1:1)*(.1+i*.012);
   moving.push(t=>{const a=i*1.26+t*v,h=Math.abs(Math.sin(t*4+i));g.position.set(Math.sin(a)*r,h*.3,Math.cos(a)*r);g.scale.set(1.08-h*.12,.88+h*.16,1.08-h*.12);g.rotation.y=a+(v>0?PI/2:-PI/2)})});

@@ -2,12 +2,12 @@
 // كل موضوع: [الاسم، الصورة، صور الخلفية، لونين، رذاذ، لبس، قبعات، إكسسوارات]. الأسماء من خزانة اللعبة.
 export const THEMES=[
  ['sea','🌊',['🐠','🐚','🐙','🌴','⛵'],['#3bb8f0','#0d4f9e'],['#c9f7ff','#8fe6ff'],['wavelet','shark','pirate','frog'],['straw','pirate','duck','cap'],['bubbles','sun','balloon']],
- ['snow','❄️',['⛄','❄️','🎿','🧊','🐧'],['#bfeaff','#4c7fd9'],['#ffffff','#dff6ff'],['icequeen','penguin','puffer','farwa','bunny'],['beanie','icecrown','muffs','shemagh'],['scarf','snow','lamp']],
+ ['snow','❄️',['⛄','❄️','🎿','🧊','🐧'],['#bfeaff','#4c7fd9'],['#ffffff','#dff6ff'],['icequeen','penguin','puffer','sweater','farwa','bunny'],['beanie','icecrown','muffs','pompom','shemagh'],['scarf','snow','snowpal','lamp']],
  ['royal','👑',['🏰','👑','🌹','🦢','💎'],['#ff9ad0','#8a3fb8'],['#ffd23f','#ffc4e6'],['princess','icequeen','king','unicorn','butter'],['crown','icecrown','flower','halo'],['bow','wings','sunwing','aurora','cape']],
  ['space','🚀',['🪐','🌟','🛸','🌙','☄️'],['#4a2a9a','#120a3a'],['#fff5aa','#c0a8ff'],['astro','galaxy','robot','pajama'],['phones','antenna','propeller'],['backpack','orbit','comet','board','aurora','bolt']],
  ['zoo','🐾',['🐻','🐰','🦊','🐸','🐼'],['#8be06a','#2f8a4c'],['#d9ffb8','#fff3a0'],['bee','dino','panda','mush','frog','fox','tiger','bunny','penguin','shark','unicorn','dragon'],['duck','flower','horns','beanie'],['balloon','wings','backpack']],
  ['hero','🦸',['⚡','💥','🛡️','⭐','🌆'],['#ff5b6e','#3a2a9a'],['#ffe84d','#ffffff'],['hero','ninja','knight','hunter','dawn','robot'],['flame','crown','antenna','cap'],['cape','sword','bolt','medal','board','sunwing']],
- ['kuwait','🌴',['⛺','🐪','☕','🌴','⭐'],['#ffcf7a','#b8642a'],['#fff0c0','#ffd76a'],['dishdasha','daraa','farwa','sdairi','qdaraa','kwsuit','rdaraa','bisht'],['ghutra','shemagh','flower','gahfiya','bukhnuq','flagcap','starband','hilal'],['lamp','medal','scarf','qbag','kwflag','fanous','eidbag']],
+ ['kuwait','🌴',['⛺','🐪','☕','🌴','⭐'],['#ffcf7a','#b8642a'],['#fff0c0','#ffd76a'],['dishdasha','daraa','farwa','sdairi','qdaraa','kwsuit','rdaraa','bisht'],['ghutra','shemagh','flower','gahfiya','bukhnuq','flagcap','starband','hilal'],['lamp','marsh','medal','scarf','qbag','kwflag','fanous','eidbag']],
  ['sport','⚽',['🏆','⚽','🏀','🥇','🎽'],['#69dc7e','#1c7f4a'],['#ffffff','#ffd23f'],['jersey','ninja','hoodie','tiger'],['cap','phones','beanie'],['medal','backpack','board','sun']],
  ['party','🎂',['🎈','🎁','🎂','🍭','🎉'],['#ffb347','#e0418e'],['#ff6fae','#7ef3ff','#ffd23f'],['rainbow','butter','buddy','princess','unicorn','gold','eidfit'],['party','propeller','crown','flower','wizard','starband'],['balloon','bow','kite','wings','eidbag']],
  ['cook','🍳',['🍕','🍓','🧁','🍩','🥕'],['#ffe29a','#f08a3c'],['#fff4dd','#ff8a70'],['chef','mush','bee'],['straw','party','cowboy','flower'],['glasses','scarf','bow']],

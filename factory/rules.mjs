@@ -17,7 +17,7 @@ export const ADDS=list(['foam','رغوة',0,0,'fluffy'],['clay','صلصال',0,0
 export const ACTS=list(['norm','منشط',0],['bub','فقاعات',60],['star','نجوم',120],['hue','يغيّر لونه',200],['gold','ذهبي',0,10]);
 export const MOULDS=list(['blob','كورة',0],['heart','قلب',30],['star','نجمة',40],['cloud','غيمة',50],['flower','وردة',60],['cat','قطوة',90],['bear','دب',90],['bunny','أرنب',110],['fish','سمكة',130],['shell','صدفة',240],['ghost','شبح',140],['cake','كب كيك',160],['bfly','فراشة',200],['dino','ديناصور',280],['uni','يونيكورن',350],['castle','قلعة',500],['gem','ألماسة',0,8],['dragon','تنين',0,15]);
 export const FACES=list(['smile','مبتسم',0],['joy','فرحان',0],['sleep','نعسان',20],['wink','يغمز',25],['tongue','لسان',30],['love','يحب',50],['stars','مبهور',60],['kitty','قطوة',70],['fang','أنياب',90],['mono','عين وحدة',100],['cool','نظارة',150],['rich','غني',0,6]);
-export const TOPS=list(['cherry','كرزة',15],['berry','فراولة',20],['sprout','ورقة',20],['bow','فيونكة',30],['party','طرطور',40],['donut','دونات',50],['cone','آيسكريم',60],['wings','جناح',90],['bowr','قوس قزح',110],['teddy','دبدوب',140],['tiara','تاج',250],['horn','قرن',180],['gem','ألماسة',0,5],['ufo','صحن طاير',0,9],['pearl','لؤلؤة',160],['tea','استكانة',40],['marsh','مارشميلو',35],['lolly','مصاصة',35],['kflag','علم الكويت',40],['fanous','فانوس',40],['hilal','هلال',45]);
+export const TOPS=list(['cherry','كرزة',15],['berry','فراولة',20],['sprout','ورقة',20],['bow','فيونكة',30],['party','طرطور',40],['donut','دونات',50],['cone','آيسكريم',60],['wings','جناح',90],['bowr','قوس قزح',110],['teddy','دبدوب',140],['tiara','تاج',250],['horn','قرن',180],['gem','ألماسة',0,5],['ufo','صحن طاير',0,9],['pearl','لؤلؤة',160],['tea','استكانة',40],['marsh','مارشميلو',35],['lolly','مصاصة',35],['kflag','علم الكويت',40],['fanous','فانوس',40],['hilal','هلال',45],['snowman','رجل ثلج',45]);
 export const BOWLS=list(['pink','وردي',0],['cat','قطوة',150],['shell','صدفة',250],['witch','قدر الساحر',400],['gold','ذهبي',800],['ice','كريستال',0,12]);
 export const ROOMS=list(['base','المصنع',0],['candy','حلاوة',300],['sea','بحر',450],['space','فضاء',900],['royal','القصر',1500],['aurora','ليل ملون',0,25]);
 /* أكبر سلايم: بوكس بلاستيك يكفي كم علبة غراء، ومعلقة كبيرة. البوكس والمعلقة ينشرون مرة، والأغراض كل خلطة: كل علبة ١٠ ذهب ومعها الرغوة والمنشط. */
@@ -39,14 +39,14 @@ export const STALLS=list(['mint','أخضر',0],['pink','وردي',150],['sky','�
 export const STAR={truck:1,sweet:2,tree:3,fort:4,royal:5,shell:2,ufo:3,crystal:5},LUX=STALLS.filter(x=>STAR[x.id]),STEPS=3,STEPMIN=[[5,10,20],[10,20,40],[20,40,60],[30,60,120],[60,120,180]];
 export const PLACES=list(['park','الحديقة',0],['sea','البحر',500],['camp','البر',500],['city','الديرة بالليل',500],['candy','أرض الحلاوة',500],['castle','القصر',500],['snow','الثلج',500],['space','الفضاء',500],['spring','بر الربيع',500],['freej','الفريج',500],['ramadan','ليلة رمضان',500]);
 // موسم المخيم: ينباعون بالشتاء بس، واللي اشتراهم يبقون له كل السنة.
-export const CAMP=[['c','tent'],['p','spring'],['h','tea'],['h','marsh']];
+export const CAMP=[['h','snowman'],['c','tent'],['p','spring'],['h','tea'],['h','marsh']];
 // موسم فبراير: خلفية الفريج وزينة القرقيعان والعلم.
 export const FEB=[['p','freej'],['h','lolly'],['h','kflag']];
 // موسم رمضان: خلفية الليلة وفانوس وهلال فوق السلايم.
 export const RAM=[['p','ramadan'],['h','fanous'],['h','hilal']];
 // انضافوا بعدين: ينحفظون بـo2 عشان صفحة قديمة مفتوحة ما تشيلهم.
-export const LATE=['h:pearl','m:shell','h:lolly','h:kflag','h:fanous','h:hilal'];
-// أي موسم: ١ المخيم، ٢ فبراير، ٣ رمضان، وصفر ينباع دايماً.
+export const LATE=['h:pearl','m:shell','h:lolly','h:kflag','h:fanous','h:hilal','h:snowman'];
+// أي موسم: ١ الشتاء، ٢ فبراير، ٣ رمضان، وصفر ينباع دايماً.
 export const seasonal=(sec,id)=>{const has=l=>l.some(([k,x])=>k===sec&&x===id);return has(CAMP)?1:has(FEB)?2:has(RAM)?3:0};
 // أقسام المتجر: الحرف اللي ينحفظ قدام رقم الغرض، والقائمة.
 export const SHELF={g:GLUES,a:ADDS,k:ACTS,b:BITS,m:MOULDS,e:FACES,h:TOPS,w:BOWLS,r:ROOMS,x:BOXES,s:SPOONS,c:STALLS,p:PLACES,j:JOBS};
