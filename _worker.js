@@ -303,7 +303,7 @@ function shopOf(v){
  return k||b?.big||fm?{...(fm?{fm}:{}),k,st:word(v.st),l:valid(v.l,5)?v.l:0,pl:word(v.pl),t:[0,1,2,3].map(i=>slimeOf(v.t?.[i])),b:b?.big?b:null,w:valid(v.w,9999)?v.w:0,n:valid(v.n,99999)?v.n:0}:null
 }
 const DUELS=['run','track','obby'];
-const ROOMGAMES=['slime','','fruit','tune','hide','spy','swap','tag','city','ludo','cards','run','stack','math','merge','blocks','ice','sort','boss','car','obby','race','town','sea','beat','track','seek','diff','ball','show','park','hunt','fair','cook','abc','house','secret','freej','isle'];
+const ROOMGAMES=['slime','','fruit','tune','hide','spy','swap','tag','city','ludo','cards','run','stack','math','merge','blocks','ice','sort','boss','car','obby','race','town','sea','beat','track','seek','diff','ball','show','park','hunt','fair','cook','abc','house','secret','freej','isle','pet'];
 // SG-76. The children's own levels. A level is its short code: no words, and any order of pieces can be finished (obby/maker.mjs).
 // The real name reaches accepted friends only. Everyone else sees the room nickname, or nothing.
 const KIDMAP=/^[dsnvc](?:[a-k][1-9]){5,15}$/;

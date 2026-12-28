@@ -5,8 +5,8 @@ const open=async(w,h)=>{const c=await b.newContext({viewport:{width:w,height:h},
 const S=p=>p.evaluate(()=>JSON.parse(JSON.stringify(__sg.S))),shut=p=>p.evaluate(()=>document.querySelector('#gov').classList.remove('on')),pets=async p=>{await p.evaluate(()=>__sg.show('closet'));await p.tap('#lookTabs [data-lookt=pets]');await p.waitForSelector('#myPet')},shot=(p,n)=>SHOT&&p.screenshot({path:`${SHOT}/pet-${n}.png`});
 try{await Promise.all([async()=>{
  const p=await open(390,844);await p.evaluate(()=>{__sg.S.coins=100;__sg.S.isle.day.care=false});await pets(p);
- // تفاحة وحدة باليوم، وخمس بسكوتات بذهب اللعب، وما تنقص ذهب زيادة.
- assert.deepEqual((await S(p)).tr.gx,{});await p.tap('[data-isle=care]');let s=await S(p);assert.equal(s.tr.gx[0],3);assert(await p.locator('[data-isle=care]').isDisabled());
+ // الأكل صار بحديقة رفيقي. الجهاز اللي ما يرسم مجسم تبقى له تفاحة وحدة باليوم، وخمس بسكوتات بذهب اللعب، وما تنقص ذهب زيادة.
+ assert.deepEqual((await S(p)).tr.gx,{});assert(!await p.locator('[data-isle=care]').count());await p.evaluate(()=>{document.body.appendChild(document.createElement('div')).dispatchEvent(new CustomEvent('no3d',{bubbles:true}));__sg.show('hub')});await pets(p);assert(!await p.locator('.petTop [data-mypet]').count());await p.tap('[data-isle=care]');let s=await S(p);assert.equal(s.tr.gx[0],3);assert(await p.locator('[data-isle=care]').isDisabled());
  for(let i=0;i<5;i++){await p.tap('[data-isle=snack]');await p.waitForTimeout(60);await shut(p)}s=await S(p);assert.equal(s.tr.gx[0],13);assert(await p.locator('[data-isle=snack]').isDisabled());
  // كبر من فستق الصغير للحجم الثاني: احتفال مرة وحدة، وذهب صغير.
  assert.equal(s.coins,100-50+15);await shot(p,'page');

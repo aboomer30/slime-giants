@@ -1,4 +1,4 @@
-// كل الألعاب مع الربع بالمتصفح: node tests/party.cjs play | new | track | seek | ball | show | park | hunt | fair | cook | freej | isle | table | host | routes | sizes | wide | four | scan.
+// كل الألعاب مع الربع بالمتصفح: node tests/party.cjs play | new | track | seek | ball | show | park | hunt | fair | cook | freej | isle | pet | table | host | routes | sizes | wide | four | scan.
 // يحتاج الخدمة المحلية 8784 مع --var RACE_FAST:6 (وseek وball وshow وpark وhunt وcook وfreej يحتاجون 2، وfair يبي 6). ما يلمس الموقع المنشور.
 const {chromium}=require('playwright'),WS=require('ws'),fs=require('fs'),os=require('os'),path=require('path'),assert=require('node:assert/strict'),{PNG}=require('pngjs');
 const part=process.argv[2]||'play',SHOT=process.env.SHOT,url='https://slime-giants.pages.dev/',lab='party'+part+Date.now(),GL=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'],reel=path.join(os.tmpdir(),'sg-party-'+process.pid+'.y4m');
@@ -16,7 +16,7 @@ function film(shot){const png=PNG.sync.read(shot),W=1280,H=960,y=Buffer.alloc(W*
  try{
   if(part==='play'){
    // ولد عنده حساب يفتح من زر اللعبة نفسها، وضيف يدخل بالرقم العربي.
-   const [a,c,d]=await Promise.all([open(390,844),open(820,1180,{player:false}),open(320,568)]);assert.equal(await count(a,'[data-party]:not([data-party=park])'),35);const code=await host(a,'[data-party=merge]');assert(/^\d{4}$/.test(code));assert(await a.isDisabled('[data-pt=go]'));await a.waitForSelector('.ptQr canvas');
+   const [a,c,d]=await Promise.all([open(390,844),open(820,1180,{player:false}),open(320,568)]);assert.equal(await count(a,'[data-party]:not([data-party=park])'),36);const code=await host(a,'[data-party=merge]');assert(/^\d{4}$/.test(code));assert(await a.isDisabled('[data-pt=go]'));await a.waitForSelector('.ptQr canvas');
    await tap(c,'.palsTop');await c.fill('#ptHost input',code.replace(/\d/g,n=>'٠١٢٣٤٥٦٧٨٩'[n]));await c.waitForSelector('.ptCrew');await enter(d,code);await a.waitForFunction(()=>document.querySelectorAll('.ptCrew canvas').length===3);assert.equal(await count(c,'[data-pt=go]'),0);assert.equal(await count(c,'[data-pt=kick]'),0);assert((await c.textContent('.ptGame')).includes('دمج السلايم'));
    await tap(c,'[data-pt=say][data-n="6"]');await a.waitForSelector('.ptPop');
    const gold=await coins(a);await begin(a,[a,c,d],'.arcCanvas');await a.waitForTimeout(900);
@@ -97,6 +97,17 @@ function film(shot){const png=PNG.sync.read(shot),W=1280,H=960,y=Buffer.alloc(W*
    await tap(c,'[data-is=plans]');await tap(c,'[data-plan="6"]');await wait(c,'g=>g.ghost');await wait(a,'g=>g.ghosts().some(n=>n>50)');await c.waitForTimeout(500);await shot(a,'isle-ghost');const n=await G(c,'g=>g.ghost.left.length');await c.evaluate(()=>{const g=document.querySelector('.arcCanvas').state(),q=g.ghost.next()[0][0];const p=g.point(q%28+.5,Math.floor(q/784)+.5,Math.floor(q/28)%28+.5),el=document.querySelector('.arcCanvas');window.__t=p});await wait(c,'g=>g.calm()');
    assert(await G(c,'g=>{const l=g.isle,h=[];return !g.crew.may(9*28+10+0*784,g.crew.slot)||l.get(10,0,9)===0}'),'جدار البيت ما ينمسح من الضيف');assert(await G(a,'g=>g.crew.may(9*28+10,g.crew.slot)'));
    await Promise.all(ps.map(p=>p.waitForSelector('.ptCrew strong',{timeout:75000})));assert.match(await a.textContent('.ptCard h3'),/بنيتوا مع بعض/);const [x,y]=[await a.evaluate(()=>__sg.S.isle.bl),await c.evaluate(()=>__sg.S.isle.bl)];const J=new m.Isle(x.c,x.g);assert.equal(J.get(13,0,20),m.at('red'));assert.equal(J.get(15,0,20),m.at('blue'));assert(!y.c,'ما تنحفظ عند الضيف');assert(y.n>=1);await shot(a,'isle-end');console.log('Isle together: same island, both build, saved for the host only OK',n)
+  }
+  if(part==='pet'){
+   // عرض الحركات: نفس الترتيب عند الكل، والرسمة الصح تنحسب، وحركة كل رفيق تبين عند الثاني. الضيف يلعب بعد.
+   const ps=await Promise.all([open(390,844),open(844,390,{player:false})]),[a,c]=ps;await a.evaluate(()=>{__sg.S.isle.pet=2;__sg.S.tr.gx={2:85}});const code=await host(a,'[data-party=pet]');await enter(c,code);await begin(a,ps,'.arcCanvas');
+   const G=(p,f,x)=>p.evaluate(`(${f})(document.querySelector('.arcCanvas').state(),${JSON.stringify(x??null)})`),wait=(p,f,x)=>p.waitForFunction(`(()=>{const g=document.querySelector('.arcCanvas')?.state?.();return g&&(${f})(g,${JSON.stringify(x??null)})})()`,null,{timeout:20000}),KEY=['tap','up','down','side','loop','zig','hill','vee'];
+   await Promise.all(ps.map(p=>wait(p,'g=>g.deck')));assert.deepEqual(await G(a,'g=>g.deck'),await G(c,'g=>g.deck'));for(const p of ps)await wide(p,'pet');
+   const draw=async(p,g)=>{const r=await p.locator('.v3').boundingBox(),k=Math.min(r.width,r.height)*.2,q=([x,y])=>[r.x+r.width*.5+x*k,r.y+r.height*.62+y*k];if(g==='tap')return p.touchscreen.tap(...q([0,0]));const l={up:[[0,1],[0,-1]],down:[[0,-1],[0,1]],side:[[-1,0],[1,0]],zig:[[-1,-1],[1,-.4],[-1,.2],[1,.9]],hill:[[-1,.9],[0,-.9],[1,.9]],vee:[[-1,-.9],[0,.9],[1,-.9]],loop:Array.from({length:13},(_,i)=>[Math.sin(i/12*6.283),-Math.cos(i/12*6.283)])}[g].map(q);await p.mouse.move(...l[0]);await p.mouse.down();for(const s of l.slice(1))await p.mouse.move(...s,{steps:l.length>6?1:3});await p.mouse.up()};
+   // رسمة غلط ما تنحسب.
+   const d=await G(a,'g=>g.deck'),bad=KEY[d[0]]==='side'?'up':'side';await draw(a,bad);assert.equal(await G(a,'g=>g.count'),0);
+   const run=async(p,n)=>{for(let i=0;i<n;i++){await wait(p,'g=>!g.act');await draw(p,KEY[d[i]]);assert.equal(await G(p,'g=>g.count'),i+1,KEY[d[i]])}};await Promise.all([run(a,4),run(c,2)]);await wait(c,'g=>g.others()[0]?.n===4');await wait(a,'g=>g.others()[0]?.n===2');await shot(a,'pet');await shot(c,'pet-wide');
+   await Promise.all(ps.map(p=>p.waitForSelector('.ptCrew strong',{timeout:75000})));assert.deepEqual((await a.locator('.ptCrew strong').allTextContents()).map(s=>+s.replace(/\D/g,'')),[40,20]);assert.match(await a.textContent('.ptCard h3'),/أنت الأول/);await shot(a,'pet-end');console.log('Pets together: same order, right drawing counts, moves seen by the friend OK')
   }
   if(part==='house'){
    // بيت صاحب الغرفة يوصل للكل بأثاثه وألوانه، والسلايمات المتخبية وحدة عند الاثنين.
