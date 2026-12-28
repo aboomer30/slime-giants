@@ -54,7 +54,7 @@ const [size='390x844',part='q']=process.argv.slice(2),[W,H]=size.split('x').map(
   }
   if(part==='city'){
    const p=await open(IN);await p.evaluate(()=>document.querySelector('[data-city]')?.click()??0);await p.waitForFunction(()=>__sg.game?.test.town,null,{timeout:40000});const d=await p.evaluate(async()=>{const {DOORS}=await import('/obby/city.mjs'),i=DOORS.findIndex(d=>d.id==='arc:freej'),d=DOORS[i];Object.assign(__sg.game.test.world.p,{x:d.pad.x*.45,z:d.pad.z*.45,y:0});for(const z of DOORS)if(z!==d&&Math.hypot(z.pad.x-d.pad.x,z.pad.z-d.pad.z)<2.8)return[i,'near '+z.id];return[i,DOORS.length,DOORS.some(d=>d.id==='camp')]});assert.deepEqual(d,[9,11,false]);
-   await p.evaluate(()=>__sg.game.test.aim(Math.PI-.5));await p.waitForTimeout(900);await shot(p,'city');await p.evaluate(async()=>{const {DOORS}=await import('/obby/city.mjs'),t=__sg.game.test,d=DOORS[10];t.pilot(()=>[d.pad.x-t.world.p.x,d.pad.z-t.world.p.z,false])});await p.waitForSelector('.fbCard [data-freej]',{timeout:40000});await p.tap('#arcBack');await p.waitForFunction(()=>__sg.game?.test.town,null,{timeout:40000})
+   await p.evaluate(()=>__sg.game.test.aim(Math.PI-.5));await p.waitForTimeout(900);await shot(p,'city');await p.evaluate(async()=>{const {DOORS}=await import('/obby/city.mjs'),t=__sg.game.test,d=DOORS.find(d=>d.id==='arc:freej');t.pilot(()=>[d.pad.x-t.world.p.x,d.pad.z-t.world.p.z,false])});await p.waitForSelector('.fbCard [data-freej]',{timeout:40000});await p.tap('#arcBack');await p.waitForFunction(()=>__sg.game?.test.town,null,{timeout:40000})
   }
   assert.deepEqual(errors,[]);console.log(`feb ${size} ${part}: PASS`)
  }finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});
