@@ -1,4 +1,4 @@
-// كل الألعاب مع الربع بالمتصفح: node tests/party.cjs play | new | track | seek | ball | show | park | hunt | fair | cook | freej | isle | pet | table | host | routes | sizes | wide | four | scan.
+// كل الألعاب مع الربع بالمتصفح: node tests/party.cjs play | new | track | seek | ball | show | park | hunt | fair | cook | freej | isle | pet | draw | draw2 | table | host | routes | sizes | wide | four | scan.
 // يحتاج الخدمة المحلية 8784 مع --var RACE_FAST:6 (وseek وball وshow وpark وhunt وcook وfreej يحتاجون 2، وfair يبي 6). ما يلمس الموقع المنشور.
 const {chromium}=require('playwright'),WS=require('ws'),fs=require('fs'),os=require('os'),path=require('path'),assert=require('node:assert/strict'),{PNG}=require('pngjs');
 const part=process.argv[2]||'play',SHOT=process.env.SHOT,url='https://slime-giants.pages.dev/',lab='party'+part+Date.now(),GL=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'],reel=path.join(os.tmpdir(),'sg-party-'+process.pid+'.y4m');
@@ -16,7 +16,7 @@ function film(shot){const png=PNG.sync.read(shot),W=1280,H=960,y=Buffer.alloc(W*
  try{
   if(part==='play'){
    // ولد عنده حساب يفتح من زر اللعبة نفسها، وضيف يدخل بالرقم العربي.
-   const [a,c,d]=await Promise.all([open(390,844),open(820,1180,{player:false}),open(320,568)]);assert.equal(await count(a,'[data-party]:not([data-party=park])'),36);const code=await host(a,'[data-party=merge]');assert(/^\d{4}$/.test(code));assert(await a.isDisabled('[data-pt=go]'));await a.waitForSelector('.ptQr canvas');
+   const [a,c,d]=await Promise.all([open(390,844),open(820,1180,{player:false}),open(320,568)]);assert.equal(await count(a,'[data-party]:not([data-party=park])'),37);const code=await host(a,'[data-party=merge]');assert(/^\d{4}$/.test(code));assert(await a.isDisabled('[data-pt=go]'));await a.waitForSelector('.ptQr canvas');
    await tap(c,'.palsTop');await c.fill('#ptHost input',code.replace(/\d/g,n=>'٠١٢٣٤٥٦٧٨٩'[n]));await c.waitForSelector('.ptCrew');await enter(d,code);await a.waitForFunction(()=>document.querySelectorAll('.ptCrew canvas').length===3);assert.equal(await count(c,'[data-pt=go]'),0);assert.equal(await count(c,'[data-pt=kick]'),0);assert((await c.textContent('.ptGame')).includes('دمج السلايم'));
    await tap(c,'[data-pt=say][data-n="6"]');await a.waitForSelector('.ptPop');
    const gold=await coins(a);await begin(a,[a,c,d],'.arcCanvas');await a.waitForTimeout(900);
@@ -108,6 +108,28 @@ function film(shot){const png=PNG.sync.read(shot),W=1280,H=960,y=Buffer.alloc(W*
    const d=await G(a,'g=>g.deck'),bad=KEY[d[0]]==='side'?'up':'side';await draw(a,bad);assert.equal(await G(a,'g=>g.count'),0);
    const run=async(p,n)=>{for(let i=0;i<n;i++){await wait(p,'g=>!g.act');await draw(p,KEY[d[i]]);assert.equal(await G(p,'g=>g.count'),i+1,KEY[d[i]])}};await Promise.all([run(a,4),run(c,2)]);await wait(c,'g=>g.others()[0]?.n===4');await wait(a,'g=>g.others()[0]?.n===2');await shot(a,'pet');await shot(c,'pet-wide');
    await Promise.all(ps.map(p=>p.waitForSelector('.ptCrew strong',{timeout:75000})));assert.deepEqual((await a.locator('.ptCrew strong').allTextContents()).map(s=>+s.replace(/\D/g,'')),[40,20]);assert.match(await a.textContent('.ptCard h3'),/أنت الأول/);await shot(a,'pet-end');console.log('Pets together: same order, right drawing counts, moves seen by the friend OK')
+  }
+  if(part==='draw'||part==='draw2'){
+   // ارسم وخمّن: واحد يختار صورة ويرسمها بالإصبع، والثاني يشوف نفس الخطوط ويختار. ثلاث أجهزة، وواحد ضيف.
+   const two=part==='draw2',ps=await Promise.all(two?[open(320,568),open(1180,820)]:[open(390,844),open(844,390,{player:false}),open(820,1180)]),code=await host(ps[0],'[data-party=draw]');for(const p of ps.slice(1))await enter(p,code);await begin(ps[0],ps,'.arcCanvas');
+   const G=(p,f,x)=>p.evaluate(`(${f})(document.querySelector('.arcCanvas').state(),${JSON.stringify(x??null)})`),wait=(p,f,x)=>p.waitForFunction(`(()=>{const g=document.querySelector('.arcCanvas')?.state?.();return g&&(${f})(g,${JSON.stringify(x??null)})})()`,null,{timeout:20000});
+   for(let k=0;k<(two?4:3);k++){
+    await Promise.all(ps.map(p=>wait(p,'(g,k)=>g.k===k&&g.phase!=="show"',k)));const i=(await Promise.all(ps.map(p=>G(p,'g=>g.mine')))).indexOf(true),D=ps[i],F=ps.filter(p=>p!==D);assert(i>=0);
+    if(!k){await ps[0].waitForTimeout(700);await Promise.all(ps.map((p,j)=>shot(p,part+'-pick'+j)))}else await shot(D,part+'-take'+k);for(const p of ps)await wide(p,'draw');
+    // اللي يخمّن ما يقدر يضغط قبل ما يبدا الرسم.
+    assert.equal(await F[0].locator('[data-pic]:enabled').count(),0);await tap(D,`[data-take="${k}"]`);await D.waitForSelector('[data-ink]');await tap(D,`[data-ink="${k+1}"]`);
+    const r=await D.locator('.dwPaper').boundingBox(),at=(x,y)=>[r.x+r.width*x,r.y+r.height*y];await D.mouse.move(...at(.5,.2));await D.mouse.down();for(let j=1;j<=24;j++)await D.mouse.move(...at(.5+.3*Math.sin(j/24*6.283),.5-.3*Math.cos(j/24*6.283)));await D.mouse.up();
+    await tap(D,'[data-ink="4"]');await tap(D,'[data-size]');await D.mouse.move(...at(.3,.85));await D.mouse.down();await D.mouse.move(...at(.7,.85),{steps:9});await D.mouse.up();
+    if(!k){const n=await G(D,'g=>g.ops.length');await tap(D,'[data-undo]');await wait(F[0],'(g,n)=>g.ops.length>=n+1',n);const m=await import('../play/draw.mjs');assert.equal(m.strokes(await G(F[0],'g=>g.ops')).length,1)}
+    const full=await G(D,'g=>g.ops');for(const p of F){await wait(p,'(g,n)=>g.ops.length===n',full.length);assert.deepEqual(await G(p,'g=>g.ops'),full)}
+    // نفس الرسمة على ورقة الثاني.
+    assert(await F.at(-1).evaluate(()=>{const c=document.querySelector('.dwPaper'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i]<235||d[i+1]<235||d[i+2]<225)n++;return n/(d.length/4)})>.01,'الورقة فاضية');
+    if(!k)await Promise.all(ps.map((p,j)=>shot(p,part+'-on'+j)));else await shot(D,part+'-me'+k);
+    const right=await G(D,'g=>g.set.indexOf(g.pick)');assert.equal(right,k);await tap(F[0],`[data-pic="${(k+1)%4}"]`);assert.equal(await F[0].locator('.dwPics .no').count(),1);await tap(F[0],`[data-pic="${k}"]`);if(!two)await tap(F[1],`[data-pic="${k}"]`);
+    await Promise.all(ps.map(p=>wait(p,'(g,k)=>g.phase==="show"||g.k>k||g.phase==="end"',k)));if(!k){await ps[0].waitForTimeout(350);await Promise.all(ps.map((p,j)=>shot(p,part+'-was'+j)))}
+   }
+   await Promise.all(ps.map(p=>p.waitForSelector('.dwBook figure')));assert.equal(await ps[1].locator('.dwOver figure').count(),two?4:3);await ps[0].waitForTimeout(700);await Promise.all(ps.map((p,j)=>shot(p,part+'-book'+j)));
+   await Promise.all(ps.map(p=>p.waitForSelector('.ptCrew strong',{timeout:20000})));const s=(await ps[0].locator('.ptCrew strong').allTextContents()).map(s=>+s.replace(/\D/g,''));assert(s.reduce((a,b)=>a+b)>=(two?4*(20+15):3*(30+20+30)));await shot(ps[0],part+'-end');console.log('Draw and guess: same picture on every screen, wrong and right taps, undo, gallery and early finish OK',s.join())
   }
   if(part==='house'){
    // بيت صاحب الغرفة يوصل للكل بأثاثه وألوانه، والسلايمات المتخبية وحدة عند الاثنين.
