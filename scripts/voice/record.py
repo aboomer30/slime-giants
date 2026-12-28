@@ -24,33 +24,24 @@ def ph(w):
   return ' '.join(o)
 LET=lambda k:k[:3] in('ah-','al-','ap-','aw-') # لعبة الحروف: الحرف ينقال فصيح (قاف مو گاف)
 import numpy as np
-REP=lambda k:len(N[k].strip(' .!؟'))<=10 # كلمة قصيرة: تنقال ٣ مرات وناخذ الأوضح
-def txt(k):
-  if not REP(k):return say(N[k])
-  w=say(N[k].strip(' .!؟'));return f'{w}. {w}. {w}.'
-def cuts(w):
+REP=lambda k:len(re.sub('[\u064b-\u0652]','',N[k]).strip(' .!؟'))<=10 # كلمة قصيرة: لازم مدة محددة، وإلا تنقص أو تطلع فاضية
+L=lambda k:len(re.sub('[^ء-ي]','',N[k]));DUR=lambda k:max(.75,.34+.085*L(k))+.15
+txt=lambda k:say(N[k].strip(' .!؟'))+'.' if REP(k) else say(N[k])
+def trim(w):
   n=240;e=np.array([np.sqrt((w[i:i+n]**2).mean()) for i in range(0,len(w)-n,n)])
-  if not len(e):return []
-  for g,th in ((9,.05),(6,.08),(4,.12)):
-    v=e>max(.004,e.max()*th);o=[];a=None;q=0
-    for i,x in enumerate(v):
-      if x:
-        if a is None:a=i
-        q=i
-      elif a is not None and i-q>g:o.append((a,q));a=None
-    if a is not None:o.append((a,q))
-    if len(o)>=3:break
-  return [w[max(0,(a-min(5,g//2))*n):(b+min(9,g))*n].copy() for a,b in o if 14<b-a<110]
+  if not len(e) or e.max()<.01:return w[:0]
+  v=np.where(e>max(.0025,e.max()*.02))[0];return w[max(0,(v[0]-3)*n):(v[-1]+8)*n].copy()
 OK=float(os.environ.get('OK','.8'));B=int(os.environ.get('B','8'));T0=time.time();lim=float(os.environ.get('LIM','1e9'))
 for n,(seed,speed) in enumerate([(7,1.),(11,.95),(23,1.),(41,.9),(5,.95)]):
   todo=[k for k in ks if S.get(k,{}).get('n',0)<=n and S.get(k,{}).get('s',0)<OK]
   for i in range(0,len(todo),B):
     if time.time()-T0>lim:sys.exit(print('PAUSE'))
     g=todo[i:i+B];t=time.time();torch.manual_seed(seed)
-    for k,w in zip(g,m.generate(text=[txt(k) for k in g],language=['Standard Arabic' if LET(k) else 'Gulf Arabic' for k in g],voice_clone_prompt=p,num_step=20,speed=[speed*.8 if REP(k) else speed for k in g])):
+    for k,w in zip(g,m.generate(text=[txt(k) for k in g],language=['Standard Arabic' if LET(k) else 'Gulf Arabic' for k in g],voice_clone_prompt=p,num_step=20,speed=speed,duration=[DUR(k)/speed if REP(k) else None for k in g])):
       e=S.setdefault(k,{'s':-1});e['n']=n+1
-      for x in (cuts(w) if REP(k) else [w]):
-        h=ph(x);s,a,b=sim(N[k],h);s-=.3*(LET(k) and 'ق' in N[k] and 'q' not in h)
+      for x in [trim(w) if REP(k) else w]:
+        if len(x)<4800:continue
+        h=ph(x);s,a,b=sim(N[k],h);s-=.6*max(0,.075*L(k)-len(x)/24000) if REP(k) else 0;s-=.3*(LET(k) and 'ق' in N[k] and 'q' not in h)
         if h and s>e['s']:sf.write(out+k+'.wav',x,24000);e.update(s=s,ph=h,want=a,got=b)
     json.dump(S,open(J+'.t','w'),ensure_ascii=False);os.rename(J+'.t',J);print('DONE',n,i+len(g),'/',len(todo),round(time.time()-t),flush=True)
 print('END',sum(e['s']<OK for e in S.values()),'under',OK)
