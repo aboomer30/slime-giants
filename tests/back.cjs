@@ -77,7 +77,7 @@ const BACK={closet:'#lookBack',world:'#worldBack',factory:'.fBack',arcade:'#arcB
   if(part('games')){
   // كل الألعاب: القايمة ← صفحة اللعبة ← اللعب ← صفحة اللعبة ← القايمة ← الرئيسية.
   await to('#tiles [data-go=games]','games');await tap('.allGames');await p.waitForFunction(()=>document.querySelectorAll('#plaza [data-arc]').length>12);const ids=await S(()=>[...new Set([...document.querySelectorAll('#plaza .scr,#plaza [data-arc]')].map(b=>b.dataset.arc))].filter(k=>k&&k!=='obby'));assert(ids.length>=8,ids.join());
-  for(const id of ids){await to(`#plaza [data-arc=${id}]`,'arc '+id,'#arcGo');await tap('#arcGo');await p.waitForFunction(()=>__sg.game||document.querySelector('#arcHost canvas'));await p.waitForTimeout(250);await back('arc '+id,'#arcGo');await back('games')}
+  for(const id of ids){const go=id==='jobs'?'[data-job="0"]':'#arcGo';await to(`#plaza [data-arc=${id}]`,'arc '+id,go);await tap(go);await p.waitForFunction(()=>__sg.game||document.querySelector('#arcHost canvas'));await p.waitForTimeout(250);await back('arc '+id,go);await back('games')}
   // نقطة على خريطة المراحل، والكراج، وألبوم البحر.
   for(const [id,q] of [['track','[data-arc=car],#carShop,[data-shopcar]'],['sea','#seaBook']]){await to(`#plaza [data-arc=${id}]`,'arc '+id,'#arcGo');if(await p.locator('#arcHost '+q.split(',').join(',#arcHost ')).count()){await tap('#arcHost '+q.split(',').join(',#arcHost '));await p.waitForSelector('#arcGo',{state:'detached'});await p.waitForTimeout(300);await back('arc '+id,'#arcGo')}await back('games')}
   // مع الربع من صفحة لعبة يرجع لها، وطاولة ورق أو لودو ترجع للقايمة.

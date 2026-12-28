@@ -14,7 +14,7 @@ const TREES=[.42,-.42,1.26,-1.26,2.1,-2.1,2.86,-2.86].map((k,i)=>({...spot(PI-k,
 // نطاطة بالنص، ودرج جزر يطلع لفوق المدينة.
 const STEPS=[0,1,2,3,4].map(i=>{const p=spot(PI*.75-i*1.05,4.5);return disc(p.x,3.3+i*.95,p.z,1.45)});
 export const CITY={name:'مدينة السلايم',sky:'day',free:true,spawn:[0,0,9.6],path:[disc(0,0,0,EDGE,{island:1,bare:1,color:'#6fd39a'}),disc(0,.35,0,2.1,{spring:1}),...STEPS,disc(0,8.6,0,1.9,{color:'#ffd23f'})],
- solids:[...DOORS.map(d=>({x:d.x,z:d.z,a:d.a,...(d.car?{w:1.7,d:2.9,h:1.7}:d.chest?{w:1.9,d:1.5,h:1.3}:{w:5.2,d:3.8,h:4})})),...TREES.map(t=>({x:t.x,z:t.z,a:0,w:.7,d:.7,h:3}))]};
+ solids:[...DOORS.map(d=>({x:d.x,z:d.z,a:d.a,...(d.car?{w:1.7,d:2.9,h:1.7,prop:1}:d.chest?{w:1.9,d:1.5,h:1.3,prop:1}:{w:5.2,d:3.8,h:4})})),...TREES.map(t=>({x:t.x,z:t.z,a:0,w:.7,d:.7,h:3}))]};
 // موسم المخيم: خيمة سدو ونار، وبابها يفتح أغراض المخيم.
 const CAMP={id:'camp',name:'المخيم',camp:true,c:'#c2323a',wall:'#fff3dc',a:.5,x:-6.38,z:-11.67,top:3.9,pad:{x:-4.55,z:-8.34}};
 // موسم فبراير: بيت من الفريج بفوانيس وعلمين، وبابه يفتح لعبة الموسم.
@@ -59,6 +59,8 @@ export function buildCity(T,{mesh,lined,toon,flat,slab,puck,ball,small,tube,cone
   ludo(t){const g=group(t,0,1.5),q=.36;lined(slab(1.8,1.8,1.8,.34,.2),toon('#fffaf2'),g,0,.9,0,1,1,1,.04);const pips=[[0,.91,0],[q,.0,.91],[-q,0,.91],[.91,q,q],[.91,0,0],[.91,-q,-q],[-.91,q,q],[-.91,q,-q],[-.91,-q,q],[-.91,-q,-q],[q,q,-.91],[-q,-q,-.91],[0,0,-.91]];for(const [x,y,z] of pips)mesh(small,toon(Math.abs(y)>.9?'#ff4f6d':'#241038'),g,x,y,z,.15);moving.push(k=>{g.rotation.set(Math.sin(k*.7)*.35,k*.6,Math.cos(k*.8)*.3);g.position.y=1.5+Math.abs(Math.sin(k*1.5))*.3})}
  };
  DOORS.forEach((d,i)=>{
+  // مدينة المهن: الساحة فاضية للسيارات.
+  if(quiet==='jobs'&&(d.car||d.chest))return;
   const g=group(to,d.x,0,d.z),b=group(g);g.rotation.y=d.a;
   const ring=mesh(pads,flat(d.c),to,d.pad.x,.02,d.pad.z);ring.visible=!quiet;if(!quiet)moving.push(t=>{const k=(t*.6+i*.13)%1;ring.position.y=.03+k*.5;ring.scale.setScalar(1-k*.25)});
   if(d.chest){
