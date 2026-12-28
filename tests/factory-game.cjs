@@ -13,7 +13,7 @@ const sizes=[[320,568],[390,844],[820,1180],[1180,820],[844,390]].filter(s=>!pro
   // كل زر ظاهر لازم يكون داخل الشاشة وكبير للإصبع.
   const fits=async(q,what)=>{for(const b of await p.locator(q).all()){const r=await b.boundingBox()||await b.boundingBox();/* الصفحة تجدد نفسها كل شوي */assert(r&&r.x>=-1&&r.x+r.width<=w+1&&r.y>=-1&&r.y+r.height<=h+1,`${tag} ${what} خارج الشاشة ${JSON.stringify(r)}`);assert(r.width>=43&&r.height>=43,`${tag} ${what} صغير ${JSON.stringify(r)}`)}};
   // نعد الأصوات اللي اشتغلت فعلاً ومو صامتة.
-  await p.addInitScript(()=>{window.spoken=0;const start=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(...a){if(this.buffer?.duration>.6&&this.context.state==='running'&&this.buffer.getChannelData(0).some(n=>Math.abs(n)>.05))window.spoken++;return start.apply(this,a)}});
+  await p.addInitScript(()=>{window.spoken=0;const dec=BaseAudioContext.prototype.decodeAudioData,voice=new WeakSet();BaseAudioContext.prototype.decodeAudioData=async function(...a){const b=await dec.apply(this,a);voice.add(b);return b};const start=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(...a){if(this.buffer&&voice.has(this.buffer)&&this.context.state==='running'&&this.buffer.getChannelData(0).some(n=>Math.abs(n)>.05))window.spoken++;return start.apply(this,a)}});
   await p.goto(url);await p.tap('[data-isle=quick]');await p.waitForSelector('#hub.on');
   // الرئيسية: زر لعب واحد وست صور، والمكرر راح.
   assert.equal(await p.locator('#tiles button').count(),6);assert.equal(await p.locator('#hub .newHero').count(),1);
