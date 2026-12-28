@@ -27,7 +27,7 @@ const BACK={closet:'#lookBack',world:'#worldBack',factory:'.fBack',arcade:'#arcB
   const back=async(want,sel)=>{await shut();const from=await at(),q=BACK[await S(()=>document.querySelector('.scr.on').id)];const b=p.locator(q).first();await b.waitFor();const top=await b.evaluate(e=>{const r=e.getBoundingClientRect(),t=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return e===t||e.contains(t)||t?.className||t?.id||t?.tagName});assert.equal(top,true,`${tag} زر الرجوع مغطى بـ${from}: ${top}`);await b.tap();await is(want,sel,'رجوع من '+from);steps++};
   const home=()=>S(()=>__sg.show('hub')),to=async(q,want,sel)=>{await tap(q);await is(want,sel,'دخول '+q)};
   // الضيف بدون حساب: اللعبة ترجع للقايمة، والقايمة لصفحة البداية.
-  if(!only||only==='games'){await p.goto(url+'#games');await is('games');await to('#plaza [data-arc=run]','arc run','#arcGo');await back('games');await back('acc');await p.goto('about:blank')}
+  if(!only||only==='games'){await p.goto(url+'#games');await is('games');await p.tap('.gTabs [data-gt=fast]');await to('#plaza [data-arc=run]','arc run','#arcGo');await back('games');await back('acc');await p.goto('about:blank')}
   await p.goto(url);await p.waitForSelector('#acc.on');
   await p.tap('[data-isle=quick]');await p.waitForSelector('#hub.on');
   await S(()=>{const s=__sg.S,L=(t,c,x={})=>({n:'سلايم',c,t,q:100,g:[],a:1,gl:1,w:0,seed:7,...x});Object.assign(s,{coins:90000,gems:900,done:7,tour:9});s.sl=[L('jelly','#ff66aa'),L('fluffy','#9fe0ff'),L('butter','#ffe06a')]});

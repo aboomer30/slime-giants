@@ -14,7 +14,7 @@ const live=process.argv.includes('--live-test'),url='https://slime-giants.pages.
    return live?r.continue():r.fulfill({path:u===url?'dist/index.html':'dist/'+u.slice(url.length),contentType:u===url?'text/html':u.endsWith('.mp3')?'audio/mpeg':'text/javascript'})
   });
   const shot=async n=>{if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/'+n+'.png'})};
-  await p.goto(url+'#games');
+  await p.goto(url+'#games');await p.click('.gTabs [data-gt=table]');
   async function layout(n,k,width){
    await p.setViewportSize({width,height:width===820?1080:844});
    const result=await p.evaluate(()=>{

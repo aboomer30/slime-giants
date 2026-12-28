@@ -34,7 +34,7 @@ const live=process.argv.includes('--live-test'),base='https://slime-giants.pages
   await p.setViewportSize({width:820,height:1000});
   await p.tap('[data-pg=botLevel][data-val="0"]');await p.tap('[data-pg=start][data-val="2"]');await p.waitForSelector('.ludoRoll');
   assert.match(await p.innerText('.botBadge'),/سهل/);assert.equal(await p.locator('.ludoNames span').count(),2);await fits();await shot('duel');
-  await p.tap('#sqBack');await p.waitForSelector('.pgList');
+  await p.tap('#sqBack');await p.waitForSelector('.gTabs');
   assert.deepEqual(errors,[]);assert.deepEqual(sockets,[]);
   console.log('Direct Ludo, full team race and duel replay, widths 320, 390 and 820 OK')
  }finally{await browser.close()}

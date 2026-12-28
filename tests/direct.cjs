@@ -25,7 +25,7 @@ const live=process.argv.includes('--live-test'),url='https://slime-giants.pages.
    }
   });
   const shot=async n=>{if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/'+n+'.png',fullPage:false})};
-  const menu=async()=>{await p.waitForSelector('#pgPanel .pgList');assert.equal(await p.locator('#pgPanel [data-pg=make]').count(),9)};
+  const menu=async()=>{await p.waitForSelector('.gTabs');if(await p.locator('.allGames').count())await p.tap('.allGames');await p.waitForSelector('#pgPanel .pgList');assert.equal(await p.locator('#pgPanel [data-pg=make]').count(),9)};
   await p.goto(url+'#games');await menu();await shot('list');
   for(const i of [0,1,2,3,4,5,6,7,8]){
    await p.tap('[data-pg=make][data-val="'+i+'"]');if(i===7){
