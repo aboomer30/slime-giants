@@ -1,5 +1,5 @@
-// كل الألعاب مع الربع بالمتصفح: node tests/party.cjs play | new | track | seek | ball | show | park | hunt | fair | cook | freej | isle | pet | draw | draw2 | jobs | table | host | routes | sizes | wide | four | scan.
-// يحتاج الخدمة المحلية 8784 مع --var RACE_FAST:6 (وseek وball وshow وpark وhunt وcook وfreej وjobs يحتاجون 2، وfair يبي 6). ما يلمس الموقع المنشور.
+// كل الألعاب مع الربع بالمتصفح: node tests/party.cjs play | new | track | seek | ball | show | park | hunt | fair | cook | freej | isle | pet | draw | draw2 | jobs | pens | table | host | routes | sizes | wide | four | scan.
+// يحتاج الخدمة المحلية 8784 مع --var RACE_FAST:6 (وseek وball وshow وpark وhunt وcook وfreej وjobs وpens يحتاجون 2، وfair يبي 6). ما يلمس الموقع المنشور.
 const {chromium}=require('playwright'),WS=require('ws'),fs=require('fs'),os=require('os'),path=require('path'),assert=require('node:assert/strict'),{PNG}=require('pngjs');
 const part=process.argv[2]||'play',SHOT=process.env.SHOT,url='https://slime-giants.pages.dev/',lab='party'+part+Date.now(),GL=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'],reel=path.join(os.tmpdir(),'sg-party-'+process.pid+'.y4m');
 function film(shot){const png=PNG.sync.read(shot),W=1280,H=960,y=Buffer.alloc(W*H,70),c=Buffer.alloc(W*H/2,128),k=700/png.width;for(let j=0;j<700;j++)for(let i=0;i<700;i++){const q=(Math.min(png.height-1,Math.floor(j/k))*png.width+Math.floor(i/k))*4;y[(120+j)*W+290+i]=Math.round(16+.859*(.299*png.data[q]+.587*png.data[q+1]+.114*png.data[q+2]))}const frame=Buffer.concat([Buffer.from('FRAME\n'),y,c]);fs.writeFileSync(reel,Buffer.concat([Buffer.from(`YUV4MPEG2 W${W} H${H} F10:1 Ip A1:1 C420\n`),...Array(4).fill(frame)]))}
@@ -16,7 +16,7 @@ function film(shot){const png=PNG.sync.read(shot),W=1280,H=960,y=Buffer.alloc(W*
  try{
   if(part==='play'){
    // ولد عنده حساب يفتح من زر اللعبة نفسها، وضيف يدخل بالرقم العربي.
-   const [a,c,d]=await Promise.all([open(390,844),open(820,1180,{player:false}),open(320,568)]);assert.equal(await count(a,'[data-party]:not([data-party=park])'),38);const code=await host(a,'[data-party=merge]');assert(/^\d{4}$/.test(code));assert(await a.isDisabled('[data-pt=go]'));await a.waitForSelector('.ptQr canvas');
+   const [a,c,d]=await Promise.all([open(390,844),open(820,1180,{player:false}),open(320,568)]);assert.equal(await count(a,'[data-party]:not([data-party=park])'),39);const code=await host(a,'[data-party=merge]');assert(/^\d{4}$/.test(code));assert(await a.isDisabled('[data-pt=go]'));await a.waitForSelector('.ptQr canvas');
    await tap(c,'.palsTop');await c.fill('#ptHost input',code.replace(/\d/g,n=>'٠١٢٣٤٥٦٧٨٩'[n]));await c.waitForSelector('.ptCrew');await enter(d,code);await a.waitForFunction(()=>document.querySelectorAll('.ptCrew canvas').length===3);assert.equal(await count(c,'[data-pt=go]'),0);assert.equal(await count(c,'[data-pt=kick]'),0);assert((await c.textContent('.ptGame')).includes('دمج السلايم'));
    await tap(c,'[data-pt=say][data-n="6"]');await a.waitForSelector('.ptPop');
    const gold=await coins(a);await begin(a,[a,c,d],'.arcCanvas');await a.waitForTimeout(900);
@@ -263,6 +263,18 @@ function film(shot){const png=PNG.sync.read(shot),W=1280,H=960,y=Buffer.alloc(W*
     assert.equal(await on.locator('.rwVote').isVisible(),false,'ما يصوت لنفسه');await by.waitForSelector('.rwVote:visible',{timeout:3000});await by.locator(`[data-vote="${turn?1:3}"]`).tap();await wait(on,'g=>g.at.t>3.1',5000);await on.locator('[data-pose="2"]').dispatchEvent('click');await by.waitForTimeout(260);await shot(on,'show-on'+turn);await shot(by,'show-by'+turn)
    }
    await Promise.all(ps.map(p=>p.waitForSelector('.ptCrew strong',{timeout:30000})));const l=await Promise.all(ps.map(p=>p.locator('.ptCrew strong').allTextContents()));assert.deepEqual([...l[0]].sort(),[...l[1]].sort());const n=l[0].map(t=>+t.replace(/\D/g,'')).sort();assert.deepEqual(n,[2,4],'٣ أو ١ من الربع، وقطعة مناسبة: '+l[0]);for(const k of ['sh-walk','sh-pose','sh-vote'])assert(voices.includes(k),k);await shot(a,'show-end');console.log('Fashion show together: same theme, ready early, votes, same stars on both OK')
+  }
+  if(part==='pens'){
+   // كاس الربع: ثلاثة والآلي رابعهم. كل واحد يلاعب الثاني، والكل يشوف نفس النجوم ونفس الفايز.
+   const ps=await Promise.all([open(390,844),open(844,390),open(320,568)]),[a,c,d]=ps,code=await host(a,'[data-party=pens]');for(const p of [c,d])await enter(p,code);await a.waitForFunction(()=>document.querySelectorAll('.ptCrew canvas').length===3);await begin(a,ps,'.arcCanvas');
+   const G=(p,f,x)=>p.evaluate(`(${f})(document.querySelector('.arcCanvas')?.state?.(),${JSON.stringify(x??null)})`),seen=new Set,foes=[new Set,new Set,new Set];await Promise.all(ps.map(p=>p.waitForSelector('.pnTable:not([hidden])')));assert.equal(await count(a,'.pnTable div'),4);assert.equal(await count(a,'.pnTable .me'),1);await shot(a,'pens-table');
+   const bot=async(p,i)=>{let last=-1,snap=0;for(;;){const q=await G(p,'s=>{if(!s)return null;const g=s.g,n=g.now;return{over:g.over,k:n.k,phase:n.phase,u:n.u,mine:n.mine,foe:g.all.indexOf(n.foe),lock:g.lock===n.k,ball:g.live&&!n.mine?s.at(g.live.x,g.live.y-.3,-.7):null,far:s.at(g.hand.x>0?-2:2,.7,0)}}');if(!q||q.over)return;if(q.k>=0)foes[i].add(q.foe);seen.add(q.phase);
+     if(q.mine&&q.phase==='aim'&&!q.lock&&q.u>.5&&last!==q.k){last=q.k;await p.mouse.move(...q.far);await p.mouse.down();await p.waitForTimeout(60);await p.mouse.up();if(!snap++){assert(await p.isHidden('.pnTable'));await shot(p,'pens-shoot'+i)}}
+     if(!q.mine&&q.ball&&(q.phase==='fly')&&last!==q.k&&i!==2){last=q.k;await p.mouse.move(q.ball[0],Math.max(80,q.ball[1]));await p.mouse.down();await p.waitForTimeout(350);await p.mouse.up();if(snap<4&&(snap+=2))await shot(p,'pens-keep'+i)}
+     await p.waitForTimeout(50)}};
+   const tables=async()=>{await Promise.all(ps.map(p=>p.waitForFunction(()=>document.querySelector('.arcCanvas')?.state?.().g.now.phase==='prize',null,{timeout:70000,polling:40})));await a.waitForTimeout(350);const l=await Promise.all(ps.map(p=>G(p,'s=>s?s.g.table().map(q=>q.stars).join():""')));await Promise.all([a,c].map((p,i)=>shot(p,'pens-prize'+i)));return l};
+   const [t]=await Promise.all([tables(),...ps.map(bot)]);assert.equal(new Set(t).size,1,t.join(' | '));const stars=t[0].split(',').map(Number);assert.equal(stars.reduce((x,y)=>x+y),12,t[0]);foes.forEach((f,i)=>assert.equal(f.size,3,'لاعب '+i+' قابل '+[...f]));
+   await Promise.all(ps.map(p=>p.waitForSelector('.ptCrew strong',{timeout:20000})));const res=await Promise.all(ps.map(p=>p.$$eval('.ptCrew strong',l=>l.map(e=>+e.textContent.replace(/\D/g,'')))));assert.deepEqual(res[0],res[1]);assert.deepEqual(res[0],stars.slice(0,3).sort((x,y)=>y-x));await shot(a,'pens-end');for(const p of ps)await wide(p,'pens');console.log('Penalty cup together: everyone meets everyone, same stars on every device ('+t[0]+') OK')
   }
   if(part==='ball'){
    // كورة مع الربع: كل واحد يهجم لفوق عنده، نفس الكورة ونفس النتيجة، واللي يدخل قول يفرح والثاني يعرف.

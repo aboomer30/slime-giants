@@ -82,7 +82,7 @@ export function makeStick({box,hud}){
  const key=e=>{if(/^Arrow/.test(e.key)){keys[e.key]=e.type==='keydown'?1:0;e.preventDefault()}};addEventListener('keydown',key);addEventListener('keyup',key);
  return{read(){const x=J.dx+(keys.ArrowRight||0)-(keys.ArrowLeft||0),z=J.dy+(keys.ArrowDown||0)-(keys.ArrowUp||0),l=Math.max(1,Math.hypot(x,z));return{x:x/l,z:z/l}},stop(){removeEventListener('keydown',key);removeEventListener('keyup',key)}}
 }
-const SKIES={day:['#3f9bf0','#9fdcff','#fff1d6'],sunset:['#5b3fa8','#ff8f6b','#ffe0a3'],galaxy:['#120a3a','#4a2a9a','#ff7fc4']};
+const SKIES={day:['#3f9bf0','#9fdcff','#fff1d6'],sunset:['#5b3fa8','#ff8f6b','#ffe0a3'],galaxy:['#120a3a','#4a2a9a','#ff7fc4'],snow:['#6fb4f5','#c9e8ff','#fbf6ff'],sea:['#1f86e0','#7fdcf5','#e6fff4'],candy:['#7ec8ff','#ffc9ec','#fff3d6']};
 // المشهد: كاميرا وسما وإضاءة ورذاذ، ويتأقلم مع المقاس وسرعة الجهاز.
 export function makeView(host,kit,{label='',sky='day',fog=[70,190],state,fov=[72,60,54],high}={}){
  const {mesh,small}=kit,box=document.createElement('div');box.className='v3';box.innerHTML='<canvas class="arcCanvas"></canvas><div class="v3Hud"></div>';host.append(box);
