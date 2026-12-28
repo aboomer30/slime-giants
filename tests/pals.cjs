@@ -51,7 +51,7 @@ const part=process.argv[2]||'all',SHOT=process.env.SHOT,url='https://slime-giant
    await c.waitForSelector('.ptPal');assert.equal(await c.locator('.ptPal.on').count(),0);await shot(c,'door');assert.equal(await x.locator('.ptPal').count(),0);await hub(c);await hub(x);
    await a.tap('[data-pt=open]');await a.waitForSelector('.ptCode');await a.tap('[data-g=merge]');await a.waitForSelector('.ptGame');const next=await a.textContent('.ptCode');await a.waitForFunction(()=>1);for(let i=0;i<40&&db.prepare("SELECT game FROM cards WHERE until>unixepoch()").get()?.game!=='merge';i++)await a.waitForTimeout(100);
    assert.equal(db.prepare('SELECT count(*) n FROM cards WHERE until>unixepoch()').get().n,1);await hub(c);await hub(x);await c.waitForSelector('#hub .ringIn');await shot(c,'banner');assert.equal(await x.locator('.ringIn').count(),0);
-   await c.evaluate(()=>__sg.show('games'));await c.waitForSelector('#plaza .ringIn');await shot(c,'games');
+   for(const t of ['all','mine','fast']){await c.evaluate(t=>__sg.show('games',t),t);await c.waitForSelector('#plaza .ringIn')}await shot(c,'games');
    await c.tap('#plaza .ringIn');await c.waitForSelector('.ptCrew');await a.waitForFunction(()=>document.querySelectorAll('.ptCrew canvas').length===2);await c.waitForSelector('.ptMate');assert.equal(await c.locator('.ptHand').count(),0);
    // الصورة المنورة بصفحة الباب، والغرفة تختفي أول ما تتسكر.
    await c.tap('[data-pt=ask]');await c.tap('[data-pt=out]');await c.waitForSelector('.ptPal.on');await shot(c,'glow');await c.tap('.ptPal.on');await c.waitForSelector('.ptCrew');assert.equal(race.rooms.size,1);
