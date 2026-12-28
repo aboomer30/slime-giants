@@ -1,7 +1,7 @@
 // غرفة الربع: رقم واحد لكل الألعاب، لين ٤ لاعبين. تشتغل داخل خدمة غرف السباق (race.mjs) وبنفس حمايتها.
 // ألعاب الوقت: الكل يلعب نفس اللعبة بنفس الثانية ونفس الترتيب، وما ينرسل إلا الرقم. ألعاب الطاولة: نفس قواعد الساحات (tables.mjs).
 import {action,leftTable,tables} from './tables.mjs';
-import {TIMED,TABLED,NEWER,MOVES,FIN,span,isGame,isTeam,goal} from './games.mjs';
+import {TIMED,TABLED,NEWER,MOVES,FIN,span,isGame,isTeam,isJoy,goal} from './games.mjs';
 export const READY=3500,GRACE=2500;
 const TOP=99999,int=(n,max,min=0)=>Number.isInteger(n)&&n>=min&&n<=max?n:min;
 const hush=()=>{};
@@ -18,7 +18,7 @@ export const emitTables=(R,code,emit)=>{const g=R.group(code);if(R.rooms.get(cod
 // خلص الوقت أو خلصوا كلهم: المركز بالنتيجة، والمتعادلين بنفس المركز.
 // العملاق وسلايم الربع: كلهم نفس المركز، الأول إذا وصلوا الهدف والثاني إذا لا.
 export function beaten(g,len,game='boss'){const on=g.filter(s=>s.v.on);return on.reduce((n,s)=>n+(s.v.n||0),0)>=goal(game,on.filter(s=>!s.off&&!s.v.away).length,len)}
-export function rank(g,{game,len}={}){const on=g.filter(s=>s.v.on);if(isTeam(game)){const p=beaten(g,len,game)?1:2;for(const s of on)s.v.place=p;return}for(const s of on)s.v.place=1+on.filter(x=>(x.v.n||0)>(s.v.n||0)).length}
+export function rank(g,{game,len}={}){const on=g.filter(s=>s.v.on);if(isTeam(game)){const p=beaten(g,len,game)?1:2;for(const s of on)s.v.place=p;return}for(const s of on)s.v.place=isJoy(game)?1:1+on.filter(x=>(x.v.n||0)>(s.v.n||0)).length}
 // واحد طلع من الغرفة وهو على الطاولة. لودو والمافيا يكمل عنه بوت، والباقي ترجع الغرفة للبداية.
 export function left(R,s,code,emit){
  const c=R.rooms.get(code),g=R.group(code);if(!c?.party||!s.v.seat)return;

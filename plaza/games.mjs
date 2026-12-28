@@ -1,8 +1,10 @@
 // ألعاب غرفة الربع. نفس القائمة للخدمة وللعبة.
 // ثواني كل لعبة وقت.
-export const TIMED={boss:75,slime:90,run:60,stack:60,math:60,merge:90,blocks:90,ice:100,sort:120,car:75,sea:75,beat:60,track:90,seek:45,diff:90,ball:90,show:60,park:100,hunt:90,fair:150,cook:100,abc:60,house:100,secret:150,freej:100};
+export const TIMED={boss:75,slime:90,run:60,stack:60,math:60,merge:90,blocks:90,ice:100,sort:120,car:75,sea:75,beat:60,track:90,seek:45,diff:90,ball:90,show:60,park:100,hunt:90,fair:150,cook:100,abc:60,house:100,secret:150,freej:100,isle:240};
 // غميضة: الوقت هذا لكل دور، وكل واحد يدوّر مرة.
 // عرض الأزياء: وقت اللبس، وبعده ١١ ثانية لكل واحد على المسرح.
+// «جزيرتي»: يبنون مع بعض لين يخلص الوقت، وكلهم الأول. ما تخلص بدري مثل ألعاب الفريق.
+export const isJoy=g=>g==='isle';
 export const span=(g,n)=>TIMED[g]*(g==='seek'?n:1)+(g==='show'?11*n:0);
 // وصل خط النهاية: نتيجته من هالرقم وفوق، فتخلص الجولة أول ما يوصلون كلهم.
 export const FIN=5000;
@@ -18,6 +20,6 @@ export const goal=(g,n,len)=>g==='secret'?20*Math.max(2,Math.round(5*(len||TIMED
 export const TABLED=['fruit','tune','hide','spy','swap','tag','city','ludo','cards'];
 export const isGame=g=>typeof g==='string'&&(Object.hasOwn(TIMED,g)||TABLED.includes(g)||g==='obby');
 // ألعاب انضافت بعدين: كل لعبة والعلامة اللي ترسلها النسخة اللي تعرفها.
-export const NEWER={slime:'pour',car:'car',sea:'sea',beat:'sea',track:'trk',seek:'trk',diff:'dif',ball:'bal',show:'shw',park:'prk',hunt:'hnt',fair:'far',cook:'cok',abc:'abc',house:'hos',secret:'sec',freej:'frj'};
+export const NEWER={slime:'pour',car:'car',sea:'sea',beat:'sea',track:'trk',seek:'trk',diff:'dif',ball:'bal',show:'shw',park:'prk',hunt:'hnt',fair:'far',cook:'cok',abc:'abc',house:'hos',secret:'sec',freej:'frj',isle:'isl'};
 // ألعاب يشوفون فيها بعض وهم يتحركون: كل واحد يرسل مكانه أرقام بس، وهذا أكثر عدد للأرقام.
-export const MOVES={track:7,seek:7,ball:16,show:11,park:16,hunt:5,fair:8,cook:6,house:16,secret:9,freej:4};
+export const MOVES={track:7,seek:7,ball:16,show:11,park:16,hunt:5,fair:8,cook:6,house:16,secret:9,freej:4,isle:50};

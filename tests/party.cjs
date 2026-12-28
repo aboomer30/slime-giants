@@ -1,4 +1,4 @@
-// كل الألعاب مع الربع بالمتصفح: node tests/party.cjs play | new | track | seek | ball | show | park | hunt | fair | cook | freej | table | host | routes | sizes | wide | four | scan.
+// كل الألعاب مع الربع بالمتصفح: node tests/party.cjs play | new | track | seek | ball | show | park | hunt | fair | cook | freej | isle | table | host | routes | sizes | wide | four | scan.
 // يحتاج الخدمة المحلية 8784 مع --var RACE_FAST:6 (وseek وball وshow وpark وhunt وcook وfreej يحتاجون 2، وfair يبي 6). ما يلمس الموقع المنشور.
 const {chromium}=require('playwright'),WS=require('ws'),fs=require('fs'),os=require('os'),path=require('path'),assert=require('node:assert/strict'),{PNG}=require('pngjs');
 const part=process.argv[2]||'play',SHOT=process.env.SHOT,url='https://slime-giants.pages.dev/',lab='party'+part+Date.now(),GL=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'],reel=path.join(os.tmpdir(),'sg-party-'+process.pid+'.y4m');
@@ -16,7 +16,7 @@ function film(shot){const png=PNG.sync.read(shot),W=1280,H=960,y=Buffer.alloc(W*
  try{
   if(part==='play'){
    // ولد عنده حساب يفتح من زر اللعبة نفسها، وضيف يدخل بالرقم العربي.
-   const [a,c,d]=await Promise.all([open(390,844),open(820,1180,{player:false}),open(320,568)]);assert.equal(await count(a,'[data-party]:not([data-party=park])'),33);const code=await host(a,'[data-party=merge]');assert(/^\d{4}$/.test(code));assert(await a.isDisabled('[data-pt=go]'));await a.waitForSelector('.ptQr canvas');
+   const [a,c,d]=await Promise.all([open(390,844),open(820,1180,{player:false}),open(320,568)]);assert.equal(await count(a,'[data-party]:not([data-party=park])'),35);const code=await host(a,'[data-party=merge]');assert(/^\d{4}$/.test(code));assert(await a.isDisabled('[data-pt=go]'));await a.waitForSelector('.ptQr canvas');
    await tap(c,'.palsTop');await c.fill('#ptHost input',code.replace(/\d/g,n=>'٠١٢٣٤٥٦٧٨٩'[n]));await c.waitForSelector('.ptCrew');await enter(d,code);await a.waitForFunction(()=>document.querySelectorAll('.ptCrew canvas').length===3);assert.equal(await count(c,'[data-pt=go]'),0);assert.equal(await count(c,'[data-pt=kick]'),0);assert((await c.textContent('.ptGame')).includes('دمج السلايم'));
    await tap(c,'[data-pt=say][data-n="6"]');await a.waitForSelector('.ptPop');
    const gold=await coins(a);await begin(a,[a,c,d],'.arcCanvas');await a.waitForTimeout(900);
@@ -84,6 +84,19 @@ function film(shot){const png=PNG.sync.read(shot),W=1280,H=960,y=Buffer.alloc(W*
    const ps=await Promise.all([open(320,692),open(1180,820)]),[a,c]=ps,code=await host(a,'[data-party=abc]');await enter(c,code);await begin(a,ps,'.arcCanvas');const lists=new Map(ps.map(p=>[p,[]]));
    const bot=async(p,wait)=>{for(let i=0;i<900;i++){if(await count(p,'.ptCrew strong'))return;const g=await p.evaluate(()=>{const s=document.querySelector('.arcCanvas')?.state();if(!s)return null;const o=s.g.goal;return{n:s.g.asked,want:s.g.task.want,busy:!!s.g.jump||s.g.dizzy>0,at:o&&s.spot(o),t:s.g.t}}).catch(()=>null);if(!g){await p.waitForTimeout(80);continue}lists.get(p)[g.n]=g.want;if(g.t>.2&&!g.busy&&g.at){const q=await p.locator('.arcCanvas').boundingBox().catch(()=>null);if(q)await p.touchscreen.tap(q.x+q.width*g.at[0],q.y+q.height*g.at[1])}if(i===40)await shot(p,'abc-'+ps.indexOf(p));await p.waitForTimeout(wait)}};
    await Promise.all([bot(a,180),bot(c,900)]);const [x,y]=ps.map(p=>lists.get(p));let same=0;y.forEach((v,i)=>{if(x[i]!==undefined){assert.equal(x[i],v,'question '+i);same++}});assert(same>8,'same '+same);assert((await a.textContent('.ptCard h3')).includes('أنت الأول'));assert((await c.textContent('.ptCard h3')).includes('الأول'));await shot(a,'abc-end');console.log('Letters together: same questions, live scores OK',x.length,y.length)
+  }
+  if(part==='isle'){
+   // جزيرة صاحب الغرفة توصل للكل قطعة قطعة، واللي يبنيه كل واحد يطلع عند الثاني، وتنحفظ عند صاحبها بس.
+   const ps=await Promise.all([open(390,844),open(1180,820)]),[a,c]=ps;const m=await import('../play/isle.mjs'),I=new m.Isle('',1);for(const [x,y,z,k] of m.PLANS[0].cells)I.set(m.idx(x+10,y,z+9),k);const code0=I.pack();await a.evaluate(c=>{__sg.S.isle.bl={c,g:1,n:200,p:1,s:0,l:4}},code0);const code=await host(a,'[data-party=isle]');await enter(c,code);await begin(a,ps,'.arcCanvas');
+   const G=(p,f,x)=>p.evaluate(`(${f})(document.querySelector('.arcCanvas').state(),${JSON.stringify(x??null)})`),wait=(p,f,x)=>p.waitForFunction(`(()=>{const g=document.querySelector('.arcCanvas')?.state?.();return g&&(${f})(g,${JSON.stringify(x??null)})})()`,null,{timeout:20000});
+   await Promise.all(ps.map(p=>wait(p,'g=>g.ready&&document.querySelector(".frTime")?.textContent')));assert.equal(await G(c,'g=>g.isle.pack()'),code0);assert.equal(await G(c,'g=>g.isle.grow'),1);assert.equal(await c.locator('[data-is=grow]').count(),0);
+   // كل واحد يبني بضغطة إصبع، والثاني يشوفه بمكانه.
+   await Promise.all(ps.map(p=>tap(p,'[data-is=build]')));const put=async(p,k,x,z)=>{await tap(p,`[data-kind=${k}]`);await wait(p,'g=>g.calm()');await p.waitForTimeout(700);const [X,Y]=await G(p,'(g,q)=>g.point(...q)',[x+.5,0,z+.5]);await p.touchscreen.tap(X,Y)};
+   await Promise.all([put(a,'red',13,20),put(c,'blue',15,20)]);for(const p of ps){await wait(p,'g=>g.isle.get(13,0,20)===g.at("red")&&g.isle.get(15,0,20)===g.at("blue")')}await shot(c,'isle-build');
+   // خطة صاحبي تبين عندي، وصاحب الجزيرة بس يمسح اللي كان موجود قبل.
+   await tap(c,'[data-is=plans]');await tap(c,'[data-plan="6"]');await wait(c,'g=>g.ghost');await wait(a,'g=>g.ghosts().some(n=>n>50)');await c.waitForTimeout(500);await shot(a,'isle-ghost');const n=await G(c,'g=>g.ghost.left.length');await c.evaluate(()=>{const g=document.querySelector('.arcCanvas').state(),q=g.ghost.next()[0][0];const p=g.point(q%28+.5,Math.floor(q/784)+.5,Math.floor(q/28)%28+.5),el=document.querySelector('.arcCanvas');window.__t=p});await wait(c,'g=>g.calm()');
+   assert(await G(c,'g=>{const l=g.isle,h=[];return !g.crew.may(9*28+10+0*784,g.crew.slot)||l.get(10,0,9)===0}'),'جدار البيت ما ينمسح من الضيف');assert(await G(a,'g=>g.crew.may(9*28+10,g.crew.slot)'));
+   await Promise.all(ps.map(p=>p.waitForSelector('.ptCrew strong',{timeout:75000})));assert.match(await a.textContent('.ptCard h3'),/بنيتوا مع بعض/);const [x,y]=[await a.evaluate(()=>__sg.S.isle.bl),await c.evaluate(()=>__sg.S.isle.bl)];const J=new m.Isle(x.c,x.g);assert.equal(J.get(13,0,20),m.at('red'));assert.equal(J.get(15,0,20),m.at('blue'));assert(!y.c,'ما تنحفظ عند الضيف');assert(y.n>=1);await shot(a,'isle-end');console.log('Isle together: same island, both build, saved for the host only OK',n)
   }
   if(part==='house'){
    // بيت صاحب الغرفة يوصل للكل بأثاثه وألوانه، والسلايمات المتخبية وحدة عند الاثنين.

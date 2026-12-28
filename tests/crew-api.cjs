@@ -36,6 +36,12 @@ const {DatabaseSync}=require('node:sqlite'),assert=require('node:assert/strict')
  assert.equal((await crew(b,'list')).friends[0].home,undefined);
  await crew(b,'accept',{to:A});
  const p=(await crew(b,'list')).friends[0];assert.equal(p.home.layout[0],5);assert.deepEqual(p.home.paints,['#4488ff']);assert(!p.home.private);
+ // SG-87. The built island: accepted friends only, block numbers only, sixty saves a day, and it goes with the friends page.
+ {const code='AbC_-9'.repeat(4);assert.equal((await crew(b,'list')).friends[0].isle,0);await crew(b,'isle',{to:A},404);await crew(a,'build',{code,grow:2});assert.equal((await crew(b,'list')).friends[0].isle,1);assert.deepEqual(await crew(b,'isle',{to:A}),{code,grow:2});
+  for(const bad of [{code:'<b>hi</b>',grow:0},{code:'منى',grow:0},{code:5,grow:0},{code,grow:4},{code,grow:-1},{code,grow:1.5},{code},{code:'a'.repeat(6001),grow:0}])await crew(a,'build',bad,400);assert.deepEqual(await crew(b,'isle',{to:A}),{code,grow:2});
+  db.prepare('UPDATE bonds SET accepted=0').run();await crew(b,'isle',{to:A},403);db.prepare('UPDATE bonds SET accepted=1').run();
+  for(let i=0;i<59;i++)await crew(a,'build',{code:'x'+i,grow:1});await crew(a,'build',{code:'late',grow:1},429);assert.equal((await crew(b,'isle',{to:A})).code,'x58');db.prepare('UPDATE kid_isles SET day=day-1').run();await crew(a,'build',{code:'new',grow:3});assert.equal((await crew(b,'isle',{to:A})).code,'new');
+  await crew(a,'build',{code:'',grow:0});await crew(b,'isle',{to:A},404);await crew(a,'build',{code:'last',grow:0})}
  // The shop card keeps known shapes of data only; one heart a day, from accepted friends only, and the count goes with the account.
  const S={c:'#ff0000',t:'jelly',seed:3,n:'free text',m:'cat',e:'<b>',g:[['gl_star','#ffffff',1],['x','bad']],h:['bow','No Way'],big:50,extra:{a:1}};
  await crew(a,'pulse',{home:{shop:{k:2,st:'gold',pl:'<i>',t:[S,null,'x'],b:S,note:'text'}}});const shop=(await crew(b,'list')).friends[0].home.shop;

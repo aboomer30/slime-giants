@@ -149,3 +149,9 @@ CREATE TABLE IF NOT EXISTS duels(
  result INTEGER, at INTEGER NOT NULL DEFAULT (unixepoch()), day INTEGER NOT NULL, n INTEGER NOT NULL DEFAULT 1, PRIMARY KEY(target,sender)
 );
 CREATE INDEX IF NOT EXISTS duels_sender ON duels(sender);
+-- SG-87. The built island of a child, for accepted friends only: block numbers, no names and no words. It goes away with the friends page.
+CREATE TABLE IF NOT EXISTS kid_isles(
+ player TEXT PRIMARY KEY REFERENCES crew(player) ON DELETE CASCADE,
+ code TEXT NOT NULL, grow INTEGER NOT NULL DEFAULT 0, updated INTEGER NOT NULL DEFAULT (unixepoch()),
+ day INTEGER NOT NULL, n INTEGER NOT NULL DEFAULT 1
+);
