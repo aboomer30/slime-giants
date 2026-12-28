@@ -24,7 +24,7 @@ export function makeCall(k,n,home,r){
 export function clear(p,r=BODY){
  for(let k=0;k<3;k++){
   const l=Math.hypot(p.x,p.z);if(l>EDGE){p.x*=EDGE/l;p.z*=EDGE/l}const d=Math.hypot(p.x,p.z),m=2.3+r;if(d<m){const a=d>1e-4?Math.atan2(p.z,p.x):1;p.x=Math.cos(a)*m;p.z=Math.sin(a)*m}
-  for(const s of CITY.solids){if(s.prop)continue;const dx=p.x-s.x,dz=p.z-s.z;if(s.w<=1){const q=Math.hypot(dx,dz),m=.45+r;if(q<m&&q>1e-4){p.x=s.x+dx/q*m;p.z=s.z+dz/q*m}continue}const c=Math.cos(s.a),n=Math.sin(s.a),u=dx*c-dz*n,v=dx*n+dz*c,ax=s.w/2+r-Math.abs(u),az=s.d/2+r-Math.abs(v);if(ax<=0||az<=0)continue;if(ax<az){const e=(Math.sign(u)||1)*ax;p.x+=e*c;p.z-=e*n}else{const e=(Math.sign(v)||1)*az;p.x+=e*n;p.z+=e*c}}
+  for(const s of CITY.solids){if(s.prop||s.season)continue;const dx=p.x-s.x,dz=p.z-s.z;if(s.w<=1){const q=Math.hypot(dx,dz),m=.45+r;if(q<m&&q>1e-4){p.x=s.x+dx/q*m;p.z=s.z+dz/q*m}continue}const c=Math.cos(s.a),n=Math.sin(s.a),u=dx*c-dz*n,v=dx*n+dz*c,ax=s.w/2+r-Math.abs(u),az=s.d/2+r-Math.abs(v);if(ax<=0||az<=0)continue;if(ax<az){const e=(Math.sign(u)||1)*ax;p.x+=e*c;p.z-=e*n}else{const e=(Math.sign(v)||1)*az;p.x+=e*n;p.z+=e*c}}
  }
  return p
 }

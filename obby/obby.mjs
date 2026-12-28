@@ -567,7 +567,7 @@ export function openObby(root,{look:wear={},stars=()=>'',muted=null,onMute=null,
   if(real<.2){slow=mix(slow,real,.03);if(++frames>120&&slow>1/42&&dpr>1){dpr=Math.max(1,dpr-.35);frames=0;slow=0;size()}}
  }
  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();cancelAnimationFrame(raf);card('<h2>وقفت الصورة</h2><p>سكّر الصفحة وافتحها مرة ثانية.</p>')},{signal:stop.signal});
- season(city?.camp,city?.feb);sound();size();if(city?.open)enterCity(lastDoor);else menu();raf=requestAnimationFrame(loop);
+ season(city?.camp,city?.feb,city?.ram);sound();size();if(city?.open)enterCity(lastDoor);else menu();raf=requestAnimationFrame(loop);
  return{versus(v){if(!STAGES[v.stage])return false;hauntBy(v);load(v.stage);card('');return true},join(code){PAL.pals();join(code)},adopt(l,r){PAL.pals();link=l;l.listen(news);news(r)},visit(code){if(isMade(code))visit(code)},close(){if(link){link.close();friends?.onRoom?.(null)}cancelAnimationFrame(raf);stop.abort();clearTimeout(hud.t);ac?.close().catch(()=>{});gl.dispose();gl.forceContextLoss();root.innerHTML='';root.className=''},
   test:{get world(){return w},get ghost(){return spook},get maker(){return mk},build(n){build(n)},get memory(){return{...gl.info.memory}},get race(){return race},get link(){return link},get pals(){return pals},get town(){return town},get held(){return held},get yaw(){return yaw},get near(){return near},door(i){openDoor(i)},aim(a){yaw=a;seat=null},play(n,pilot){load(n);card('');auto=pilot||null},pilot(p){auto=p},get info(){return{dpr,calls:gl.info.render.calls,triangles:gl.info.render.triangles,ms:slow*1000}},feet(){V.set(w.p.x,w.p.y,w.p.z).project(cam);return(1-V.y)/2*root.clientHeight},frame(sec){for(let i=0;i<sec/DT;i++){step(DT);if(i%3===0)draw(DT*3)}}}}
 }

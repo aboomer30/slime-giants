@@ -15,7 +15,7 @@ const [size='390x844']=process.argv.slice(2),[W,H]=size.split('x').map(Number),S
   const all=[];for(const k of ['go','fast','think','art','table']){await tab(k);const n=await ids();assert(n.length>=3,k);all.push(...n);await fits(k);await shot(k);await p.waitForTimeout(60);assert(said.includes('gt-'+k),'voice '+k);assert(fs.existsSync('guide/say/gt-'+k+'.mp3'))}
   assert.equal(new Set(all).size,all.length,'no game twice');const g=await p.evaluate(()=>{__sg.show('games','you');return +document.querySelector('.allGames i').textContent});assert.equal(g,all.length);
   await p.tap('.allGames');await p.waitForFunction(()=>!document.querySelector('.allGames'));assert.deepEqual((await ids()).sort(),[...all].sort());await fits('all');
-  const known=(await p.evaluate(()=>__sg.pals())).filter(id=>!['freej','slime','park'].includes(id));for(const id of known)assert(all.includes(id),id+' has no place');
+  const known=(await p.evaluate(()=>__sg.pals())).filter(id=>!['freej','ramadan','slime','park'].includes(id));for(const id of known)assert(all.includes(id),id+' has no place');
   // اللي يلعبه أكثر يطلع أول، والرجوع من اللعبة يرجعه لنفس القسم.
   await tab('think');await p.tap('.arcList [data-arc=math]');await p.waitForSelector('.smap');await p.tap('#arcBack');await p.waitForSelector('.arcList');assert.equal(await p.getAttribute('.gTabs [data-gt=think]','aria-selected'),'true');
   await p.evaluate(()=>{__sg.rec.length=0;for(const k of ['cook','abc','abc','sea','abc','sea','t7'])__sg.played(k);__sg.show('games','you')});l=await ids();assert.deepEqual(l.slice(1,5),['abc','sea','ludo','cook']);assert((await p.textContent('.arcList')).includes('اللي تحبها'));await fits('liked');await shot('liked');

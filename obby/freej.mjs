@@ -12,7 +12,7 @@ const MOOD={q:{sky:['#0c0a38','#2c1c78','#6b3fae'],sun:1.05,fill:1.5,sc:'#cfcaff
 export const flagArt=(c,w,h)=>{[0,1,2].forEach(i=>{c.fillStyle=FLAGC[i];c.fillRect(0,h*i/3,w,h/3+1)});c.fillStyle=FLAGC[3];c.beginPath();c.moveTo(0,0);c.lineTo(w/4,h/3);c.lineTo(w/4,h*2/3);c.lineTo(0,h);c.closePath();c.fill()};
 /* ---------- الشارع ---------- */
 export function buildStreet(kit,to){
- const {mesh,lined,toon,flat,slab,puck,ball,small,tube,cone,geo,paint}=kit,low=kit.low(),G=new T.Group,homes=[],moving=[],night=new T.Group,day=new T.Group;to.add(G,night,day);
+ const {mesh,lined,toon,flat,slab,puck,ball,small,tube,cone,geo,paint}=kit,low=kit.low(),G=new T.Group,homes=[],strings=[],moving=[],night=new T.Group,day=new T.Group;to.add(G,night,day);
  const flagM=geo('kwFlagM',()=>new T.MeshBasicMaterial({map:paint('kwFlag',240,120,flagArt),side:T.DoubleSide})),flagG=geo('kwFlagG',()=>new T.PlaneGeometry(1.6,.8,6,1).translate(.8,0,0));
  // علم على سارية ويرفرف.
  const flag=(p,x,y,z,s=1,pole=1)=>{const g=new T.Group;g.position.set(x,y,z);g.scale.setScalar(s);p.add(g);if(pole)mesh(low.tube,toon('#f2ead8'),g,0,-.5*pole+.45,0,.04,pole+.1,.04);const f=mesh(flagG,flagM,g,0,0,0);moving.push(t=>{f.rotation.y=Math.sin(t*2.6+x+z)*.32;f.rotation.z=Math.sin(t*2+z)*.04});return g};
@@ -38,12 +38,12 @@ export function buildStreet(kit,to){
  // حبال الفوانيس بالليل، وأعلام صغيرة بالنهار.
  for(const z of [1,-6.5,-15.5,-24.5,-33]){
   const lit=[[],[],[]],tri=[[],[],[],[]];for(let i=0;i<=16;i++){const u=i/16,x=mix(-6.2,6.2,u),y=5-Math.sin(u*PI)*.95;lit[i%3].push([x,y,z,.13]);tri[i%4].push([x,y-.16,z,.2,.42,.05])}
-  lit.forEach((l,i)=>kit.many(low.small,flat(['#ffd23f','#ff9ecb','#8ff0ff'][i]),l,night));tri.forEach((l,i)=>{const o=kit.many(geo('frjTri',()=>new T.ConeGeometry(1,1,4).rotateX(PI)),flat(FLAGC[i]),l,day);o.frustumCulled=false});
+  lit.forEach((l,i)=>strings.push(kit.many(low.small,flat(['#ffd23f','#ff9ecb','#8ff0ff'][i]),l,night)));tri.forEach((l,i)=>{const o=kit.many(geo('frjTri',()=>new T.ConeGeometry(1,1,4).rotateX(PI)),flat(FLAGC[i]),l,day);o.frustumCulled=false});
  }
  // الأبراج بآخر الشارع.
  const TW=new T.Group;TW.position.set(0,0,-58);G.add(TW);const wt=toon('#f4f7fb'),bl=toon('#2aa6c9');for(const [x,h,balls] of [[-7,25,[[.52,3],[.78,1.7]]],[1.5,20,[[.55,2.6]]],[8,16,[]]]){mesh(cone,wt,TW,x,h/2,0,.95,h,.95);for(const [k,r] of balls){mesh(ball,bl,TW,x,h*k,0,r);for(let q=0;q<14;q++){const a=q/14*TAU;mesh(low.small,toon(q%2?'#7fe0ee':'#c9f7ff'),TW,x+Math.cos(a)*r*.97,h*k+Math.sin(q*2.4)*r*.2,Math.sin(a)*r*.97,.26)}}}kit.bake(TW);
  for(const [x,z,q] of [[-9,-44,1.2],[9.5,-46,1],[-11.5,-38,.9],[12,-37,1.1],[-13,-4,1],[13.5,-7.5,1.15],[-14,-15,1.2],[13,-19,.95],[-13.5,-26,1],[14,-29,1.1],[-12.5,3,.9],[13,2.5,1]]){const p=new T.Group;p.position.set(x,0,z);p.scale.setScalar(q);G.add(p);lined(low.tube,toon('#a9743f'),p,0,1.9,0,.24,3.8,.24);for(let i=0;i<7;i++){const a=i/7*TAU,l=mesh(low.ball,toon('#3fae5a'),p,Math.cos(a)*1.05,3.75,Math.sin(a)*1.05,1.15,.13,.34);l.rotation.set(0,-a,-.4)}kit.bake(p)}
- return{homes,night,day,flag,moving}
+ return{homes,night,day,flag,moving,strings}
 }
 /* ---------- سيارة المسيرة ---------- */
 function makeRide(kit,street,to,i){

@@ -1,4 +1,5 @@
 // مدينة السلايم: ساحة مفتوحة، وكل بيت فيها باب للعبة. المكان والرسم هني، والحركة بـworld.mjs.
+import {hilalGeo} from './kid.mjs';
 const PI=Math.PI,TAU=PI*2,EDGE=19.5,RING=15.6,PAD=RING-3.9;
 const disc=(x,y,z,r,o)=>({kind:'disc',x,y,z,r,w:r*2,d:r*2,...o}),spot=(a,r)=>({x:Math.sin(a)*r,z:Math.cos(a)*r});
 // أول باب قدام اللاعب، والباقي يمين ويسار. مكان الباب الناقص هو مدخل المدينة.
@@ -19,7 +20,9 @@ export const CITY={name:'مدينة السلايم',sky:'day',free:true,spawn:[0
 const CAMP={id:'camp',name:'المخيم',camp:true,c:'#c2323a',wall:'#fff3dc',a:.5,x:-6.38,z:-11.67,top:3.9,pad:{x:-4.55,z:-8.34}};
 // موسم فبراير: بيت من الفريج بفوانيس وعلمين، وبابه يفتح لعبة الموسم.
 const FEB={id:'arc:freej',name:'فريج فبراير',feb:true,c:'#8e2f8a',wall:'#f3dfb6',a:-.5,x:6.38,z:-11.67,top:3.9,pad:{x:4.55,z:-8.34}};
-export function season(camp,feb){for(const [on,D] of [[camp,CAMP],[feb,FEB]])if(on&&!DOORS.includes(D)){DOORS.splice(D===CAMP?8:DOORS.length,0,D);CITY.solids.push({x:D.x,z:D.z,a:D.a,w:3.9,d:2.6,h:2.8})}}
+// موسم رمضان: فانوس كبير بباب، وحبال فوانيس فوق المدينة، والسما غروب.
+const RAM={id:'arc:ramadan',name:'رمضان والعيد',ram:true,c:'#5a4fd0',wall:'#ffb52e',a:-1.26,x:12.66,z:-4.07,top:5,pad:{x:9.05,z:-2.9}};
+export function season(camp,feb,ram){for(const [on,D] of [[camp,CAMP],[feb,FEB],[ram,RAM]])if(on&&!DOORS.includes(D)){DOORS.splice(D===CAMP?8:DOORS.length,0,D);CITY.solids.push({x:D.x,z:D.z,a:D.a,w:3.9,d:2.6,h:2.8,season:1})}if(ram)CITY.sky='sunset'}
 export const doorAt=p=>p.y>.6?-1:DOORS.findIndex(d=>Math.hypot(p.x-d.pad.x,p.z-d.pad.z)<1.35);
 
 // صندوق خشب بحزام ذهب، ويرجع غطاه عشان ينفتح.
@@ -61,6 +64,8 @@ export function buildCity(T,{mesh,lined,toon,flat,slab,puck,ball,small,tube,cone
  DOORS.forEach((d,i)=>{
   // مدينة المهن: الساحة فاضية للسيارات.
   if(quiet==='jobs'&&(d.car||d.chest))return;
+  // بيوت المواسم بالمدينة نفسها بس: الغميضة والكنز والمهن مكانهم واحد عند كل الربع.
+  if(quiet&&(d.camp||d.feb||d.ram))return;
   const g=group(to,d.x,0,d.z),b=group(g);g.rotation.y=d.a;
   const ring=mesh(pads,flat(d.c),to,d.pad.x,.02,d.pad.z);ring.visible=!quiet;if(!quiet)moving.push(t=>{const k=(t*.6+i*.13)%1;ring.position.y=.03+k*.5;ring.scale.setScalar(1-k*.25)});
   if(d.chest){
@@ -89,6 +94,14 @@ export function buildCity(T,{mesh,lined,toon,flat,slab,puck,ball,small,tube,cone
    [['#5ef0bf',-.95,.55],['#ff9ecb',.95,.5]].forEach(([c,x,z],i)=>{const s=group(fire,x,0,z);s.rotation.y=-Math.sign(x)*.5;lined(ball,toon(c),s,0,.26,0,.34,.28,.33,.03);two(q=>mesh(small,flat('#241038'),s,q*.11,.32,.3,.04,.055,.025));const st=mesh(tube,toon('#9a6238'),s,-Math.sign(x)*.32,.42,.1,.02,.6,.02);st.rotation.z=Math.sign(x)*1.1;mesh(ball,toon('#fffaf0'),s,-Math.sign(x)*.6,.55,.1,.1,.08,.08);moving.push(t=>{const h=Math.abs(Math.sin(t*2.4+i));s.scale.set(1.05-h*.08,.92+h*.12,1.05-h*.08)})});
    const board=mesh(geo('carSign',()=>new T.PlaneGeometry(2.3,.54)),sign('⛺ '+d.name,d.c),g,0,3.95,.6);moving.push(t=>{board.position.y=3.95+Math.sin(t*2)*.08});return
   }
+  if(d.ram){
+   const hex=geo('ramHex',()=>new T.CylinderGeometry(1,1,1,6).rotateY(PI/6)),gold=toon('#e0a02e'),glow=flat('#ffb347'),moonG=geo('ramMoon',()=>hilalGeo(T).rotateZ(PI/2));
+   lined(hex,gold,b,0,.18,0,1.95,.36,1.95,.025);mesh(hex,glow,b,0,1.6,0,1.5,2.5,1.5);for(let i=0;i<6;i++){const a=(i+.5)/6*TAU-PI/6+PI/6,x=Math.sin(a)*1.5,z=Math.cos(a)*1.5;mesh(tube,gold,b,x,1.6,z,.13,2.5,.13);const f=(i/6)*TAU,w=mesh(ball,flat(['#ff5d73','#5ef0bf','#58b8ff'][i%3]),b,Math.sin(f)*1.24,1.75,Math.cos(f)*1.24,.42,.42,.12);w.rotation.y=f;if(!i)w.visible=false}
+   lined(hex,gold,b,0,2.95,0,1.8,.28,1.8,.025);lined(ball,gold,b,0,3.05,0,1.35,1.15,1.35,.03);mesh(tube,gold,b,0,4.3,0,.08,.4,.08);
+   mesh(arch,flat('#241038'),b,0,0,1.33,.74,.98,1);mesh(arch,flat('#fff2b0'),b,0,0,1.35,.62,.9,1);
+   const m=lined(moonG,flat('#ffe27a'),b,0,4.95,0,.55,.55,.55,.05);moving.push(t=>{m.rotation.y=Math.sin(t*1.2)*.7;glow.color.setHSL(.09,1,.62+Math.sin(t*3)*.04)});
+   const board=mesh(geo('ramSign',()=>new T.PlaneGeometry(2.6,.61)),sign('🌙 '+d.name,d.c),g,0,5.9,.6);moving.push(t=>{board.position.y=5.95+Math.sin(t*2)*.08});return
+  }
   if(d.feb){
    const w=toon(d.wall),wood=toon('#2f8fb0'),dark=toon('#7a4a2b'),lampM=flat('#ffe58a');lined(slab(3.9,2.4,2.7,.14,.08),w,b,0,2.7,0,1,1,1,.02);for(let k=0;k<5;k++)mesh(slab(.5,.5,.34,.06,.05),w,b,-1.7+k*.85,3,.92);for(let k=0;k<6;k++){const m=mesh(tube,dark,b,-1.6+k*.64,2.32,1.28,.07,.4,.07);m.rotation.x=PI/2}
    mesh(slab(1.6,.2,2.05,.1,.05),toon('#fff6e0'),b,0,2.05,1.16);const leaf=group(b,-.6,0,1.24);mesh(slab(1.2,.12,1.8,.05,.03),wood,leaf,.6,1.8,0);for(const y of [.5,1.1])for(const x of [.35,.85])mesh(slab(.36,.05,.42,.04,.02),toon('#fff6e0'),leaf,x,y+.3,.07);moving.push(t=>{leaf.rotation.y=-Math.max(0,Math.sin(t*1.3))*.55});mesh(slab(1.2,.06,1.8,.05,.02),lampM,b,0,1.8,1.17);
@@ -106,6 +119,13 @@ export function buildCity(T,{mesh,lined,toon,flat,slab,puck,ball,small,tube,cone
   TOP[d.id](group(b,0,3.75));
   shops.push({b,x:d.x,z:d.z,low:0})
  });
+ // حبال رمضان من نص المدينة للبيوت: نور صغير وفوانيس ملونة. كلها فوق الراس.
+ if(!quiet&&DOORS.includes(RAM)){const hex=geo('ramHex',()=>new T.CylinderGeometry(1,1,1,6).rotateY(PI/6)),C=['#ff5d73','#ffb52e','#5ef0bf','#58b8ff','#c77dff'],dots=[[],[],[]],body=[[],[],[],[],[]],cap=[],put=(g,m,l,s)=>{const o=new T.InstancedMesh(g,m,l.length);l.forEach(([x,y,z],i)=>{M.compose(V.set(x,y,z),Q.identity(),W.set(...s));o.setMatrixAt(i,M)});o.frustumCulled=false;to.add(o)};
+  for(let i=0;i<8;i++){const a=PI-.42-i*TAU/8,at=u=>[Math.sin(a)*(1.7+u*12.2),9.2-u*3.6-Math.sin(u*PI)*.9,Math.cos(a)*(1.7+u*12.2)];for(let k=1;k<18;k++)dots[k%3].push(at(k/18));[.72,.92].forEach((u,k)=>{const [x,y,z]=at(u);body[(i+k)%5].push([x,y-.62,z]);cap.push([x,y-.27,z],[x,y-.97,z])})}
+  // وفانوسين على الأرض عند كل باب.
+  DOORS.forEach((d,i)=>{if(d.car||d.chest||d.ram)return;const X=d.pad.x-d.x,Z=d.pad.z-d.z,q=Math.hypot(X,Z),fx=X/q,fz=Z/q;two(s=>{const x=d.x+fx*1.9+fz*s*1.75,z=d.z+fz*1.9-fx*s*1.75;body[(i*2+(s>0))%5].push([x,.42,z]);cap.push([x,.08,z],[x,.77,z],[x,.86,z])})});
+  dots.forEach((l,i)=>put(small,flat(['#ffe27a','#ff9ecb','#8ff0ff'][i]),l,[.1,.1,.1]));body.forEach((l,i)=>put(hex,flat(C[i]),l,[.26,.6,.26]));put(hex,toon('#e0a02e'),cap,[.3,.12,.3]);
+  const m=mesh(geo('ramMoon',()=>hilalGeo(T).rotateZ(PI/2)),flat('#fff0b0'),to,26,34,-92,8);m.rotation.set(0,0,-1.2)}
  // سلايمات المدينة تتمشى حوالين الساحة.
  ['#ff9ecb','#ffd23f','#8fe3ff','#b79bff','#ff9f45'].forEach((c,i)=>{const g=group(to);lined(ball,toon(c),g,0,.28,0,.36,.29,.35,.03);two(s=>mesh(small,flat('#241038'),g,s*.12,.33,.31,.04,.055,.025));const r=8.1+(i%3)*.8,v=(i%2?-1:1)*(.1+i*.012);
   moving.push(t=>{const a=i*1.26+t*v,h=Math.abs(Math.sin(t*4+i));g.position.set(Math.sin(a)*r,h*.3,Math.cos(a)*r);g.scale.set(1.08-h*.12,.88+h*.16,1.08-h*.12);g.rotation.y=a+(v>0?PI/2:-PI/2)})});

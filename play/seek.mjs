@@ -7,7 +7,7 @@ export const KINDS=['barrel','box','bush','jar','tent'];
 // أماكن الاختباء: ثابتة، بعيدة عن بيبان المدينة وعن بعضها.
 export const SPOTS=[[0,-6.6],[5.6,-4.2],[-5.6,-4.2],[7.3,1.2],[-7.3,1.2],[4.3,-12.6],[-4.3,-12.6],[13.4,-5.2],[-13.4,-5.2],[12.6,6],[-12.6,6],[-3.6,6.4],[2.9,14.2],[-2.9,14.2],[0,17.4],[16.3,-1.9]].map(([x,z],i)=>({x,z,k:KINDS[(i*3+(i>>2))%5]}));
 export const SLIMES=3,STARS=8,POINTS={kid:20,slime:3,star:2};
-const walls=[...CITY.solids.filter(s=>s.w>1)];export const trunks=CITY.solids.filter(s=>s.w<=1);
+const walls=[...CITY.solids.filter(s=>s.w>1&&!s.season)];export const trunks=CITY.solids.filter(s=>s.w<=1);
 // يطلعه من الجدران والشجر والنافورة. الأماكن نفسها يدخلها.
 export function push(p,skip=-1){for(let k=0;k<4;k++)once(p,skip);return p}
 // يبعد عن شي مدور.
