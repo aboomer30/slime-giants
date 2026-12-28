@@ -11,7 +11,7 @@ const [W,H]=(process.argv[3]||'390x844').split('x').map(Number),out=process.argv
   await p.evaluate(()=>__sg.arc('jobs'));await p.waitForFunction(()=>[...document.querySelectorAll('.jbCars img')].filter(i=>i.naturalWidth>100).length===3);await fits('[data-job]','المهن');await shot('pick');
   const spot=async f=>await state(f),wait=ms=>p.waitForTimeout(ms),gold=()=>p.evaluate(()=>__sg.S.coins),before=await gold();
   const play=async(k,pic)=>{
-   await until((s,g)=>g.state==='drive'&&!g.over);await state((s,g)=>{const q=s.home();s.go(q.px,q.pz)});await until((s,g)=>g.state==='act');await until(s=>s.still());const n=await state((s,g)=>g.i);
+   /* أول بيت مكانه عشوائي، وتجربة العصا ممكن توصّله بروحها. */await until(pic?(s,g)=>/drive|act/.test(g.state)&&!g.over:(s,g)=>g.state==='drive'&&!g.over);await state((s,g)=>{if(g.state!=='drive')return;const q=s.home();s.go(q.px,q.pz)});await until((s,g)=>g.state==='act');await until(s=>s.still());const n=await state((s,g)=>g.i);
    if(k===0){
     if(pic)await shot('fire');const all=await state((s,g)=>g.call.flames.map(f=>f.i));
     for(const i of all){const q=await p.evaluate(i=>{const s=document.querySelector('.arcCanvas').state();return s.g.state==='act'?s.flame(i):null},i);if(!q)break;assert(q[0]>4&&q[0]<W-4&&q[1]>60&&q[1]<H-4,'النار برا الشاشة '+q);const hit=await p.evaluate(([x,y])=>document.elementFromPoint(x,y)?.closest('.v3')?1:0,q);assert(hit,'النار تحت زر');await p.mouse.move(...q);await p.mouse.down();await p.waitForFunction(i=>{const g=document.querySelector('.arcCanvas')?.state().g;return !g||!g.calls[g.i]?.flames||g.state!=='act'||g.call.flames.find(f=>f.i===i)?.h<=0},i);if(pic&&i===all[0])await shot('water');await p.mouse.up()}
