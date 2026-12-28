@@ -1432,7 +1432,21 @@ const MOVED={craft:'mix',guide:'mix',shop:'shop',camp:'camp',myshop:'mix',coll:'
    كل مكان يطلع بالدرب مرة وحدة (آخر مرة)، عشان ما يلف بدايرة. والمدينة وقايمة الألعاب «فوق» ألعابها: الرجوع لهم يقص الدرب لين عندهم. */
 let TRAIL=[],leftAt=null,stepping=false,facAt=null,facSteps=[],gamesPage=false,tableOnly=false,arcCity=false,arcSub=false,arcTurn=0;
 const facKey=r=>'factory '+(r==='camp'?'shop':r.split(':')[0]);
-function here(){
+/* والرجوع ينزله على نفس الارتفاع اللي ضغط منه، مو لأول الصفحة. الصفحات اللي تتحمّل شوي شوي ننطر لين تطول، وإذا لمس الشاشة نوقف. */
+const boxAt=()=>document.querySelector('.scr.on :is(.fRoom,.bWrap,.sTown)');
+let landStop=null,listY=0,arcY=null,youKeep=null;
+function here(){const h=spotNow();if(h){h.y=scrollY;h.by=boxAt()?.scrollTop||0}return h}
+function landAt(p){
+ landStop?.();const page=cur,end=Date.now()+2500,todo=[[()=>document.scrollingElement,p?.y||0],[boxAt,p?.by||0]].filter(x=>x[1]>0);if(!todo.length)return;
+ let raf=0;const stop=()=>{cancelAnimationFrame(raf);removeEventListener('touchstart',stop,true);removeEventListener('wheel',stop,true);if(landStop===stop)landStop=null};landStop=stop;
+ addEventListener('touchstart',stop,{capture:true,passive:true});addEventListener('wheel',stop,{capture:true,passive:true});
+ const step=()=>{
+  if(cur!==page)return stop();const late=Date.now()>end;
+  for(let i=todo.length;i--;){const [get,y]=todo[i],el=get();if(el&&(late||el.scrollHeight-el.clientHeight>=y-2)){el.scrollTop=y;todo.splice(i,1)}}
+  if(!todo.length||late)return stop();raf=requestAnimationFrame(step)
+ };step()
+}
+function spotNow(){
  const n=cur;
  if(n==='hub'||n==='me'||n==='champ'||n==='mp')return{k:n,go:()=>show(n)};
  if(n==='acc')return AID?null:{k:n,go:entry};
@@ -1447,18 +1461,19 @@ function here(){
 }
 function arrive(k){
  const was=leftAt;leftAt=null;if(k==='hub'||k==='acc'){TRAIL=[];return}
- const i=TRAIL.findIndex(x=>x.k===k);if(i>=0){if(k==='city'||k==='games'){TRAIL.length=i;return}TRAIL.splice(i,1)}
+ const i=TRAIL.findIndex(x=>x.k===k);if(i>=0){if(k==='city'||k==='games'){const at=TRAIL[i];TRAIL.length=i;return at}TRAIL.splice(i,1)}
  if(was&&!stepping&&was.k!==k)TRAIL.push(was)
 }
 function back(){
  const p=TRAIL.pop();if(!AID&&!/^(games|city|obby|arc|party)/.test(p?.k||''))return entry();
  stepping=true;try{p?p.go():show('hub')}finally{stepping=false}
+ if(p&&cur!=='play')landAt(p)
 }
 const leaveSquare=()=>back(); // داخل الساحة اسم back لزرها
 function show(n){
- leftAt??=here();tableOnly=false;
+ landStop?.();leftAt??=here();tableOnly=false;
  if(MOVED[n]||n==='factory'){const a=facAt,r=a?a.room:MOVED[n]||'mix';facAt=null;facSteps=a?a.steps:cur==='factory'&&factory&&facKey(factory.at())===facKey(r)?facSteps:[];facRoom=r;n='factory'}
- const direct=n==='games';if(direct){n='plaza';if(cur==='hub'&&!stepping)gamesTab='you'}
+ const direct=n==='games';if(direct){n='plaza';if(cur==='hub'&&!stepping)gamesTab='you';if(!stepping&&!TRAIL.some(x=>x.k==='games'))youKeep=null}
  if((n==='me'||n==='hub')&&S&&AID&&square.invited())n='plaza';
  if((n==='me'||n==='hub')&&S&&AID&&cityWait)setTimeout(()=>{if(cityWait&&S&&AID)cityOpen()});
  if((n==='me'||n==='hub')&&S&&AID&&(raceInvite||mapInvite||playInvite))setTimeout(()=>{if(!S||!AID)return;if(playInvite)partyOpen();else if(raceInvite||mapInvite)obbyOpen()});
@@ -1472,11 +1487,11 @@ function show(n){
  if(n==='closet'&&cur!=='closet'){lookTab=lookNext||'mine';$('#lookDone').hidden=true}
  if(n==='closet')lookNext='';
  $('#toCity').hidden=!cityFrom||n==='play'||n==='factory'||n==='party';
- cur=n;gamesPage=direct;arrive(n==='factory'?facKey(facRoom):here()?.k);document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===n));
+ cur=n;gamesPage=direct;const again=arrive(n==='factory'?facKey(facRoom):here()?.k);document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===n));
  coinsUI();
  if(n==='plaza'){if(direct){square.soloMenu();ringBar();duelBar()}else square.start()}else if(n==='world')worldRender();else if(n==='champ')renderChamp();else if(n==='hub')renderHub();else if(n==='factory')factoryOpen();else if(n==='mp')renderMp();else if(n==='closet'){clTry=null;clEmo='';renderCloset()}else if(n==='me')renderMe();else if(n==='acc')renderAcc();
  if(n==='me'||n==='hub')refreshCloud();
- if(n!=='play')scrollTo(0,0);
+ if(n!=='play')scrollTo(0,0);if(direct&&again)landAt(again);
  napGate(n)
 }
 document.addEventListener('click',e=>{
@@ -5607,9 +5622,10 @@ function gameTile(id,cls=''){
 function arcadeList(){
  const tab=gamesTab,today=TR.daily(Date.now()),day=TR.day(Date.now()),tiles=(l,c)=>l.map(id=>gameTile(id,c)).join('');let body='';
  if(tab==='you'){
-  const like=favs().slice(0,4),knows=like.length,fill=FIRST.filter(id=>!like.includes(id));while(like.length<4)like.push(fill.shift());
+  // الترتيب يثبت لين يرجع للرئيسية: اللعبة اللي طلع منها يلقاها بمكانها.
+  const kept=youKeep?.id===AID&&youKeep.day===day?youKeep:null,like=kept?.like||favs().slice(0,4),knows=kept?kept.knows:like.length,fill=FIRST.filter(id=>!like.includes(id));while(like.length<4)like.push(fill.shift());
   // جرّب: لعبتين ما لعبهم، اليديدة أول، والباقي يدورون كل يوم.
-  const left=allIds().filter(id=>!SEASONS[id]&&id!==today&&!like.includes(id)&&!everPlayed(id)),neu=left.filter(id=>FRESH.includes(id)),old=left.filter(id=>!neu.includes(id)),spin=day%(old.length||1),tryIt=[...neu,...old.slice(spin),...old.slice(0,spin)].slice(0,2);
+  const left=allIds().filter(id=>!SEASONS[id]&&id!==today&&!like.includes(id)&&!everPlayed(id)),neu=left.filter(id=>FRESH.includes(id)),old=left.filter(id=>!neu.includes(id)),spin=day%(old.length||1),tryIt=kept?.tryIt||[...neu,...old.slice(spin),...old.slice(0,spin)].slice(0,2);youKeep={id:AID,day,like,knows,tryIt};
   body=`${ram().on?`<div>${gameTile('ramadan')}</div>`:''}${feb().on?`<div>${gameTile('freej')}</div>`:''}${campOn()?`<div>${gameTile('winter')}</div>`:''}<div>${gameTile(today,'today')}</div><b>${knows?'💜 اللي تحبها':'👇 ابدأ'}</b><div>${S&&AID?'':`<button data-city class="obbyTile cityTile">${cityArt}<span><b>مدينة السلايم</b></span></button>`}${tiles(like)}</div>${tryIt.length?`<b>✨ جرّب</b><div>${tiles(tryIt)}</div>`:''}<button class="allGames" data-gt="all" data-voice="gt-all">🎮 كل الألعاب <i>${digits(allIds().length)}</i></button>`
  }else for(const [k,e,n] of GTABS.slice(1))if(tab==='all'||tab===k)body+=`<b>${e} ${n}</b><div${k==='table'?' class="pgList"':''}>${tiles(groupIds(k),k==='table'?k:'')}</div>`;
  return `<button class="palsTop" data-party="" data-voice="pals"><i>👫</i><span><b>العب مع ربعك</b><small>كل الألعاب · رقم أو 📷</small></span></button><div class="gTabs" role="tablist">${GTABS.map(([k,e,n])=>`<button role="tab" data-gt="${k}" data-voice="gt-${k}" aria-selected="${k===tab}"><i>${e}</i>${n}</button>`).join('')}</div><section class="arcList">${body}</section>`
@@ -6078,7 +6094,8 @@ function stageEnd(id,r){
 document.addEventListener('click',e=>{const b=e.target.closest('[data-arc]');if(b)arcadeOpen(b.dataset.arc)});
 // لعبة داخل لعبة (مثل ألعاب مدينة الملاهي): الرجوع يطلعه منها أول.
 const innerBack=()=>!document.dispatchEvent(new CustomEvent('gameback',{cancelable:true}));
-$('#arcBack').onclick=()=>{if(innerBack())return;if(!['obby','house','isle','pet'].includes(arcadeNow)&&(arcadeRun||arcSub))return arcadeOpen(arcadeNow);back()};
+$('#arcBack').onclick=()=>{if(innerBack())return;if(!['obby','house','isle','pet'].includes(arcadeNow)&&(arcadeRun||arcSub)){const at=arcY;arcadeOpen(arcadeNow);if(at?.id===arcadeNow)landAt(at);return}back()};
+$('#arcHost').addEventListener('click',()=>{if(!arcadeRun&&!arcSub)arcY={id:arcadeNow,y:scrollY}},true);
 $('#rankLine').onclick=()=>{const ri=rankOf(S.done);govShow(`<h2>مستويات اللعبة</h2><ol class="rankList">${RANKS.map((r,i)=>`<li class="${i<ri?'ok':i===ri?'cur':''}"><b>${i<ri?'✓ ':''}${r[1]}</b><small>من ${r[0]+1} إلى ${r[0]+TIER}</small></li>`).join('')}</ol><button class="big" data-close>تمام</button>`)};
 
 function seasonPage(host){
@@ -6918,8 +6935,9 @@ function walk(x,y){
   feed(d){const first=!table;updatePG({list:[],game:d.game});if(first&&d.game.kind!==6)setTimeout(()=>this.on&&playName('g-'+d.game.kind))},
   close(){if(!this.on)return;this.on=false;pgReset();solo=null;pgNext.before(pg)}};
  function turnFor(){return turnPG()}
+ const listAgain=()=>{soloMenu();landAt({y:listY})};
  function soloBack(){
-  if((table||solo.loading)&&!tableOnly)return soloMenu();
+  if((table||solo.loading)&&!tableOnly)return listAgain();
   leaveSquare()
  }
  // Local choice, separate from the cloud save. Only the host supplies it at round start.
@@ -6946,7 +6964,8 @@ function walk(x,y){
  }
  async function playLocal(op,n,botLevel){
   const run=solo;if(!run||run.loading)return;
-  if(op==='leave')return soloMenu();
+  if(op==='leave')return listAgain();
+  if(op==='make'&&!table)listY=scrollY;
   if(!run.rules){
    if(op!=='make')return;
    run.loading=true;pg.innerHTML='<b>نجهّز '+gamesPG[n][1]+'…</b>';
@@ -7456,7 +7475,7 @@ function walk(x,y){
   }
   if(op==='role'){roleShown=!roleShown;renderPG();return}
   if(op==='social')return AID?show('plaza'):entry();
-  if(op==='leave'&&solo)return soloMenu();
+  if(op==='leave'&&solo)return listAgain();
   if(op==='again')return demo();
   if(op==='leave'&&table.kind!==6&&table.kind!==7&&table.players.length>1&&!['wait','done'].includes(table.phase)&&!confirm('إذا طلعت تتوقف الجولة. تطلع؟'))return;
   if(op==='play'){
