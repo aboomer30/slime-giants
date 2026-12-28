@@ -10,15 +10,15 @@ const [size='390x844']=process.argv.slice(2),[W,H]=size.split('x').map(Number),S
   await p.goto(url);await p.tap('[data-isle=quick]');await p.waitForSelector('#hub.on');await p.evaluate(()=>document.querySelector('#gov')?.classList.remove('on'));
   await p.tap('#tiles [data-go=games]');await p.waitForSelector('.gTabs');await fits('you');await shot('you');
   // طفل يديد: لعبة اليوم، ٤ يبدأ فيهم، ولعبتين يجربهم.
-  let l=await ids();assert.equal(l.length,7);assert.equal(l[1],'obby');assert((await p.textContent('.arcList')).includes('ابدأ'));
+  const free=l=>l.filter(k=>!['winter','freej','ramadan'].includes(k)),snow=await p.evaluate(()=>__sg.wint().on);let l=await ids();assert.equal(l.includes('winter'),snow,'season on top');l=free(l);assert.equal(l.length,7);assert.equal(l[1],'obby');assert((await p.textContent('.arcList')).includes('ابدأ'));
   // كل قسم فيه ألعابه، ولا لعبة ناقصة ولا مكررة، وكل واحد له صوت.
   const all=[];for(const k of ['go','fast','think','art','table']){await tab(k);const n=await ids();assert(n.length>=3,k);all.push(...n);await fits(k);await shot(k);await p.waitForTimeout(60);assert(said.includes('gt-'+k),'voice '+k);assert(fs.existsSync('guide/say/gt-'+k+'.mp3'))}
   assert.equal(new Set(all).size,all.length,'no game twice');const g=await p.evaluate(()=>{__sg.show('games','you');return +document.querySelector('.allGames i').textContent});assert.equal(g,all.length);
   await p.tap('.allGames');await p.waitForFunction(()=>!document.querySelector('.allGames'));assert.deepEqual((await ids()).sort(),[...all].sort());await fits('all');
-  const known=(await p.evaluate(()=>__sg.pals())).filter(id=>!['freej','ramadan','slime','park'].includes(id));for(const id of known)assert(all.includes(id),id+' has no place');
+  const known=(await p.evaluate(()=>__sg.pals())).filter(id=>!['freej','ramadan','slime','park'].includes(id)&&(id!=='winter'||snow));for(const id of known)assert(all.includes(id),id+' has no place');
   // اللي يلعبه أكثر يطلع أول، والرجوع من اللعبة يرجعه لنفس القسم.
   await tab('think');await p.tap('.arcList [data-arc=math]');await p.waitForSelector('.smap');await p.tap('#arcBack');await p.waitForSelector('.arcList');assert.equal(await p.getAttribute('.gTabs [data-gt=think]','aria-selected'),'true');
-  await p.evaluate(()=>{__sg.rec.length=0;for(const k of ['cook','abc','abc','sea','abc','sea','t7'])__sg.played(k);__sg.show('games','you')});l=await ids();assert.deepEqual(l.slice(1,5),['abc','sea','ludo','cook']);assert((await p.textContent('.arcList')).includes('اللي تحبها'));await fits('liked');await shot('liked');
+  await p.evaluate(()=>{__sg.rec.length=0;for(const k of ['cook','abc','abc','sea','abc','sea','t7'])__sg.played(k);__sg.show('games','you')});l=free(await ids());assert.deepEqual(l.slice(1,5),['abc','sea','ludo','cook']);assert((await p.textContent('.arcList')).includes('اللي تحبها'));await fits('liked');await shot('liked');
   // لعبة طاولة تنفتح من «لك»، وتنحسب.
   await p.tap('.arcList [data-pg=make][data-val="7"]');await p.waitForSelector('[data-pg=start]');assert.equal(await p.evaluate(()=>__sg.rec.at(-1)),'t7');await p.tap('#sqBack');await p.waitForSelector('.gTabs');
   await p.evaluate(()=>{for(let i=0;i<40;i++)__sg.played('run')});assert.equal(await p.evaluate(()=>__sg.rec.length),24);assert.equal(await p.evaluate(()=>JSON.stringify(__sg.S).includes('"rec"')),false);
