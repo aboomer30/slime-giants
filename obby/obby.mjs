@@ -57,7 +57,7 @@ const CSS=`
 
 // maps مكان حفظ مراحل الطفل {get,set}، وvoice يشغّل صوت الرفيق.
 // look من الخزانة، stars نص فيه نجوم كل مرحلة، وonFinish ترجع أسطر الجوائز.
-export function openObby(root,{look:wear={},stars=()=>'',muted=null,onMute=null,onHome=null,onFinish=null,onDare=null,friends=null,city=null,maps=null,voice=null,kids=null}={}){
+export function openObby(root,{look:wear={},stars=()=>'',muted=null,onSound=null,onHome=null,onFinish=null,onDare=null,friends=null,city=null,maps=null,voice=null,kids=null}={}){
  if(!document.getElementById('obCss')){const s=document.createElement('style');s.id='obCss';s.textContent=CSS+MAKE+KIDS;document.head.append(s)}
  root.className='ob';root.innerHTML=`<canvas aria-label="تحدي القفز"></canvas>
  <div class="obTop"><button class="obIcon" data-ob="home" aria-label="القائمة">${icon('home')}</button><span class="obPill" data-name></span><span class="obGap"></span><span class="obPill" data-gold><i></i><span data-coins dir="ltr"></span></span><button class="obPill" data-ob="crowd" aria-label="ربعك">${icon('pals')}<span data-crowd>ربعك</span></button><button class="obIcon" data-ob="talk" aria-label="عبارات">${icon('talk')}</button><button class="obIcon" data-ob="again" aria-label="من البداية">${icon('again')}</button><button class="obIcon" data-ob="sound" aria-label="الصوت"></button></div>
@@ -226,7 +226,7 @@ export function openObby(root,{look:wear={},stars=()=>'',muted=null,onMute=null,
  }
  // ضغطة «اقفز» الأخيرة ما تضغط زر البطاقة.
  const settle=()=>{const c=$('.obCard');c.inert=true;setTimeout(()=>c.inert=false,500)};
- on(root,'click',e=>{const b=e.target.closest('[data-ob]');if(!b)return;wake();if(b.dataset.say)speak(b.dataset.say);const a=b.dataset.ob;if(PAL[a.replace(/\d$/,'')])PAL[a.replace(/\d$/,'')](b,+a.at(-1));else if(a.startsWith('go')){load(+a[2]);card('')}else if(a==='dare'){if(dare)onDare(dare)}else if(a==='home'){if(town)askLeave();else if(race?.on)askOut();else if(tried)tried.kid||tried.all?gallery():tried.slot<0?mine():build(tried.slot);else menu()}else if(a==='again'){load(no);card('')}else if(a==='leave')onHome?.();else if(a==='sound'){quiet=!quiet;if(onMute)onMute(quiet);else try{localStorage.setItem('sg-obby-quiet',quiet?'1':'0')}catch{}sound()}});
+ on(root,'click',e=>{const b=e.target.closest('[data-ob]');if(!b)return;wake();if(b.dataset.say)speak(b.dataset.say);const a=b.dataset.ob;if(PAL[a.replace(/\d$/,'')])PAL[a.replace(/\d$/,'')](b,+a.at(-1));else if(a.startsWith('go')){load(+a[2]);card('')}else if(a==='dare'){if(dare)onDare(dare)}else if(a==='home'){if(town)askLeave();else if(race?.on)askOut();else if(tried)tried.kid||tried.all?gallery():tried.slot<0?mine():build(tried.slot);else menu()}else if(a==='again'){load(no);card('')}else if(a==='leave')onHome?.();else if(a==='sound'){if(onSound)return onSound(b);quiet=!quiet;try{localStorage.setItem('sg-obby-quiet',quiet?'1':'0')}catch{}sound()}});
 
  // ---------- اللعب مع الربع ----------
  let race=null,link=null,pals=new Map(),myNick=friends?.nick||'',note='',sentAt=0,sentAs='',doneAt=0,sharing=false;
@@ -568,6 +568,6 @@ export function openObby(root,{look:wear={},stars=()=>'',muted=null,onMute=null,
  }
  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();cancelAnimationFrame(raf);card('<h2>وقفت الصورة</h2><p>سكّر الصفحة وافتحها مرة ثانية.</p>')},{signal:stop.signal});
  season(city?.camp,city?.feb,city?.ram);sound();size();if(city?.open)enterCity(lastDoor);else menu();raf=requestAnimationFrame(loop);
- return{versus(v){if(!STAGES[v.stage])return false;hauntBy(v);load(v.stage);card('');return true},join(code){PAL.pals();join(code)},adopt(l,r){PAL.pals();link=l;l.listen(news);news(r)},visit(code){if(isMade(code))visit(code)},close(){if(link){link.close();friends?.onRoom?.(null)}cancelAnimationFrame(raf);stop.abort();clearTimeout(hud.t);ac?.close().catch(()=>{});gl.dispose();gl.forceContextLoss();root.innerHTML='';root.className=''},
+ return{hush(v){quiet=v;sound()},versus(v){if(!STAGES[v.stage])return false;hauntBy(v);load(v.stage);card('');return true},join(code){PAL.pals();join(code)},adopt(l,r){PAL.pals();link=l;l.listen(news);news(r)},visit(code){if(isMade(code))visit(code)},close(){if(link){link.close();friends?.onRoom?.(null)}cancelAnimationFrame(raf);stop.abort();clearTimeout(hud.t);ac?.close().catch(()=>{});gl.dispose();gl.forceContextLoss();root.innerHTML='';root.className=''},
   test:{get world(){return w},get ghost(){return spook},get maker(){return mk},build(n){build(n)},get memory(){return{...gl.info.memory}},get race(){return race},get link(){return link},get pals(){return pals},get town(){return town},get held(){return held},get yaw(){return yaw},get near(){return near},door(i){openDoor(i)},aim(a){yaw=a;seat=null},play(n,pilot){load(n);card('');auto=pilot||null},pilot(p){auto=p},get info(){return{dpr,calls:gl.info.render.calls,triangles:gl.info.render.triangles,ms:slow*1000}},feet(){V.set(w.p.x,w.p.y,w.p.z).project(cam);return(1-V.y)/2*root.clientHeight},frame(sec){for(let i=0;i<sec/DT;i++){step(DT);if(i%3===0)draw(DT*3)}}}}
 }

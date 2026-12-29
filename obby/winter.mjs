@@ -81,7 +81,9 @@ export function openWinter(host,ctx){
  /* ---------- الشاشة ---------- */
  hud.classList.add('fr','hm','fb','wn');hud.innerHTML=`<div class="v3Say" aria-live="polite"></div><b class="fbTime" hidden></b>${trip?'<button class="wnRadio" aria-label="الموسيقى" aria-pressed="true" hidden>📻</button>':''}<i class="wnFade"></i>`;
  const $=q=>hud.querySelector(q),say=$('.v3Say'),clock=$('.fbTime'),fade=$('.wnFade'),knob=$('.wnRadio'),stick=makeStick(view);let sayT=0,told={},over=false,sent=-9,lastS='',cx=0,cz=0,cy=0,idle=0,joy=0,shake=0,stopped=false,first=true,help=9,seen='',partT=0,loud=true,honk=0,bagPop=0,digT=0,camT=0;
- if(knob)knob.onclick=()=>{loud=!loud;knob.setAttribute('aria-pressed',loud);knob.classList.toggle('off',!loud);ctx.sound('tick')};
+ // الراديو هو نفس خيار الموسيقى اللي تحت زر السماعة.
+ const tune=v=>{if(v===loud)return;loud=v;knob?.setAttribute('aria-pressed',v);knob?.classList.toggle('off',!v)};tune(ctx.music?.()??true);
+ if(knob)knob.onclick=()=>{if(!ctx.flipMusic)return tune(!loud);ctx.flipMusic(knob);tune(ctx.music());ctx.sound('tick')};
  const tell=(h,s=1.100)=>{say.innerHTML=h;say.classList.remove('on');void say.offsetWidth;say.classList.add('on');sayT=s},voice=(k,once)=>{if(once&&told[k])return;told[k]=1;ctx.say?.(k)};
  const floats=[],rise=(m0,x,y,z,s=.8)=>{const m=mesh(quad,typeof m0==='string'?picOf(kit,m0):m0,scene,x,y,z,s);m.renderOrder=6;floats.push({m,t:0,s,x,y,z})},boom=(x,y,z,n,c,o)=>view.burst(x,y,z,n,c,{up:6,spread:4,life:.9,size:.15,...o});
  const W=['#ffffff','#dcefff','#bfe4ff'];
@@ -158,7 +160,7 @@ export function openWinter(host,ctx){
   const p=g.p,part=g.now(),u=g.part01(),S=part==='s',D=part==='d',C=part==='c',N=part==='n',F=part==='f',base=C||N||F,jump=part!==seen;seen=part;partT=jump?0:partT+dt;
   if(S)mood(0,0,0);else if(D)mood(1,2,u*.5);else if(C)mood(2,3,u*u*.75);else if(N)mood(3,3,0);else mood(4,5,clamp(u*2.200,0,1));
   if(snow)snow.G.visible=S;if(sand){sand.G.visible=!S;sand.flatG.visible=base;sand.road.visible=D}
-  if(D){cy=dune(g.d);sand.move(g.d)}radio.play(!S&&loud&&!g.over&&wait<=0&&(P?P.time()>=0:true),N?'night':F?'dawn':'day',N?'dawn':F?'':'night');radio.step();
+  if(D){cy=dune(g.d);sand.move(g.d)}if(ctx.music)tune(ctx.music());radio.play(!S&&loud&&!g.over&&wait<=0&&(P?P.time()>=0:true),N?'night':F?'dawn':'day',N?'dawn':F?'':'night');radio.step();
   pose(me,p,dt,t,true,part);const seenP=new Set;g.peers.forEach(s=>{const q=pals.get(s.slot),ok=!s.off&&s.part===part;seenP.add(s.slot);q.g.visible=ok;if(ok)pose(q,s,dt,t,false,part);else if(q.car)q.car.g.visible=false});for(const [s,q] of pals)if(!seenP.has(s)){q.g.visible=false;if(q.car)q.car.g.visible=false}
   /* حرب الثلج */
   if(snow){snow.snow(t,cx,cz);const used=new Set;for(const f of g.foes){let i=f.id%4;while(used.has(i))i=(i+1)%4;used.add(i);foes[i].on=f}foes.forEach((q,i)=>{const f=S&&used.has(i)?q.on:null;q.forEach((m,b)=>{m.g.visible=!!f&&+f.big===b;if(!m.g.visible)return;const e=f.up*f.up*(3-2*f.up),lift=mix(f.big?-2.600:-1.300,0,e);m.g.position.set(f.x,lift+Math.abs(Math.sin(t*4+f.id))*.08,f.z);m.g.rotation.y=Math.atan2(p.x-f.x,p.z-f.z);m.b.rotation.x=f.aim<.35?-.3+(.35-f.aim)*1.600:0;m.b.rotation.z=f.hurt>0?Math.sin(t*50)*.18:0;m.b.scale.setScalar(1-f.hurt*.3)})});

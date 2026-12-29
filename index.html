@@ -744,7 +744,7 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
 @media(prefers-reduced-motion:no-preference){.ptPop{animation:ptPop 1.9s ease-out forwards}@keyframes ptPop{0%{transform:translate(-50%,20px) scale(.2)}20%{transform:translate(-50%,0) scale(1.15)}80%{opacity:1}100%{transform:translate(-50%,-34px);opacity:0}}.ptSplat{animation:ptSplat 1.5s ease-in forwards}@keyframes ptSplat{0%{transform:scale(.1)}12%{transform:scale(1.1)}70%{opacity:.82}100%{transform:translateY(60px) scale(1,1.25);opacity:0}}}
 @media(min-width:680px){:is(#pgPanel,.scr) button.palsTop{max-width:560px;margin-inline:auto}#ptHost{max-width:700px}}
 @media(min-width:680px) and (min-height:501px){.arcOn #ptHost:has(.ptBox){max-width:1120px}.arcOn #ptHost:has(.arcQ,.arcBand){max-width:700px}.arcOn .ptTop{max-width:700px;margin-inline:auto}}
-@media(max-height:500px) and (orientation:landscape){.ptTop{padding:3px 6px;margin-bottom:4px}.ptBar{height:6px;margin-bottom:3px}.ptOne canvas{width:28px;height:28px}.ptFx{width:42px;font-size:20px}#party .bar{position:static;padding-block:4px}.arcOn #party .bar{position:absolute;inset:0 0 auto auto;width:auto;background:none;z-index:7}.arcOn #party .bar h2{display:none}.arcOn #ptHost{max-width:min(700px,100% - 136px);padding-top:3px}}
+@media(max-height:500px) and (orientation:landscape){.ptTop{padding:3px 6px;margin-bottom:4px}.ptBar{height:6px;margin-bottom:3px}.ptOne canvas{width:28px;height:28px}.ptFx{width:42px;font-size:20px}#party .bar{position:static;padding-block:4px}.arcOn #party .bar{position:absolute;inset:0 0 auto auto;width:auto;background:none;z-index:7}.arcOn #party .bar h2{display:none}.arcOn #party .bar{flex-direction:column;gap:6px}#party:has(.ludoPlay) .sndBtn{display:none}.arcOn #ptHost{max-width:min(700px,100% - 136px);padding-top:3px}}
 /* One small board of places on the home; the same eight on phones and tablets */
 #hubMore{grid-column:1/-1;width:100%;max-width:985px;margin:14px auto 0;padding:0 14px;display:grid;gap:12px}
 #hubMore h2{font-size:21px;color:var(--sun)}
@@ -754,7 +754,11 @@ textarea.inp{min-height:120px;padding:10px;font-size:13px;direction:ltr;resize:v
 #dock i{position:absolute;top:-6px;right:-4px;min-width:26px;padding:0 6px;background:#ff4a8c;border:2px solid #fff;border-radius:20px;font-style:normal;font-size:14px}
 #rankLine{display:grid;gap:6px;text-align:start;background:#38205e;border:1px solid #7551ae;border-radius:18px;padding:11px 14px}
 #rankLine b{font-size:18px}#rankLine b span{color:var(--sun)}#rankLine small{color:var(--mut);font-size:15px}
-.setLine{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.setLine button{min-height:48px;border-radius:16px;background:#2c1a4e;font-weight:700;font-size:15px}
+.setLine{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}.setLine button{grid-column:span 2;min-height:48px;border-radius:16px;background:#2c1a4e;font-weight:700;font-size:15px}.setLine button:not([data-snd]){grid-column:span 3}
+/* الصوت والكلام والموسيقى: نفس المفاتيح الثلاث بالرئيسية وتحت زر السماعة بكل لعبة. */
+[data-snd]{display:grid;justify-items:center;align-content:center;gap:1px;min-width:0;min-height:72px!important;padding:6px 2px;line-height:1.3;border:2px solid #5ef0bf;border-radius:16px;color:#fff6fb;font-weight:700;font-size:15px}[data-snd] i{position:relative;font-style:normal;font-size:28px;line-height:1.15}[data-snd][aria-pressed=false]{border-color:#ffffff24;color:#cbbbe6}[data-snd] u{text-decoration:none}[data-snd][aria-pressed=false] u{filter:grayscale(1) opacity(.75)}[data-snd]:not([data-snd=all])[aria-pressed=false] i::after{content:"";position:absolute;inset:50% -5px auto;height:5px;border-radius:9px;background:#ff5470;box-shadow:0 0 0 2px #231342;transform:rotate(-42deg)}[data-snd]:disabled{opacity:.45}
+.sndBtn{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--card);color:#fff}.sndBtn svg{width:25px;height:25px}.sndBtn .x,.hushed .sndBtn .w{display:none}.hushed .sndBtn .x{display:block}.hushed .sndBtn{color:#ffb3c4}
+#sndPop{position:fixed;z-index:29;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(318px,100vw - 20px);padding:10px;border-radius:22px;background:#231342;box-shadow:0 0 0 2px #ffffff30,0 12px 34px #000a}#sndPop[hidden]{display:none}#sndPop button{background:#3a2363}
 .rankList{list-style:none;margin:10px 0;padding:0;display:grid;gap:6px}.rankList li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 12px;border-radius:12px;background:var(--card);color:var(--mut)}.rankList .ok{color:var(--mint)}.rankList .cur{background:var(--sun);color:var(--dark)}
 /* Entry: players first, the rest folded */
 .who{font-size:28px;text-align:center;color:var(--sun)}
@@ -1121,14 +1125,15 @@ button[data-phone-guide]{display:block;margin:0 auto;color:#aaeedf;font-size:15p
     </section>
   <section id="hubMore">
    <button id="rankLine"><b>مستواك: <span id="rankName">لاعب جديد</span></b><span class="prog"><i id="rankBar" style="width:0"></i></span><small id="rankNext"></small></button>
-   <div class="setLine"><button id="sound"></button><button id="fear"></button><button data-isle="guide">❓ المساعدة</button></div>
+   <div class="setLine"><button id="sound" data-snd="all"></button><button data-snd="talk"></button><button data-snd="music"></button><button id="fear"></button><button data-isle="guide">❓ المساعدة</button></div>
   </section>
   </div>
 </section>
 
-<section id="party" class="scr"><header class="bar"><button id="ptBack" class="back" aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2></h2></header><div id="ptHost"></div></section>
+<section id="party" class="scr"><header class="bar"><button id="ptBack" class="back" aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2></h2><button class="sndBtn" data-sndpop aria-label="الصوت" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M15.5 8.500a5 5 0 0 1 0 7M18 6a8.500 8.500 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></header><div id="ptHost"></div></section>
+<div id="sndPop" role="group" aria-label="الصوت" hidden><button data-snd="all"></button><button data-snd="talk"></button><button data-snd="music"></button></div>
 <button id="toCity" hidden>ارجع للمدينة</button>
-<section id="arcade" class="scr"><header class="bar"><button id="arcBack" class="back" aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2></h2><div class="gems" data-gems></div><div class="coins" data-coins></div></header><div id="arcHost"></div></section>
+<section id="arcade" class="scr"><header class="bar"><button id="arcBack" class="back" aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2></h2><button class="sndBtn" data-sndpop aria-label="الصوت" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M15.5 8.500a5 5 0 0 1 0 7M18 6a8.500 8.500 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><div class="gems" data-gems></div><div class="coins" data-coins></div></header><div id="arcHost"></div></section>
 <section id="factory" class="scr" aria-label="مصنع السلايم"></section>
 
 <section class="scr" id="plaza">
@@ -1471,7 +1476,7 @@ function back(){
 }
 const leaveSquare=()=>back(); // داخل الساحة اسم back لزرها
 function show(n){
- landStop?.();leftAt??=here();tableOnly=false;
+ landStop?.();leftAt??=here();tableOnly=false;sndClose();
  if(MOVED[n]||n==='factory'){const a=facAt,r=a?a.room:MOVED[n]||'mix';facAt=null;facSteps=a?a.steps:cur==='factory'&&factory&&facKey(factory.at())===facKey(r)?facSteps:[];facRoom=r;n='factory'}
  const direct=n==='games';if(direct){n='plaza';if(cur==='hub'&&!stepping)gamesTab='you';if(!stepping&&!TRAIL.some(x=>x.k==='games'))youKeep=null}
  if((n==='me'||n==='hub')&&S&&AID&&square.invited())n='plaza';
@@ -2413,7 +2418,7 @@ let quiet=pref('quiet'),scary=pref('surprise')&&!matchMedia('(prefers-reduced-mo
 // Locally generated Arabic narration. Only the current control scheme is loaded.
 const guideTracks=()=>[coarse?'slide':'arrows',coarse?'pink':'space','cover','exit'];
 const voiceBank=new Map();
-let guideMuted=pref('guide-muted'),guideClip=null,guideRequest=0;
+let guideMuted=pref('guide-muted'),musicOff=pref('music-off'),guideClip=null,guideRequest=0;
 function stopGuide(){
  guideRequest++;
  if(guideClip){try{guideClip.stop()}catch{}guideClip.disconnect();guideClip=null}
@@ -2467,8 +2472,7 @@ function guideControls(){
 }
 document.addEventListener('click',e=>{
  if(e.target.closest('[data-guide-toggle]')){
-  guideMuted=!guideMuted;try{localStorage.setItem('sg-guide-muted',guideMuted?'yes':'no')}catch{}
-  stopGuide();guideControls();if(!guideMuted&&cur==='play')prepareGuide()
+  setSnd('talk',guideMuted)
  }
  if(e.target.closest('[data-guide-sample]'))playGuide(0)
 });
@@ -2476,15 +2480,30 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopGuide()
 window.addEventListener('pagehide',stopGuide);
 
 function switches(){
- $('#sound').textContent=quiet?'🔇 الصوت':'🔊 الصوت';$('#sound').setAttribute('aria-pressed',String(!quiet));
+ const on={all:!quiet,talk:!quiet&&!guideMuted,music:!quiet&&!musicOff},face={all:[quiet?'🔇':'🔊','الصوت'],talk:['🗣️','الكلام'],music:['🎵','الموسيقى']};
+ for(const b of document.querySelectorAll('[data-snd]')){const k=b.dataset.snd,[i,n]=face[k];b.innerHTML=`<i><u>${i}</u></i>${n}`;b.setAttribute('aria-pressed',String(on[k]));b.disabled=quiet&&k!=='all'}
+ document.body.classList.toggle('hushed',quiet);
  $('#fear').textContent=scary?'👻 المفاجآت':'😊 بدون خوف';
- try{localStorage.setItem('sg-quiet',quiet?'yes':'no');localStorage.setItem('sg-surprise',scary?'yes':'no')}catch{}
+ try{localStorage.setItem('sg-quiet',quiet?'yes':'no');localStorage.setItem('sg-guide-muted',guideMuted?'yes':'no');localStorage.setItem('sg-music-off',musicOff?'yes':'no');localStorage.setItem('sg-surprise',scary?'yes':'no')}catch{}
 }
 function unlock(){
  try{if(!quiet){ac??=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume().catch(()=>{})}}catch{}
 }
 document.addEventListener('pointerdown',unlock,true);document.addEventListener('keydown',unlock,true);
-$('#sound').onclick=()=>{quiet=!quiet;if(quiet)stopGuide();switches();guideControls();unlock();sound('mix')};
+// كل الصوت (all)، كلام الرفيق (talk)، والموسيقى (music). ينحفظ على الجهاز، ومكان واحد لكل الأزرار.
+function setSnd(k,on){
+ if(k==='all')quiet=!on;else if(quiet)return;else if(k==='talk')guideMuted=!on;else musicOff=!on;
+ if(quiet||guideMuted)stopGuide();switches();guideControls();unlock();arcadeRun?.game?.hush?.(quiet);
+ if(on&&!quiet){if(k!=='talk')sound('mix');if(k==='talk'){if(cur==='play')prepareGuide();else playName('rq-back')}}
+}
+const sndPop=$('#sndPop'),sndClose=()=>{if(sndPop.hidden)return;sndPop.hidden=true;for(const b of document.querySelectorAll('[data-sndpop]'))b.setAttribute('aria-expanded','false')};
+function sndOpen(b){
+ if(!sndPop.hidden)return sndClose();sndPop.hidden=false;b?.setAttribute('aria-expanded','true');
+ const r=b?.getBoundingClientRect()||{left:innerWidth/2,right:innerWidth/2,bottom:60},w=sndPop.offsetWidth;
+ sndPop.style.top=Math.min(r.bottom+8,innerHeight-sndPop.offsetHeight-8)+'px';sndPop.style.left=clamp((r.left+r.right)/2-w/2,10,innerWidth-w-10)+'px'
+}
+document.addEventListener('click',e=>{const k=e.target.closest('[data-snd]'),b=e.target.closest('[data-sndpop]');if(k)setSnd(k.dataset.snd,k.getAttribute('aria-pressed')!=='true');else if(b)sndOpen(b)});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#sndPop,[data-sndpop],[data-ob=sound],.wnRadio'))sndClose()},true);addEventListener('resize',sndClose);
 $('#fear').onclick=()=>{scary=!scary;switches()};switches();
 function sound(k){
  if(!ac||quiet||document.hidden||ac.state!=='running'||!Number.isFinite(ac.currentTime)||(guideClip&&['dig','walk','bell'].includes(k)))return;
@@ -5453,7 +5472,7 @@ async function obbyOpen(city=false,take=null,versus=null){
  try{mod=await import('./obby/obby.mjs')}catch{if(cur==='arcade'&&arcadeNow==='obby'){host.innerHTML='<p>ما تحمّلت اللعبة. تأكد من الاتصال.</p><button class="big" id="arcGo">جرّب مرة ثانية</button>';$('#arcGo').onclick=()=>obbyTry++?location.reload():obbyOpen(city)}return}
  if(cur!=='arcade'||arcadeNow!=='obby'||arcadeRun)return;
  const root=document.createElement('div');document.body.append(root);document.body.classList.add('arcOn');if(!city&&!versus)playName('g-obby');
- const game=mod.openObby(root,{look:obbyLook(),stars:()=>String(arcOf('obby').st||''),muted:quiet,onMute:v=>{if(v!==quiet)$('#sound').click()},onHome:back,onFinish:r=>{const got=obbyEnd(r);if(versus&&!versus.done&&r.tape&&r.stage===versus.stage)setTimeout(()=>duelEnd(versus,r.tape),700);return got},onDare:S&&AID?dareOpen:null,friends:racePals(),maps:obbyMaps(),kids:kidMaps(),voice:k=>k&&playName(k),city:{open:city,camp:campOn(),feb:feb().on,ram:ram().on,games:openGames().filter(g=>g[0]!=='park'&&!SEASONS[g[0]]).map(g=>g.slice(0,3)),onDoor:cityDoor}});
+ const game=mod.openObby(root,{look:obbyLook(),stars:()=>String(arcOf('obby').st||''),muted:quiet,onSound:sndOpen,onHome:back,onFinish:r=>{const got=obbyEnd(r);if(versus&&!versus.done&&r.tape&&r.stage===versus.stage)setTimeout(()=>duelEnd(versus,r.tape),700);return got},onDare:S&&AID?dareOpen:null,friends:racePals(),maps:obbyMaps(),kids:kidMaps(),voice:k=>k&&playName(k),city:{open:city,camp:campOn(),feb:feb().on,ram:ram().on,games:openGames().filter(g=>g[0]!=='park'&&!SEASONS[g[0]]).map(g=>g.slice(0,3)),onDoor:cityDoor}});
  if(game.dead)palsFirst=false,raceInvite=mapInvite='';else if(take)game.adopt(...take);else if(versus)game.versus(versus);else if(palsFirst){palsFirst=false;game.join('')}else if(raceInvite&&game.join){const code=raceInvite;raceInvite='';game.join(code)}else if(mapInvite&&game.visit){const code=mapInvite;mapInvite='';game.visit(code)}
  arcadeRun={game,stop(){game.close();root.remove()}}
 }
@@ -5994,6 +6013,8 @@ function arcCtx(more){
  const look=S&&AID?S.look:DEF_LOOK,col=S&&AID?myCol():ACOLS[0];
  return{band:myBand(),reduce:reduceWorld.matches,sound,latin:pref('latin-digits'),setLatin(v){try{localStorage.setItem('sg-latin-digits',v?'yes':'no')}catch{}},
   tone:arcTone,say:playName,talks:()=>!quiet&&!guideMuted&&ac?.state==='running',audio:()=>!ac||quiet||document.hidden||ac.state!=='running'?null:ac,
+  // الموسيقى الخلفية: الخيار واحد لكل الألعاب. إذا الصوت كله مقفول، زر الراديو يفتح المفاتيح.
+  music:()=>!quiet&&!musicOff,flipMusic:b=>quiet?sndOpen(b):setSnd('music',musicOff),
   kid(c,x,y,z,t,run){drawKid(c,x,y,z,PI/2,run?t*3:t,run,more.col||col,look)},
   // زباين المحل وسلايمات الطفل نفسها تركب سيارة التوصيل.
   folk:shopGuest,goods(c,x,y,z,t,i){const l=(S&&AID?S.sl:[]).filter(s=>s&&!s.big).slice(0,8);if(!l.length)return false;paintSlime(c,l[i%l.length],x,y,z,t);return true},
@@ -7461,7 +7482,7 @@ function walk(x,y){
    return
   }
   if(op==='ludoSound'){
-   $('#sound').click();b.textContent=ludoSound();b.setAttribute('aria-pressed',String(!quiet));return
+   setSnd('all',quiet);b.textContent=ludoSound();b.setAttribute('aria-pressed',String(!quiet));return
   }
   if(op==='botLevel'){
    if(![7,8].includes(table?.kind)||!(table.host??(table.i===0))||table.phase==='play'||![0,1,2].includes(n))return;
