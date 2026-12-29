@@ -1117,4 +1117,4 @@ function staged(host,id,ctx){
  const go=()=>{clearTimeout(timer);if(dead||run)return;host.replaceChildren();run=MAKERS[id](host,{...ctx,goal:Q,best:0});if(ctx.dead)run.stop()};host.firstChild.onclick=go;timer=setTimeout(go,2300);
  return{stop(){dead=true;clearTimeout(timer);run?.stop()}}
 }
-export function mount(host,id,ctx){host.replaceChildren();return ctx.party&&['sort','ice','diff'].includes(id)?series(host,id,ctx):!ctx.party&&ctx.level&&STAGED.includes(id)?staged(host,id,ctx):MAKERS[id](host,ctx)}
+export function mount(host,id,ctx){host.replaceChildren();ctx.score?.(id);return ctx.party&&['sort','ice','diff'].includes(id)?series(host,id,ctx):!ctx.party&&ctx.level&&STAGED.includes(id)?staged(host,id,ctx):MAKERS[id](host,ctx)}

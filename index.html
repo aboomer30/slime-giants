@@ -2487,9 +2487,10 @@ function switches(){
  try{localStorage.setItem('sg-quiet',quiet?'yes':'no');localStorage.setItem('sg-guide-muted',guideMuted?'yes':'no');localStorage.setItem('sg-music-off',musicOff?'yes':'no');localStorage.setItem('sg-surprise',scary?'yes':'no')}catch{}
 }
 function unlock(){
- try{if(!quiet){ac??=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume().catch(()=>{})}}catch{}
+ try{if(!quiet){ac??=new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{})}}catch{}
 }
-document.addEventListener('pointerdown',unlock,true);document.addEventListener('keydown',unlock,true);
+// الآيفون ما يفتح الصوت إلا إذا شال إصبعه (click)، مو أول ما يلمس.
+document.addEventListener('pointerdown',unlock,true);document.addEventListener('click',unlock,true);document.addEventListener('keydown',unlock,true);
 // كل الصوت (all)، كلام الرفيق (talk)، والموسيقى (music). ينحفظ على الجهاز، ومكان واحد لكل الأزرار.
 function setSnd(k,on){
  if(k==='all')quiet=!on;else if(quiet)return;else if(k==='talk')guideMuted=!on;else musicOff=!on;
@@ -5474,7 +5475,7 @@ async function obbyOpen(city=false,take=null,versus=null){
  const root=document.createElement('div');document.body.append(root);document.body.classList.add('arcOn');if(!city&&!versus)playName('g-obby');
  const game=mod.openObby(root,{look:obbyLook(),stars:()=>String(arcOf('obby').st||''),muted:quiet,onSound:sndOpen,onHome:back,onFinish:r=>{const got=obbyEnd(r);if(versus&&!versus.done&&r.tape&&r.stage===versus.stage)setTimeout(()=>duelEnd(versus,r.tape),700);return got},onDare:S&&AID?dareOpen:null,friends:racePals(),maps:obbyMaps(),kids:kidMaps(),voice:k=>k&&playName(k),city:{open:city,camp:campOn(),feb:feb().on,ram:ram().on,games:openGames().filter(g=>g[0]!=='park'&&!SEASONS[g[0]]).map(g=>g.slice(0,3)),onDoor:cityDoor}});
  if(game.dead)palsFirst=false,raceInvite=mapInvite='';else if(take)game.adopt(...take);else if(versus)game.versus(versus);else if(palsFirst){palsFirst=false;game.join('')}else if(raceInvite&&game.join){const code=raceInvite;raceInvite='';game.join(code)}else if(mapInvite&&game.visit){const code=mapInvite;mapInvite='';game.visit(code)}
- arcadeRun={game,stop(){game.close();root.remove()}}
+ arcadeRun={game,stop(){game.close();root.remove()}};score('obby')
 }
 // الجهاز مسكّر الرسم المجسم (مثل نمط المنع بالآيفون): صورة وصوت للطفل، زر للعبة تشتغل عنده، والشرح لولي الأمر مطوي.
 let flat3=false;// الجهاز ما يرسم مجسم: ما نقول له كنز اليوم ينطرك.
@@ -5793,6 +5794,7 @@ async function houseOpen(f=null){
  try{[mod]=await Promise.all([import('./obby/house.mjs'),loadHouse()])}catch{if(cur==='arcade'&&arcadeNow==='house'){host.innerHTML='<p>ما تحمّل البيت. تأكد من الاتصال.</p><button class="big" id="arcGo">جرّب مرة ثانية</button>';$('#arcGo').onclick=()=>houseOpen(f)}return}
  if(turn!==arcTurn||cur!=='arcade'||arcadeNow!=='house')return;document.body.classList.add('arcOn');
  const box=$('#arcBox');box.innerHTML='';arcadeRun=mod.openHouse(box,{...arcCtx({}),party:null,house:houseCtx(f),title(t){if(cur==='arcade'&&arcadeNow==='house')$('#arcade h2').textContent=t||(f?'بيت '+palName(f):'بيتي')}})
+ score('house');
 }
 // جزيرتي: يبني بالمكعبات ويمشي داخلها. تنحفظ بـS.isle.bl: c المكعبات، g الحجم، n كم مكعب بنى، p الخطط اللي كملها، s ليل.
 // d يوم فكرة اليوم، وl أعلى مستوى أخذ هديته. القواعد بـplay/isle.mjs.
@@ -5823,6 +5825,7 @@ async function isleOpen(f=null){
  try{[mod]=await Promise.all([import('./obby/isle.mjs'),f&&!f.built?socialCall('isle',{to:f.player}).then(x=>{f={...f,built:x}}):0])}catch{if(cur==='arcade'&&arcadeNow==='isle'){host.innerHTML='<p>ما تحمّلت الجزيرة. تأكد من الاتصال.</p><button class="big" id="arcGo">جرّب مرة ثانية</button>';$('#arcGo').onclick=()=>isleOpen(f)}return}
  if(turn!==arcTurn||cur!=='arcade'||arcadeNow!=='isle')return;document.body.classList.add('arcOn');
  const box=$('#arcBox');box.innerHTML='';arcadeRun=mod.openIsle(box,{...arcCtx({}),party:null,isle:isleCtx(f),title(t){if(cur==='arcade'&&arcadeNow==='isle')$('#arcade h2').textContent=t||name()}})
+ score('isle');
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-myisle]'))S&&AID?isleOpen():(flash('سوّ حسابك أول، وبعدها تصير لك جزيرة'),entry())});
 // حديقة رفيقي: ياكل ويتغسل ويلعب وينام ويتعلم حركات. تنحفظ بـS.isle.pt: h القلوب، d اليوم، m اللي انعمل اليوم، t حركات كل رفيق، v آخر زيارة.
@@ -5841,6 +5844,7 @@ async function petOpen(){
  try{[mod,petMod]=await Promise.all([import('./obby/pet.mjs'),import('./play/petcare.mjs')])}catch{if(cur==='arcade'&&arcadeNow==='pet'){host.innerHTML='<p>ما تحمّلت الصفحة. تأكد من الاتصال.</p><button class="big" id="arcGo">جرّب مرة ثانية</button>';$('#arcGo').onclick=petOpen}return}
  if(turn!==arcTurn||cur!=='arcade'||arcadeNow!=='pet')return;document.body.classList.add('arcOn');
  const box=$('#arcBox');box.innerHTML='';arcadeRun=mod.openPet(box,{...arcCtx({}),party:null,title(t){if(cur==='arcade'&&arcadeNow==='pet')$('#arcade h2').textContent=t||name()}})
+ score('pet');
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-mypet]'))S&&AID?petOpen():(flash('سوّ حسابك أول، وبعدها يصير لك رفيق'),entry())});
 // الجهاز ما يرسم مجسم: البيت المسطح القديم.
@@ -6006,13 +6010,26 @@ async function arcadeStart(id,level,versus=null){
  try{arcadeMod??=await import('./play/arcade.mjs');if(id==='park')await loadPark();if(id==='hunt')await loadHunt();if(id==='fair')await loadFair();if(id==='cook')await loadCook();if(id==='freej')await loadFreej();if(id==='ramadan')await loadRam();if(id==='winter')await loadWin()}catch{arcadeMod=null;if(cur==='arcade'){host.innerHTML='<p>ما تحمّلت اللعبة. تأكد من الاتصال.</p><button class="big" id="arcGo">جرّب مرة ثانية</button>';$('#arcGo').onclick=()=>arcadeStart(id,level)}return}
  if(turn!==arcTurn||cur!=='arcade'||arcadeNow!==id)return;
  arcadeStop();mapRun?.stop();level=Math.min(level,TR.maxOf(id));document.body.classList.add('arcOn');
- arcadeRun=arcadeMod.mount($('#arcBox'),id,arcCtx({level,seed,rand:arcadeMod.seeded(seed),versus,knows:S&&AID&&trData().band!=null||guestKnows,wins:num(arcOf('boss').w,1e6),cup:{w:num(arcOf('ball').w,1e6),l:num(arcOf('ball').l,9)},pens:{...pensData()},best:num(arcOf(id).b),theme:level-1,done(r){if(cur!=='arcade'||arcadeNow!==id)return;arcadeEnd(id,{level,versus,...r});if(versus&&r.tape)setTimeout(()=>duelEnd(versus,r.tape),600)}}))
+ arcadeRun=arcadeMod.mount($('#arcBox'),id,arcCtx({level,seed,rand:arcadeMod.seeded(seed),versus,knows:S&&AID&&trData().band!=null||guestKnows,wins:num(arcOf('boss').w,1e6),cup:{w:num(arcOf('ball').w,1e6),l:num(arcOf('ball').l,9)},pens:{...pensData()},best:num(arcOf(id).b),theme:level-1,done(r){if(cur!=='arcade'||arcadeNow!==id)return;score('');arcadeEnd(id,{level,versus,...r});if(versus&&r.tape)setTimeout(()=>duelEnd(versus,r.tape),600)}}))
+}
+/* ---------- موسيقى الألعاب ---------- */
+// كل لعبة ومقطوعتها (play/music.mjs). اللي مو هني بدون موسيقى عن قصد: الطفل يسمع فيها الكلام أو يركز. والكشتة تشغل موسيقاها بروحها.
+const TUNE={obby:'city',car:'race',track:'race',fair:'fair',park:'fair',show:'show',sea:'sea',hunt:'sea',house:'home',isle:'home',pet:'home'};
+const arcAudio=()=>!ac||quiet||document.hidden||ac.state!=='running'?null:ac;
+let scoreRun=null,scoreId='',scoreRestTo=0,scoreTick=0;
+// توطي وهي تتكلم، وتسكت شوي إذا الطفل نفسه يعزف (بيانو البيت، مكعبات النغم).
+const scoreRest=(s=2.5)=>{scoreRestTo=performance.now()+s*1000};
+function scoreStep(){if(!scoreRun)return;scoreRun.play(!!scoreId&&!musicOff,scoreId);scoreRun.step(performance.now()<scoreRestTo?0:guideClip?.35:1)}
+// score('track') أول ما تبدي اللعبة، و score('') إذا خلصت أو طلع منها.
+function score(id){
+ scoreId=TUNE[id]||'';scoreRestTo=0;clearInterval(scoreTick);scoreStep();if(!scoreId)return;scoreTick=setInterval(scoreStep,200);
+ if(!scoreRun)import('./play/music.mjs').then(m=>{scoreRun??=m.makeMusic(arcAudio);scoreStep()}).catch(()=>{})
 }
 let guestBand=0;const myBand=()=>S&&AID?num(S.tr?.band,2):guestBand;
 function arcCtx(more){
  const look=S&&AID?S.look:DEF_LOOK,col=S&&AID?myCol():ACOLS[0];
  return{band:myBand(),reduce:reduceWorld.matches,sound,latin:pref('latin-digits'),setLatin(v){try{localStorage.setItem('sg-latin-digits',v?'yes':'no')}catch{}},
-  tone:arcTone,say:playName,talks:()=>!quiet&&!guideMuted&&ac?.state==='running',audio:()=>!ac||quiet||document.hidden||ac.state!=='running'?null:ac,
+  tone:arcTone,say:playName,talks:()=>!quiet&&!guideMuted&&ac?.state==='running',audio:arcAudio,score,rest:scoreRest,
   // الموسيقى الخلفية: الخيار واحد لكل الألعاب. إذا الصوت كله مقفول، زر الراديو يفتح المفاتيح.
   music:()=>!quiet&&!musicOff,flipMusic:b=>quiet?sndOpen(b):setSnd('music',musicOff),
   kid(c,x,y,z,t,run){drawKid(c,x,y,z,PI/2,run?t*3:t,run,more.col||col,look)},
@@ -6055,7 +6072,7 @@ async function partyOpen(id='',code=playInvite,take=null){
  party=mod.openParty(host,{url:pals.url,games:partyOrder.map(k=>list.find(g=>g.id===k)),link:c=>roomURL('play',c),draw:(canvas,c)=>roomArt(canvas,'play',c),scan:done=>scanRoom('play',done),
   onRoom:roomSeen,friend:askFriends,onPals:()=>presence(true),near:async()=>friendly()?(await socialCall('near',{card:myCard()})).friends?.map(f=>({...f,nick:palName(f)})):[],
   hello:async()=>({look:obbyLook(),face:{...sanLook(S&&AID?S.look:null),col:Math.max(0,COLS.indexOf(S&&AID?myCol():COLS[0]))},...await pals.hello(),nick:S&&AID?S.plazaNick||'':''}),onNick:pals.onNick,
-  tint:partyTint,title:t=>{$('#party h2').textContent=t},ctx:o=>arcCtx({say:playName,slime:palPaint,...o}),slime:palPaint,band:myBand,setBand:pickBand,tone:arcTone,sound,voice:playName,flash,play:on=>document.body.classList.toggle('arcOn',on),
+  tint:partyTint,title:t=>{$('#party h2').textContent=t},ctx:o=>arcCtx({say:playName,slime:palPaint,...o}),slime:palPaint,band:myBand,setBand:pickBand,tone:arcTone,sound,voice:playName,flash,play:on=>{document.body.classList.toggle('arcOn',on);if(!on)score('')},
   face(c,p){drawKid(c,60,113,104,PI/2,0,false,partyTint(p),sanLook(p.face))},table:square.party,
   gain({place,played:did,game,cols,n,seed,score=0}){
    if(game==='seek'||game==='draw')played(game);
@@ -6078,7 +6095,7 @@ function partyStop(keep){const p=party;party=null;p?.close(keep);isleSend();docu
 $('#ptBack').onclick=()=>{if(!party?.back())back()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-party]');if(!b)return;if(b.dataset.party==='obby'){palsFirst=true;return obbyOpen()}partyOpen(b.dataset.party)});
 const withPals=(id,name)=>`<button class="with" data-party="${id}" aria-label="${name} مع ربعك">👫</button>`,palsBig=id=>`<button class="big palsBig" data-party="${id}" data-voice="pals">👫 مع ربعك</button>`;
-function arcadeStop(){arcadeRun?.stop();arcadeRun=null;isleSend();document.body.classList.remove('arcOn')}
+function arcadeStop(){score('');arcadeRun?.stop();arcadeRun=null;isleSend();document.body.classList.remove('arcOn')}
 // كم عملاق غلبت، بروحك أو مع ربعك: يفتح شخصية «صيّاد العمالقة».
 function bossWin(){const A=trData().arc,b=A.boss&&typeof A.boss==='object'?A.boss:A.boss={};b.w=num(b.w,1e6)+1}
 function arcadeEnd(id,r){
@@ -7792,7 +7809,7 @@ function boot(d){
 }
 if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data||{});
 setupPhoneGuide();
-window.__sg={arc:arcadeOpen,played,get rec(){return recOf()},pals:()=>partyGames().filter(g=>!g.off&&partyOrder.includes(g.id)).map(g=>g.id),feb,ram,wint,visit:f=>houseOpen(f),isle:f=>isleOpen(f),pet:()=>petOpen(),get fac(){return factory},get S(){return S},set S(v){S=v},show:(n,t='all')=>{show(n);if(n==='games'){gamesTab=t;square.paint()}},startLevel,get LV(){return LV},get game(){return arcadeRun?.game},get at(){return here()?.k||cur},get trail(){return TRAIL.map(x=>x.k)}};
+window.__sg={arc:arcadeOpen,get tune(){return scoreRun?.tune||''},played,get rec(){return recOf()},pals:()=>partyGames().filter(g=>!g.off&&partyOrder.includes(g.id)).map(g=>g.id),feb,ram,wint,visit:f=>houseOpen(f),isle:f=>isleOpen(f),pet:()=>petOpen(),get fac(){return factory},get S(){return S},set S(v){S=v},show:(n,t='all')=>{show(n);if(n==='games'){gamesTab=t;square.paint()}},startLevel,get LV(){return LV},get game(){return arcadeRun?.game},get at(){return here()?.k||cur},get trail(){return TRAIL.map(x=>x.k)}};
 }
 </script>
 </body>

@@ -88,7 +88,7 @@ export function openHouse(host,ctx){
  function keyboard(u){
   keys.hidden=false;keys.className='hmKeys '+u;keys.innerHTML=(u==='keys'?NOTES.map((n,i)=>[RAIN.concat('#ff9ecb','#ffffff')[i],'']):[['#ff4f6d','🔴'],['#58b8ff','🔵'],['#5fe08a','🟢'],['#ffd23f','⭐']]).map(([c,e],i)=>`<button data-key="${i}" style="--c:${c}" aria-label="${ar(i+1)}">${e}</button>`).join('')
  }
- const strike=i=>{const o=house.on;if(!o)return;const st=pieces.get(o.q).st,m=spot(o.q);st.keyT[i]=view.time;if(o.use==='keys'){ctx.tone(NOTES[i]);if((o.n=(o.n||0)+1)%3===0)rise('🎵',m.x+(i-3.5)*.25,1.6,m.z,.42)}else{ctx.tone(DRUM[i]);ctx.sound(i===3?'bell':'tick');view.burst(m.x+[0,-.6,.6,1][i],1.5,m.z,6,['#ffd23f','#ffffff'],{up:3,spread:1.6,life:.5})}me.up=1;me.hit=.18};
+ const strike=i=>{const o=house.on;if(!o)return;const st=pieces.get(o.q).st,m=spot(o.q);st.keyT[i]=view.time;if(o.use==='keys'){ctx.rest?.(3);ctx.tone(NOTES[i]);if((o.n=(o.n||0)+1)%3===0)rise('🎵',m.x+(i-3.5)*.25,1.6,m.z,.42)}else{ctx.tone(DRUM[i]);ctx.sound(i===3?'bell':'tick');view.burst(m.x+[0,-.6,.6,1][i],1.5,m.z,6,['#ffd23f','#ffffff'],{up:3,spread:1.6,life:.5})}me.up=1;me.hit=.18};
  const during=(real)=>{
   const o=house.on;if(!o)return;const api=pieces.get(o.q).api,st=pieces.get(o.q).st,m=spot(o.q),t=o.t,was=t-real,each=(s,at=0)=>Math.floor((t-at)/s)>Math.floor((was-at)/s),g=me.g.position;st.useT=t;
   if(o.use==='bounce'&&each(1/1.05)&&t>.3){ctx.sound('boing');if(Math.floor(t*1.05)%3===2)tell('🤸',.6);view.burst(m.x,.6,m.z,6,PARTY,{up:2,spread:3,life:.5})}
@@ -99,7 +99,7 @@ export function openHouse(host,ctx){
   if(o.use==='swing'&&each(PI/1.15))ctx.tone(420+Math.floor(t)%4*40);
   if(o.use==='rock'&&each(PI/3.4))ctx.tone(500+Math.floor(t*2)%3*60);
   if(o.use==='ride'&&each(1.2)){rise('💨',g.x,1.3,g.z,.36);ctx.tone(330)}
-  if(o.use==='dance'){st.lit=true;while(loopT<t){const b=BEAT[beat%8];if(b)ctx.tone(DRUM[b]);ctx.tone([392,523,659,523,440,587,698,587][beat%8]);beat++;loopT+=.24}if(each(1.5))rise(['🎵','🎶','✨'][Math.floor(t/1.5)%3],g.x+.6,2,g.z,.5)}
+  if(o.use==='dance'){st.lit=true;ctx.rest?.(1);while(loopT<t){const b=BEAT[beat%8];if(b)ctx.tone(DRUM[b]);ctx.tone([392,523,659,523,440,587,698,587][beat%8]);beat++;loopT+=.24}if(each(1.5))rise(['🎵','🎶','✨'][Math.floor(t/1.5)%3],g.x+.6,2,g.z,.5)}
   if(['snack','treat'].includes(o.use)&&each(.55,.3))rise((o.use==='treat'?['🍓','🍫','🍡']:['🧃','🍎','🍦','🍪'])[Math.floor(t/.55)%(o.use==='treat'?3:4)],g.x+.25,1.5,g.z+.3,.5),ctx.sound('plop');
   if(o.use==='cake'&&each(9,.5)){st.hit=0;party(m.x,2.4,m.z,44);ctx.sound('win');tell('🎉',1.1)}
   if(o.use==='slide'&&t>1.35&&was<=1.35)ctx.sound('chase');

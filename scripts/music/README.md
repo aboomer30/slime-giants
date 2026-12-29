@@ -4,4 +4,4 @@
 
 تعيد الملفات: `apt-get install fluidsynth fluid-soundfont-gm ffmpeg` و numpy، ثم `python3 scripts/music/kashta.py play/music`.
 إذا تغير طول مقطوعة، غيّر رقمها بـ`play/music.mjs`.
-والست مقطوعات: `python3 scripts/music/games.py <مجلد>`. ما تنركب باللعبة إلا بعد ما يسمعها المالك ويوافق.
+والست مقطوعات: `python3 scripts/music/games.py <مجلد>`. أي مقطوعة يديدة يسمعها المالك أول.
