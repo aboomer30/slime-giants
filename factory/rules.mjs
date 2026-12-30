@@ -1,5 +1,6 @@
 // قواعد مصنع السلايم: الأنواع، خلط الألوان، طلبات الزباين، والمكاين. بدون رسم وبدون شبكة.
 import {rare,rareBonus,farmSave,seeFarm} from './plant.mjs';
+import {INGS,labSave} from './brew.mjs';
 const MIN=6e4;
 // النوع، والغراء والإضافات اللي يطلع منها بالمختبر، وسعر فتحه (0 = مفتوح من البداية)، وصورة صغيرة تدل عليه.
 export const KINDS=[
@@ -15,8 +16,8 @@ export const GLUES=list(['white','أبيض',0,0,'classic'],['clear','شفاف',0
  ['rainbow','قوس قزح',150,0],['lava','بركان',250,0],['gold','ذهب',400,0],['galaxy','مجرة',0,8],['crystal','كريستال',0,12]);
 export const ADDS=list(['foam','رغوة',0,0,'fluffy'],['clay','صلصال',0,0,'butter'],['beads','فوم',0,0,'crunchy'],['lotion','لوشن',20,0,'stretchy'],['snow','ثلج',25,0,'snow'],['cloud','غيمة',30,0,'cloud'],['cubes','مكعبات',60],['fruit','فواكه',90],['loops','حلقات',120]);
 export const ACTS=list(['norm','منشط',0],['bub','فقاعات',60],['star','نجوم',120],['hue','يغيّر لونه',200],['gold','ذهبي',0,10]);
-export const MOULDS=list(['blob','كورة',0],['heart','قلب',30],['star','نجمة',40],['cloud','غيمة',50],['flower','وردة',60],['cat','قطوة',90],['bear','دب',90],['bunny','أرنب',110],['fish','سمكة',130],['shell','صدفة',240],['ghost','شبح',140],['cake','كب كيك',160],['bfly','فراشة',200],['dino','ديناصور',280],['uni','يونيكورن',350],['castle','قلعة',500],['gem','ألماسة',0,8],['dragon','تنين',0,15]);
-export const FACES=list(['smile','مبتسم',0],['joy','فرحان',0],['sleep','نعسان',20],['wink','يغمز',25],['tongue','لسان',30],['love','يحب',50],['stars','مبهور',60],['kitty','قطوة',70],['fang','أنياب',90],['mono','عين وحدة',100],['cool','نظارة',150],['rich','غني',0,6]);
+export const MOULDS=list(['blob','عادي',0],['ball','كورة',0],['heart','قلب',30],['star','نجمة',40],['cloud','غيمة',50],['flower','وردة',60],['cat','قطوة',90],['bear','دب',90],['bunny','أرنب',110],['fish','سمكة',130],['shell','صدفة',240],['ghost','شبح',140],['cake','كب كيك',160],['bfly','فراشة',200],['dino','ديناصور',280],['uni','يونيكورن',350],['castle','قلعة',500],['gem','ألماسة',0,8],['dragon','تنين',0,15]);
+export const FACES=list(['smile','مبتسم',0],['joy','فرحان',0],['none','بدون',0],['sleep','نعسان',20],['wink','يغمز',25],['tongue','لسان',30],['love','يحب',50],['stars','مبهور',60],['kitty','قطوة',70],['fang','أنياب',90],['mono','عين وحدة',100],['cool','نظارة',150],['rich','غني',0,6]);
 export const TOPS=list(['cherry','كرزة',15],['berry','فراولة',20],['sprout','ورقة',20],['bow','فيونكة',30],['party','طرطور',40],['donut','دونات',50],['cone','آيسكريم',60],['wings','جناح',90],['bowr','قوس قزح',110],['teddy','دبدوب',140],['tiara','تاج',250],['horn','قرن',180],['gem','ألماسة',0,5],['ufo','صحن طاير',0,9],['pearl','لؤلؤة',160],['tea','استكانة',40],['marsh','مارشميلو',35],['lolly','مصاصة',35],['kflag','علم الكويت',40],['fanous','فانوس',40],['hilal','هلال',45],['snowman','رجل ثلج',45]);
 export const BOWLS=list(['pink','وردي',0],['cat','قطوة',150],['shell','صدفة',250],['witch','قدر الساحر',400],['gold','ذهبي',800],['ice','كريستال',0,12]);
 export const ROOMS=list(['base','المصنع',0],['candy','حلاوة',300],['sea','بحر',450],['space','فضاء',900],['royal','القصر',1500],['aurora','ليل ملون',0,25]);
@@ -49,14 +50,14 @@ export const LATE=['h:pearl','m:shell','h:lolly','h:kflag','h:fanous','h:hilal',
 // أي موسم: ١ الشتاء، ٢ فبراير، ٣ رمضان، وصفر ينباع دايماً.
 export const seasonal=(sec,id)=>{const has=l=>l.some(([k,x])=>k===sec&&x===id);return has(CAMP)?1:has(FEB)?2:has(RAM)?3:0};
 // أقسام المتجر: الحرف اللي ينحفظ قدام رقم الغرض، والقائمة.
-export const SHELF={g:GLUES,a:ADDS,k:ACTS,b:BITS,m:MOULDS,e:FACES,h:TOPS,w:BOWLS,r:ROOMS,x:BOXES,s:SPOONS,c:STALLS,p:PLACES,j:JOBS};
+export const SHELF={g:GLUES,a:ADDS,k:ACTS,b:BITS,m:MOULDS,e:FACES,h:TOPS,w:BOWLS,r:ROOMS,x:BOXES,s:SPOONS,c:STALLS,p:PLACES,j:JOBS,i:INGS};
 export const thing=(sec,id)=>Object.hasOwn(SHELF,sec)?SHELF[sec].find(x=>x.id===id):undefined;
 // الغراء مع الإضافة: الإضافة تغير الملمس، والغراء يعطي اللمعة.
 export const brew=(g,a)=>thing('a',a)?.k||thing('g',g)?.k||{lava:'glow',gold:'glitter',galaxy:'glitter',crystal:'clear'}[g]||'classic';
 export const recipe=t=>{const a=ADDS.find(x=>x.k===t);return a?['white',a.id]:[GLUES.find(x=>x.k===t)?.id||'white','']};
 // مفتوح؟ أنواع الغراء والإضافات القديمة محفوظة مع الأنواع، والزينة بمكانها، والباقي كله بـo.
 export const owns=(f,sec,id,have)=>{const x=thing(sec,id);return!!x&&(!x.p&&!x.gp||(x.k?f.u.includes(x.k)||have(sec,x):(f.o.includes(sec+':'+id)||f.o2.includes(sec+':'+id))||sec==='x'&&BOXES.some(b=>b.n10>x.n10&&f.o2.includes('x:'+b.id))/* البوكس الكبير يكفي حق الأصغر */||sec==='b'&&(f.b.includes(id)||have(sec,x))))};
-export function gain(f,sec,id){const x=thing(sec,id);if(!x)return;const [to,v]=x.k?[f.u,x.k]:'xscpj'.includes(sec)||LATE.includes(sec+':'+id)?[f.o2,sec+':'+id]:[f.o,sec+':'+id];/* الزينة بعد هني: صفحة قديمة مفتوحة تشيل من f.b اللي ما تعرفه */if(!to.includes(v))to.push(v)}
+export function gain(f,sec,id){const x=thing(sec,id);if(!x)return;const [to,v]=x.k?[f.u,x.k]:'xscpji'.includes(sec)||LATE.includes(sec+':'+id)?[f.o2,sec+':'+id]:[f.o,sec+':'+id];/* الزينة بعد هني: صفحة قديمة مفتوحة تشيل من f.b اللي ما تعرفه */if(!to.includes(v))to.push(v)}
 
 /* الألوان تختلط مثل ألوان الرسم: أصفر + أزرق = أخضر. */
 const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),out=v=>'#'+v.map(x=>Math.round(Math.max(0,Math.min(255,x))).toString(16).padStart(2,'0')).join('');
@@ -81,6 +82,9 @@ export function nearest(c){
  const a=hex(c);let best='',bd=1e9;for(const [f,s] of Object.entries(SHOW)){const b=hex(s),v=a.reduce((t,x,i)=>t+(x-b[i])**2,0);if(v<bd){bd=v;best=f}}return best
 }
 
+/* مموّج: وقف التحريك قبل ما تختلط الألوان. الحروف ألوانه، والرقم كم اختلط: ١ أول ما بدا، ٣ قريب يخلص. */
+export const SWIRL=/^[rybwk]{0,3}[1-3]$/,swirlAt=n=>n<.4?1:n<.72?2:3,swirl=(d,n)=>[...new Set(d)].join('')+swirlAt(n);
+
 /* الزباين */
 export const PAID=12,CROWD=3;
 const pick=(a,r)=>a[Math.floor(r()*a.length)%a.length];
@@ -88,15 +92,15 @@ export function newWish(f,open,r=Math.random){
  const lv=f.n<3?0:f.n<8?1:2,last=f.q.map(q=>q.t),kinds=open.kinds.filter(k=>!last.includes(k)),t=pick(kinds.length?kinds:open.kinds,r);
  const d=pick([['r','y','b'],['r','y','b','ry','yb','rb','rw'],['ry','yb','rb','rw','r','y','b','k','w']][lv],r);
  // اللي عنده قوالب يجونه زباين يبون شكل معين.
- const q={t,d,g:lv&&r()<(lv>1?.75:.5)?pick(open.bits,r):'',i:Math.floor(r()*1e6)};if(lv>1&&open.moulds?.length&&r()<.4)q.m=pick(open.moulds,r);return q
+ const q={t,d,g:lv&&r()<(lv>1?.75:.5)?pick(open.bits,r):'',i:Math.floor(r()*1e6)};if(lv>1&&open.moulds?.length&&r()<.4)q.m=pick(open.moulds,r);/* اللي سوى مموّج يجونه زباين يبونه */if(lv&&open.swirl&&!q.m&&r()<.3)q.w=1;return q
 }
 const famOf=s=>typeof s.f==='string'?s.f:nearest(s.c);
-export const fits=(s,q)=>!!s&&!!q&&s.t===q.t&&(q.d===undefined||famOf(s)===family(q.d))&&(!q.g||(s.b||[]).includes(q.g))&&(!q.m||s.m===q.m);
+export const fits=(s,q)=>!!s&&!!q&&s.t===q.t&&(q.d===undefined||famOf(s)===family(q.d))&&(!q.g||(s.b||[]).includes(q.g))&&(!q.m||s.m===q.m)&&(!q.w||!!s.sw);
 // أول ١٢ زبون باليوم يدفعون كامل، وبعدها ذهبة وحدة. اللي ما يطابق الطلب ذهبتين.
 export function pay(f,s,q,boost=1){
  if(f.d.c>=PAID)return 1;
  if(!fits(s,q))return 2+rareBonus(s);
- return Math.round((5+(new Set(q.d).size>1?1:0)+(q.g?2:0)+(q.m?3:0)+(kind(q.t)?.p?2:0))*boost)+rareBonus(s)
+ return Math.round((5+(new Set(q.d).size>1?1:0)+(q.g?2:0)+(q.m?3:0)+(q.w?2:0)+(kind(q.t)?.p?2:0))*boost)+rareBonus(s)
 }
 
 /* المكاين: تطلّع من نفس السلايم علبة علبة، وتوقف إذا امتلت أو خلص حد اليوم. */
@@ -134,11 +138,15 @@ export const growPrice=(id,l)=>{if(id===STALL)return[400,800,1500,2500][l-1]||0;
 export const growTime=(id,l)=>Math.round(([5,15,40,90][l-1]||0)*(1+(STAR[id]||0)/5))*MIN;
 // الزبون الملكي: واحد من كل ١٠ زباين، ومع محلين ٨، ومع ثلاثة ٦. هو نفسه من يجي لين يشتري.
 export const king=(f,q)=>{const r=perks(f).r;return r>0&&q.i%[0,10,8,6][Math.min(3,r)]===0};
+/* البقشيش: الزبون اللي يعجبه سلايم مزيّن يزيد. كل ثالث زبون، لين ٥ مرات باليوم. والصورة عليها بقشيش مرة باليوم: كل ما كثروا السلايمات زاد. */
+export const TIPS=5,TIPEACH=3,styled=s=>['m','h','sw','rr'].filter(k=>Array.isArray(s?.[k])?s[k].length:s?.[k]).length+(s?.e&&s.e!=='smile'?1:0)+(s?.g?.length?1:0);
+export function tipOf(f,s){const n=Math.min(4,styled(s));if(!n||f.d.t>=TIPS||f.d.v%TIPEACH)return 0;f.d.t++;return 1+n}
+export function photoTip(f,n){if(f.d.p||!n)return 0;f.d.p=1;return 5+5*Math.min(3,n)}
 export const hired=(f,id)=>f.o2.includes('j:'+id);
 // نجوم المحلات اللي كملها: محل الذهب يزيد ذهبة لكل زبون بكل نجمة، ومحل الجواهر يزيد زبون بكل رجعة. ومن كل نوع ينحسب أحسن واحد.
 const best=(f,gem)=>LUX.reduce((m,x)=>!!x.gp===gem&&f.o2.includes('c:'+x.id)?Math.max(m,STAR[x.id]):m,0);
 export const goldStar=f=>best(f,false),gemStar=f=>best(f,true),backs=f=>BACK+gemStar(f);
-export const slim=s=>JSON.parse(JSON.stringify({c:s.c,t:s.t,g:s.g||[],gl:s.gl,a:s.a,w:s.w,seed:s.seed,m:s.m,e:s.e,h:s.h,gk:s.gk,x:s.x,dy:s.dy,big:s.big,pal:s.pal,dr:s.dr,rr:s.rr}));
+export const slim=s=>JSON.parse(JSON.stringify({c:s.c,t:s.t,g:s.g||[],gl:s.gl,a:s.a,w:s.w,seed:s.seed,m:s.m,e:s.e,h:s.h,gk:s.gk,x:s.x,dy:s.dy,big:s.big,pal:s.pal,dr:s.dr,rr:s.rr,sw:s.sw}));
 export const shopOpen=f=>f.v.k>0&&f.v.t.some(Boolean),shopDay=f=>DAYQ+EXTRA*Math.max(0,f.v.k-1)+PERK.n*perks(f).n+lureOf(f)*f.d.s+f.d.h+backs(f)*(f.d.r||0),shopRest=f=>f.v.k?Math.max(0,shopDay(f)-f.d.v):0,shopRoom=f=>Math.min(SEATS,3+2*f.v.k);
 // السلايم الملبّس يدفعون فيه أكثر: شكل، وجه، وشي على راسه. ومع الخلّاط ذهبة زيادة.
 export const shopPay=(f,s)=>5+(s?.m?1:0)+(s?.e?1:0)+(s?.h?.length?1:0)+(hired(f,'mix')?1:0)+goldStar(f)+perks(f).p+rareBonus(s);
@@ -230,7 +238,7 @@ export function clean(f,now,day){
  const p=f.pt;if(p&&Array.isArray(p.q)&&p.q.length===3&&p.q.every(wishOk)){p.s=[0,1,2].map(i=>paint(p.s?.[i])?slim(p.s[i]):0);p.i=int(p.i,1e6);p.p=PAPERS.includes(p.p)?p.p:'';p.b=BOWS.includes(p.b)?p.b:'';p.z=int(p.z,2);p.n=int(p.n,1e6);p.o=p.o?1:0;if(p.z&&!(p.s.every(Boolean)&&p.p&&p.b))p.z=0}else delete f.pt;
  if(!f.d||f.d.d!==day)f.d={d:day,c:0,j:0};f.d.c=int(f.d.c,999);f.d.j=int(f.d.j,JARS);
  // v = زباين المحل اليوم، s = صور جابت زباين، w = باعهم البايع بغيابه، x = بيع الأكشاك الزيادة، z = العملاق، h = زباين جابتهم قلوب الربع، r = كم مرة رجعوا بعد النوم.
- for(const k of ['v','s','w','x','z'])f.d[k]=int(f.d[k],999);f.d.h=int(f.d.h,HEARTS);f.d.r=int(f.d.r,BACKS);f.d.g=int(f.d.g,GOALS.length);f.vs=int(f.vs,99);f.v=shopSave(f.v,f,now);f.fm=farmSave(f.fm,now);
+ for(const k of ['v','s','w','x','z'])f.d[k]=int(f.d[k],999);f.d.h=int(f.d.h,HEARTS);f.d.r=int(f.d.r,BACKS);f.d.g=int(f.d.g,GOALS.length);f.d.l=int(f.d.l,99);f.d.t=int(f.d.t,TIPS);f.d.p=int(f.d.p,1);f.lb=labSave(f.lb,(k,id)=>!!thing(k,id));f.vs=int(f.vs,99);f.v=shopSave(f.v,f,now);f.fm=farmSave(f.fm,now);
  return f
 }
 /* مع الربع. القلوب اليديدة من الربع تجيب زباين: زبون لكل قلب، لين ٥ باليوم. */
@@ -240,7 +248,7 @@ export function hearts(f,n,r=Math.random){const v=f.v,fresh=Math.max(0,int(n,1e6
 const WORD=/^[a-z_]{1,16}$/,HEXA=/^#[0-9a-f]{6}$/i,known=(k,id)=>thing(k,id)?id:undefined;
 export function seeSlime(s){
  if(!paint(s))return null;const o={c:s.c,t:s.t,g:(Array.isArray(s.g)?s.g:[]).filter(q=>Array.isArray(q)&&WORD.test(q[0])&&HEXA.test(q[1])).slice(0,3).map(q=>[q[0],q[1],q[2]?1:0]),gl:s.gl?1:0,a:s.a>=.3&&s.a<=1?Math.round(s.a*100)/100:1,w:s.w?1:0,seed:int(s.seed,1e9)};
- const h=(Array.isArray(s.h)?s.h:[]).filter(x=>thing('h',x)).slice(0,3);for(const [k,v] of [['m',known('m',s.m)],['e',known('e',s.e)],['gk',known('g',s.gk)],['x',['cubes','fruit','loops'].includes(s.x)?s.x:undefined],['h',h.length?h:undefined],['dy',s.dy?1:undefined],['rr',rare(s.rr)?s.rr:undefined],['big',rankBig(s.big)>=0?s.big:undefined],['pal',int(s.pal,4)||undefined]])if(v!==undefined)o[k]=v;return o
+ const h=(Array.isArray(s.h)?s.h:[]).filter(x=>thing('h',x)).slice(0,3);for(const [k,v] of [['m',known('m',s.m)],['e',known('e',s.e)],['gk',known('g',s.gk)],['x',['cubes','fruit','loops'].includes(s.x)?s.x:undefined],['h',h.length?h:undefined],['dy',s.dy?1:undefined],['rr',rare(s.rr)?s.rr:undefined],['sw',SWIRL.test(s.sw)?s.sw:undefined],['big',rankBig(s.big)>=0?s.big:undefined],['pal',int(s.pal,4)||undefined]])if(v!==undefined)o[k]=v;return o
 }
 export function seeCard(o){if(!o||typeof o!=='object')return null;const b=seeSlime(o.b),k=int(o.k,MAXK),fm=seeFarm(o.fm);return k||b?.big||fm?{fm,k,st:known('c',o.st)||'mint',l:int(o.l,MAXL)||1,pl:known('p',o.pl)||'park',t:[0,1,2,3].map(i=>seeSlime(o.t?.[i])),b:b?.big?b:null,w:int(o.w,9999),n:int(o.n,99999)}:null}
 /* سلايم الربع: بوكس واحد وكلهم يعصرون. المرحلة من مجموع الكل: غراء، رغوة، معلقة، منشط. وكل ما زادوا كبر السلايم. */

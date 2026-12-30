@@ -44,7 +44,9 @@ const ACT={
  hue:()=>act('#fff','#ff4f93',['#ff3b5c','#ffb13d','#ffe94d','#35c96a','#2f8dff','#a77bff'].map((c,i)=>{const a=i*TAU/6,b=a+TAU/6;return P(`M32 53L${(32+Math.cos(a)*14).toFixed(1)} ${(53+Math.sin(a)*14).toFixed(1)}A14 14 0 0 1 ${(32+Math.cos(b)*14).toFixed(1)} ${(53+Math.sin(b)*14).toFixed(1)}Z`,c,'')}).join('')+B(32,53,5,'#fff','')),
  gold:()=>act('#ffcf2e','#b87900',B(32,53,11,'#ffe98a','stroke="#a86a00" stroke-width="2.600"')+star(32,53,7,'#e09a00'))
 };
-const PIC={g:GLUE,a:ADD,k:ACT};
+export const PIC={g:GLUE,a:ADD,k:ACT};
+// أدوات الرسم نفسها حق مقادير المختبر (lab.mjs).
+export {svg,P,L,B,star,spark,drop,jar};
 export const pic=(sec,id)=>(PIC[sec]?.[id]||ADD.none)();
 // لون اللي ينزل من الأداة، وشكله.
 export const FLOW={white:'#ffffff',clear:'#c9f1ff',jelly:'#ff9fb8',glit:'#ffc2ee',pearl:'#f1e4ff',glow:'#c6ff5a',rainbow:'#ff8cc6',lava:'#ff6a1f',gold:'#ffc21f',galaxy:'#7a4be0',crystal:'#d9f7ff'};

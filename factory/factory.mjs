@@ -1,6 +1,8 @@
 // مصنع السلايم: كل شي بالصورة. غراء، إضافة، لون، زينة، منشط، حرّك بإصبعك، شكّله، العب فيه، وبيعه. والمتجر يبيع الأدوات.
 // القواعد والأسعار بـrules.mjs، وصور الأدوات بـart.mjs، والحفظ عند الصفحة.
-import {KINDS,DROPS,BITS,SHELF,CROWD,LOTS,UPS,HOLD,JARS,lerp,newWish,fits,pay,stock,nextIn,left,collect,jarPay,midnight,kindOf,thing,brew,recipe,owns,gain,seeCard,BIGNAME,BIGGEM,rankBig,giantPay,giantUp,servLeft,feast,feastFor,feastPut,CAMP,FEB,RAM,seasonal,bigCost,napOver,STAR,LUX,CUTS,partPrice,partsDone,buildCut,buildLeft,goalUp,work} from './rules.mjs';
+import {KINDS,DROPS,BITS,SHELF,CROWD,LOTS,UPS,HOLD,JARS,lerp,newWish,fits,pay,stock,nextIn,left,collect,jarPay,midnight,kindOf,thing,brew,recipe,owns,gain,seeCard,BIGNAME,BIGGEM,rankBig,giantPay,giantUp,servLeft,feast,feastFor,feastPut,CAMP,FEB,RAM,seasonal,bigCost,napOver,STAR,LUX,CUTS,partPrice,partsDone,buildCut,buildLeft,goalUp,work,swirl,swirlAt} from './rules.mjs';
+import {INGS,FIX,ODD,ODDN,judge,outcome,learn,oops,roomFor,wet} from './brew.mjs';
+import {FLASK,BADPIC,badArt,labCss} from './lab.mjs';
 import {openBig,bigCss,boxPic,spoonArt,TUB} from './big.mjs';
 import {openMine,mineCss,KIO} from './mine.mjs';
 import {openStreet,streetCss} from './street.mjs';
@@ -29,10 +31,10 @@ const CSS=`
 .fac .fDots{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);display:flex;gap:6px;background:#1f0a36a8;border-radius:99px;padding:4px 8px;pointer-events:none}
 .fac .fDots span{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:17px;opacity:.45}.fac .fDots svg{height:23px;width:23px}.fac .fDots .on{background:#ffd23f;opacity:1}.fac .fDots .ok{background:#5ef0bf;opacity:1}
 .fac .fTray{padding:10px 10px calc(12px + env(safe-area-inset-bottom));background:#1f0a36;border-radius:26px 26px 0 0;min-height:172px;display:flex;gap:8px;align-items:center;justify-content:center}
-.fac .fJars{display:grid;gap:7px;flex:1;max-width:760px;min-width:0;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));max-height:min(36dvh,330px);overflow-y:auto;padding:3px;scrollbar-width:none}.fac .fJars.c{--n:5}
+.fac .fJars{display:grid;grid-auto-rows:max-content;gap:7px;flex:1;max-width:760px;min-width:0;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));max-height:min(36dvh,330px);overflow-y:auto;padding:3px;scrollbar-width:none}.fac .fJars.c{--n:5}
 .fac .fJar{position:relative;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:center;min-height:72px;border-radius:17px;background:#4a2b78;padding:3px 1px;font-weight:800;font-size:clamp(11px,3vw,15px);line-height:1.2;color:#fff;border:3px solid transparent;min-width:0}
 .fac .fJar canvas,.fac .fJar>svg{width:100%;height:50px;display:block}.fac .fJar.pick{min-height:82px}.fac .fJar.lock>svg,.fac .fJar.lock canvas{opacity:.5}.fac .fJar.go2shop{background:#ffd23f;color:#33174e;font-size:14px}.fac .fJar.go2shop i{font-style:normal;font-size:34px;line-height:1.25}.fac .fJar em{position:absolute;top:0;inset-inline-start:2px;font-style:normal;font-size:16px}.fac .fJar.on{border-color:#5ef0bf;background:#5f3a96}
-.fac .fJar span{max-width:100%;overflow:hidden;white-space:nowrap}.fac .fJar.lock{background:#2f1a50}.fac .fJar.lock span{color:#ffd23f}.fac .c .fJar{min-height:112px;font-size:15px}.fac .c .fJar svg{width:54px;max-width:92%;height:64px}
+.fac .fJar span{max-width:100%;overflow:hidden;white-space:nowrap;line-height:1.5}.fac .fJar.lock{background:#2f1a50}.fac .fJar.lock span{color:#ffd23f}.fac .c .fJar{min-height:112px;font-size:15px}.fac .c .fJar svg{width:54px;max-width:92%;height:64px}
 .fac .fJar.house{background:#ffd23f;color:#33174e}.fac .fJar.house svg{height:46px;width:46px}
 .fac .fTray.dress{flex-direction:column;gap:7px;align-items:stretch}.fac .fTray.dress .fJars{flex:none;width:100%;margin:auto;max-height:min(27dvh,300px)}.fac .fTabs{display:flex;gap:7px;width:100%;max-width:760px;margin:auto}.fac .fTabs button{flex:1;min-width:0;height:54px;border-radius:17px;background:#47266f;color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;gap:5px}.fac .fTabs i{font-style:normal;font-size:25px;line-height:1}.fac .fTabs [aria-selected=true]{background:#ffd23f;color:#33174e}.fac .fTabs .ok{background:#5ef0bf;color:#123;flex:1.15}.fac .fTabs svg{width:34px}.fac .fTabs button{min-width:0}@media(max-width:430px){.fac .fTabs{gap:5px}.fac .fTabs button{gap:2px;font-size:13px;flex-direction:column;line-height:1.05}.fac .fTabs i{font-size:22px}}
 .fac .fTray.dress.pens{justify-content:center;gap:10px}.fac .fTray.pens :is(.fTabs,.fPens){margin-block:0}.fac .fPens{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;width:100%;max-width:640px;margin:auto}.fac .fPens button{height:46px;min-width:0;border-radius:15px;background:#4a2b78;border:3px solid transparent;font-size:24px;display:grid;place-items:center}.fac .fPens [data-pen]{background:var(--c);border-color:#ffffff55}.fac .fPens .on{border-color:#ffd23f;box-shadow:0 0 0 2px #33174e,0 0 0 5px #ffd23f}.fac .fPens.two{grid-template-columns:repeat(6,1fr)}.fac .fPens.two .on{box-shadow:none}.fac .fPens u{width:var(--z);height:var(--z);border-radius:50%;background:#fff}.fac .fPens .off{opacity:.45;filter:grayscale(1)}@media(max-width:560px),(max-height:480px){.fac .fPens{grid-template-columns:repeat(5,1fr)}}@media(max-height:480px){.fac .fPens{gap:4px}.fac .fPens button{height:44px}}
@@ -75,16 +77,16 @@ const CSS=`
 const OK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>',NO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>';
 const dropSvg=c=>`<svg viewBox="0 0 40 48" aria-hidden="true"><path d="M20 3C30 17 36 24 36 32a16 14 0 0 1-32 0C4 24 10 17 20 3Z" fill="${c}" stroke="#fff" stroke-width="2.500"/><ellipse cx="13" cy="31" rx="3.500" ry="6" fill="#fff" opacity=".6" transform="rotate(20 13 31)"/></svg>`;
 const TABS=[['mix','🥣','اخلط'],['big',TUB,'كبير'],['shop','🛒','المتجر'],['mine',KIO,'محلي'],['farm',SPROUT,'المزرعة'],['book','📖','ألبومي']],STEPS=[['glue',pic('g','white')],['add',pic('a','clay')],['color','💧'],['bits','⭐'],['act',pic('k','norm')],['stir','🥄'],['dress','🎀']];
-const AISLES=[['x','بوكسات','b30'],['s','ملاعق','star'],['g','غراء','white'],['a','إضافات','clay'],['k','منشط','norm'],['m','أشكال','cat'],['e','وجوه','cool'],['h','راسه','tiara'],['b','زينة','gl_bfly'],['w','أوعية','cat'],['r','المكان','candy'],['lux','محلات','fort'],['c','المظلة','pink'],['p','خلفيات','sea']],DRESS=[['m','🐱','شكل'],['e','😎','وجه'],['h','🍒','راسه'],['d','✏️','ارسم']],PENCOLS=['أسود','أبيض','أحمر','برتقالي','أصفر','أخضر','أزرق','بنفسجي','وردي','قوس قزح'],pen={c:0,w:1};
+const AISLES=[['x','بوكسات','b30'],['i','المختبر','honey'],['s','ملاعق','star'],['g','غراء','white'],['a','إضافات','clay'],['k','منشط','norm'],['m','أشكال','cat'],['e','وجوه','cool'],['h','راسه','tiara'],['b','زينة','gl_bfly'],['w','أوعية','cat'],['r','المكان','candy'],['lux','محلات','fort'],['c','المظلة','pink'],['p','خلفيات','sea']],DRESS=[['m','🐱','شكل'],['e','😎','وجه'],['h','🍒','راسه'],['d','✏️','ارسم']],LTABS=[['g',pic('g','white'),'غراء'],['i',pic('i','honey'),'مقادير'],['k',pic('k','norm'),'منشط'],['d','🎨','ألوان'],['b','⭐','زينة']],PENCOLS=['أسود','أبيض','أحمر','برتقالي','أصفر','أخضر','أزرق','بنفسجي','وردي','قوس قزح'],pen={c:0,w:1};
 // كل نوع له إحساس باللمس: قساوة، وتهدئة، وطول المط.
 
 export function openFactory(root,api,start='mix'){
  const legacy=(k,x)=>{if(k==='b')return api.have(x.id);const q=kindOf(x.k);return q.adds.length?q.adds.some(api.have):api.have(q.base)};
- if(!document.getElementById('facCss')){const s=document.createElement('style');s.id='facCss';s.textContent=CSS+bigCss+mineCss+streetCss+feastCss+farmCss;document.head.append(s)}
+ if(!document.getElementById('facCss')){const s=document.createElement('style');s.id='facCss';s.textContent=CSS+bigCss+mineCss+streetCss+feastCss+farmCss+labCss;document.head.append(s)}
  const el=document.createElement('div');el.className='fac';root.append(el);
  el.innerHTML=`<div class="fTop"><button class="fBack" aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg></button><nav class="fNav" role="tablist">${TABS.map(([k,i,n])=>`<button role="tab" data-room="${k}">${i}<small>${n}</small></button>`).join('')}</nav><button class="sndBtn" data-sndpop aria-label="الصوت" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M15.5 8.500a5 5 0 0 1 0 7M18 6a8.500 8.500 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button class="gems fGem" data-gems data-tr="open-pay"></button><button class="coins fGold" data-coins data-tr="open-pay"></button></div><div class="fBody" style="display:contents"></div>`;
- const $=q=>el.querySelector(q),body=$('.fBody'),f=()=>api.f(),own=(k,id)=>owns(f(),k,id,legacy),open=()=>({kinds:KINDS.filter(k=>{const [g,a]=recipe(k.id);return own('g',g)&&(!a||own('a',a))}).map(k=>k.id),bits:BITS.filter(b=>own('b',b.id)).map(b=>b.id),moulds:SHELF.m.slice(1).filter(m=>own('m',m.id)).map(m=>m.id)});
- let begun=false,bowed=false,palFrom='',steps=api.steps||[],room='mix',ph='glue',R=null,aisle='x',dress='m',bigRoom=null,mineRoom=null,street=null,farmRoom=null,feastRoom=null,feastAt=-1,friend=api.friend||'',flow=null,hue=0,sky=null,made=null,old=false,sel=0,raf=0,last=0,tm=0,dead=false,busy=0,idle=0,timers=[],spun=0,view=null,slimeCol='#ffffff',want='#ffffff',fill=0,fillTo=0,stirA=0,touch=null,fx=[],body2=null,pop=0,nextGuest=0,vipGone=0;
+ const $=q=>el.querySelector(q),body=$('.fBody'),f=()=>api.f(),own=(k,id)=>owns(f(),k,id,legacy),open=()=>({kinds:KINDS.filter(k=>{const [g,a]=recipe(k.id);return own('g',g)&&(!a||own('a',a))}).map(k=>k.id),bits:BITS.filter(b=>own('b',b.id)).map(b=>b.id),moulds:SHELF.m.slice(1).filter(m=>own('m',m.id)).map(m=>m.id),swirl:api.slimes().some(s=>s.sw)});
+ let begun=false,bowed=false,palFrom='',steps=api.steps||[],room='mix',ph='glue',R=null,aisle='x',dress='m',bigRoom=null,mineRoom=null,street=null,farmRoom=null,feastRoom=null,feastAt=-1,friend=api.friend||'',flow=null,hue=0,sky=null,made=null,old=false,sel=0,raf=0,last=0,tm=0,dead=false,busy=0,idle=0,timers=[],spun=0,view=null,slimeCol='#ffffff',want='#ffffff',fill=0,fillTo=0,stirA=0,touch=null,fx=[],body2=null,pop=0,nextGuest=0,vipGone=0,pot=[],labTab='g',bad=null,swLv=0;
  const later=(ms,fn)=>{const t=setTimeout(()=>{timers=timers.filter(x=>x!==t);if(!dead)fn()},ms);timers.push(t)};
  const fit=cv=>{const d=Math.min(2,devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;cv.width=Math.round(w*d);cv.height=Math.round(h*d);const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return[c,w,h]};
  const say=(k,force)=>{if(force||f().w<3)api.say(k)},gold=n=>`<span class="gold">${n}</span>`;
@@ -95,24 +97,69 @@ export function openFactory(root,api,start='mix'){
  const party=()=>feast(f(),open()),guests=()=>{if(dest==='party'&&party()&&!f().pt.z&&!f().pt.s[feastAt])return[{...f().pt.q[feastAt],i:f().pt.i,fe:1}];const v=api.vip();return[...(v?[{...v,vip:1}]:[]),...f().q].slice(0,CROWD)};
  function crowd(){let ch=false;const now=Date.now();while(f().q.length<CROWD&&(f().q.length<1||now>=nextGuest)){f().q.push(newWish(f(),open()));nextGuest=now+2500;ch=true}return ch}
  function line(){
-  const host=$('.fLine');if(!host)return;const g=guests();sel=clamp(sel,0,Math.max(0,g.length-1));
+  const host=$('.fLine');if(!host)return;if(R?.lab&&!['done','dress'].includes(ph))return labLine(host);const g=guests();sel=clamp(sel,0,Math.max(0,g.length-1));
   host.innerHTML=g.map((q,i)=>`<button class="fCust${q.vip||q.fe?' vip':''}${ph!=='done'&&i===sel?' on':''}${ph==='done'&&made&&fits(made,q)?' yes':''}" data-guest="${i}" data-want="${q.t}" aria-label="زبون يبي سلايم ${api.name(q.t)}"><canvas></canvas>${cook(q)}${q.vip?'<b>🎁</b>':q.fe?'<b>🎂</b>':''}</button>`).join('');
   host.querySelectorAll('.fCust>canvas').forEach((cv,i)=>{if(!cv.clientWidth)return;const [c,w,h]=fit(cv);guestArt(c,w,h,g[i])});paint(host)
  }
  function guestArt(c,w,h,q){
   const kid=Math.min(h*.86,w*.62);q.fe?feastKid(api,c,w*.24,h-5,kid*.86,q.i):api.kid(c,w*.24,h-5,kid,q);
   const x=w*.42,bw=w*.56,bh=h*.9;c.fillStyle='#fff';c.beginPath();c.roundRect?.(x,h*.04,bw,bh,16);c.fill();c.beginPath();c.moveTo(x+3,h*.4);c.lineTo(x-9,h*.52);c.lineTo(x+3,h*.6);c.fill();
-  c.save();c.translate(x+2,h*.08);api.draw(c,bw-4,h*.57,api.look({t:q.t,d:q.d||'',g:q.g?[q.g]:[],m:q.m}),0,true);c.restore()
+  c.save();c.translate(x+2,h*.08);api.draw(c,bw-4,h*.57,api.look({t:q.t,d:q.d||'',g:q.g?[q.g]:[],m:q.m,sw:q.w?swirl(q.d||'',0):''}),0,true);c.restore()
  }
  // تحت السلايم: شلون ينعمل، بنفس صور الأدوات.
  const cook=q=>{const [g,a]=recipe(q.t);return`<span class="fRecipe">${g!=='white'||!a?pic('g',g):''}${a?pic('a',a):''}${[...(q.d||'')].map(d=>`<u style="background:${DROPS.find(x=>x.id===d).c}"></u>`).join('')}${q.g?`<canvas width="64" height="64" data-bitc="${q.g}"></canvas>`:''}</span>`};
  function bitArt(c,id,x,y,r){const it=api.item(id);if(it.shape==='dot'){for(let i=0;i<7;i++){const a=i*TAU/6;c.fillStyle=it.rb?`hsl(${i*51},90%,60%)`:it.c;c.strokeStyle='#33174e55';c.lineWidth=1;c.beginPath();c.arc(x+(i<6?Math.cos(a)*r*.7:0),y+(i<6?Math.sin(a)*r*.7:0),r*.27,0,TAU);c.fill();c.stroke()}}else api.shape(c,it.shape,x,y,r,it.c==='#ffffff'||it.c==='#fff5fb'?'#a9d8ff':it.c)}
 
+ /* المختبر: يحط اللي يبيه بأي ترتيب، ويخلط. تضبط تنكتب بدفتره، وتخرب يصلحها. */
+ const LORDER=SHELF.g.map(g=>g.id),mixed=()=>outcome(R.lab,LORDER,brew),preview=sw=>{const o=R.lab?mixed():{t:kindNow(),d:R.d,g:R.g,u:R.u,x:R.x,k:R.k},s=api.look({...o,sw});if(o.tint)s.c=o.tint;return s};
+ const potPic=x=>x[0]==='d'?dropSvg(DROPS.find(d=>d.id===x[2]).c):x[0]==='b'?`<canvas width="64" height="64" data-bitc="${x.slice(2)}"></canvas>`:pic(x[0],x.slice(2));
+ function labStart(){bowed=false;R={u:'',x:'',d:'',g:[],k:'',house:false,lab:pot};made=null;old=false;bad=null;ph='lab';fill=0;spun=0;slimeCol=want='#ffffff';body2=null;fx=[];flow=null;hue=0;labTab=pot.some(x=>x[0]==='g')?'i':'g';labSync();line();tray();api.say('lb-hi')}
+ // الوعاء يبين اللي فيه: لونه وكثره.
+ function labSync(){const o=mixed(),a=pot.filter(x=>x[0]==='a').at(-1);R.u=pot.some(x=>x[0]==='g')?o.u:'';R.x=a?a.slice(2):'';R.d=o.d;R.g=o.g;R.k='';fillTo=pot.length?Math.min(1,.34+.09*pot.length):0;want=R.u||R.d||o.tint?R.d||o.tint?preview('').c:FLOW[R.u]:pot.length?'#cdeeff':'#ffffff'}
+ function labLine(host){
+  if(ph==='bad'){host.innerHTML=`<div class="lbBad" role="status"><b>سلايم خربان!</b><span>${BADPIC[bad]} ${ODDN[bad]}</span></div>`;return}
+  host.innerHTML=`<div class="lbPot">${pot.length?pot.map((x,i)=>`<button data-unpot="${i}" aria-label="شيله">${potPic(x)}${ph==='lab'?`<i>${NO}</i>`:''}</button>`).join(''):'<b>اخترع سلايم من عندك</b>'}</div>`;paint(host);const p=host.firstChild;p.scrollLeft=-1e4
+ }
+ const wetMark=(k,id)=>{const n=wet([k+':'+id]);return n?`<em class="wt">${n>0?'💧':'🧱'}${Math.abs(n)}</em>`:''},potN=v=>pot.filter(x=>x===v).length;
+ function labTray(host){
+  host.className='fTray dress';const tabs=`<div class="fTabs" role="tablist">${LTABS.map(([k,i,n])=>`<button role="tab" data-lab="${k}" aria-selected="${k===labTab}" aria-label="${n}"><i>${i}</i></button>`).join('')}<button class="ok${pot.length>2?' hint':''}" data-next aria-label="اخلط" ${pot.length?'':'disabled'}><i>🥣</i></button></div>`;
+  if(labTab==='d'){host.innerHTML=tabs+`<div class="fJars c">${DROPS.map(d=>`<button class="fJar" data-drop="${d.id}">${dropSvg(d.c)}<span>${d.n}</span>${potN('d:'+d.id)?`<b class="nn">${potN('d:'+d.id)}</b>`:''}</button>`).join('')}</div>`;return}
+  const all=(labTab==='i'?['i','a']:[labTab]).flatMap(k=>SHELF[k].filter(x=>sale(k,x)).map(x=>[k,x])),mine=all.filter(([k,x])=>own(k,x.id)),lock=all.filter(([k,x])=>!own(k,x.id)),cap=mine.length<6?8:mine.length<9?12:mine.length+3-mine.length%4,more=lock.slice(0,Math.max(0,cap-mine.length-1));
+  host.innerHTML=tabs+`<div class="fJars" style="--n:4">${[...mine,...more].map(([k,x])=>{const ok=own(k,x.id),n=potN(k+':'+x.id);return`<button class="fJar pick${ok?'':' lock'}${n?' on':''}" data-pick="${k}:${x.id}">${cell(k,x.id)}${ok?wetMark(k,x.id):'<em>🔒</em>'}<span>${ok?named(k,x):cost(x)}</span>${n?`<b class="nn">${n}</b>`:''}</button>`}).join('')}${lock.length?`<button class="fJar pick go2shop" data-aisle="${labTab}" aria-label="المتجر"><i>🛒</i><span>المتجر</span></button>`:''}</div>`;
+  if(innerWidth>innerHeight&&innerHeight>480||innerWidth>699)host.querySelector('.fJars').style.setProperty('--n',Math.min(6,Math.ceil((mine.length+more.length+1)/2)));
+  if(!pot.length)host.querySelector('.fJar:not(.lock)').classList.add('hint')
+ }
+ function labAdd(k,id){
+  if(!roomFor(pot,k)){api.sound('squish');const p=$('.lbPot');p?.animate?.([{transform:'translateX(-7px)'},{transform:'translateX(7px)'},{transform:'none'}],{duration:220});return}
+  const v=k+':'+id,put=()=>{pot.push(v);labSync();ph='lab';line();tray()};hand(null);if(k==='d'){pour(DROPS.find(x=>x.id===id).c,9);return put()}if(k==='b'){api.sound('plop');return put()}tip(k,id,put)
+ }
+ // الخلطة خربت: يبين شكلها وليش، وتحتها الأغراض اللي تصلحها.
+ function ruin(k){
+  bad=k;R.sw='';const g=oops(f(),k);if(g.gold)api.earn(g.gold);if(g.gem)api.gem(g.gem);api.save();coins();ph='bad';pop=1;fx=[];api.sound('catch');line();tray();
+  if(g.gold)later(700,()=>{big(g.gem?'💎 +'+g.gem:'😂 +'+g.gold+' 🪙');rain(g.gold,$('.fStage'))});api.say('lb-'+k)
+ }
+ function badTray(host){
+  const w=wet(pot),fix=FIX[bad].map(v=>v.split(':')).filter(([k,id])=>own(k,id)).slice(0,3),bar=['run','hard'].includes(bad);
+  host.innerHTML=`<div class="lbFix">${bar?`<div class="lbBar" role="img" aria-label="${ODDN[bad]}">🧱<div><i style="--p:${50+clamp(w,-7,7)/7*46}%"></i></div>💧</div>`:''}<div class="fJars" style="--n:${fix.length+1}">${fix.map(([k,id],i)=>`<button class="fJar pick${i?'':' hint'}" data-pick="${k}:${id}">${pic(k,id)}${wetMark(k,id)}<span>${thing(k,id).n}</span></button>`).join('')}<button class="fJar pick" data-wipe aria-label="من جديد"><i style="font-style:normal;font-size:38px;line-height:1.3">🧹</i><span>من جديد</span></button></div></div>`
+ }
+ // يزيد اللي يصلح. الوعاء مليان؟ يشيل آخر مقدار من نوع اللي خربها.
+ function labFix(k,id){
+  if(!roomFor(pot,k)){const w=wet(pot),i=pot.findLastIndex(x=>bad==='boom'?/^i:(soda|vinegar)$/.test(x):bad==='stink'?/^i:(egg|milk)$/.test(x):bad==='soup'?x[0]!=='g':'gkia'.includes(x[0])&&(w>0?wet([x])>0:wet([x])<0)&&(x[0]!=='g'||potN(x)>1));if(i>=0)pot.splice(i,1)}
+  $('.lbBar i')?.style.setProperty('--p',50+clamp(wet([...pot,k+':'+id]),-7,7)/7*46+'%');pop=0;tip(k,id,()=>{pot.push(k+':'+id);labSync();fill=fillTo;bad=null;spun=.5;R.sw='';step('stir');line();api.say(judge(pot).bad?'f-stir':'lb-fix')})
+ }
+ function labBook(){
+  const B=f().lb,d=document.createElement('div');d.className='fAsk lbSheet';d.innerHTML=`<div role="dialog" aria-label="وصفاتي"><div class="lbTop">📒 وصفاتي <button class="no" data-no aria-label="سكّر">${NO}</button></div><div class="lbList">${B.r.map((q,i)=>`<button data-redo="${i}" aria-label="سوّها مرة ثانية"><canvas data-slime="${i}"></canvas><b>${'⭐'.repeat(q[1])}</b><span>${q[0].split(',').map(potPic).join('')}</span></button>`).join('')||`<button data-no>${FLASK}<b>اخترع!</b></button>`}</div><div class="lbOdd">${ODD.map((k,i)=>`<div class="${B.o&1<<i?'':'dim'}"><canvas data-odd="${k}"></canvas>${B.o&1<<i?ODDN[k]:'؟'}</div>`).join('')}</div></div>`;el.append(d);paint(d);
+  d.querySelectorAll('[data-slime]').forEach(cv=>{const [c,w,h]=fit(cv),q=B.r[+cv.dataset.slime],o=outcome(q[0].split(','),LORDER,brew),s=api.look({...o,sw:q[2]});if(o.tint)s.c=o.tint;api.draw(c,w,h,s,0,true)});d.querySelectorAll('[data-odd]').forEach(cv=>{const [c,w,h]=fit(cv);badArt(c,cv.dataset.odd,w/2,h*.55,Math.min(w*.32,h*.42),1)});
+  d.onclick=e=>{const b=e.target.closest('[data-redo]');if(b){pot=B.r[+b.dataset.redo][0].split(',').filter(x=>x[0]==='d'||own(x[0],x.slice(2)));d.remove();labStart();api.sound('win')}else if(e.target===d||e.target.closest('[data-no]'))d.remove()};api.sound('plop')
+ }
+ // زر المموّج ينفتح بعد شوية تحريك، وصورته تتغير كل ما اختلط أكثر.
+ function swirlArt(){const b=$('[data-swirl]');if(!b)return;const n=spun<.16?0:swirlAt(spun);$('.swB i u').style.width=spun*100+'%';if(n===swLv&&swLv)return;const first=n&&!swLv;b.disabled=!n;b.classList.toggle('up',!!n);swLv=n;const [c,w,h]=fit(b.querySelector('canvas'));api.draw(c,w,h,preview(swirl(R.d,n?spun:0)),0,true);if(first){api.sound('bell');if(f().w<8)api.say('f-swirl')}}
+
  /* الخلط */
  function reset(){bowed=false;R={u:'',x:'',d:'',g:[],k:'',house:false};made=null;old=false;ph='glue';fill=fillTo=0;spun=0;slimeCol=want='#ffffff';body2=null;fx=[];flow=null;hue=0;line();tray();say('f-glue')}
  const kindNow=()=>brew(R.u,R.x),colorNow=()=>R.d?api.look({t:kindNow(),d:R.d,g:[]}).c:FLOW[R.u]||'#ffffff';
  // صورة أي غرض: الأدوات رسم جاهز، والباقي ينرسم بالكانفس. السلايم اللي قدامه يجرب عليه الشكل والوجه.
- const cell=(k,id)=>'gak'.includes(k)?pic(k,id):`<canvas data-art="${k}:${id}"></canvas>`,model=()=>made||{t:'classic',c:'#ff7ac0',g:[],a:1,gl:1,seed:7};
+ const cell=(k,id)=>'gaki'.includes(k)?pic(k,id):`<canvas data-art="${k}:${id}"></canvas>`,model=()=>made||{t:'classic',c:'#ff7ac0',g:[],a:1,gl:1,seed:7};
  function picture(c,w,h,k,id){
   if(k==='b')for(const [x,y,r] of [[.3,.5,.3],[.55,.35,.24],[.72,.66,.27]])bitArt(c,id,w*.5+(x-.5)*Math.min(h,w*.8)*1.7,h*y,Math.min(h,w*.8)*r);
   else if(k==='m')api.draw(c,w,h,{...model(),m:id,h:[]},0,true);
@@ -137,7 +184,8 @@ export function openFactory(root,api,start='mix'){
  }
  function tray(){
   const host=$('.fTray');if(!host)return;const q=guests()[sel],[ng,na]=q?recipe(q.t):['',''];idle=0;hand(null);$('.fStir')?.remove();host.className='fTray'+(ph==='dress'?' dress':'');host.parentNode.dataset.ph=ph;host.parentNode.toggleAttribute('data-big',!!made?.big&&(ph==='dress'||ph==='done'));
-  const at=STEPS.findIndex(s=>s[0]===ph);$('.fDots').innerHTML=at<0?'':STEPS.map(([k,i],j)=>`<span class="${j<at?'ok':j===at?'on':''}">${i}</span>`).join('')+(dest==='mine'||dest==='party'?`<span class="${ph==='done'?'on':''}">${dest==='party'?'🎂':KIO}</span>`:'');$('.fDots').hidden=at<0;$('.fWipe').hidden=['glue','dress','done'].includes(ph);$('.fBow').hidden=ph!=='done';feastBtn();
+  const at=STEPS.findIndex(s=>s[0]===ph);$('.fDots').innerHTML=at<0?'':STEPS.map(([k,i],j)=>`<span class="${j<at?'ok':j===at?'on':''}">${i}</span>`).join('')+(dest==='mine'||dest==='party'?`<span class="${ph==='done'?'on':''}">${dest==='party'?'🎂':KIO}</span>`:'');$('.fDots').hidden=at<0;$('.fWipe').hidden=['glue','dress','done'].includes(ph);$('.fBow').hidden=ph!=='done';feastBtn();$('.fInv').hidden=ph!=='glue';$('.fInv').classList.toggle('hint',!f().lb.n&&!f().lb.o&&f().w>1);$('.lbBook').hidden=ph!=='lab';$('.lbBook u').textContent=f().lb.r.length||'';if(ph!=='lab')$('.lbBook').classList.remove('new');
+  if(R?.lab&&['lab','stir','bad','wait'].includes(ph)){$('.fDots').hidden=true;$('.fWipe').hidden=ph!=='lab'||!pot.length;$('.fFeast').hidden=true}
   const go=`<button class="fGo" data-next aria-label="كمّل">${OK}</button>`;
   if(ph==='glue')host.innerHTML=shelf('g',[],ng);
   else if(ph==='add'){host.innerHTML=shelf('a',[],na)+go;if(!na)$('.fGo').classList.add('hint')}
@@ -151,7 +199,10 @@ export function openFactory(root,api,start='mix'){
    if(dress==='d')return draw(host);
    const on={m:[made.m||'blob'],e:[made.e||'smile'],h:made.h||[]}[dress],want=q?.m&&(made.m||'blob')!==q.m&&fits(made,{...q,m:''})?q.m:'';
    host.innerHTML=tabs()+shelf(dress,on,dress==='m'?want:'');if(!want)host.querySelector('.ok').classList.add('hint')
-  }else if(ph==='stir'){host.innerHTML='';$('.fStage').insertAdjacentHTML('beforeend','<div class="fStir" aria-hidden="true">👆</div>')}
+  }else if(ph==='lab')labTray(host);else if(ph==='bad')badTray(host);
+  else if(ph==='stir'){
+   // يمين: يوقف الحين ويطلع مموّج. يسار: وين وصل الخلط الكامل.
+   host.innerHTML='<div class="swTwo"><button class="swB" data-swirl disabled aria-label="خلّه مموّج"><canvas></canvas><b>🌀 مموّج</b></button><div class="swB"><canvas></canvas><b>🥄 مخلوط</b><i><u></u></i></div></div>';swLv=0;swirlArt();const [c,w,h]=fit(host.querySelectorAll('canvas')[1]);api.draw(c,w,h,preview(''),0,true);$('.fStage').insertAdjacentHTML('beforeend','<div class="fStir" aria-hidden="true">👆</div>')}
   else if(ph==='done'){
    const store=f().v.k&&dest!=='mach'&&servLeft(made),mega=made.big&&!made.pal&&giantUp(f()),cake=dest!=='mine'&&party()?feastFor(f(),made):-1,g=made.big||dest==='mine'||dest==='party'?[]:guests(),best=g.map((q,i)=>({q,i,n:q.vip?0:pay(f(),made,q,api.boost)})).filter(x=>!x.q.vip).sort((a,b)=>b.n-a.n)[0];
    host.innerHTML=`<div class="fActs">${best?`<button data-sell="${best.i}" aria-label="بيعه"><canvas></canvas>${gold('+'+best.n)}</button>`:''}${made.big?(mega?`<button class="toshop hint" data-togiant aria-label="بيعه للعملاق"><i>${KIO}</i>${gold('+'+giantPay(made.big))}</button>`:'<button data-room="book" aria-label="ألبومي"><i>📖</i>ألبومي</button>')+'<button data-room="big" aria-label="سلايم كبير ثاني"><i>'+TUB+'</i>كبير</button>':cake>=0?`<button class="tocake hint" data-tocake="${cake}" aria-label="حطه بالحفلة"><i>🎂</i>الحفلة</button>`:store?`<button class="toshop${dest==='mine'?' hint':''}" data-toshop aria-label="حطه بمحلي"><i>${KIO}</i>بمحلي</button>`:'<button data-tomach aria-label="حطه بالمكينة"><i>⚙️</i>المكينة</button>'}<button data-again aria-label="سلايم جديد"><i>🥣</i>جديد</button></div>`;
@@ -201,10 +252,12 @@ export function openFactory(root,api,start='mix'){
   else if(ph==='dress'){bowed=false;ph='done';api.save();api.sound('win');pop=.6;tray();line();if(!old)dest==='party'&&feastFor(f(),made)>=0?api.say('pt-put'):say(dest==='mine'&&!made.big?'v-put':guests().some(q=>fits(made,q))?'f-sell':'f-play');else playSay()}
  }
  function finish(){
-  const got=api.make({t:kindNow(),d:R.d,g:R.g,house:R.house,u:R.u,x:R.x,k:R.k});made=got.s;f().w=Math.min(99,f().w+1);faster();api.save();pop=1;body2=null;api.sound('win');coins();
+  let L=null;if(R.lab){const j=judge(R.lab);if(j.bad)return ruin(j.bad);const o=mixed();L=learn(f(),R.lab,R.sw||'');if(L.gold)api.earn(L.gold);if(L.fresh)api.did('lab');Object.assign(R,o,{house:false})}
+  if(R.sw)api.did('swirl');const got=api.make({t:R.t||kindNow(),d:R.d,g:R.g,house:R.house,u:R.u,x:R.x,k:R.k,sw:R.sw||'',tint:R.tint||''});made=got.s;f().w=Math.min(99,f().w+1);faster();api.save();pop=1;body2=null;api.sound('win');coins();
   for(let i=0;i<34;i++)fx.push({k:'star',x:0,y:0,vx:(Math.random()-.5)*3.2,vy:-1.2-Math.random()*1.9,r:.04+Math.random()*.05,c:['#ffd23f','#5ef0bf','#ff8cc6','#8fe3ff'][i%4],t:0});
   step('dress');line();const vip=got.vip;if(got.coins)big('+'+got.coins+' 🪙');else if(got.fresh)big('💎');
-  if(vip){vipGone=1;later(500,()=>{big('🎁');rain(12,$('.fLine'));coins();line()});say('f-sold',true)}else say('f-dress')
+  if(L){later(got.coins||got.fresh?1100:60,()=>{big('⭐'.repeat(L.stars)+(L.gold?' +'+L.gold+' 🪙':''));if(L.gold)rain(L.gold,$('.fStage'));$('.lbBook')?.classList.toggle('new',L.fresh)});pot=[]}
+  if(vip){vipGone=1;later(500,()=>{big('🎁');rain(12,$('.fLine'));coins();line()});say('f-sold',true)}else if(L)api.say(L.fresh?'lb-new':'lb-again');else if(R.sw&&f().w<9)api.say('f-swirly');else say('f-dress')
  }
  // يلبّس السلايم: شكل، وجه، وأغراض فوقه (لين ٣). يتغير قدامه على طول.
  function wear(k,id){
@@ -213,6 +266,7 @@ export function openFactory(root,api,start='mix'){
   api.sound('squish');if(body2)poke(body2,0,-.6,k==='m'?6:3);api.save();line();tray()
  }
  function pickTool(k,id){
+  if(ph==='lab')return labAdd(k,id);if(ph==='bad')return labFix(k,id);
   if(k==='a'&&id&&f().w<12)api.say('m-'+id);
   if(k==='g'){if(ph!=='glue')return;R.u=id;fillTo=.55;want=slimeCol=FLOW[id];return tip('g',id,()=>step('add','f-add'))}
   if(k==='a'){if(ph!=='add')return;R.x=id;fillTo=.7;return tip('a',id,()=>{want=colorNow();step('color','f-color')})}
@@ -222,7 +276,7 @@ export function openFactory(root,api,start='mix'){
   if(made)wear(k,id)
  }
  // شراء أي غرض من أي مكان: نفس النافذة، ذهب أو جواهر.
- const buy=(k,id,then)=>{const x=thing(k,id);ask((c,w,h)=>picture(c,w,h,k,id),x.p,()=>{gain(f(),k,id);then()},{gem:x.gp,html:'gak'.includes(k)?pic(k,id):'',name:named(k,x)})};
+ const buy=(k,id,then)=>{const x=thing(k,id);ask((c,w,h)=>picture(c,w,h,k,id),x.p,()=>{gain(f(),k,id);then()},{gem:x.gp,html:'gaki'.includes(k)?pic(k,id):'',name:named(k,x)})};
  function sell(i){
   const g=guests(),q=g[i];if(!q||!made||made.big||q.vip||busy)return;const n=pay(f(),made,q,api.boost),yes=fits(made,q);busy=1;f().q.splice(f().q.indexOf(q),1);f().d.c++;f().n++;if(!f().q.length)f().q.push(newWish(f(),open()));nextGuest=Date.now()+1200;
   api.sell(made,n);api.save();api.sound(yes?'win':'mix');rain(n,$('.fTray'));big((yes?'😍 ':'🙂 ')+'+'+n);say('f-sold');later(900,()=>{busy=0;sel=0;crowd();reset()})
@@ -281,7 +335,8 @@ export function openFactory(root,api,start='mix'){
   if(fill>.02){
    c.save();c.beginPath();c.ellipse(X,Y+Z*.03,rx*.92,ry*.86,0,0,TAU);c.clip();c.fillStyle=lerp(slimeCol,'#24103c',.18);c.beginPath();c.ellipse(X,Y+Z*(.22-.16*fill),rx*l,ry*l,0,0,TAU);c.fill();c.fillStyle=slimeCol;c.beginPath();c.ellipse(X,Y+Z*(.18-.16*fill),rx*l*.97,ry*l*.92,0,0,TAU);c.fill();
    // قبل الخلط: كل لون بقعة بروحها. مع التحريك تختفي وتصير لون واحد.
-   const k=1-spun;if(R.d&&k>0)[...R.d].forEach((d,i)=>{const a=stirA*1.3+i*TAU/R.d.length;c.globalAlpha=k*.95;c.fillStyle=DROPS.find(x=>x.id===d).c;c.beginPath();c.ellipse(X+Math.cos(a)*rx*.42,Y+Z*.05+Math.sin(a)*ry*.42,rx*.27,ry*.3,0,0,TAU);c.fill()});c.globalAlpha=1;
+   const k=1-spun;if(R.d&&k>0)[...R.d].forEach((d,i)=>{const a=stirA*1.3+i*TAU/R.d.length;c.globalAlpha=k*.95;if(spun<.04){c.fillStyle=DROPS.find(x=>x.id===d).c;c.beginPath();c.ellipse(X+Math.cos(a)*rx*.42,Y+Z*.05+Math.sin(a)*ry*.42,rx*.27,ry*.3,0,0,TAU);c.fill();return}
+    c.strokeStyle=DROPS.find(x=>x.id===d).c;c.lineCap='round';for(let j=0;j<3;j++){c.lineWidth=Z*(.2-.05*j)*(.45+.55*k);c.beginPath();c.ellipse(X,Y+Z*.05,rx*(.26+j*.24),ry*(.26+j*.24),0,a+j*2.1,a+j*2.1+.7+spun*2.2);c.stroke()}});c.globalAlpha=1;
    // الإضافة تبين فوق الغراء، ومع التحريك تذوب فيه.
    if(R.x&&ph!=='wait'){const [kd,kc]=BLOBS[R.x],n={puff:5,lump:3,stream:0,dust:16}[kd]??12;c.globalAlpha=['puff','lump','dust'].includes(kd)?Math.max(0,1-spun*1.15):1;for(let i=0;i<n;i++){const a=stirA*.9+i*TAU/n+i,q=.18+((i*29)%10)/18;bitOf(c,{k:kd,c:kc||MIXED[i%5],a:i},X+Math.cos(a)*rx*q,Y+Z*.05+Math.sin(a)*ry*q,Z*({puff:.2,lump:.17,dust:.035}[kd]||.07))}c.globalAlpha=1}
    if(['glit','gold','galaxy','rainbow'].includes(R.u))for(let i=0;i<14;i++){const a=stirA*.7+i*1.7,q=.15+((i*41)%10)/14;c.globalAlpha=.4+.6*Math.abs(Math.sin(t*3+i));api.shape(c,'spark',X+Math.cos(a)*rx*q,Y+Z*.05+Math.sin(a)*ry*q,Z*.06,R.u==='rainbow'?MIXED[i%5]:'#fff');c.globalAlpha=1}
@@ -329,6 +384,7 @@ export function openFactory(root,api,start='mix'){
    if(!api.reduce&&!old){c.save();c.translate(w/2,geo.Y-Z*.3);c.rotate(tm*.25);c.fillStyle='#ffffff17';for(let i=0;i<10;i++){c.rotate(TAU/10);c.beginPath();c.moveTo(0,0);c.lineTo(-Z*.28,-Z*2.6);c.lineTo(Z*.28,-Z*2.6);c.fill()}c.restore()}
    if(made.big){const k=Z*manH(made.big);api.me(c,Math.max(k*.34,geo.X-Z*1.12),Math.min(h-6,geo.Y+Z*.3),k,tm)}
    const e=1-pop;slimeArt(c,body2,geo.X,geo.Y,Z*Math.max(.05,e<1?1.15*Math.sin(e*Math.PI*.62):1),tm)
+  }else if(ph==='bad'&&bad&&!flow){pop=Math.max(0,pop-dt*1.8);const Z=Math.min(w*.3,h*.42),e=1-pop;geo={X:w/2,Y:h*.6,Z};badArt(c,bad,w/2,h*.6,Z*Math.max(.05,e<1?1.15*Math.sin(e*Math.PI*.62):1),tm,preview('').c)
   }else if(R){
    const Z=Math.min(w*(ph==='stir'?.31:.34),h*(ph==='stir'?.36:.38));geo={X:w/2,Y:h*(ph==='stir'?.38:.42),Z};if(ph!=='stir')stirA+=dt*.5;bowlArt(c,geo.X,geo.Y,Z,tm,dt);if(flow?.k==='stream')streamArt(c)
   }
@@ -342,7 +398,7 @@ export function openFactory(root,api,start='mix'){
   if(!$('.fHand')&&!busy&&idle>(f().w<3?1.1:6)&&!['stir','wait'].includes(ph)&&!$('.fAsk')){const slow=idle>(f().w<3?4:9),t=ph==='done'?(slow||dest==='mine'||dest==='party'?$('.fActs .hint')||$('[data-sell]')||$('[data-again]'):null):ph==='dress'?(slow?$('.fTray .hint'):null):$('.fTray .hint')||$('.fTray .fJar:not(.lock)');if(t&&!t.matches('.toshop'))hand(t)}
  }
  function pt(e){const r=view[0].canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
- function stirBy(d){if(ph!=='stir'||busy)return;const was=spun;spun=Math.min(1,spun+d);stirA+=d*22;if(Math.floor(spun*14)>Math.floor(was*14))api.tone(260+spun*420);if(spun>=1){busy=1;later(260,()=>{busy=0;finish()})}}
+ function stirBy(d){if(ph!=='stir'||busy)return;const was=spun;spun=Math.min(1,spun+d);stirA+=d*22;if(Math.floor(spun*14)>Math.floor(was*14))api.tone(260+spun*420);swirlArt();if(spun>=1){busy=1;later(260,()=>{busy=0;finish()})}}
  // المنشط الخاص يبين باللمس: فقاعات، نجوم، لون يتغير، أو ذهب.
  function sparkle(x,y,n){
   const k=made?.ac;if(!k)return;if(k==='hue'){hue=(hue+n*9)%360;return}
@@ -375,6 +431,7 @@ export function openFactory(root,api,start='mix'){
  const at=()=>room==='mix'?R&&old?'mix:s':room:room==='shop'?'shop:'+aisle:room==='street'?street?.at?`street:${street.at}`:room:room==='farm'&&farmRoom?.test.mode==='pal'?palFrom:room;
  function enter(p,up=true){
   const [k,x='']=p.split(':');if(k==='camp'||k==='shop'&&x){const a=k==='camp'?'camp':x;aisle=a==='camp'&&!api.camp||a==='feb'&&!api.feb||a==='ram'&&!api.ram?'c':a;return show('shop',up)}
+  if(k==='lab'){R=null;show('mix',up);return labStart()}
   if(k==='street')friend=x||friend;if(k==='mix'&&!!x!==!!old)R=null;show(k,up)
  }
  function stepBack(){
@@ -385,6 +442,7 @@ export function openFactory(root,api,start='mix'){
  }
  function mixBack(){
   if(ph==='wait')return true;
+  if(ph==='lab'){R=null;reset();return true}if(R?.lab&&(ph==='stir'||ph==='bad'||ph==='dress'&&!old&&!bowed)){labStart();return true}
   if(ph==='dress'&&(old||bowed)){bowed=false;ph='done';tray();line();return true}
   if(ph==='done'&&!old&&made){step('dress','f-dress');return true}
   if(ph==='add'||ph==='dress'&&R.k){reset();return true}
@@ -398,7 +456,7 @@ export function openFactory(root,api,start='mix'){
   if(begun&&!up){const was=at(),to=k==='mix'&&R&&old?'mix:s':k;if(keyOf(was)!==to){const i=steps.findIndex(x=>keyOf(x)===to);if(i>=0)steps.splice(i,1);const j=steps.findIndex(x=>keyOf(x)===keyOf(was));if(j>=0)steps.splice(j,1);steps.push(was)}}
   begun=true;room=k;hand(null);view=null;bigRoom?.stop();mineRoom?.stop();street?.stop();farmRoom?.stop();feastRoom?.stop();el.querySelectorAll('.fNav [data-room]').forEach(b=>b.setAttribute('aria-selected',b.dataset.room===(k==='mach'||k==='street'?'mine':k==='feast'?'mix':k)));coins();
   if(k==='mix'){
-   body.innerHTML='<div class="fMix" style="flex:1;display:flex;flex-direction:column;min-height:0"><div class="fLine"></div><div class="fStage"><canvas aria-label="وعاء السلايم"></canvas><button class="fRound fSay" data-say aria-label="اسمع الشرح">🔊</button><button class="fRound fWipe" data-wipe aria-label="ابدأ من جديد">🧹</button><button class="fRound fBow" data-bow aria-label="غيّر شكله" hidden>🎀</button><button class="fRound fFeast" data-feast aria-label="طلبية الحفلة" hidden>🎂</button><div class="fDots"></div></div><div class="fTray"></div></div>';
+   body.innerHTML='<div class="fMix" style="flex:1;display:flex;flex-direction:column;min-height:0"><div class="fLine"></div><div class="fStage"><canvas aria-label="وعاء السلايم"></canvas><button class="fRound fSay" data-say aria-label="اسمع الشرح">🔊</button><button class="fRound fWipe" data-wipe aria-label="ابدأ من جديد">🧹</button><button class="fRound fBow" data-bow aria-label="غيّر شكله" hidden>🎀</button><button class="fRound fFeast" data-feast aria-label="طلبية الحفلة" hidden>🎂</button><button class="fInv" data-invent hidden aria-label="اخترع سلايم من عندك">'+FLASK+'اخترع</button><button class="fRound lbBook" data-lbook aria-label="وصفاتي" hidden>📒<u></u></button><div class="fDots"></div></div><div class="fTray"></div></div>';
    view=fit($('.fStage canvas'));stageEvents($('.fStage canvas'));crowd();if(!R)reset();else{line();tray()}
   }else if(k==='feast')feast1().open();else if(k==='big'){if(placing)placing=null;big1().show()}else if(k==='mach')machines();else if(k==='farm')farm1().open();else if(k==='street'){placing=null;(street??=openStreet({el,farm(o){palFrom=at();street.stop();room='farm';farm1().guest(o)},body,api,fit,KIO,mine:()=>seeCard(api.card()),day:()=>f().d.d})).open(friend);friend=''}else if(k==='mine'){placing=null;shopRoom().open()}else if(k==='shop'){shop();say('f-shop')}else book();
   backdrop();
@@ -432,6 +490,7 @@ export function openFactory(root,api,start='mix'){
   if(k==='s'){f().sp=id;api.save();api.sound('win');return shop()}
   // عنده: يوديه يستخدمه على طول.
   api.sound('plop');if('meh'.includes(k)){const s=made||mine()[0];if(s){made=s;old=true;R??={};body2=null;show('mix');step('dress');dress=k;return tray()}}
+  if(k==='i'){R=null;made=null;show('mix');return labStart()}
   R=null;made=null;show('mix')
  }
  let placing=null,tally='',dest='',destAt=-1;
@@ -476,7 +535,7 @@ export function openFactory(root,api,start='mix'){
   const d=document.createElement('div');d.className='fAsk';d.innerHTML=`<div style="max-height:80%;overflow:auto"><div class="fShelf" style="width:100%">${list.map((_,j)=>`<button data-p="${j}"><canvas style="width:100%;height:54px"></canvas></button>`).join('')}</div><div class="two"><button class="no" data-no aria-label="سكّر">${NO}</button></div></div>`;el.append(d);d.querySelectorAll('canvas').forEach((cv,j)=>{const [c,w,h]=fit(cv);api.draw(c,w,h,list[j],0,true)});
   d.onclick=e=>{const b=e.target.closest('[data-p]');if(b){put(i,list[+b.dataset.p]);d.remove()}else if(e.target===d||e.target.closest('[data-no]'))d.remove()}
  }
- function put(i,s){const m=f().m[i],n=collect(f(),m,Date.now());if(n)api.earn(n);m.s=JSON.parse(JSON.stringify({c:s.c,t:s.t,g:s.g||[],gl:s.gl,a:s.a,w:s.w,seed:s.seed,m:s.m,e:s.e,h:s.h,gk:s.gk,x:s.x,dy:s.dy,rr:s.rr}));m.at=Date.now();placing=null;api.save();api.sound('win');coins();if(room==='mach')machines()}
+ function put(i,s){const m=f().m[i],n=collect(f(),m,Date.now());if(n)api.earn(n);m.s=JSON.parse(JSON.stringify({c:s.c,t:s.t,g:s.g||[],gl:s.gl,a:s.a,w:s.w,seed:s.seed,m:s.m,e:s.e,h:s.h,gk:s.gk,x:s.x,dy:s.dy,rr:s.rr,sw:s.sw}));m.at=Date.now();placing=null;api.save();api.sound('win');coins();if(room==='mach')machines()}
  function lot(i){
   const F=f(),m=F.m[i];
   if(!m){if(i!==F.m.length)return;return ask((c,w,h)=>machArt(c,w,h,{l:0},0),LOTS[i],()=>{F.m.push({l:0,s:null,at:Date.now()});machines()})}
@@ -490,11 +549,14 @@ export function openFactory(root,api,start='mix'){
   if(d.room){if(d.room==='mix'&&room==='mix'){if(dest==='party'){dest='';line();if(ph!=='wait')tray()}return}placing=null;dest='';return show(d.room)}
   if(room==='street'&&street?.click(d)||room==='farm'&&farmRoom?.click(d))return;if(room==='feast'&&feastRoom?.click(d))return;if('feast'in d){api.sound('plop');return show('feast')}if(d.tocake)return toCake(+d.tocake);if('car'in d){api.sound('plop');return api.car()}if('street'in d){api.sound('plop');return show('street')}
   if(room==='big'&&bigRoom?.click(d)||room==='mine'&&mineRoom?.click(d))return;
-  if('say'in d)return say({glue:'f-glue',add:'f-add',color:'f-color',bits:'f-bits',act:'f-act',stir:'f-stir',dress:'f-dress',done:playLine()}[ph]||'f-stir',true);
-  if('wipe'in d){if(ph==='wait')return;api.sound('mix');return reset()}
+  if('say'in d)return say({glue:'f-glue',add:'f-add',color:'f-color',bits:'f-bits',act:'f-act',stir:'f-stir',dress:'f-dress',done:playLine(),lab:'lb-hi',bad:'lb-'+bad}[ph]||'f-stir',true);
+  if('invent'in d){api.sound('bell');return labStart()}if('lbook'in d)return labBook();if(d.lab){labTab=d.lab;api.sound('plop');return tray()}
+  if(d.unpot){if(ph==='lab'){pot.splice(+d.unpot,1);api.sound('squish');labSync();line();tray()}return}
+  if('swirl'in d){if(ph!=='stir'||busy||spun<.16)return;R.sw=swirl(R.d,spun);busy=1;touch=null;api.sound('win');later(160,()=>{busy=0;finish()});return}
+  if('wipe'in d){if(ph==='wait')return;api.sound('mix');if(R?.lab){pot=[];return labStart()}return reset()}
   if(d.guest){if(ph==='done'){const q=guests()[+d.guest];return q?.vip?0:q?.fe?toCake(feastAt):sell(+d.guest)}sel=+d.guest;line();return tray()}
   if(d.cloth){api.sound('plop');return api.closet(d.cloth)}
-  if(d.aisle){aisle=d.aisle;return room==='shop'?shop():show('shop')}
+  if(d.aisle){aisle=d.aisle==='d'?'b':d.aisle;return room==='shop'?shop():show('shop')}
   if(d.item)return item(...d.item.split(':'));
   if(d.pick){const [k,id]=d.pick.split(':');if(own(k,id))return pickTool(k,id);return buy(k,id,()=>{if(room==='big')return bigRoom.tray();tray();if('meh'.includes(k))wear(k,id)})}
   if(d.dress){dress=d.dress;touch=null;api.sound('plop');tray();if(dress==='d')say('f-draw');return}
@@ -502,11 +564,13 @@ export function openFactory(root,api,start='mix'){
   if('undo'in d||'wash'in d){const a=api.art.of(made);if(a){'wash'in d?a.s.length=0:a.s.pop();api.sound('squish');inked();tray()}return}
   if('smile'in d){const a=api.art.of(made)||api.art.fresh(made);a.f=a.f?0:1;api.sound('plop');inked();return tray()}
   if('bow'in d){bowed=true;return step('dress','f-dress')}
+  if(d.drop&&ph==='lab')return labAdd('d',d.drop);
   if(d.drop){if(ph!=='color'||R.d.length>2)return;R.d+=d.drop;fillTo=Math.min(1,fillTo+.15);want=colorNow();pour(DROPS.find(x=>x.id===d.drop).c,11);hand(null);if(R.d.length>2){ph='wait';return later(620,()=>step('bits','f-bits'))}return hintColor()}
   if('house'in d){R.house=!R.house;api.sound('plop');return tray()}
+  if('next'in d&&ph==='lab'){if(pot.length){fill=fillTo;spun=0;touch=null;step('stir','f-stir');line()}return}
   if('next'in d)return next();
   if(d.sell)return sell(+d.sell);
-  if('again'in d)return reset();
+  if('again'in d)return R?.lab?labStart():reset();
   if('toshop'in d){const s=made,i=destAt;R=null;dest='';show('mine');return shopRoom().place(s,f().v.t[i]?-1:i)}
   if('togiant'in d){const s=made;R=null;dest='';show('mine');return shopRoom().giant(s)}
   if('tomach'in d){dest='';const F=f(),i=F.m.findIndex(m=>!m.s);if(i>=0){put(i,made);R=null;return show('mach')}placing=made;R=null;return show('mach')}
@@ -520,5 +584,5 @@ export function openFactory(root,api,start='mix'){
  f().k|=KINDS.reduce((a,k,i)=>a|(api.slimes().some(s=>s.t===k.id)?1<<i:0),0);
  enter(start,false);raf=requestAnimationFrame(frame);
  return{at,close(){dead=true;bigRoom?.close();mineRoom?.close();street?.close();farmRoom?.close();feastRoom?.close();cancelAnimationFrame(raf);clearInterval(beat);timers.forEach(clearTimeout);el.remove()},
-  test:{get big(){return bigRoom?.test},get mine(){return mineRoom?.test},get street(){return street?.test},get farm(){return farmRoom?.test},get feast(){return feastRoom?.test},get ph(){return ph},get R(){return R},get made(){return made},get room(){return room},get spun(){return spun},guests,body:()=>body2,feel,stir:stirBy,get geo(){return geo}}}
+  test:{get bad(){return bad},get big(){return bigRoom?.test},get mine(){return mineRoom?.test},get street(){return street?.test},get farm(){return farmRoom?.test},get feast(){return feastRoom?.test},get ph(){return ph},get R(){return R},get made(){return made},get room(){return room},get spun(){return spun},guests,body:()=>body2,feel,stir:stirBy,get geo(){return geo}}}
 }

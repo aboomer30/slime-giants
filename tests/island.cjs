@@ -27,8 +27,8 @@ const live=process.argv.includes('--live-test'),url='https://slime-giants.pages.
  await p.evaluate(()=>{const l=__sg.LV;l.p.x=l.m.ex[0]+.5;l.p.y=l.m.ex[1]+.5});
  await p.click('[data-a=craft]');await mix(p,{kind:'fluffy',drops:'rw',bits:['gl_star'],house:true});
  assert.equal((await get()).done,1);assert.equal((await get()).isle.album,1);console.log('first lesson, cover, escape, secret recipe and completion OK');
- await p.evaluate(()=>__sg.show('hub'));await gifts();const count=(await get()).coins;
- await p.locator('.ready [data-isle^="task-0-"]').dispatchEvent('click');assert.equal((await get()).coins,count+20);assert.equal(await p.locator('[data-isle^="task-0-"]').count(),0);
+ await p.evaluate(()=>{__sg.S.isle.day.j=['swirl1','lab1','escape1'];__sg.show('hub')});await gifts();const count=(await get()).coins; // شغل اليوم المعروف: الهروب بـ٥٠
+ await p.locator('.ready [data-isle^="task-2-"]').dispatchEvent('click');assert.equal((await get()).coins,count+50);assert.equal(await p.locator('[data-isle^="task-2-"]').count(),0);
  await click('back');await look('home');await click('album');await click('display-0');await click('home');await click('invite');
  const link=await p.evaluate(()=>window.copied);
  const obj=JSON.parse(Buffer.from(link.split('=')[1],'base64').toString());assert.deepEqual(Object.keys(obj).sort(),['album','decor','display','layout','paints','pet','stage','vip','zone']);assert.equal(obj.display,1);

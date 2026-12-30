@@ -293,7 +293,7 @@ const roomOf=h=>h&&typeof h==='object'&&typeof h.r==='string'&&/^(?:[\w-]{3}[0-3
 function slimeOf(s){
  if(!s||typeof s!=='object'||typeof s.c!=='string'||!HEXA.test(s.c)||typeof s.t!=='string'||!WORD.test(s.t))return null;const o={c:s.c,t:s.t,seed:valid(s.seed,1e9)?s.seed:1};
  for(const k of ['m','e','gk','x','rr'])if(typeof s[k]==='string'&&WORD.test(s[k]))o[k]=s[k];for(const k of ['gl','w','dy'])if(s[k])o[k]=1;
- if(typeof s.a==='number'&&s.a>=.3&&s.a<1)o.a=Math.round(s.a*100)/100;if([10,20,30,50,100].includes(s.big))o.big=s.big;if(valid(s.pal,4)&&s.pal)o.pal=s.pal;
+ if(typeof s.a==='number'&&s.a>=.3&&s.a<1)o.a=Math.round(s.a*100)/100;if([10,20,30,50,100].includes(s.big))o.big=s.big;if(valid(s.pal,4)&&s.pal)o.pal=s.pal;if(typeof s.sw==='string'&&/^[rybwk]{0,3}[1-3]$/.test(s.sw))o.sw=s.sw;
  if(Array.isArray(s.h))o.h=s.h.filter(x=>typeof x==='string'&&WORD.test(x)).slice(0,3);
  if(Array.isArray(s.g))o.g=s.g.filter(q=>Array.isArray(q)&&typeof q[0]==='string'&&WORD.test(q[0])&&typeof q[1]==='string'&&HEXA.test(q[1])).slice(0,3).map(q=>[q[0],q[1],q[2]?1:0]);return o
 }

@@ -11,7 +11,7 @@ def say(x):
   for a,b in LEX.items():x=re.sub(r'(?<![\u0621-\u0652])'+a+r'(?![\u0621-\u0652])',b,x)
   return x
 ks=sys.argv[3].split(',') if len(sys.argv)>3 else sorted(N,key=lambda k:len(N[k]))
-m=OmniVoice.from_pretrained(R+'omni',device_map='cpu',dtype=torch.bfloat16);p=m.create_voice_clone_prompt(ref_audio=H+'ref.flac',ref_text='هلا والله! شلونك اليوم؟ يلا نلعب مع بعض، ونستانس وايد!')
+m=OmniVoice.from_pretrained(R+'omni',device_map='cpu',dtype=getattr(torch,os.environ.get('DT','bfloat16')));p=m.create_voice_clone_prompt(ref_audio=H+'ref.flac',ref_text='هلا والله! شلونك اليوم؟ يلا نلعب مع بعض، ونستانس وايد!')
 D={i:t for t,i in json.load(open(R+'ph/vocab.json')).items()};A=Wav2Vec2ForCTC.from_pretrained(R+'ph/').eval()
 def ph(w):
   if len(w)<2400:return ''

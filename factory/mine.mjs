@@ -1,6 +1,6 @@
 // «محلي»: اللاعب واقف داخل كشكه، والزباين يجونه. يحط سلايماته بالعلب، يصورها، يبيع، ويوظف ويكبر.
 // القواعد والأسعار بـrules.mjs، والرسم بـstall.mjs، والأدوات المشتركة تجي من المصنع.
-import {KIOSK,MAXK,JOBS,STALLS,PLACES,shopTick,serve,snap,snapReady,shopRest,shopOpen,firstTubs,lure,hired,giantUp,giantPay,slim,thing,shopRoom,hearts,shelve,servLeft,onShelf,twin,SERV,LURE,EXTRA,HEARTS,BACK,napLeft,midnight,giantFed,STAR,LUX,STEPS,CUTS,partPrice,partsDone,partTime,buildLeft,buildCost,buildStart,buildCut,buildHit,buildDone,hitWait,goalUp,goalAt,goalTake,backs,work,worn,lvl,perks,lureOf,king,growPrice,growTime,growStart,growDone,GROW,MAXL,STALL,PERK} from './rules.mjs';
+import {KIOSK,MAXK,JOBS,STALLS,PLACES,shopTick,serve,snap,snapReady,shopRest,shopOpen,firstTubs,lure,hired,giantUp,giantPay,slim,thing,shopRoom,hearts,shelve,servLeft,onShelf,twin,SERV,LURE,EXTRA,HEARTS,BACK,napLeft,midnight,giantFed,STAR,LUX,STEPS,CUTS,partPrice,partsDone,partTime,buildLeft,buildCost,buildStart,buildCut,buildHit,buildDone,hitWait,goalUp,goalAt,goalTake,backs,work,worn,lvl,perks,lureOf,king,growPrice,growTime,growStart,growDone,GROW,MAXL,STALL,PERK,tipOf,photoTip} from './rules.mjs';
 import {growFit,growInside,growPlace,growSign,kioskInside,crown,HALF,HIGH,WIDE} from './grow.mjs';
 import {dressed,CLOTH} from './skin.mjs';
 import {isLux,luxInside,luxFx,siteArt,SHOWN,HAMMER} from './lux.mjs';
@@ -205,7 +205,7 @@ const short=t=>clock(t).replace(/^0:/,'');
   const V=v(),j=at>=0?at:V.q.slice(0,3).findIndex(x=>x.s===i);K.hand(null);
   if(!V.t[i])return picker(i);
   if(j<0){if(!V.q.length){api.sound('squish');return api.say(shopRest(F())||snapReady(F())?'v-photo':napSay())}busyTub=i;api.sound('squish');K.later(280,()=>busyTub=-1);return}
-  const x=V.q[j],p=folk.get(x.i),s=V.t[i],royal=king(F(),x),n=serve(F(),j,now());if(!n)return;busy++;F().vs=Math.min(99,(F().vs||0)+1);api.earn(n);api.saveHere();api.sound('plop');sellIn=0;
+  const x=V.q[j],p=folk.get(x.i),s=V.t[i],royal=king(F(),x),n=serve(F(),j,now());if(!n)return;const tip=tipOf(F(),s);if(tip){api.earn(tip);K.later(auto?900:760,()=>{if(!cv||!G)return;K.float('💝 +'+tip,p?p.x:w/2,(p?p.y-p.z*.5:h*.5),cv);K.rain(tip,cv);api.sound('bell');if(F().vs<40)api.say('v-tip')})}api.did('serve');busy++;F().vs=Math.min(99,(F().vs||0)+1);api.earn(n);api.saveHere();api.sound('plop');sellIn=0;
   if(p&&G){fx.push({k:'fly',x:G.tubs[i].x,y:G.tubs[i].y,tx:p.x,ty:p.y-p.z*.3,s,t:0});K.later(330,()=>{p.s=s;p.out=.01;p.dir=p.x>w/2?1:-1;for(let k=0;k<7;k++)fx.push({k:'heart',x:p.x+(Math.random()-.5)*p.z*.5,y:p.y-p.z*.8,vx:(Math.random()-.5)*w*.5,vy:-h*(.25+Math.random()*.2),r:p.z*.1,c:'#ff5f9e',t:0});api.sound('win');K.float((royal?'👑 +':'+')+n,p.x,p.y-p.z*1.1,cv);if(royal){K.rain(n,cv);api.say('v-king')}K.coins()})}
   if(work(F())&&!auto)K.later(300,()=>K.float('🏗️ -2 ⏳',w*.5,h*.3,cv));
   K.later(420,()=>{busy--;spots();ring();kbtn();if(!v().t[i]){if(G)K.float('🥣',G.tubs[i].x,G.tubs[i].y-G.tw*.6,cv);api.say('v-out');hint()}else if(!v().q.length&&!shopRest(F())&&!told){told=1;api.say(napSay())}else if(!auto)hint()})
@@ -345,8 +345,8 @@ const short=t=>clock(t).replace(/^0:/,'');
   pic.s.forEach((s,i)=>api.paint(c,s,w*(pic.x[i]??(i+1)/(n+1)),h*.9-Z*.45-(i%2)*h*.02,Z*(s.big?1.22:1),tm+i));
   const q=Math.min(w,h)*.09;c.strokeStyle='#fff';c.lineWidth=5;c.lineCap='round';for(const [x,y,a,b] of [[14,14,1,1],[w-14,14,-1,1],[14,h-14,1,-1],[w-14,h-14,-1,-1]]){c.beginPath();c.moveTo(x+a*q,y);c.lineTo(x,y);c.lineTo(x,y+b*q);c.stroke()}}
  function shoot(){
-  if($('.mPic'))return;const shot={p:pic.p,s:pic.s.map(slim),x:pic.s.map((_,i)=>+(pic.x[i]??(i+1)/(pic.s.length+1)).toFixed(2))},V=v();V.pics.unshift(shot);V.pics.length=Math.min(V.pics.length,12);const n=snap(F(),now());api.save();api.sound('win');
-  const fl=document.createElement('div');fl.className='mFlash';el.append(fl);setTimeout(()=>fl.remove(),520);show1(shot,()=>{open(!!n);if(n){K.float('🏃🏃🏃',w/2,h*.4,cv);const full=v().k<MAXK&&v().q.length>=shopRoom(F());api.say(full?'v-full':'v-come');if(full)K.later(2600,()=>$('[data-mroom=kiosk]')?.classList.add('hint'))}})
+  if($('.mPic'))return;const shot={p:pic.p,s:pic.s.map(slim),x:pic.s.map((_,i)=>+(pic.x[i]??(i+1)/(pic.s.length+1)).toFixed(2))},V=v();V.pics.unshift(shot);V.pics.length=Math.min(V.pics.length,12);const n=snap(F(),now()),tip=photoTip(F(),shot.s.length);if(tip)api.earn(tip);api.did('photo');api.save();api.sound('win');
+  const fl=document.createElement('div');fl.className='mFlash';el.append(fl);setTimeout(()=>fl.remove(),520);show1(shot,()=>{open(!!n||!!tip);if(tip)K.later(n?1300:200,()=>{if(!cv)return;K.float('💝 +'+tip+' 🪙',w/2,h*.4,cv);K.rain(tip,cv);api.sound('bell');if(!n)api.say('v-tip')});if(n){K.float('🏃🏃🏃',w/2,h*.4,cv);const full=v().k<MAXK&&v().q.length>=shopRoom(F());api.say(full?'v-full':'v-come');if(full)K.later(2600,()=>$('[data-mroom=kiosk]')?.classList.add('hint'))}})
  }
  // صورة مكبرة: بعد التصوير، ومن الألبوم.
  function show1(p,then){const d=document.createElement('div');d.className='mPic';d.innerHTML=`<canvas></canvas><button aria-label="تمام">${K.OK}</button>`;el.append(d);const [k,W,H]=K.fit(d.querySelector('canvas'));photoArt(k,W/2,H/2,Math.min(W*.94,H/1.2),p,(c,s,x,y,Z)=>api.paint(c,s,x,y,Z,0),-.03);d.onclick=e=>{if(e.target===d||e.target.closest('button')){e.stopPropagation();d.remove();then?.()}}}
