@@ -19,7 +19,7 @@ python record.py <مجلد النماذج> <مجلد wav> key1,key2
 python put.py <مجلد wav> ../../guide/say key1,key2
 ```
 
-مجلد النماذج فيه `OmniVoice/` (الكود)، و`omni/` (أوزان k2-fsa/OmniVoice)، و`ph/` (facebook/wav2vec2-lv-60-espeak-cv-ft لقياس النطق). يشتغل على المعالج بدون كرت شاشة، تقريباً ٨ ثواني للجملة.
+مجلد النماذج فيه `OmniVoice/` (الكود)، و`omni/` (أوزان k2-fsa/OmniVoice)، و`ph/` (facebook/wav2vec2-lv-60-espeak-cv-ft لقياس النطق). يشتغل على المعالج بدون كرت شاشة، تقريباً ٨ ثواني للجملة. إذا المعالج ما يدعم bf16 (شوف `/proc/cpuinfo`) شغّله بـ`DT=float32 B=5`، وياخذ تقريباً دقيقة للجملة.
 
 كل الجمل تنقال بالخليجي (ق تنقال گ)، إلا مفاتيح لعبة الحروف `ah-` و`al-` و`ap-` و`aw-` تنقال بالفصيح.
 
